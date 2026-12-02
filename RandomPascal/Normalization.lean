@@ -84,7 +84,10 @@ theorem first4_nonzero (v : V4) (hv : realV4 v ≠ 0) : first4 v ≠ 0 := by
   · simpa using hc
   · intro hd
     apply hv
-    simp [realV4,ha,hb,hc,hd]
+    have ha' : v.a = 0 := by simpa using ha
+    have hb' : v.b = 0 := by simpa using hb
+    have hc' : v.c = 0 := by simpa using hc
+    simp [realV4,ha',hb',hc',hd]
 
 theorem first4_nonneg (v : V4) (h : ∀ i, 0 ≤ realV4 v i) :
     0 ≤ first4 v := by
@@ -158,9 +161,12 @@ theorem normalize_collinear (v : V4) (y : R4) (s : ℝ)
   have H := congrArg realV4 (scale_divide4 v)
   rw [realV4_scale,hv] at H
   have hq : realV4 q = (s/(gcd4 v : ℝ)) • y := by
-    have e := congrArg (fun u : R4 => (gcd4 v : ℝ)⁻¹ • u) H
-    simp only [smul_smul, inv_mul_cancel₀ (ne_of_gt hgp), one_smul] at e
-    simpa [q,div_eq_mul_inv,mul_comm] using e
+    funext i
+    have e := congrFun H i
+    change (gcd4 v : ℝ) * realV4 q i = s * y i at e
+    change realV4 q i = (s / (gcd4 v : ℝ)) * y i
+    field_simp [ne_of_gt hgp]
+    linarith
   have hqn : realV4 q ≠ 0 := by
     intro hz
     have e : realV4 v = 0 := by rw [← scale_divide4 v,realV4_scale]; simp [q] at hz; rw [hz,smul_zero]
@@ -174,10 +180,9 @@ theorem normalize_collinear (v : V4) (y : R4) (s : ℝ)
     have hf : first4 q < 0 := lt_of_le_of_ne (first4_nonpos q hqneg) hfirst
     rw [if_pos (show first4 (divide4 v (gcd4 v)) < 0 from hf),realV4_scale,hq]
     refine ⟨-(gcd4 v : ℝ)/s,div_pos_of_neg_of_neg (neg_neg_of_pos hgp) hn,?_⟩
-    rw [smul_smul,smul_smul]
-    have e : -(gcd4 v : ℝ)/s * (-1 * (s/(gcd4 v : ℝ))) = 1 := by field_simp [hs,ne_of_gt hgp]
-    norm_num at *
-    rw [e,one_smul]
+    funext i
+    change y i = -(gcd4 v : ℝ)/s * ((-1 : ℝ) * ((s/(gcd4 v : ℝ)) * y i))
+    field_simp [hs,ne_of_gt hgp] <;> ring
   · have hqpos (i : Fin 4) : 0 ≤ realV4 q i := by
       rw [hq]; exact mul_nonneg (div_nonneg hp.le hgp.le) (hy i)
     rw [if_neg (not_lt.mpr (first4_nonneg q hqpos)),hq]
