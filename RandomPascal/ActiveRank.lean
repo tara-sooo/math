@@ -19,7 +19,7 @@ theorem span_top_of_trivial_annihilator (S : Set R4)
     (h : ∀ v : R4, (∀ u ∈ S, dot4 u v = 0) → v = 0) :
     Submodule.span ℝ S = ⊤ := by
   let f : Fin 4 → S → ℝ := fun i u => u.val i
-  have hr : Set.range (Function.flip f) = S := by
+  have hr : Set.range (fun u : S => fun i : Fin 4 => f i u) = S := by
     ext u
     constructor
     · rintro ⟨v, rfl⟩
@@ -104,7 +104,8 @@ theorem exists_massCross_of_span_top (S : Set R4)
       exact extend₂ a ha b c
     · rw [hS]; exact Submodule.mem_top
   have H := extend₃ (![1,0,0,0]) (![0,1,0,0]) (![0,0,1,0])
-  norm_num [massCross, mass4, realCross] at H
+  simp [massCross, mass4, realCross] at H
+  <;> norm_num at H
 
 theorem exists_active_triple (ns : List R4) (y : R4)
     (hy : y ∈ (signCell ns).extremePoints ℝ) :
