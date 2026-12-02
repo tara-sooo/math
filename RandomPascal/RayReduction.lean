@@ -149,7 +149,9 @@ theorem localCertificate_of_covered (c : Certificate) (rs : Array V4)
   have goal : mass4 x/100000 ≤ G x := by
     change mass4 x/100000 ≤ gap (potential c) (correction c) p p p
       (x 0) (x 1) (x 2) (x 3)
-    rw [hu x hxc]
+    have hu' : gap (potential c) (correction c) p p p
+        (x 0) (x 1) (x 2) (x 3) = dot4 u x := hu x hxc
+    rw [hu']
     by_cases hzero : mass4 x = 0
     · have hz : x = 0 := by
         ext i
