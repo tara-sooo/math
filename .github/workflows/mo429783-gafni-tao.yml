@@ -1,0 +1,121 @@
+name: MO429783 Gafni-Tao full proof
+on:
+  push:
+    paths:
+      - 'LeftToSolve/MO429783.lean'
+      - 'LeftToSolve/MO429783AlmostAll.lean'
+      - 'LeftToSolve/MO429783GafniTao.lean'
+      - '.github/workflows/mo429783-gafni-tao.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mo429783-gafni-tao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare isolated version-matched bridge workspace
+        run: |
+          mkdir -p "$RUNNER_TEMP/gafni-bridge/LeftToSolve"
+          cp LeftToSolve/MO429783.lean LeftToSolve/MO429783AlmostAll.lean "$RUNNER_TEMP/gafni-bridge/LeftToSolve/"
+          cd "$RUNNER_TEMP/gafni-bridge"
+          printf '%s\n' 'leanprover/lean4:v4.30.0' > lean-toolchain
+          cat > lakefile.toml <<'TOML'
+          name = "MO429783Bridge"
+          version = "0.1.0"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "c5ea00351c28e24afc9f0f84379aa41082b1188f"
+          TOML
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LeftToSolve/MO429783.lean")
+          s = p.read_text()
+          # Keep exactly the checked original definitions and short-gap proof.
+          # The alternative (unused here) gap-moment argument is not a dependency.
+          prefix = s.split("/-! ## Discrete prime-gap estimate", 1)[0]
+          start = s.index("theorem rpow_quarter_le_window")
+          stop = s.index("/-- Stadlmann, Theorem 1", start)
+          assert "theorem main_of_shortGapDensity" in prefix
+          p.write_text(prefix + s[start:stop] + "\nend MO429783\n")
+          PY
+          lean --version
+          lake update
+          lake exe cache get
+          export LEAN_PATH="$(lake env printenv LEAN_PATH):$PWD"
+          lake env lean -o LeftToSolve/MO429783.olean LeftToSolve/MO429783.lean
+          lake env lean LeftToSolve/MO429783AlmostAll.lean 2>&1 | tee bridge.log
+          if grep -E "sorryAx|declaration uses 'sorry'" bridge.log; then exit 1; fi
+  full-proof:
+    needs: compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: smccolm/Lean
+          ref: bed45b21cb18f26f4d234422ebaa8b17e6624f05
+          path: upstream-gafni-tao
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            Riemann Zeta/9. Zero Density, Large Values and Prime Transfer/74 Gafni-Tao, 2026/Extension
+            Riemann Zeta/9. Zero Density, Large Values and Prime Transfer/74 Gafni-Tao, 2026/Dependencies/PrimeNumberTheoremAndClean
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the pinned native short-interval theorem and exact MO target
+        run: |
+          set -euo pipefail
+          cd "upstream-gafni-tao/Riemann Zeta/9. Zero Density, Large Values and Prime Transfer/74 Gafni-Tao, 2026/Extension"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0"
+          lean --version
+          lake update
+          lake exe cache get
+          lake build +GafniTao.Theorem11
+          mkdir -p LeftToSolve
+          cp "$GITHUB_WORKSPACE/LeftToSolve/MO429783.lean" "$GITHUB_WORKSPACE/LeftToSolve/MO429783AlmostAll.lean" "$GITHUB_WORKSPACE/LeftToSolve/MO429783GafniTao.lean" LeftToSolve/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("LeftToSolve/MO429783.lean")
+          s = p.read_text()
+          prefix = s.split("/-! ## Discrete prime-gap estimate", 1)[0]
+          start = s.index("theorem rpow_quarter_le_window")
+          stop = s.index("/-- Stadlmann, Theorem 1", start)
+          assert "theorem main_of_shortGapDensity" in prefix
+          p.write_text(prefix + s[start:stop] + "\nend MO429783\n")
+          PY
+          export LEAN_PATH="$(lake env printenv LEAN_PATH):$PWD"
+          lake env lean -o LeftToSolve/MO429783.olean LeftToSolve/MO429783.lean
+          lake env lean -o LeftToSolve/MO429783AlmostAll.olean LeftToSolve/MO429783AlmostAll.lean
+          lake env lean LeftToSolve/MO429783GafniTao.lean 2>&1 | tee "$GITHUB_WORKSPACE/full-proof.log"
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path("full-proof.log").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("GafniTao.gafniTaoTheorem11_almostAll_guthMaynard_singleSet_native", "MO429783.almostAll_input_gafniTao", "MO429783.main", "OMA.S_mo_429783.main"):
+              matches = re.findall(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+              if len(matches) != 1:
+                  raise SystemExit(f"Missing or ambiguous axiom audit for {name}")
+              actual = {x.strip() for x in matches[0].split(",") if x.strip()}
+              if not actual <= allowed:
+                  raise SystemExit(f"Unexpected axioms for {name}: {actual - allowed}")
+          PY
