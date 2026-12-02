@@ -12,7 +12,13 @@ noncomputable section
 namespace RandomPascal
 
 theorem iabs_cast (z : Int) : (iabs z : ℝ) = |(z : ℝ)| := by
-  cases z <;> simp [iabs, Int.natAbs]
+  cases z with
+  | ofNat n => simp [iabs, Int.natAbs]
+  | negSucc n =>
+    simp only [iabs, Int.natAbs, Int.cast_ofNat, Int.cast_negSucc]
+    rw [abs_of_nonpos (by push_cast; linarith [Nat.cast_nonneg (R := ℝ) n])]
+    push_cast
+    ring
 
 private theorem foldl_cast_scaled {α : Type*} (xs : List α)
     (g : α → Int) (h : α → ℝ) (s : Int) (q : ℝ)
@@ -90,7 +96,7 @@ theorem rayCoefficient_cast (cert : Certificate) (x : V4) (k : Fin 4)
     simp only [f6_cast, h6_cast, left3, right3, output, child, bit] <;>
     norm_num [iabs_cast] <;>
     push_cast <;>
-    simp only [iabs_cast] <;>
+    (try simp only [iabs_cast]) <;>
     field_simp [hd'] <;>
     ring
 
@@ -102,8 +108,8 @@ theorem checkRay_coefficient (cert : Certificate) (x : V4)
   have hh := List.all_eq_true.mp hcheck k.val hk
   have hi : 12*D*bin3 k.val*cert.den^3*(x.a+x.b+x.c+x.d) ≤
       rayCoefficient cert x k.val * 100000 := of_decide_eq_true hh
-  have hr : (↑(12*D*bin3 k.val*cert.den^3*(x.a+x.b+x.c+x.d)) : ℝ) ≤
-      (↑(rayCoefficient cert x k.val * 100000) : ℝ) := by exact_mod_cast hi
+  have hr : (↑(12*D*bin3 k.val*cert.den^3*(x.a+x.b+x.c+x.d) : Int) : ℝ) ≤
+      (↑(rayCoefficient cert x k.val * 100000 : Int) : ℝ) := by exact_mod_cast hi
   push_cast at hr
   rw [rayCoefficient_cast cert x k (ne_of_gt hd)] at hr
   norm_num [D] at hr
