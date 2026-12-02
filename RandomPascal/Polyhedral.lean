@@ -81,8 +81,15 @@ theorem signCell_compact (ns : List R4)
   intro i
   have hm : mass4 x = 1 := hx.1
   unfold mass4 at hm
-  fin_cases i <;> change _ ≤ (1 : ℝ) <;>
-    linarith [hn x hx 0, hn x hx 1, hn x hx 2, hn x hx 3]
+  fin_cases i
+  · change x 0 ≤ 1
+    linarith [hn x hx 1, hn x hx 2, hn x hx 3]
+  · change x 1 ≤ 1
+    linarith [hn x hx 0, hn x hx 2, hn x hx 3]
+  · change x 2 ≤ 1
+    linarith [hn x hx 0, hn x hx 1, hn x hx 3]
+  · change x 3 ≤ 1
+    linarith [hn x hx 0, hn x hx 1, hn x hx 2]
 
 /-- Finiteness gives a single positive step size small enough for every
 inactive inequality. Active inequalities are preserved exactly. -/
