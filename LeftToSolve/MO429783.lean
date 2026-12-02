@@ -365,7 +365,8 @@ theorem gapMomentSmall_of_powerBound (hm : GapMomentPowerBound) :
       atTop (𝓝 0) := by
     have h := (tendsto_rpow_neg_atTop (show (0 : ℝ) < 1/100 by norm_num)).comp
       (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
-    simpa only [mul_zero] using tendsto_const_nhds.mul h
+    change Tendsto (fun n : ℕ => (n : ℝ) ^ (-(1/100) : ℝ)) atTop (𝓝 0) at h
+    simpa only [mul_zero] using (tendsto_const_nhds (x := C)).mul h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
   · exact Eventually.of_forall (fun n => by positivity)
   · filter_upwards [hbound, eventually_ge_atTop (1 : ℕ)] with n hn hpos
