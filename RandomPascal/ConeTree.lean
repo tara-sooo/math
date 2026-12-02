@@ -29,7 +29,7 @@ theorem childWeights_nonneg (w : Fin 4 → ℝ) (i j : Fin 4)
   unfold childWeights
   split_ifs
   · exact sub_nonneg.mpr h
-  · positivity
+  · exact mul_nonneg (by norm_num) (hw j)
   · exact hw k
 
 theorem child_sum (v : ConeVertices) (w : Fin 4 → ℝ) (i j : Fin 4)
