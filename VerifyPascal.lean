@@ -1,4 +1,4 @@
-import RandomPascal.FastChecker
+import RandomPascal.FastCheckerCore
 
 open RandomPascal
 
