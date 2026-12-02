@@ -1,0 +1,63 @@
+name: Prime gap zeta mean square verification
+on:
+  push:
+    paths:
+      - 'LeftToSolve/PrimeGapZetaLocal.lean'
+      - 'LeftToSolve/PrimeGapMeanSquare.lean'
+      - 'LeftToSolve/PrimeGapZetaMeanSquare.lean'
+      - '.github/workflows/prime-gap-zeta-mean-square.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+  pull_request:
+    paths:
+      - 'LeftToSolve/PrimeGapZetaLocal.lean'
+      - 'LeftToSolve/PrimeGapMeanSquare.lean'
+      - 'LeftToSolve/PrimeGapZetaMeanSquare.lean'
+      - '.github/workflows/prime-gap-zeta-mean-square.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          rm elan-init.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Initialize dependencies and obtain Mathlib cache
+        run: |
+          lean --version
+          lake update
+          lake exe cache get
+      - name: Check theorem and audit axioms
+        run: |
+          set -o pipefail
+          export LEAN_PATH="$(lake env printenv LEAN_PATH):$PWD"
+          lake env lean -o LeftToSolve/PrimeGapZetaLocal.olean LeftToSolve/PrimeGapZetaLocal.lean
+          lake env lean -o LeftToSolve/PrimeGapMeanSquare.olean LeftToSolve/PrimeGapMeanSquare.lean
+          lake env lean LeftToSolve/PrimeGapZetaMeanSquare.lean 2>&1 | tee zetalocal.log
+          if grep -E "sorryAx|declaration uses 'sorry'" zetalocal.log; then
+            exit 1
+          fi
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path("zetalocal.log").read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in ("PrimeGapZetaMeanSquare.right_zero_shell_card", "PrimeGapZetaMeanSquare.right_zero_mean_square", "PrimeGapZetaMeanSquare.right_zero_mean_square_power"):
+              matches = re.findall(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+              if len(matches) != 1:
+                  raise SystemExit(f"Missing or ambiguous axiom audit for {name}")
+              actual = {x.strip() for x in matches[0].split(",") if x.strip()}
+              if not actual <= allowed:
+                  raise SystemExit(f"Unexpected axioms for {name}: {actual - allowed}")
+          PY
