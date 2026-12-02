@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped BigOperators
+
 /-!
 # Randomized Pascal triangle: local potential framework
 
@@ -201,5 +203,19 @@ theorem linear_from_drift (F S : ℕ → ℝ) (δ : ℝ) (hδ : 0 < δ)
     have hs := hstep n
     push_cast
     nlinarith
+
+
+/-- General-degree version using the existing Mathlib Bernstein basis.
+Unlike the hand-expanded cubic lemma, the degree is arbitrary. -/
+theorem bernstein_weighted_ge (n : ℕ) (t : Set.Icc (0 : ℝ) 1)
+    (b : Fin (n+1) → ℝ) (m : ℝ) (hb : ∀ k, m ≤ b k) :
+    m ≤ ∑ k : Fin (n+1), _root_.bernstein n k t * b k := by
+  calc
+    m = ∑ k : Fin (n+1), _root_.bernstein n k t * m := by
+      rw [← Finset.sum_mul, _root_.bernstein.probability, one_mul]
+    _ ≤ ∑ k : Fin (n+1), _root_.bernstein n k t * b k := by
+      apply Finset.sum_le_sum
+      intro k _
+      exact mul_le_mul_of_nonneg_left (hb k) _root_.bernstein_nonneg
 
 end RandomPascal
