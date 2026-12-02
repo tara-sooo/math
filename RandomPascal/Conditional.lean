@@ -111,7 +111,7 @@ theorem correction_zero (cert : Certificate) : correction cert 0 0 0 = 0 := by
   rw [fold_zero _ _ (by intro t; simp [realDot])]
   norm_num
 
-/-- For the concrete rational coefficients, the initial potential is positive.
+/- For the concrete rational coefficients, the initial potential is positive.
 The values are the sum of f on (0,0,1), (0,1,0), and (1,0,0).
 These proof scripts still require elaboration under the pinned toolchain. -/
 set_option maxHeartbeats 0 in
