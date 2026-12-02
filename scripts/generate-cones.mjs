@@ -2,6 +2,7 @@
 // Exact integer support certificates for adaptive subdivisions.
 // Usage: node scripts/generate-cones.mjs [cert1Extended|cert2|cert3|all] [node limit]
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 function parseCertificates(s) {
   let certs=["cert1","cert2","cert3"].map(name=>{
     let a=s.indexOf("def "+name+" : Certificate :="),b=s.indexOf("\ndef ",a+5),str=s.slice(a,b);
@@ -102,6 +103,10 @@ function generate(c,limit=30000) {
   }
   return {stats,roots};
 }
+export { parseCertificates, generateModel, generate };
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 const certs=parseCertificates(fs.readFileSync(new URL("../RandomPascal/Certificate.lean",import.meta.url),"utf8"));
 const name=process.argv[2]||"all",limit=Number(process.argv[3]||3000000);
 for(const c of certs.filter(c=>name==="all"?c.name!=="cert1":c.name===name)){const result=generate(c,limit);console.log(JSON.stringify(result.stats));fs.writeFileSync(c.name+".cones.json",JSON.stringify(result));if(result.unfinished)process.exitCode=1;}
+
+}
