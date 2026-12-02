@@ -1,0 +1,28 @@
+name: Generate complete cone certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cones.yml'
+      - 'scripts/generate-cones.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    strategy:
+      fail-fast: false
+      matrix:
+        certificate: [cert1Extended, cert2, cert3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate exact subdivision certificate
+        run: node scripts/generate-cones.mjs ${{ matrix.certificate }} 3000000
+      - name: Preserve subdivision data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.certificate }}-cones
+          path: ${{ matrix.certificate }}.cones.json
