@@ -474,4 +474,68 @@ theorem dampedMeanSquare_le_shellCounts
 #print axioms PrimeGapMeanSquare.ordinateRows_le_of_shellCounts
 #print axioms PrimeGapMeanSquare.dampedMeanSquare_le_shellCounts
 
+
+/-- Logarithmic bound on the finite harmonic weight, without asymptotic
+notation or an unspecified constant. -/
+theorem shellWeight_sum_le_log (L : ℝ) (K : ℕ) :
+    (∑ k ∈ range (K + 1), shellWeight L k) ≤ L + 4 * Real.log (K + 1) := by
+  rw [Finset.sum_range_succ']
+  have h0 : shellWeight L 0 = L := by simp [shellWeight]
+  rw [h0]
+  have hterm : ∀ k : ℕ, shellWeight L (k + 1) ≤
+      4 * (Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1)) := by
+    intro k
+    let x : ℝ := (k : ℝ) + 1
+    have hx : 1 ≤ x := by
+      dsimp [x]
+      linarith [Nat.cast_nonneg (α := ℝ) k]
+    have hxpos : 0 < x := by linarith
+    have hx1 : 0 < x + 1 := by positivity
+    have hlog := Real.log_le_sub_one_of_pos (div_pos hxpos hx1)
+    rw [Real.log_div hxpos.ne' hx1.ne'] at hlog
+    have he : x / (x + 1) - 1 = -(1 / (x + 1)) := by field_simp; ring
+    rw [he] at hlog
+    have hdiv : 2 / x ≤ 4 / (x + 1) := by
+      apply (div_le_div_iff₀ hxpos hx1).mpr
+      linarith
+    have h : 2 / x ≤ 4 * (Real.log (x + 1) - Real.log x) := by
+      linarith
+    simp only [shellWeight, Nat.add_one_ne_zero, if_false, Nat.cast_add, Nat.cast_one]
+    convert h using 2 <;> dsimp [x] <;> ring
+  have hs : (∑ k ∈ range K, shellWeight L (k + 1)) ≤
+      ∑ k ∈ range K, 4 * (Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1)) :=
+    sum_le_sum (fun k _ => hterm k)
+  rw [← mul_sum] at hs
+  have ht : (∑ k ∈ range K, (Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1))) =
+      Real.log ((K : ℝ) + 1) := by
+    have heq : ∀ k : ℕ, Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1) =
+        (fun n : ℕ => Real.log ((n : ℝ) + 1)) (k + 1) -
+        (fun n : ℕ => Real.log ((n : ℝ) + 1)) k := by
+      intro k
+      push_cast
+      ring_nf
+    simp_rw [heq]
+    rw [Finset.sum_range_sub]
+    simp
+  rw [ht] at hs
+  linarith
+
+/-- Logarithmic local-density mean-value inequality, in a form suitable for
+finite sets of zeta zeros with multiplicity. -/
+theorem dampedMeanSquare_le_logShellCounts
+    (s : Finset ι) (c : ι → ℂ) (α γ : ι → ℝ) (L M : ℝ) (K : ℕ)
+    (hL : 0 ≤ L) (hM : 0 ≤ M) (hα : ∀ i ∈ s, α i ≤ 0)
+    (hheight : ∀ i ∈ s, ∀ j ∈ s, ordinateShell (γ i - γ j) ≤ K)
+    (hcount : ∀ i ∈ s, ∀ k ∈ range (K + 1),
+      ((s.filter fun j => ordinateShell (γ i - γ j) = k).card : ℝ) ≤ M) :
+    (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) ≤
+      (M * (L + 4 * Real.log (K + 1))) * ∑ i ∈ s, ‖c i‖ ^ 2 := by
+  apply (dampedMeanSquare_le_shellCounts s c α γ L M K hL hα hheight hcount).trans
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (shellWeight_sum_le_log L K) hM)
+    (sum_nonneg (fun i _ => sq_nonneg _))
+
+#print axioms PrimeGapMeanSquare.shellWeight_sum_le_log
+#print axioms PrimeGapMeanSquare.dampedMeanSquare_le_logShellCounts
+
 end PrimeGapMeanSquare
