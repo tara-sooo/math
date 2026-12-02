@@ -172,4 +172,226 @@ theorem meanSquare_le_of_rowBound
 #print axioms PrimeGapMeanSquare.meanSquare_eq
 #print axioms PrimeGapMeanSquare.meanSquare_le_of_rowBound
 
+
+/-! ## Exponential sums with real parts
+
+For a zero rho = beta + i gamma and x = X exp(t), the normalized
+factor x^(rho-1) is X^(rho-1) * exp((beta-1+i gamma)t).
+The damping factor beta-1 is nonpositive. The estimate below keeps
+this real part instead of treating the coefficients as constant in t.
+Repeated ordinates and repeated zeros are allowed.
+-/
+
+def dampedPhase (u d t : ℝ) : ℂ :=
+  Complex.exp (((u : ℂ) + (d : ℂ) * Complex.I) * (t : ℂ))
+
+theorem continuous_dampedPhase (u d : ℝ) :
+    Continuous (dampedPhase u d) := by
+  unfold dampedPhase
+  fun_prop
+
+theorem norm_dampedPhase (u d t : ℝ) :
+    ‖dampedPhase u d t‖ = Real.exp (u * t) := by
+  rw [dampedPhase, Complex.norm_exp]
+  simp [Complex.mul_re, Complex.mul_im]
+
+theorem dampedPhase_mul (u v d e t : ℝ) :
+    dampedPhase u d t * dampedPhase v e t =
+      dampedPhase (u + v) (d + e) t := by
+  simp only [dampedPhase, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+theorem conj_dampedPhase (u d t : ℝ) :
+    conj (dampedPhase u d t) = dampedPhase u (-d) t := by
+  simp only [dampedPhase, ← Complex.exp_conj, map_mul, map_add,
+    Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]
+  congr 1
+  ring
+
+def dampedKernel (L u d : ℝ) : ℂ :=
+  ∫ t in (0 : ℝ)..L, dampedPhase u d t
+
+theorem dampedKernel_norm_le_length (L u d : ℝ)
+    (hL : 0 ≤ L) (hu : u ≤ 0) :
+    ‖dampedKernel L u d‖ ≤ L := by
+  unfold dampedKernel
+  calc
+    _ ≤ 1 * |L - 0| := by
+      apply intervalIntegral.norm_integral_le_of_norm_le_const
+      intro t ht
+      have ht0 : 0 ≤ t := by
+        have hh : t ∈ Set.Icc (0 : ℝ) L := by
+          simpa [Set.uIcc_of_le hL] using ht
+        exact hh.1
+      rw [norm_dampedPhase, ← Real.exp_zero]
+      exact Real.exp_le_exp.mpr (mul_nonpos_of_nonpos_of_nonneg hu ht0)
+    _ = L := by simp [abs_of_nonneg hL]
+
+/-- Uniform off-diagonal estimate, also for negative real parts. -/
+theorem dampedKernel_norm_le (L u d : ℝ)
+    (hL : 0 ≤ L) (hu : u ≤ 0) (hd : d ≠ 0) :
+    ‖dampedKernel L u d‖ ≤ 2 / |d| := by
+  let z : ℂ := (u : ℂ) + (d : ℂ) * Complex.I
+  have hzIm : z.im = d := by simp [z, Complex.mul_im]
+  have hz : z ≠ 0 := by
+    intro he
+    apply hd
+    rw [← hzIm, he, Complex.zero_im]
+  have hzNorm : |d| ≤ ‖z‖ := by
+    rw [← hzIm]
+    exact Complex.abs_im_le_norm z
+  have hLnorm : ‖dampedPhase u d L‖ ≤ 1 := by
+    rw [norm_dampedPhase, ← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (mul_nonpos_of_nonpos_of_nonneg hu hL)
+  have h0norm : ‖dampedPhase u d 0‖ = 1 := by simp [norm_dampedPhase]
+  change ‖∫ t in (0 : ℝ)..L, Complex.exp (z * (t : ℂ))‖ ≤ _
+  rw [integral_exp_mul_complex hz, norm_div]
+  calc
+    _ ≤ (‖dampedPhase u d L‖ + ‖dampedPhase u d 0‖) / ‖z‖ :=
+      div_le_div_of_nonneg_right (norm_sub_le _ _) (norm_nonneg _)
+    _ ≤ 2 / ‖z‖ := by
+      apply div_le_div_of_nonneg_right _ (norm_nonneg _)
+      linarith
+    _ ≤ 2 / |d| :=
+      div_le_div_of_nonneg_left (by norm_num) (abs_pos.mpr hd) hzNorm
+
+def dampedSum (s : Finset ι) (c : ι → ℂ) (α γ : ι → ℝ) (t : ℝ) : ℂ :=
+  ∑ i ∈ s, c i * dampedPhase (α i) (γ i) t
+
+theorem dampedSum_mul_conj (s : Finset ι) (c : ι → ℂ)
+    (α γ : ι → ℝ) (t : ℝ) :
+    dampedSum s c α γ t * conj (dampedSum s c α γ t) =
+      ∑ i ∈ s, ∑ j ∈ s,
+        (c i * conj (c j)) *
+          dampedPhase (α i + α j) (γ i - γ j) t := by
+  simp only [dampedSum, map_sum, map_mul, conj_dampedPhase, sum_mul, mul_sum]
+  rw [Finset.sum_comm]
+  apply sum_congr rfl
+  intro i hi
+  apply sum_congr rfl
+  intro j hj
+  rw [sub_eq_add_neg, ← dampedPhase_mul]
+  ring
+
+theorem dampedMeanSquare_eq (s : Finset ι) (c : ι → ℂ)
+    (α γ : ι → ℝ) (L : ℝ) :
+    ((∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2 : ℝ) : ℂ) =
+      ∑ i ∈ s, ∑ j ∈ s,
+        (c i * conj (c j)) * dampedKernel L (α i + α j) (γ i - γ j) := by
+  rw [← intervalIntegral.integral_ofReal]
+  simp_rw [Complex.ofReal_pow, ← Complex.mul_conj', dampedSum_mul_conj]
+  rw [intervalIntegral.integral_finsetSum]
+  · apply sum_congr rfl
+    intro i hi
+    rw [intervalIntegral.integral_finsetSum]
+    · apply sum_congr rfl
+      intro j hj
+      exact intervalIntegral.integral_const_mul _ _
+    · intro j hj
+      exact (continuous_const.mul (continuous_dampedPhase _ _)).intervalIntegrable _ _
+  · intro i hi
+    apply Continuous.intervalIntegrable
+    exact continuous_finsetSum _ (fun j hj => continuous_const.mul (continuous_dampedPhase _ _))
+
+/-- The same row-sum estimate, now for coefficients with negative real
+exponents. This applies to normalized zeta zero terms with alpha = beta - 1. -/
+theorem dampedMeanSquare_le_of_rowBound
+    (s : Finset ι) (c : ι → ℂ) (α γ : ι → ℝ) (L R : ℝ)
+    (hL : 0 ≤ L) (W : ι → ι → ℝ)
+    (hW : ∀ i ∈ s, ∀ j ∈ s,
+      ‖dampedKernel L (α i + α j) (γ i - γ j)‖ ≤ W i j)
+    (hsym : ∀ i ∈ s, ∀ j ∈ s, W i j = W j i)
+    (hrow : ∀ i ∈ s, (∑ j ∈ s, W i j) ≤ R) :
+    (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) ≤ R * ∑ i ∈ s, ‖c i‖ ^ 2 := by
+  have hpos : ∀ i ∈ s, ∀ j ∈ s, 0 ≤ W i j :=
+    fun i hi j hj => (norm_nonneg _).trans (hW i hi j hj)
+  have hnorm : (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) =
+      ‖((∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2 : ℝ) : ℂ)‖ := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg]
+    exact intervalIntegral.integral_nonneg hL (fun t _ => sq_nonneg _)
+  have hfirst : (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) ≤
+      ∑ i ∈ s, ∑ j ∈ s, W i j * (‖c i‖ * ‖c j‖) := by
+    rw [hnorm, dampedMeanSquare_eq]
+    calc
+      _ ≤ ∑ i ∈ s, ‖∑ j ∈ s, (c i * conj (c j)) *
+          dampedKernel L (α i + α j) (γ i - γ j)‖ :=
+        norm_sum_le _ _
+      _ ≤ _ := by
+        apply sum_le_sum
+        intro i hi
+        apply (norm_sum_le _ _).trans
+        apply sum_le_sum
+        intro j hj
+        rw [norm_mul, norm_mul, Complex.norm_conj, mul_comm (W i j)]
+        exact mul_le_mul_of_nonneg_left (hW i hi j hj)
+          (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+  have hterm : ∀ i ∈ s, ∀ j ∈ s,
+      2 * (W i j * (‖c i‖ * ‖c j‖)) ≤ W i j * ‖c i‖ ^ 2 + W i j * ‖c j‖ ^ 2 := by
+    intro i hi j hj
+    have h := mul_le_mul_of_nonneg_left
+      (show 2 * (‖c i‖ * ‖c j‖) ≤ ‖c i‖ ^ 2 + ‖c j‖ ^ 2 by
+        nlinarith [sq_nonneg (‖c i‖ - ‖c j‖)]) (hpos i hi j hj)
+    nlinarith only [h]
+  have hsum : 2 * (∑ i ∈ s, ∑ j ∈ s, W i j * (‖c i‖ * ‖c j‖)) ≤
+      (∑ i ∈ s, ∑ j ∈ s, W i j * ‖c i‖ ^ 2) +
+      (∑ i ∈ s, ∑ j ∈ s, W i j * ‖c j‖ ^ 2) := by
+    simp only [mul_sum, ← sum_add_distrib]
+    exact sum_le_sum (fun i hi => sum_le_sum (fun j hj => hterm i hi j hj))
+  have hdiag : (∑ i ∈ s, ∑ j ∈ s, W i j * ‖c i‖ ^ 2) ≤ R * ∑ i ∈ s, ‖c i‖ ^ 2 := by
+    rw [mul_sum]
+    apply sum_le_sum
+    intro i hi
+    rw [← sum_mul]
+    exact mul_le_mul_of_nonneg_right (hrow i hi) (sq_nonneg _)
+  have hswap : (∑ i ∈ s, ∑ j ∈ s, W i j * ‖c j‖ ^ 2) =
+      ∑ i ∈ s, ∑ j ∈ s, W i j * ‖c i‖ ^ 2 := by
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro i hi
+    apply sum_congr rfl
+    intro j hj
+    rw [hsym j hj i hi]
+  rw [hswap] at hsum
+  linarith
+
+/-- A symmetric weight that is valid uniformly in all nonpositive real parts. -/
+def ordinateWeight (L d : ℝ) : ℝ :=
+  if d = 0 then L else min L (2 / |d|)
+
+theorem ordinateWeight_neg (L d : ℝ) :
+    ordinateWeight L (-d) = ordinateWeight L d := by
+  simp [ordinateWeight, abs_neg]
+
+theorem dampedKernel_le_ordinateWeight (L u d : ℝ)
+    (hL : 0 ≤ L) (hu : u ≤ 0) :
+    ‖dampedKernel L u d‖ ≤ ordinateWeight L d := by
+  by_cases hd : d = 0
+  · simp only [ordinateWeight, hd, if_true]
+    exact dampedKernel_norm_le_length L u 0 hL hu
+  · simp only [ordinateWeight, hd, if_false]
+    exact le_min (dampedKernel_norm_le_length L u d hL hu)
+      (dampedKernel_norm_le L u d hL hu hd)
+
+/-- Specialization to the zero ordinate weight: only local zero counts
+and the squared coefficient sum remain to be bounded. -/
+theorem dampedMeanSquare_le_ordinateRows
+    (s : Finset ι) (c : ι → ℂ) (α γ : ι → ℝ) (L R : ℝ)
+    (hL : 0 ≤ L) (hα : ∀ i ∈ s, α i ≤ 0)
+    (hrow : ∀ i ∈ s, (∑ j ∈ s, ordinateWeight L (γ i - γ j)) ≤ R) :
+    (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) ≤ R * ∑ i ∈ s, ‖c i‖ ^ 2 := by
+  apply dampedMeanSquare_le_of_rowBound s c α γ L R hL
+    (fun i j => ordinateWeight L (γ i - γ j)) _ _ hrow
+  · intro i hi j hj
+    exact dampedKernel_le_ordinateWeight _ _ _ hL (add_nonpos (hα i hi) (hα j hj))
+  · intro i hi j hj
+    rw [← ordinateWeight_neg L (γ i - γ j)]
+    congr 1
+    ring
+
+#print axioms PrimeGapMeanSquare.dampedKernel_norm_le
+#print axioms PrimeGapMeanSquare.dampedMeanSquare_eq
+#print axioms PrimeGapMeanSquare.dampedMeanSquare_le_ordinateRows
+
 end PrimeGapMeanSquare
