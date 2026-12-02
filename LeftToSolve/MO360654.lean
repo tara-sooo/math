@@ -65,7 +65,7 @@ theorem almostComplement
       positivity
     let a : 𝕜 := (‖u‖ : 𝕜)
     have ha_norm : ‖a‖ = ‖u‖ := by
-      simp [a, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg u)]
+      simp [a]
     have ha : a ≠ 0 := by
       intro h
       rw [h, norm_zero] at ha_norm
@@ -108,7 +108,9 @@ theorem almostComplement
     obtain ⟨huU, huV⟩ := Submodule.mem_inf.mp hu
     have h := hineq u huU (-u) (V.neg_mem huV)
     have hzero : ‖u‖ ≤ 0 := by simpa using h
-    exact Submodule.mem_bot.mpr (norm_eq_zero.mp (le_antisymm hzero (norm_nonneg u)))
+    have hu0 : u = 0 := norm_eq_zero.mp (le_antisymm hzero (norm_nonneg u))
+    subst u
+    exact (⊥ : Submodule 𝕜 X).zero_mem
   exact ⟨V, hfin, hdisj, hineq⟩
 
 /-- The exact registered Left to Solve target (without importing its conjecture). -/
