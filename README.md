@@ -31,6 +31,7 @@ executable is not a Lean proof.
   conditional geometric growth. Proof scripts have not been elaborated.
 - `RandomPascal/Certificate.lean`: all three coefficient sets, generated
   from the pinned C++ file; exact integer ray checker and enumeration draft.
+- `RandomPascal/Geometry.lean`: cross-product orthogonality and linear cone lifting conditional on a nonnegative generator decomposition.
 - `VerifyPascal.lean`: executable checking the expected plane/ray counts
   and all integer inequalities.
 
@@ -48,4 +49,4 @@ To obtain a complete Lean proof:
 
 Source: [pinned C++ certificate](https://github.com/tara-sooo/ChatGPT-Context/blob/c251ac6c8d0d030bca599451648e8892922f65c4/artifacts/pleccative-math/verify_pascal.cpp).
 Method builds on Vamshi Jandhyala, [A randomized Pascal triangle](https://github.com/jvvk/mathematics/tree/main/randomized-pascal-triangle).
-No literature-priority claim.
+No literature-priority claim. GitHub Actions is configured for a library build; no successful build has yet been observed. The full checker is not run by CI.
