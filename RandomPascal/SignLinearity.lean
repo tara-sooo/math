@@ -42,6 +42,7 @@ theorem LinearOn.add {s : Set R4} {f g : R4 → ℝ}
   obtain ⟨u, hu⟩ := hf
   obtain ⟨v, hv⟩ := hg
   refine ⟨u+v, fun x hx => ?_⟩
+  change f x + g x = dot4 (u+v) x
   rw [hu x hx, hv x hx]
   simp [dot4, Pi.add_apply] <;> ring
 
@@ -49,6 +50,7 @@ theorem LinearOn.scale {s : Set R4} {f : R4 → ℝ} (hf : LinearOn s f) (a : �
     LinearOn s (fun x => a*f x) := by
   obtain ⟨u, hu⟩ := hf
   refine ⟨a • u, fun x hx => ?_⟩
+  change a * f x = dot4 (a • u) x
   rw [hu x hx]
   simp [dot4, Pi.smul_apply, smul_eq_mul] <;> ring
 
