@@ -1,6 +1,7 @@
 import RandomPascal.Normalization
 import RandomPascal.ConeTree
 import RandomPascal.IntegerBridge
+import RandomPascal.RayEnumerationCore
 
 /-! Signed integer linear forms with absolute-value atoms.
 All transformations preserve their real interpretation. -/
@@ -111,7 +112,8 @@ theorem canonical_abs (v : V4) (x : R4) :
 
 @[simp] theorem AbsAtom.eval_canonical (t : AbsAtom) (x : R4) :
     t.canonical.eval x = t.eval x := by
-  simp only [AbsAtom.canonical,AbsAtom.eval,Int.cast_mul,Int.cast_ofNat_Int]
+  unfold AbsAtom.canonical AbsAtom.eval
+  push_cast
   rw [canonical_abs]
   ring
 
