@@ -9,7 +9,7 @@ kernel-verified proof of the threshold theorem.
 
 ## Build
 
-Lean and Mathlib are provisionally pinned to v4.19.0.
+Lean and Mathlib are pinned to v4.33.1.
 
 ```sh
 lake update
