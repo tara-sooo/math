@@ -14,11 +14,10 @@ def activeNormals (ns : List R4) (y : R4) : Set R4 :=
 theorem dot4_one (v : R4) : dot4 (1 : R4) v = mass4 v := by
   simp [dot4, mass4]
 
-/-- The active normals together with the mass normal span the ambient space. -/
-theorem active_span_top (ns : List R4) (y : R4)
-    (hy : y ∈ (signCell ns).extremePoints ℝ) :
-    Submodule.span ℝ (insert (1 : R4) (activeNormals ns y)) = ⊤ := by
-  let S : Set R4 := insert (1 : R4) (activeNormals ns y)
+/-- A family of normals with trivial common kernel spans the ambient space. -/
+theorem span_top_of_trivial_annihilator (S : Set R4)
+    (h : ∀ v : R4, (∀ u ∈ S, dot4 u v = 0) → v = 0) :
+    Submodule.span ℝ S = ⊤ := by
   let f : Fin 4 → S → ℝ := fun i u => u.val i
   have hr : Set.range (Function.flip f) = S := by
     ext u
@@ -35,17 +34,25 @@ theorem active_span_top (ns : List R4) (y : R4)
       simp [f, Fin.sum_univ_succ, Pi.smul_apply, smul_eq_mul] at H
       unfold dot4
       linarith
-    have hm : mass4 v = 0 := by
-      rw [← dot4_one]
-      exact hdot 1 (by simp [S])
-    have ha : ∀ u ∈ ns, dot4 u y = 0 → dot4 u v = 0 := by
-      intro u hu hz
-      exact hdot u (Set.mem_insert_of_mem _ (show u ∈ activeNormals ns y from ⟨hu,hz⟩))
-    have hz := extreme_active_tangent_zero ns y v hy hm ha
+    have hz := h v hdot
     intro i
     exact congrFun hz i
   rw [← hr]
   exact span_flip_eq_top_iff_linearIndependent.mpr hi
+
+/-- The active normals together with the mass normal span the ambient space. -/
+theorem active_span_top (ns : List R4) (y : R4)
+    (hy : y ∈ (signCell ns).extremePoints ℝ) :
+    Submodule.span ℝ (insert (1 : R4) (activeNormals ns y)) = ⊤ := by
+  apply span_top_of_trivial_annihilator
+  intro v hdot
+  have hm : mass4 v = 0 := by
+    rw [← dot4_one]
+    exact hdot 1 (by simp)
+  have ha : ∀ u ∈ ns, dot4 u y = 0 → dot4 u v = 0 := by
+    intro u hu hz
+    exact hdot u (Set.mem_insert_of_mem _ (show u ∈ activeNormals ns y from ⟨hu,hz⟩))
+  exact extreme_active_tangent_zero ns y v hy hm ha
 
 def massCross (a b c : R4) : ℝ := mass4 (realCross a b c)
 
@@ -165,5 +172,13 @@ theorem cross_mass_identity (a b c y : R4)
       simp [massCross, mass4, realCross, dot4] <;> ring
     rw [ha,hb,hc] at H
     linarith
+
+theorem massCross_swap₁ (a b c : R4) :
+    massCross b a c = -massCross a b c := by
+  simp [massCross,mass4,realCross] <;> ring
+
+theorem massCross_swap₂ (a b c : R4) :
+    massCross a c b = -massCross a b c := by
+  simp [massCross,mass4,realCross] <;> ring
 
 end RandomPascal
