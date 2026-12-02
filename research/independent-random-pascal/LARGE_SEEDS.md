@@ -55,7 +55,7 @@ h_u(a)+h_u(b)-h_u(a-b) <= b+h_u(b)<=2b.
 If a<=u the LHS is zero. Hence for every input pair, including comparable large parents and exact cancellations, the conditional expected h_u of the output is >=h_u(a)+h_u(b)-2q min(a,b)1_(max(a,b)>u). Taking stationary expectations gives the necessary inequality
 J(u)>=H(u)/(2q).
 
-By the inherited F(2u)>=p^2 F(u), for F(u)=Pr(X_0>=u), H(u)>=u F(2u)>=p^2 u F(u). Hence G(u)=H(u)+u Pr(X_0>u)<=(1+p^(-2))H(u). The stationary tail is unbounded, so G(u)>0. Write C=1+p^(-2) and eps=1/(8q C); for q extremely small this eps could exceed 1, but no finite positive-mean stationary law exists for p>1/4 by the mean identity m=2m-2q E min and E min<=m (indeed this direct argument excludes p>1/2; for safety use only p<=1/2 here). For p<=1/2 eps<1. On max>u, min<eps max the expected contribution to J is <=eps E[max 1_(max>u)]<=2eps G(u)<=H(u)/(4q). Thus
+By the inherited F(2u)>=p^2 F(u), for F(u)=Pr(X_0>=u), H(u)>=u F(2u)>=p^2 u F(u). Hence G(u)=H(u)+u Pr(X_0>u)<=(1+p^(-2))H(u). The stationary tail is unbounded, so G(u)>0. Write C=1+p^(-2) and eps=1/(8q C); restrict to 0<p<=1/2, so eps<1; larger p is excluded by the elementary mean identity given below. On max>u, min<eps max the expected contribution to J is <=eps E[max 1_(max>u)]<=2eps G(u)<=H(u)/(4q). Thus
 E[min(X_0,X_1) 1_(max>u,min>=eps max)]>=H(u)/(4q).
 Bound the left above by the sum of the two directed comparable-tail masses and use shift invariance:
 E[X_0 1_(X_0>u, X_1>=eps X_0)] + E[X_0 1_(X_0>u, X_(-1)>=eps X_0)] >= G(u)/(4q C).
