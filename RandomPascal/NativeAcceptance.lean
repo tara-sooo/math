@@ -36,7 +36,12 @@ theorem native_acceptance :
   have h := acceptanceBundle_true
   unfold acceptanceBundle at h
   simp only [Bool.and_eq_true,beq_iff_eq] at h
-  rcases h with ⟨⟨⟨⟨⟨⟨⟨hp2,hpe⟩,_⟩,_⟩,h1⟩,he⟩,h2⟩,h3⟩
+  have hp2 : planes cert1 = planes cert2 := by tauto
+  have hpe : planes cert1 = planes cert1Extended := by tauto
+  have h1 : checkAllFast cert1 (raysCertified (planes cert1)) = true := by tauto
+  have he : checkAllFast cert1Extended (raysCertified (planes cert1)) = true := by tauto
+  have h2 : checkAllFast cert2 (raysCertified (planes cert1)) = true := by tauto
+  have h3 : checkAllFast cert3 (raysCertified (planes cert3)) = true := by tauto
   exact ⟨h1,by rw [← hpe]; exact he,by rw [← hp2]; exact h2,h3⟩
 
 end RandomPascal
