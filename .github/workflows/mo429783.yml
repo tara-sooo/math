@@ -46,7 +46,7 @@ jobs:
           from pathlib import Path
           log = Path("mo429783.log").read_text()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name in ("MO429783.tau_le", "MO429783.main_of_shortGapDensity", "MO429783.badCount_mul_le_gapMoment", "MO429783.shortGapDensity_of_gapMoment", "MO429783.main_of_gapMoment"):
+          for name in ("MO429783.tau_le", "MO429783.main_of_shortGapDensity", "MO429783.badCount_mul_le_gapMoment", "MO429783.shortGapDensity_of_gapMoment", "MO429783.main_of_gapMoment", "MO429783.gapMomentSmall_of_powerBound", "MO429783.main_of_powerBound"):
               matches = re.findall(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
               if len(matches) != 1:
                   raise SystemExit(f"Missing or ambiguous axiom audit for {name}")
