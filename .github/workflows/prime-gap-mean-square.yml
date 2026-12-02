@@ -46,7 +46,7 @@ jobs:
           from pathlib import Path
           log = Path("meansquare.log").read_text()
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          for name in ("PrimeGapMeanSquare.kernel_norm_le", "PrimeGapMeanSquare.meanSquare_eq", "PrimeGapMeanSquare.meanSquare_le_of_rowBound", "PrimeGapMeanSquare.dampedKernel_norm_le", "PrimeGapMeanSquare.dampedMeanSquare_eq", "PrimeGapMeanSquare.dampedMeanSquare_le_ordinateRows", "PrimeGapMeanSquare.ordinateRows_le_of_shellCounts", "PrimeGapMeanSquare.dampedMeanSquare_le_shellCounts"):
+          for name in ("PrimeGapMeanSquare.kernel_norm_le", "PrimeGapMeanSquare.meanSquare_eq", "PrimeGapMeanSquare.meanSquare_le_of_rowBound", "PrimeGapMeanSquare.dampedKernel_norm_le", "PrimeGapMeanSquare.dampedMeanSquare_eq", "PrimeGapMeanSquare.dampedMeanSquare_le_ordinateRows", "PrimeGapMeanSquare.ordinateRows_le_of_shellCounts", "PrimeGapMeanSquare.dampedMeanSquare_le_shellCounts", "PrimeGapMeanSquare.shellWeight_sum_le_log", "PrimeGapMeanSquare.dampedMeanSquare_le_logShellCounts"):
               matches = re.findall(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
               if len(matches) != 1:
                   raise SystemExit(f"Missing or ambiguous axiom audit for {name}")
