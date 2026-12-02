@@ -283,7 +283,7 @@ theorem badCount_mul_le_gapMoment (n h : ℕ) :
     apply sum_congr rfl
     intro k hk
     change (∑ x ∈ fiber n k, (fiber n k).card) = (fiber n k).card ^ 2
-    simp [pow_two, Nat.mul_comm]
+    simp [pow_two]
   calc
     badCount n h * h = ∑ x ∈ B, h := by rw [← hB]; simp
     _ ≤ ∑ x ∈ B, (fiber n x.primeCounting).card := by
@@ -363,7 +363,7 @@ theorem gapMomentSmall_of_powerBound (hm : GapMomentPowerBound) :
   unfold GapMomentSmall
   have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-(1/100) : ℝ))
       atTop (𝓝 0) := by
-    have h := (Real.tendsto_rpow_neg_atTop (show (0 : ℝ) < 1/100 by norm_num)).comp
+    have h := (tendsto_rpow_neg_atTop (show (0 : ℝ) < 1/100 by norm_num)).comp
       (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
     simpa only [mul_zero] using tendsto_const_nhds.mul h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
