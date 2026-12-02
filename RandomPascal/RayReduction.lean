@@ -156,7 +156,14 @@ theorem localCertificate_of_covered (c : Certificate) (rs : Array V4)
     · have hz : x = 0 := by
         ext i
         unfold mass4 at hzero
-        fin_cases i <;> change _ = (0 : ℝ) <;>
+        fin_cases i
+        · change x 0 = 0
+          linarith [hx 0,hx 1,hx 2,hx 3]
+        · change x 1 = 0
+          linarith [hx 0,hx 1,hx 2,hx 3]
+        · change x 2 = 0
+          linarith [hx 0,hx 1,hx 2,hx 3]
+        · change x 3 = 0
           linarith [hx 0,hx 1,hx 2,hx 3]
       simp [hz, mass4, dot4]
     · have hp : 0 < mass4 x := lt_of_le_of_ne hm (Ne.symm hzero)
