@@ -484,9 +484,9 @@ theorem binCenter_im (t : ℝ) : (binCenter t).im = t := by
 theorem binCenter_lower (t : ℝ) :
     (3/5 : ℝ) ≤ ‖riemannZeta (binCenter t)‖ := by
   have h := euler_product_lower_bound_2 (t - 1/2)
-  have he : 2 + Complex.I * (((t - 1/2) + 1/2 : ℝ) : ℂ) = binCenter t := by
-    rw [show t - 1/2 + 1/2 = t by ring]
-    rfl
+  have he : (2 : ℂ) + Complex.I * (((t - 1/2 : ℝ) : ℂ) + 1/2) = binCenter t := by
+    unfold binCenter
+    push_cast <;> ring
   rw [he] at h
   exact h
 
@@ -573,7 +573,9 @@ theorem right_bin_multiplicity_le (t : ℝ) (ht : 4 ≤ |t|)
   have hA := analyticOn_bin_disk t ht
   have hV : AnalyticOnNhd ℂ riemannZeta V :=
     hA.mono (Metric.closedBall_subset_closedBall (by norm_num))
-  have hcV : c ∈ V := by simp [V]
+  have hcV : c ∈ V := by
+    rw [V, Metric.mem_closedBall, dist_self]
+    norm_num
   have hcLower : (3/5 : ℝ) ≤ ‖riemannZeta c‖ := binCenter_lower t
   have hcNe : riemannZeta c ≠ 0 := by
     intro h
