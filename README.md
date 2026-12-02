@@ -92,3 +92,11 @@ proof scripts are present but not yet compiled. The new bridge does not
 use an assumed positive potential at every row: it uses the positive initial
 value, the positive local drift, and a linear upper bound on row mass.
 All new and adapted Lean source remains uncompiled in this environment.
+
+## Local certificate formalization in progress
+
+The conditional proof passed Lean/mathlib v4.33.1 in [CI run #32](https://github.com/tara-sooo/math/actions/runs/46788254873) at commit e98724d. Both conditional target theorems use only propext, Classical.choice, Quot.sound. The older uncompiled-status notes refer to earlier snapshots.
+
+New proof drafts: `IntegerBridge.lean` (integer scaling, Bernstein and checked-array soundness), `Polyhedral.lean` (finite sign cells, active tangent perturbation and extreme-point lifting), `SignLinearity.lean` (raw arrangement makes the gap linear on each cell), and `FastChecker.lean` (cached evaluator and equivalence to original checker). New modules require CI validation. The executable now checks both original and extended intervals with `--all`. CI runs it after building the proof library. Native execution success alone is not kernel-verified finite acceptance.
+
+Outstanding: validate new modules; connect raw planes to normalized filtered planes; extract three independent active normals and prove completeness of cross-product enumeration and deduplication; certify finite acceptance in Lean; discharge the conditional hypotheses. No unconditional threshold theorem yet.
