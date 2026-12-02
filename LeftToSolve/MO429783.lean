@@ -142,12 +142,16 @@ theorem window_ratio_tendsto :
     let r : ℝ := (n.sqrt : ℕ)
     let t : ℝ := (n.sqrt.sqrt : ℕ)
     have hr : 1 ≤ r := by
-      exact_mod_cast (Nat.sqrt_pos.mpr (by omega : 0 < n))
+      dsimp [r]
+      exact_mod_cast (show 1 ≤ n.sqrt from Nat.sqrt_pos.mpr (by omega))
     have ht1 : 1 ≤ t := by
-      exact_mod_cast (Nat.sqrt_pos.mpr (Nat.sqrt_pos.mpr (by omega : 0 < n)))
+      dsimp [t]
+      exact_mod_cast (show 1 ≤ n.sqrt.sqrt from Nat.sqrt_pos.mpr (Nat.sqrt_pos.mpr (by omega)))
     have htr : t * t ≤ r := by
+      dsimp [r, t]
       exact_mod_cast Nat.sqrt_le n.sqrt
     have hrn : r * r ≤ (n : ℝ) := by
+      dsimp [r]
       exact_mod_cast Nat.sqrt_le n
     have h1 : t * (t + 1) ≤ 2 * r := by nlinarith
     have h2 : (r + 1) * (t * (t + 1)) ≤ (2 * r) * (2 * r) :=
