@@ -32,9 +32,18 @@ jobs:
           use-mathlib-cache: true
       - name: Audit conditional claims
         run: lake env lean CheckClaims.lean
-      - name: Execute exact integer certificate checker
+      - name: Prove concrete finite acceptance using native decision
+        id: native_acceptance
         if: ${{ !cancelled() }}
         timeout-minutes: 45
+        run: lake build RandomPascal.NativeAcceptance
+      - name: Build and audit candidate final theorems
+        if: success()
         run: |
-          lake build verify-pascal
-          .lake/build/bin/verify-pascal --all
+          lake build RandomPascal.Complete
+          lake env lean CheckComplete.lean
+      - name: Experiment with kernel-only finite acceptance
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: lake env lean KernelProbe.lean
