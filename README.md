@@ -50,3 +50,27 @@ To obtain a complete Lean proof:
 Source: [pinned C++ certificate](https://github.com/tara-sooo/ChatGPT-Context/blob/c251ac6c8d0d030bca599451648e8892922f65c4/artifacts/pleccative-math/verify_pascal.cpp).
 Method builds on Vamshi Jandhyala, [A randomized Pascal triangle](https://github.com/jvvk/mathematics/tree/main/randomized-pascal-triangle).
 No literature-priority claim. GitHub Actions is configured for a library build; no successful build has yet been observed. The full checker is not run by CI.
+
+## Reuse of existing formalizations
+
+Mathlib v4.33.1 already provides `closure_convexHull_extremePoints` in
+`Mathlib.Analysis.Convex.KreinMilman` and `bernstein_nonneg`,
+`bernstein.probability` in `Mathlib.Analysis.SpecialFunctions.Bernstein`.
+The new draft lemmas `compact_cell_subset_of_extreme` and
+`bernstein_weighted_ge` use these existing results. For ray completeness,
+normalize a nonzero input by its mass, intersect each sign cone with the
+unit-mass simplex, prove compactness and convexity, and show that its
+extreme points are normalized enumerated cross products. This replaces
+an independent general polyhedral generation proof.
+
+The prior 0.232 result has a public MIT-licensed Lean formalization:
+https://github.com/jvvk/mathematics/tree/main/randomized-pascal-triangle/lean
+(upstream README reports Lean/Mathlib v4.34.0 and a successful isolated
+build). Its `LeanProofs/RandPascal/Basic.lean`, `Sums.lean`, and
+`Mean.lean` contain reusable finite-row probability definitions, three-coin
+marginals, window sums, and the final asymptotic argument. The original
+`TheoremB.lean` is specialized to a different potential. Upstream sources
+have been inspected but not imported; any port must preserve MIT attribution
+and be checked under this repository's user-selected v4.33.1.
+The upstream certificate uses generated proofs for 688 sign regions;
+the larger certificate here motivates a reusable geometry/reflection proof.
