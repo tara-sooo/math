@@ -3,8 +3,7 @@ import RandomPascal.Complete
 #check RandomPascal.extremeCovered_certified
 #print axioms RandomPascal.extremeCovered_certified
 #print axioms RandomPascal.localCertificate_of_covered
-#print axioms RandomPascal.acceptanceBundle_true
-#check RandomPascal.mean_diverges_ge_one_fifth
-#print axioms RandomPascal.mean_diverges_ge_one_fifth
-#check RandomPascal.mean_diverges_ge_19964
-#print axioms RandomPascal.mean_diverges_ge_19964
+#check RandomPascal.mean_diverges_ge_one_fifth_of_acceptance
+#print axioms RandomPascal.mean_diverges_ge_one_fifth_of_acceptance
+#check RandomPascal.mean_diverges_ge_19964_of_acceptance
+#print axioms RandomPascal.mean_diverges_ge_19964_of_acceptance
