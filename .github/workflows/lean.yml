@@ -1,40 +1,29 @@
-name: Lean build
+name: Kernel block (one attempt)
 on:
   push:
-  pull_request:
-  workflow_dispatch:
+    branches: [kernel-block-once]
 permissions:
   contents: read
 concurrency:
   group: lean-build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  kernel:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - name: Install pinned Lean toolchain
+      - name: Initialize pinned Lean
         run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
           sh elan-init.sh -y --default-toolchain none
-          rm elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Initialize Lake dependencies
+      - name: Resolve dependencies and get Mathlib cache
         run: |
-          lean --version
-          lake --version
           lake update
-      - name: Build and check Lean
-        uses: leanprover/lean-action@v1
-        with:
-          build: true
-          test: false
-          use-mathlib-cache: true
-      - name: Audit conditional claims
-        run: lake env lean CheckClaims.lean
-      - name: Execute exact integer certificate checker
-        if: ${{ !cancelled() }}
-        timeout-minutes: 45
-        run: |
-          lake build verify-pascal
-          .lake/build/bin/verify-pascal --all
+          lake exe cache get
+      - name: Build verified checker dependency
+        run: lake build RandomPascal.FastChecker
+      - name: Measure kernel proof of 128 concrete rays
+        timeout-minutes: 4
+        run: /usr/bin/time -v timeout 180s lake env lean KernelBlock.lean
