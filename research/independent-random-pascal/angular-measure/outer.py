@@ -57,6 +57,7 @@ def residual(box,con,p,s):
     return add(v,neg(a))
 
 def matrix(r,n,degree,p,s):
+    if not (r>=2 and n>=1 and degree>=1 and 0<=p<=1 and s>0):raise ValueError('invalid hierarchy parameters')
     cs=list(constraints(r,degree));bs=list(cells(r,n))
     rows=[]
     for b in bs:
