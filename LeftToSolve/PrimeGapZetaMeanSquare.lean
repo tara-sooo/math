@@ -77,7 +77,8 @@ theorem right_zero_shell_height (T : ℕ) (s : Finset ℂ)
     ordinateShell (i.im - j.im) ≤ 2 * T := by
   have h : |i.im - j.im| ≤ (2 : ℝ) * T := by
     calc
-      _ ≤ |i.im| + |j.im| := abs_sub_le _ _
+      |i.im - j.im| ≤ |i.im| + |j.im| := by
+        simpa only [sub_eq_add_neg, abs_neg] using abs_add_le i.im (-j.im)
       _ ≤ (T : ℝ) + T := add_le_add (hs i hi).2.2.2 (hs j hj).2.2.2
       _ = _ := by ring
   have h' : |i.im - j.im| ≤ ((2 * T : ℕ) : ℝ) := by
