@@ -49,4 +49,17 @@ theorem cross_orthogonal (a b c : Fin 4 → ℝ) :
   · simp [dot4, realCross] <;> ring
   · simp [dot4, realCross] <;> ring
 
+
+/-- Mathlib's Krein–Milman theorem reduces a compact convex cell to its
+extreme points. In the intended application the cell is a sign region
+intersected with the unit-mass simplex, and the target is a closed
+linear halfspace. This avoids proving a general polyhedral generation
+theorem from scratch. -/
+theorem compact_cell_subset_of_extreme
+    (s T : Set (Fin 4 → ℝ)) (hs : IsCompact s) (hc : Convex ℝ s)
+    (hT : IsClosed T) (hTc : Convex ℝ T)
+    (he : s.extremePoints ℝ ⊆ T) : s ⊆ T := by
+  rw [← closure_convexHull_extremePoints hs hc]
+  exact closure_minimal (convexHull_min he hTc) hT
+
 end RandomPascal
