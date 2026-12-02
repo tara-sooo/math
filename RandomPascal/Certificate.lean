@@ -317,7 +317,7 @@ def checkAll (c : Certificate) (rs : Array V4) : Bool :=
 
 
 /-- Real-valued potential corresponding to the integer coefficient data. -/
-def realDot (v : V3) (a b c : ℝ) : ℝ :=
+noncomputable def realDot (v : V3) (a b c : ℝ) : ℝ :=
   (v.a : ℝ)*a + (v.b : ℝ)*b + (v.c : ℝ)*c
 
 noncomputable def potential (cert : Certificate) (a b c : ℝ) : ℝ :=
