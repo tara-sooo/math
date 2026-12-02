@@ -11,11 +11,11 @@ theorem length_cut_sign (a : ℝ) (ha : 1 < a) (hb : a < 4 / 3)
     (hq1 : -4 ≤ q) (hq2 : q ≤ 4) :
     (0 < 2 * (p : ℝ) + a * (q : ℝ)) ↔ 0 < 8 * p + 5 * q := by
   interval_cases p <;> interval_cases q <;> norm_num at * <;>
-    constructor <;> intro h <;> linarith
+    linarith
 
 /-- Integral strict cut slack permits lower and upper angle bounds. -/
 theorem angle_scaled_cut (m o i w : ℤ)
-    (hm : 0 < m) (ho : 0 ≤ o) (hi : 0 ≤ i)
+    (hm : 0 < m) (_ho : 0 ≤ o) (_hi : 0 ≤ i)
     (hc : o + i ≤ m) (hw : w < 6 * o) :
     m * w ≤ (6 * m - 1) * o - i := by
   have hgap : w ≤ 6 * o - 1 := by omega
