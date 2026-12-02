@@ -28,7 +28,7 @@ theorem normalized_mem_planes (c : Certificate) (v : V4)
 theorem unitNormal_mem (c : Certificate) (i : Fin 4) :
     unitNormal i ∈ planes c := by
   have hnorm : normalize (unitNormal i) = unitNormal i := by
-    fin_cases i <;> decide
+    fin_cases i <;> rfl
   rw [← hnorm]
   apply normalized_mem_planes
   · fin_cases i <;> simp [unitNormal,rawPlanes]
