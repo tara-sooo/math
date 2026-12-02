@@ -1,0 +1,91 @@
+name: Dudeney Lean foundations
+on:
+  push:
+    branches:
+      - research/dudeney-reflections-E
+    paths:
+      - 'research/dudeney-reflections/E/**'
+      - '.github/workflows/dudeney-lean.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dudeney-foundations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: true
+      - name: Verify toolchain and dependency revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake --version
+          lake env lean --version
+          git -C .lake/packages/mathlib rev-parse HEAD
+      - name: Check all E Lean sources and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dudeney-logs"
+          shopt -s nullglob
+          files=(research/dudeney-reflections/E/*.lean)
+          test "${#files[@]}" -gt 0
+          failed=0
+          for file in "${files[@]}"; do
+            echo "=== $file ==="
+            log="$RUNNER_TEMP/dudeney-logs/$(basename "$file").log"
+            if ! lake env lean -DwarningAsError=true "$file" 2>&1 | tee "$log"; then
+              failed=1
+            fi
+          done
+          python3 - "$RUNNER_TEMP/dudeney-logs" <<'PY'
+          import pathlib, re, sys
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          errors = []
+          total = 0
+          for file in sorted(pathlib.Path("research/dudeney-reflections/E").glob("*.lean")):
+              log = (pathlib.Path(sys.argv[1]) / (file.name + ".log")).read_text()
+              expected = re.findall(r"^\s*#print axioms\s+(\S+)", file.read_text(), re.M)
+              reports = {}
+              for name, deps in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log):
+                  reports[name] = {d.strip() for d in deps.split(",") if d.strip()}
+              for name in re.findall(r"'([^']+)' does not depend on any axioms", log):
+                  reports[name] = set()
+              for name in expected:
+                  matches = [n for n in reports if n == name or n.endswith("." + name)]
+                  if len(matches) != 1:
+                      errors.append(f"{file}: missing/ambiguous axiom report for {name}")
+              if not expected:
+                  errors.append(f"{file}: no #print axioms checks")
+              for name, deps in reports.items():
+                  total += 1
+                  if deps - allowed:
+                      errors.append(f"{name}: disallowed axioms {sorted(deps - allowed)}")
+              if re.search(r"\bsorryAx\b|\bdeclaration uses 'sorry'", log):
+                  errors.append(f"{file}: sorry dependency")
+          print(f"Audited {total} axiom reports")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          PY
+          exit "$failed"
+      - name: Preserve Lean logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dudeney-lean-logs
+          path: ${{ runner.temp }}/dudeney-logs/
+          if-no-files-found: warn
