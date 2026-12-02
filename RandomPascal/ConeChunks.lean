@@ -23,9 +23,7 @@ theorem checkReducedTree_join
     (hl : checkReducedTree g vl l = true)
     (hr : checkReducedTree g vr r = true) :
     checkReducedTree f v (.split i j l r) = true := by
-  simp only [checkReducedTree, hg, hvl, hvr, hl, hr, hm,
-    Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨⟨⟨hne,rfl⟩,rfl⟩,rfl⟩
+  simp [checkReducedTree, hg, hvl, hvr, hl, hr, hm, hne]
 
 /-- Each permutation can have its own tree for each Bernstein coefficient;
 the resulting real inequalities are sufficient for the local certificate. -/
