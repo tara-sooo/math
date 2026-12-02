@@ -488,6 +488,8 @@ theorem binCenter_lower (t : ℝ) :
     unfold binCenter
     push_cast <;> ring
   rw [he] at h
+  have hq : (3/5 : ℝ) = 0.6 := by norm_num
+  rw [hq]
   exact h
 
 theorem bin_disk_avoids_pole (t : ℝ) (ht : 4 ≤ |t|)
@@ -574,7 +576,8 @@ theorem right_bin_multiplicity_le (t : ℝ) (ht : 4 ≤ |t|)
   have hV : AnalyticOnNhd ℂ riemannZeta V :=
     hA.mono (Metric.closedBall_subset_closedBall (by norm_num))
   have hcV : c ∈ V := by
-    rw [V, Metric.mem_closedBall, dist_self]
+    change c ∈ Metric.closedBall c (13/8 : ℝ)
+    rw [Metric.mem_closedBall, dist_self]
     norm_num
   have hcLower : (3/5 : ℝ) ≤ ‖riemannZeta c‖ := binCenter_lower t
   have hcNe : riemannZeta c ≠ 0 := by
