@@ -34,10 +34,10 @@ function audit(log) {
     [5,3,[125,89,61,17,9,1,0]],
     [7,3,[343,265,187,91,40,13,1,0]],
     [9,3,[729,593,439,343,265,235,105,50,16,1,0]],
-    [11,3,[1331,1101,871,871]],
+    [11,3,[1331,1121,871,871]],
     [27,4,[531441,476633,383186,247126,161347,51064,18430,3439,683,106,1,0]]
   ];
-  for(const [m,w,expected] of tests){const got=prune(m,w);if(m===11){check(got.at(-1)===871,"m11 fixed point");}else check(String(got)===String(expected),"prune "+m);log(`pruning m=${m}, width=${w}: ${got.join(",")} PASS`);}
+  for(const [m,w,expected] of tests){const got=prune(m,w);check(String(got)===String(expected),"prune "+m);log(`pruning m=${m}, width=${w}: ${got.join(",")} PASS`);}
   const stop=prune(9,3,false);check(stop.at(-1)>0,"no-energy fixed point");log(`m=9 without exterior energy: ${stop.join(",")} PASS (nonempty fixed point)`);
   function badCount(n,e){let total=0;while(n>=3){for(let j=0;j<n-2;j++){let t=e>>j&7;if(t===3||t===6)total++;}e=(e^(e>>1))&((1<<(n-1))-1);n--;}return total;}
   let words=0;
