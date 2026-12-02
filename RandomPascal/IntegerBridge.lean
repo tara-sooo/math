@@ -147,4 +147,15 @@ theorem checkRay_sound (cert : Certificate) (x : V4) (p : ℝ)
   · linarith
   · linarith
 
+/-- Successful checking of the entire array implies the local bound on
+each member; this does not assert that the array contains every extreme ray. -/
+theorem checkAll_sound (cert : Certificate) (rs : Array V4) (x : V4)
+    (p : ℝ) (hd : 0 < cert.den) (hinterval : lowP cert < highP cert)
+    (hlo : lowP cert ≤ p) (hhi : p ≤ highP cert)
+    (hcheck : checkAll cert rs = true) (hx : x ∈ rs) :
+    ((x.a : ℝ)+x.b+x.c+x.d)/100000 ≤
+      gap (potential cert) (correction cert) p p p x.a x.b x.c x.d := by
+  apply checkRay_sound cert x p hd hinterval hlo hhi
+  exact Array.all_eq_true_iff_forall_mem.mp hcheck x hx
+
 end RandomPascal
