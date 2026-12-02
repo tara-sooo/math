@@ -7,3 +7,4 @@ import RandomPascal.FastChecker
 import RandomPascal.SignLinearity
 import RandomPascal.RayReduction
 import RandomPascal.PlaneCoverage
+import RandomPascal.ConeProof
