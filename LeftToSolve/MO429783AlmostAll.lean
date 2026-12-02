@@ -100,6 +100,7 @@ theorem eventually_forward_fits :
     ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (1/6 : ℝ) + 1 ≤ (window n : ℝ) := by
   have ht := (tendsto_rpow_atTop (show (0 : ℝ) < 1/12 by norm_num)).comp
     (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
+  change Tendsto (fun n : ℕ => (n : ℝ) ^ (1/12 : ℝ)) atTop atTop at ht
   have htwo : ∀ᶠ n : ℕ in atTop, (2 : ℝ) ≤ (n : ℝ) ^ (1/12 : ℝ) :=
     ht.eventually_ge_atTop 2
   filter_upwards [htwo, eventually_ge_atTop (1 : ℕ)] with n hn12 hn
@@ -159,8 +160,11 @@ theorem tail_ratio_tendsto :
       _ = (32 / Real.log 2) * (n : ℝ) ^ (7/8 : ℝ) / n := by
         rw [← Real.rpow_add hnPos]; norm_num
       _ = _ := by
-        rw [mul_div_assoc, ← Real.rpow_one (n : ℝ), ← Real.rpow_sub hnPos]
-        norm_num
+        have he : (n : ℝ) ^ (7/8 : ℝ) / (n : ℝ) = (n : ℝ) ^ (-(1/8) : ℝ) := by
+          calc
+            _ = (n : ℝ) ^ (7/8 : ℝ) / (n : ℝ) ^ (1 : ℝ) := by rw [Real.rpow_one]
+            _ = _ := by rw [← Real.rpow_sub hnPos]; norm_num
+        rw [mul_div_assoc, he]
 
 def cellUnion (A : Finset ℕ) (h : ℕ) : Set ℝ :=
   ⋃ x ∈ A, Set.Ico ((x : ℝ) - h) ((x : ℝ) - h + 1)
@@ -217,6 +221,7 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
   have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hcover : cellUnion A h ⊆ (B ∪ D) ∪ P := by
     intro y hy
+    change y ∈ ⋃ x ∈ A, Set.Ico ((x : ℝ)-h) ((x : ℝ)-h+1) at hy
     obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.mp hy
     obtain ⟨hxI, hxBad⟩ := Finset.mem_filter.mp (show x ∈ A from hx)
     have hxn := (Finset.mem_Icc.mp hxI).2
@@ -265,7 +270,7 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
       change (n : ℝ) ^ (1/6 : ℝ) + 1 ≤ (h : ℝ) at hfit
       linarith
     apply Or.inr
-    change y ∈ tailRegion n h
+    change y ∈ ⋃ p ∈ tailSet n, Set.Ico ((p : ℝ)-h) (p : ℝ)
     exact Set.mem_iUnion₂.mpr ⟨p, htail, by constructor <;> linarith⟩
   have hfinite : volume ((B ∪ D) ∪ P) ≠ ∞ := by
     let Q := Set.Ico (-(h : ℝ)) (max R (n : ℝ))
@@ -275,7 +280,8 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
       · exact ⟨hyB.1, hyB.2.trans_le (le_max_left _ _)⟩
       · exact ⟨by linarith [hyD.2.1, Nat.cast_nonneg (α := ℝ) h],
           hyD.2.2.trans_le (le_max_right _ _)⟩
-      · obtain ⟨p, hp, hyp⟩ := Set.mem_iUnion₂.mp (show y ∈ tailRegion n h from hyP)
+      · change y ∈ ⋃ p ∈ tailSet n, Set.Ico ((p : ℝ)-h) (p : ℝ) at hyP
+        obtain ⟨p, hp, hyp⟩ := Set.mem_iUnion₂.mp hyP
         have hpI := (Finset.mem_filter.mp hp).1
         have hpn : (p : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Ioc.mp hpI).2
         exact ⟨by linarith [hyp.1, Nat.cast_nonneg (α := ℝ) p],
