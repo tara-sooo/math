@@ -222,9 +222,9 @@ theorem dampedKernel_norm_le_length (L u d : ℝ)
       apply intervalIntegral.norm_integral_le_of_norm_le_const
       intro t ht
       have ht0 : 0 ≤ t := by
-        have hh : t ∈ Set.Icc (0 : ℝ) L := by
-          simpa [Set.uIcc_of_le hL] using ht
-        exact hh.1
+        have hh : t ∈ Set.Ioc (0 : ℝ) L := by
+          simpa [Set.uIoc_of_le hL] using ht
+        exact hh.1.le
       rw [norm_dampedPhase, ← Real.exp_zero]
       exact Real.exp_le_exp.mpr (mul_nonpos_of_nonpos_of_nonneg hu ht0)
     _ = L := by simp [abs_of_nonneg hL]
@@ -393,5 +393,85 @@ theorem dampedMeanSquare_le_ordinateRows
 #print axioms PrimeGapMeanSquare.dampedKernel_norm_le
 #print axioms PrimeGapMeanSquare.dampedMeanSquare_eq
 #print axioms PrimeGapMeanSquare.dampedMeanSquare_le_ordinateRows
+
+
+/-- Integer shells for differences of zero ordinates. -/
+def ordinateShell (d : ℝ) : ℕ := ⌊|d|⌋₊
+
+def shellWeight (L : ℝ) (k : ℕ) : ℝ :=
+  if k = 0 then L else 2 / (k : ℝ)
+
+theorem shellWeight_nonneg (L : ℝ) (hL : 0 ≤ L) (k : ℕ) :
+    0 ≤ shellWeight L k := by
+  unfold shellWeight
+  split <;> positivity
+
+theorem ordinateWeight_le_shellWeight (L d : ℝ) :
+    ordinateWeight L d ≤ shellWeight L (ordinateShell d) := by
+  by_cases hk : ordinateShell d = 0
+  · rw [shellWeight, hk, if_pos rfl]
+    unfold ordinateWeight
+    split
+    · exact le_rfl
+    · exact min_le_left _ _
+  · have hd : d ≠ 0 := by
+      intro hd
+      apply hk
+      simp [ordinateShell, hd]
+    have hfloor : (ordinateShell d : ℝ) ≤ |d| :=
+      Nat.floor_le (abs_nonneg d)
+    have hpos : 0 < (ordinateShell d : ℝ) := by
+      exact_mod_cast Nat.pos_of_ne_zero hk
+    rw [ordinateWeight, if_neg hd, shellWeight, if_neg hk]
+    exact (min_le_right _ _).trans
+      (div_le_div_of_nonneg_left (by norm_num) hpos hfloor)
+
+/-- A uniform bound M on the count in each unit-distance shell gives a
+row bound by M times the finite harmonic weight. K is a common bound on
+the integer shells; no separation of individual zeros is assumed. -/
+theorem ordinateRows_le_of_shellCounts
+    (s : Finset ι) (γ : ι → ℝ) (L M : ℝ) (K : ℕ)
+    (hL : 0 ≤ L)
+    (hheight : ∀ i ∈ s, ∀ j ∈ s, ordinateShell (γ i - γ j) ≤ K)
+    (hcount : ∀ i ∈ s, ∀ k ∈ range (K + 1),
+      ((s.filter fun j => ordinateShell (γ i - γ j) = k).card : ℝ) ≤ M)
+    (i : ι) (hi : i ∈ s) :
+    (∑ j ∈ s, ordinateWeight L (γ i - γ j)) ≤
+      M * ∑ k ∈ range (K + 1), shellWeight L k := by
+  let g : ι → ℕ := fun j => ordinateShell (γ i - γ j)
+  have hm : ∀ j ∈ s, g j ∈ range (K + 1) := by
+    intro j hj
+    exact mem_range.mpr (Nat.lt_succ_of_le (hheight i hi j hj))
+  calc
+    _ ≤ ∑ j ∈ s, shellWeight L (g j) :=
+      sum_le_sum (fun j _ => ordinateWeight_le_shellWeight L (γ i - γ j))
+    _ = ∑ k ∈ range (K + 1), ∑ j ∈ s with g j = k, shellWeight L k :=
+      (sum_fiberwise_of_maps_to' hm (shellWeight L)).symm
+    _ = ∑ k ∈ range (K + 1),
+        ((s.filter fun j => g j = k).card : ℝ) * shellWeight L k := by
+      apply sum_congr rfl
+      intro k hk
+      simp [nsmul_eq_mul]
+    _ ≤ ∑ k ∈ range (K + 1), M * shellWeight L k := by
+      apply sum_le_sum
+      intro k hk
+      exact mul_le_mul_of_nonneg_right (hcount i hi k hk) (shellWeight_nonneg L hL k)
+    _ = _ := by rw [mul_sum]
+
+/-- Mean-square estimate in terms of the actual unit-shell zero counts
+and squared coefficients. The harmonic sum is kept explicit. -/
+theorem dampedMeanSquare_le_shellCounts
+    (s : Finset ι) (c : ι → ℂ) (α γ : ι → ℝ) (L M : ℝ) (K : ℕ)
+    (hL : 0 ≤ L) (hα : ∀ i ∈ s, α i ≤ 0)
+    (hheight : ∀ i ∈ s, ∀ j ∈ s, ordinateShell (γ i - γ j) ≤ K)
+    (hcount : ∀ i ∈ s, ∀ k ∈ range (K + 1),
+      ((s.filter fun j => ordinateShell (γ i - γ j) = k).card : ℝ) ≤ M) :
+    (∫ t in (0 : ℝ)..L, ‖dampedSum s c α γ t‖ ^ 2) ≤
+      (M * ∑ k ∈ range (K + 1), shellWeight L k) * ∑ i ∈ s, ‖c i‖ ^ 2 := by
+  exact dampedMeanSquare_le_ordinateRows s c α γ L _ hL hα
+    (ordinateRows_le_of_shellCounts s γ L M K hL hheight hcount)
+
+#print axioms PrimeGapMeanSquare.ordinateRows_le_of_shellCounts
+#print axioms PrimeGapMeanSquare.dampedMeanSquare_le_shellCounts
 
 end PrimeGapMeanSquare
