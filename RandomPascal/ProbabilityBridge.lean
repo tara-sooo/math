@@ -49,6 +49,7 @@ theorem P_rowF (f : ℝ → ℝ → ℝ → ℝ) (hf : f 0 0 0 = 0)
     RandPascal.P p n (rowF f (n+1)) x =
       ∑ j ∈ range (n+5), expect3 f p p p (x j) (x (j+1)) (x (j+2)) (x (j+3)) := by
   rw [RandPascal.P_congr
+    (g := rowF f (n+1))
     (h := fun y => ∑ j ∈ range (n+5), f (y (j+1)) (y (j+2)) (y (j+3)))
     (fun y hy => (triple_shift f hf hy (by omega : n+1+4 ≤ n+5)).symm) hx]
   rw [RandPascal.P_window]
@@ -117,30 +118,30 @@ theorem mean_diverges_of_local
       ε*(a+b+c+d) ≤ gap f h p p p a b c d) :
     Tendsto (RandPascal.meanN p) atTop atTop := by
   let M : ℝ := 3*C
-  let λ : ℝ := 1+4*ε/M
+  let lam : ℝ := 1+4*ε/M
   have hM : 0 < M := by dsimp [M]; positivity
-  have hlam : 1 < λ := by dsimp [λ]; linarith [div_pos (by positivity : 0 < 4*ε) hM]
+  have hlam : 1 < lam := by dsimp [lam]; linarith [div_pos (by positivity : 0 < 4*ε) hM]
   have hmul : ∀ n x, RandPascal.Valid n x →
-      λ * rowF f n x ≤ RandPascal.P p n (rowF f (n+1)) x := by
+      lam * rowF f n x ≤ RandPascal.P p n (rowF f (n+1)) x := by
     intro n x hx
     have hb : rowF f n x ≤ M*RandPascal.S (n+4) x := rowF_le_mass f C hbound hx
     have hb' : rowF f n x / M ≤ RandPascal.S (n+4) x :=
       (div_le_iff₀ hM).2 (by simpa [mul_comm] using hb)
     have hd := P_rowF_drift f h p ε hf hh hloc hx
     have hm := mul_le_mul_of_nonneg_left hb' (by positivity : 0 ≤ 4*ε)
-    dsimp [λ]
+    dsimp [lam]
     calc (1+4*ε/M)*rowF f n x = rowF f n x + 4*ε*(rowF f n x/M) := by ring
       _ ≤ _ := by linarith
   apply RandPascal.meanN_tendsto_atTop_scaled hlam (div_pos hinit hM)
   intro n
-  have hg := RandPascal.Exp_growth hp0 hp1 (by linarith : 0 ≤ λ) (rowF f) hmul n
+  have hg := RandPascal.Exp_growth hp0 hp1 (by linarith : 0 ≤ lam) (rowF f) hmul n
   have hb := RandPascal.Exp_mono hp0 hp1 n (g := rowF f n)
     (h := fun x => M*RandPascal.S (n+4) x)
     (fun x hx => rowF_le_mass f C hbound hx)
   rw [RandPascal.Exp_smul] at hb
   have h := hg.trans hb
-  calc rowF f 0 RandPascal.x0 / M * λ^n =
-      (λ^n * rowF f 0 RandPascal.x0) / M := by ring
+  calc rowF f 0 RandPascal.x0 / M * lam^n =
+      (lam^n * rowF f 0 RandPascal.x0) / M := by ring
     _ ≤ _ := (div_le_iff₀ hM).2 (by simpa [mul_comm] using h)
 
 end RandomPascal
