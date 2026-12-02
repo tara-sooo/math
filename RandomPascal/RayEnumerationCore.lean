@@ -3,6 +3,7 @@ import Std.Data.HashSet.Lemmas
 
 namespace RandomPascal
 
+deriving instance ReflBEq for V4
 deriving instance LawfulBEq for V4
 
 /-- A proof-friendly enumerator. Each triple i < j < k is visited once.
