@@ -81,6 +81,7 @@ theorem expSum_mul_conj (s : Finset ι) (c : ι → ℂ) (γ : ι → ℝ) (t : 
     expSum s c γ t * conj (expSum s c γ t) =
       ∑ i ∈ s, ∑ j ∈ s, (c i * conj (c j)) * phase (γ i - γ j) t := by
   simp only [expSum, map_sum, map_mul, conj_phase, sum_mul, mul_sum]
+  rw [Finset.sum_comm]
   apply sum_congr rfl
   intro i hi
   apply sum_congr rfl
@@ -106,7 +107,7 @@ theorem meanSquare_eq (s : Finset ι) (c : ι → ℂ) (γ : ι → ℝ) (a b : 
       exact (continuous_const.mul (continuous_phase _)).intervalIntegrable _ _
   · intro i hi
     apply Continuous.intervalIntegrable
-    exact continuous_finset_sum _ (fun j hj => continuous_const.mul (continuous_phase _))
+    exact continuous_finsetSum _ (fun j hj => continuous_const.mul (continuous_phase _))
 
 /-- A weighted row-sum version of the mean-value inequality. The symmetric
 matrix W may use min(length, 2/abs(frequency difference)) off the diagonal.
