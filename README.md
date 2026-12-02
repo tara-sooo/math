@@ -15,6 +15,7 @@ Lean and Mathlib are pinned to v4.33.1.
 lake update
 lake exe cache get
 lake build
+lake env lean CheckClaims.lean
 lake exe verify-pascal
 # optional: lake exe verify-pascal --extended
 ```
@@ -32,6 +33,10 @@ executable is not a Lean proof.
 - `RandomPascal/Certificate.lean`: all three coefficient sets, generated
   from the pinned C++ file; exact integer ray checker and enumeration draft.
 - `RandomPascal/Geometry.lean`: cross-product orthogonality and linear cone lifting conditional on a nonnegative generator decomposition.
+- `RandomPascal/Upstream/`: five MIT-licensed upstream source modules, with imports adapted and original notices preserved. `Mean.lean` also adds a positive-prefactor variant.
+- `RandomPascal/ProbabilityBridge.lean`: connects the new local inequality to the upstream row transition and expected-mean divergence.
+- `RandomPascal/Conditional.lean`: finite potential bounds, initial values, and the conditional target statements `mean_diverges_one_fifth` and `mean_diverges_extended`.
+- `CheckClaims.lean`: prints those statements and their axioms after a successful build.
 - `VerifyPascal.lean`: executable checking the expected plane/ray counts
   and all integer inequalities.
 
@@ -43,9 +48,9 @@ To obtain a complete Lean proof:
    extreme rays are enumerated by the cross products.
 4. Prove acceptance of the finite certificates in Lean (e.g. a proof-producing
    or verified reflected checker), and establish interval coverage.
-5. Define the finite-row independent probability distribution, identify
-   expectedWindowSum with the next row's expected potential, prove a uniform
-   mass bound, and discharge the asymptotic mean-divergence theorem.
+5. Compile and check the newly ported probability model, bridge, potential
+   bounds, and conditional divergence statements. Discharge the three local
+   certificate hypotheses using steps 2–4 to obtain the unconditional theorem.
 
 Source: [pinned C++ certificate](https://github.com/tara-sooo/ChatGPT-Context/blob/c251ac6c8d0d030bca599451648e8892922f65c4/artifacts/pleccative-math/verify_pascal.cpp).
 Method builds on Vamshi Jandhyala, [A randomized Pascal triangle](https://github.com/jvvk/mathematics/tree/main/randomized-pascal-triangle).
@@ -69,8 +74,21 @@ https://github.com/jvvk/mathematics/tree/main/randomized-pascal-triangle/lean
 build). Its `LeanProofs/RandPascal/Basic.lean`, `Sums.lean`, and
 `Mean.lean` contain reusable finite-row probability definitions, three-coin
 marginals, window sums, and the final asymptotic argument. The original
-`TheoremB.lean` is specialized to a different potential. Upstream sources
-have been inspected but not imported; any port must preserve MIT attribution
-and be checked under this repository's user-selected v4.33.1.
+`TheoremB.lean` is specialized to a different potential. The five upstream modules have now been ported to `RandomPascal/Upstream/`
+with full MIT attribution and original Git blob IDs in their headers.
+They must still be checked under this repository's user-selected v4.33.1.
 The upstream certificate uses generated proofs for 688 sign regions;
 the larger certificate here motivates a reusable geometry/reflection proof.
+
+## Current conditional theorem
+
+`RandomPascal.mean_diverges_one_fifth` has three explicit hypotheses: the
+local inequalities on [0.200,0.203], [0.203,0.206], [0.206,1]. Its conclusion
+is divergence of the expected mean in the upstream probability model, for
+1/5 ≤ p ≤ 1. The analogous extended statement starts at 0.19964. The
+initial row potentials computed directly from the certificate coefficients
+are 6829294/200000, 7546158/200000, 2039196/200000; corresponding Lean
+proof scripts are present but not yet compiled. The new bridge does not
+use an assumed positive potential at every row: it uses the positive initial
+value, the positive local drift, and a linear upper bound on row mass.
+All new and adapted Lean source remains uncompiled in this environment.
