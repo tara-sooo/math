@@ -1,0 +1,127 @@
+name: Kernel certify complete cone certificates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/kernel-cones.yml'
+      - 'scripts/emit-kernel-proofs.mjs'
+      - 'scripts/emit-cone-conclusion.mjs'
+      - 'RandomPascal/Cone*.lean'
+      - 'RandomPascal/BernsteinForm.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kernel-cones-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain and dependencies
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update && lake exe cache get
+      - name: Build cone soundness and block composition
+        run: lake build RandomPascal.ConeChunks
+      - name: Preserve compiled proof foundations
+        uses: actions/upload-artifact@v4
+        with:
+          name: cone-foundations
+          path: .lake/build/lib/lean/RandomPascal/
+          include-hidden-files: true
+  certify:
+    needs: foundations
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        certificate: [cert1Extended, cert2, cert3]
+        group: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain and dependencies
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update && lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: cone-foundations
+          path: .lake/build/lib/lean/RandomPascal
+      - name: Retrieve actual complete subdivision data
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.certificate }}-cones
+          github-token: ${{ github.token }}
+          run-id: 46816290571
+      - name: Emit proofs for every cone in group
+        run: node scripts/emit-kernel-proofs.mjs ${{ matrix.certificate }}.cones.json ${{ matrix.group }}
+      - name: Verify all generated modules using Lean kernel
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
+          cert=${{ matrix.certificate }}
+          group=${{ matrix.group }}
+          for ((i=group*6;i<(group+1)*6;i++)); do
+            for part in Base K0 K1 K2 K3 ""; do
+              module="RandomPascal/Generated/$cert/O$i$part"
+              mkdir -p ".lake/build/lib/lean/$(dirname "$module")"
+              echo "KERNEL $module"
+              /usr/bin/time -v timeout 900s lake env lean "$module.lean" -o ".lake/build/lib/lean/$module.olean"
+              echo "ACCEPTED $module"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-${{ matrix.certificate }}-${{ matrix.group }}
+          path: |
+            RandomPascal/Generated/
+            .lake/build/lib/lean/RandomPascal/Generated/
+          include-hidden-files: true
+  conclusion:
+    needs: certify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update && lake exe cache get
+      - uses: actions/download-artifact@v4
+        with:
+          name: cone-foundations
+          path: .lake/build/lib/lean/RandomPascal
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-*
+          merge-multiple: true
+          path: .
+      - name: Compose and audit unconditional divergence theorem
+        run: |
+          node scripts/emit-cone-conclusion.mjs
+          lake env lean RandomPascal/Generated/Conclusion.lean 2>&1 | tee conclusion.log
+          python - <<'PY'
+          import re
+          text=open("conclusion.log").read()
+          for th in ("mean_diverges_ge_19964","mean_diverges_ge_one_fifth"):
+              m=re.search(r"'(?:RandomPascal\.)?"+th+r"' depends on axioms: \[([^\]]*)\]",text)
+              assert m, f"missing axiom audit: {th}"
+              assert set(x.strip() for x in m[1].split(",") if x.strip()) <= {"propext","Classical.choice","Quot.sound"}, m[0]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-kernel-proof
+          path: |
+            RandomPascal/Generated/
+            conclusion.log
