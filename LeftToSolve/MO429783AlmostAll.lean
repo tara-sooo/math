@@ -30,7 +30,7 @@ theorem prime_le_lastPrime {p x : ℕ} (hp : p.Prime) (hpx : p ≤ x) :
   change Nat.count Nat.Prime p < x.primeCounting at hc
   have hx : x.primeCounting ≠ 0 := by omega
   unfold lastPrime
-  rw [if_neg hx, ← Nat.nth_count Nat.Prime hp]
+  rw [if_neg hx, ← Nat.nth_count hp]
   exact Nat.nth_monotone Nat.infinite_setOfPred_prime (by omega)
 
 def tailSet (n : ℕ) : Finset ℕ :=
@@ -304,10 +304,15 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
     _ ≤ volume.real ((B ∪ D) ∪ P) := measureReal_mono hcover hfinite
     _ ≤ volume.real (B ∪ D) + volume.real P := measureReal_union_le _ _
     _ ≤ (volume.real B + volume.real D) + volume.real P :=
-      add_le_add_right (measureReal_union_le B D) _
+      by
+        have hm : volume.real (B ∪ D) ≤ volume.real B + volume.real D :=
+          measureReal_union_le B D
+        linarith only [hm]
     _ ≤ _ := by
       rw [hB]
-      exact add_le_add_left hPmeasure _
+      change (h : ℝ) + R + volume.real D + volume.real P ≤
+        (h : ℝ) + R + volume.real D + (h : ℝ) * (tailSet n).card
+      linarith only [hPmeasure]
 
 /-- The real density-zero conclusion from the short-interval theorem
 implies the exact discrete input used in MO429783. -/
