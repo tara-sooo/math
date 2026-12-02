@@ -2,3 +2,6 @@ import RandomPascal.Framework
 import RandomPascal.Certificate
 import RandomPascal.Geometry
 import RandomPascal.Conditional
+import RandomPascal.IntegerBridge
+import RandomPascal.FastChecker
+import RandomPascal.SignLinearity
