@@ -33,4 +33,6 @@ jobs:
       - name: Audit conditional claims
         run: lake env lean CheckClaims.lean
       - name: Audit geometric reduction
-        run: lake env lean CheckComplete.lean
+        run: |
+          lake build RandomPascal.Complete
+          lake env lean CheckComplete.lean
