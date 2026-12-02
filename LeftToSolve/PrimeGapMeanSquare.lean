@@ -499,24 +499,32 @@ theorem shellWeight_sum_le_log (L : ℝ) (K : ℕ) :
       apply (div_le_div_iff₀ hxpos hx1).mpr
       linarith
     have h : 2 / x ≤ 4 * (Real.log (x + 1) - Real.log x) := by
-      linarith
+      calc
+        2 / x ≤ 4 / (x + 1) := hdiv
+        _ = 4 * (1 / (x + 1)) := by ring
+        _ ≤ 4 * (Real.log (x + 1) - Real.log x) := by linarith only [hlog]
     simp only [shellWeight, Nat.add_one_ne_zero, if_false, Nat.cast_add, Nat.cast_one]
-    convert h using 2 <;> dsimp [x] <;> ring
+    have he' : (k : ℝ) + 2 = x + 1 := by dsimp [x]; ring
+    rw [he']
+    exact h
   have hs : (∑ k ∈ range K, shellWeight L (k + 1)) ≤
       ∑ k ∈ range K, 4 * (Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1)) :=
     sum_le_sum (fun k _ => hterm k)
   rw [← mul_sum] at hs
   have ht : (∑ k ∈ range K, (Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1))) =
       Real.log ((K : ℝ) + 1) := by
-    have heq : ∀ k : ℕ, Real.log ((k : ℝ) + 2) - Real.log ((k : ℝ) + 1) =
-        (fun n : ℕ => Real.log ((n : ℝ) + 1)) (k + 1) -
-        (fun n : ℕ => Real.log ((n : ℝ) + 1)) k := by
-      intro k
-      push_cast
-      ring_nf
-    simp_rw [heq]
-    rw [Finset.sum_range_sub]
-    simp
+    let F : ℕ → ℝ := fun n => Real.log ((n : ℝ) + 1)
+    calc
+      _ = ∑ k ∈ range K, (F (k + 1) - F k) := by
+        apply sum_congr rfl
+        intro k hk
+        have he' : (k : ℝ) + 2 = ((k + 1 : ℕ) : ℝ) + 1 := by
+          push_cast
+          ring
+        simp only [F]
+        rw [he']
+      _ = F K - F 0 := Finset.sum_range_sub F K
+      _ = _ := by simp [F]
   rw [ht] at hs
   linarith
 
