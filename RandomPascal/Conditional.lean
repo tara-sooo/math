@@ -23,7 +23,7 @@ theorem abs_realDot_le (v : V3) (a b c : ℝ)
   calc |(v.a : ℝ)*a + (v.b : ℝ)*b + (v.c : ℝ)*c|
       ≤ |(v.a : ℝ)*a| + |(v.b : ℝ)*b| + |(v.c : ℝ)*c| :=
         (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
-    _ = |(v.a : ℝ)|*a + |(v.b : ℝ)|*b + |(v.c : ℝ)|*c := by
+    _ = |(v.a : ℝ)| *a + |(v.b : ℝ)| *b + |(v.c : ℝ)| *c := by
       simp only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hc]
     _ ≤ _ := by
       have h1 := mul_le_mul_of_nonneg_left (show a ≤ a+b+c by linarith)
