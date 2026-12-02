@@ -6,3 +6,4 @@ import RandomPascal.IntegerBridge
 import RandomPascal.FastChecker
 import RandomPascal.SignLinearity
 import RandomPascal.RayReduction
+import RandomPascal.PlaneCoverage
