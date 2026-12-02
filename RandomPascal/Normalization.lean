@@ -181,7 +181,7 @@ theorem normalize_collinear (v : V4) (y : R4) (s : ℝ)
     rw [if_pos (show first4 (divide4 v (gcd4 v)) < 0 from hf),realV4_scale,hq]
     refine ⟨-(gcd4 v : ℝ)/s,div_pos_of_neg_of_neg (neg_neg_of_pos hgp) hn,?_⟩
     funext i
-    change y i = -(gcd4 v : ℝ)/s * ((-1 : ℝ) * ((s/(gcd4 v : ℝ)) * y i))
+    simp only [Pi.smul_apply, smul_eq_mul, Int.cast_neg, Int.cast_one]
     field_simp [hs,ne_of_gt hgp] <;> ring
   · have hqpos (i : Fin 4) : 0 ≤ realV4 q i := by
       rw [hq]; exact mul_nonneg (div_nonneg hp.le hgp.le) (hy i)
