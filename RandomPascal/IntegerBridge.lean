@@ -15,10 +15,13 @@ theorem iabs_cast (z : Int) : (iabs z : ℝ) = |(z : ℝ)| := by
   cases z with
   | ofNat n => simp [iabs, Int.natAbs]
   | negSucc n =>
-    simp only [iabs, Int.natAbs, Int.cast_ofNat, Int.cast_negSucc]
-    rw [abs_of_nonpos (by push_cast; linarith [Nat.cast_nonneg (R := ℝ) n])]
-    push_cast
-    ring
+    have hn : (0 : ℝ) ≤ (n : ℝ) := by positivity
+    have hneg : (Int.negSucc n : ℝ) ≤ 0 := by
+      simp only [Int.cast_negSucc]
+      linarith
+    rw [abs_of_nonpos hneg]
+    change (↑(Int.ofNat (n+1)) : ℝ) = -(Int.negSucc n : ℝ)
+    simp [Int.cast_negSucc, Nat.cast_succ] <;> ring
 
 private theorem foldl_cast_scaled {α : Type*} (xs : List α)
     (g : α → Int) (h : α → ℝ) (s : Int) (q : ℝ)
