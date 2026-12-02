@@ -188,4 +188,145 @@ theorem main_of_shortGapDensity (hgap : ShortGapDensity) :
 #print axioms MO429783.tau_le
 #print axioms MO429783.main_of_shortGapDensity
 
+/-! ## Discrete prime-gap estimate
+
+The following section relates the remaining short-window problem to the
+classical second moment of prime gaps. The artificial first interval [0,2)
+contributes at most 4. All other gaps are genuine consecutive-prime gaps.
+
+Reference for the analytic second moment (not yet formalized here):
+J. Stadlmann, On the mean square gap between primes,
+https://arxiv.org/abs/2212.10867, Theorem 1.
+-/
+
+noncomputable def boundary (k : ℕ) : ℕ :=
+  if k = 0 then 0 else Nat.nth Nat.Prime (k - 1)
+
+noncomputable def gap (k : ℕ) : ℕ := boundary (k + 1) - boundary k
+
+def fiber (n k : ℕ) : Finset ℕ :=
+  (Icc 1 n).filter (fun x => x.primeCounting = k)
+
+noncomputable def gapMoment (n : ℕ) : ℕ :=
+  ∑ k ∈ range (n.primeCounting + 1), gap k ^ 2
+
+theorem lastPrime_eq_boundary (x : ℕ) :
+    lastPrime x = boundary x.primeCounting := rfl
+
+theorem boundary_le_of_mem_fiber {n k x : ℕ} (hx : x ∈ fiber n k) :
+    boundary k ≤ x := by
+  have hc := (mem_filter.mp hx).2
+  have hl := lastPrime_le x
+  rw [lastPrime_eq_boundary, hc] at hl
+  exact hl
+
+theorem lt_boundary_succ_of_mem_fiber {n k x : ℕ} (hx : x ∈ fiber n k) :
+    x < boundary (k + 1) := by
+  have hc : Nat.count Nat.Prime (x+1) = k := (mem_filter.mp hx).2
+  have hu := (Nat.count_le_iff_le_nth Nat.infinite_setOfPred_prime).mp hc.le
+  simpa only [boundary, Nat.add_one_ne_zero, if_false, Nat.add_sub_cancel] using
+    (Nat.lt_of_succ_le hu)
+
+theorem fiber_card_le_gap (n k : ℕ) : (fiber n k).card ≤ gap k := by
+  have hsub : fiber n k ⊆ Ico (boundary k) (boundary (k+1)) := by
+    intro x hx
+    exact mem_Ico.mpr ⟨boundary_le_of_mem_fiber hx, lt_boundary_succ_of_mem_fiber hx⟩
+  simpa only [Nat.card_Ico, gap] using card_le_card hsub
+
+/-- Every integer between the preceding boundary and x has the same prime
+count as x. This also covers the initial interval before 2. -/
+theorem primeCounting_eq_of_lastPrime_le {x y : ℕ}
+    (hl : lastPrime x ≤ y) (hu : y ≤ x) :
+    y.primeCounting = x.primeCounting := by
+  apply le_antisymm (Nat.monotone_primeCounting hu)
+  by_cases hk : x.primeCounting = 0
+  · omega
+  · have hp : Nat.nth Nat.Prime (x.primeCounting - 1) ≤ y := by
+      simpa [lastPrime, hk] using hl
+    have hc := (Nat.lt_nth_iff_count_lt Nat.infinite_setOfPred_prime).mpr
+      (show Nat.nth Nat.Prime (x.primeCounting - 1) < y + 1 by omega)
+    change x.primeCounting - 1 < y.primeCounting at hc
+    omega
+
+/-- A bad point certifies h distinct members of its own prime-count fiber. -/
+theorem window_le_fiber_card {n h x : ℕ}
+    (hx : x ∈ Icc 1 n) (hb : ¬ Good h x) :
+    h ≤ (fiber n x.primeCounting).card := by
+  have hd : h ≤ x - lastPrime x := Nat.le_of_not_gt hb
+  have hxn := (mem_Icc.mp hx).2
+  have hs : Icc (x-h+1) x ⊆ fiber n x.primeCounting := by
+    intro y hy
+    have hylo := (mem_Icc.mp hy).1
+    have hyhi := (mem_Icc.mp hy).2
+    apply mem_filter.mpr
+    exact ⟨mem_Icc.mpr ⟨by omega, le_trans hyhi hxn⟩,
+      primeCounting_eq_of_lastPrime_le (by omega) hyhi⟩
+  have hcard := card_le_card hs
+  rw [Nat.card_Icc] at hcard
+  omega
+
+/-- Each bad point contributes at least h to the second moment, so the
+number of such points is at most the moment divided by h. -/
+theorem badCount_mul_le_gapMoment (n h : ℕ) :
+    badCount n h * h ≤ gapMoment n := by
+  classical
+  let A := Icc 1 n
+  let B := A.filter (fun x => ¬ Good h x)
+  have hB : B.card = badCount n h := rfl
+  have hmaps : ∀ x ∈ A, x.primeCounting ∈ range (n.primeCounting + 1) := by
+    intro x hx
+    exact mem_range.mpr (Nat.lt_succ_of_le
+      (Nat.monotone_primeCounting (mem_Icc.mp hx).2))
+  have heq : (∑ x ∈ A, (fiber n x.primeCounting).card) =
+      ∑ k ∈ range (n.primeCounting + 1), (fiber n k).card ^ 2 := by
+    rw [← sum_fiberwise_of_maps_to' hmaps (fun k => (fiber n k).card)]
+    apply sum_congr rfl
+    intro k hk
+    change (∑ x ∈ fiber n k, (fiber n k).card) = (fiber n k).card ^ 2
+    simp [pow_two, Nat.mul_comm]
+  calc
+    badCount n h * h = ∑ x ∈ B, h := by rw [← hB]; simp
+    _ ≤ ∑ x ∈ B, (fiber n x.primeCounting).card := by
+      apply sum_le_sum
+      intro x hx
+      exact window_le_fiber_card (mem_filter.mp hx).1 (mem_filter.mp hx).2
+    _ ≤ ∑ x ∈ A, (fiber n x.primeCounting).card := by
+      apply sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
+      intros
+      exact Nat.zero_le _
+    _ = ∑ k ∈ range (n.primeCounting + 1), (fiber n k).card ^ 2 := heq
+    _ ≤ gapMoment n := by
+      unfold gapMoment
+      apply sum_le_sum
+      intro k hk
+      exact Nat.pow_le_pow_left (fiber_card_le_gap n k) 2
+
+/-- Normalized classical gap moment sufficient for the fourth-root window.
+Stadlmann's exponent 1.23 + epsilon is strictly below 5/4. -/
+def GapMomentSmall : Prop :=
+  Tendsto (fun n : ℕ => (gapMoment n : ℝ) / ((n : ℝ) * window n))
+    atTop (𝓝 0)
+
+theorem shortGapDensity_of_gapMoment (hm : GapMomentSmall) :
+    ShortGapDensity := by
+  unfold ShortGapDensity
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hm ?_ ?_
+  · exact Eventually.of_forall (fun n => by positivity)
+  · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+    have hnR : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have hw : 0 < (window n : ℝ) := by
+      exact_mod_cast (show 0 < window n by unfold window; omega)
+    have hb : (badCount n (window n) : ℝ) * window n ≤ gapMoment n := by
+      exact_mod_cast badCount_mul_le_gapMoment n (window n)
+    apply (div_le_div_iff₀ hnR (mul_pos hnR hw)).mpr
+    nlinarith [mul_le_mul_of_nonneg_right hb hnR.le]
+
+theorem main_of_gapMoment (hm : GapMomentSmall) :
+    Tendsto (fun n : ℕ => (tau n : ℝ) / n) atTop (𝓝 0) :=
+  main_of_shortGapDensity (shortGapDensity_of_gapMoment hm)
+
+#print axioms MO429783.badCount_mul_le_gapMoment
+#print axioms MO429783.shortGapDensity_of_gapMoment
+#print axioms MO429783.main_of_gapMoment
+
 end MO429783
