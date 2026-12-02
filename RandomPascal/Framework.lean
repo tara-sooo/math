@@ -55,7 +55,7 @@ theorem bernstein_ge (t b0 b1 b2 b3 m : ℝ)
   unfold bernstein
   linarith
 
-/-- The four polarized coefficients: the two mixed coefficients are
+/- The four polarized coefficients: the two mixed coefficients are
 averages over the three ways to choose one or two high probabilities. -/
 set_option maxHeartbeats 2000000 in
 theorem gap_polarization (f h : ℝ → ℝ → ℝ → ℝ)
