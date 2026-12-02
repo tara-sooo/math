@@ -329,4 +329,71 @@ theorem main_of_gapMoment (hm : GapMomentSmall) :
 #print axioms MO429783.shortGapDensity_of_gapMoment
 #print axioms MO429783.main_of_gapMoment
 
+/-- The integer fourth-root window is at least the real fourth root. -/
+theorem rpow_quarter_le_window (n : ℕ) :
+    (n : ℝ) ^ (1/4 : ℝ) ≤ (window n : ℝ) := by
+  have h1 : n ≤ (n.sqrt + 1)^2 :=
+    le_of_lt (Nat.lt_succ_sqrt' n)
+  have h2 : n.sqrt + 1 ≤ window n ^ 2 := by
+    unfold window
+    exact Nat.succ_le_succ_sqrt' n.sqrt
+  have h3 : n ≤ window n ^ 4 := by
+    calc
+      n ≤ (n.sqrt + 1)^2 := h1
+      _ ≤ (window n ^ 2)^2 := Nat.pow_le_pow_left h2 2
+      _ = window n ^ 4 := by ring
+  have hR : (n : ℝ) ≤ (window n : ℝ)^4 := by exact_mod_cast h3
+  calc
+    (n : ℝ) ^ (1/4 : ℝ) ≤ ((window n : ℝ)^4) ^ (1/4 : ℝ) :=
+      Real.rpow_le_rpow (by positivity) hR (by norm_num)
+    _ = (window n : ℝ) := by
+      rw [← Real.rpow_natCast_mul (by positivity : 0 ≤ (window n : ℝ)) 4]
+      norm_num
+
+/-- Stadlmann, Theorem 1, with epsilon = 0.01, yields this bound
+(up to the harmless initial interval). The analytic estimate itself is
+the remaining unformalized input. -/
+def GapMomentPowerBound : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop,
+    (gapMoment n : ℝ) ≤ C * (n : ℝ) ^ (31/25 : ℝ)
+
+theorem gapMomentSmall_of_powerBound (hm : GapMomentPowerBound) :
+    GapMomentSmall := by
+  obtain ⟨C, hC, hbound⟩ := hm
+  unfold GapMomentSmall
+  have hlim : Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-(1/100) : ℝ))
+      atTop (𝓝 0) := by
+    have h := (Real.tendsto_rpow_neg_atTop (show (0 : ℝ) < 1/100 by norm_num)).comp
+      (tendsto_natCast_atTop_atTop : Tendsto (fun n : ℕ => (n : ℝ)) atTop atTop)
+    simpa only [mul_zero] using tendsto_const_nhds.mul h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim ?_ ?_
+  · exact Eventually.of_forall (fun n => by positivity)
+  · filter_upwards [hbound, eventually_ge_atTop (1 : ℕ)] with n hn hpos
+    have hnR : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have hw := rpow_quarter_le_window n
+    have hd : 0 < (n : ℝ) * (n : ℝ) ^ (1/4 : ℝ) :=
+      mul_pos hnR (Real.rpow_pos_of_pos hnR _)
+    have hden : (n : ℝ) * (n : ℝ) ^ (1/4 : ℝ) ≤ (n : ℝ) * window n :=
+      mul_le_mul_of_nonneg_left hw hnR.le
+    calc
+      (gapMoment n : ℝ) / ((n : ℝ) * window n)
+          ≤ (C * (n : ℝ) ^ (31/25 : ℝ)) / ((n : ℝ) * window n) :=
+        div_le_div_of_nonneg_right hn (by positivity)
+      _ ≤ (C * (n : ℝ) ^ (31/25 : ℝ)) /
+          ((n : ℝ) * (n : ℝ) ^ (1/4 : ℝ)) :=
+        div_le_div_of_nonneg_left (by positivity) hd hden
+      _ = C * (n : ℝ) ^ (-(1/100) : ℝ) := by
+        have he : (n : ℝ) * (n : ℝ) ^ (1/4 : ℝ) =
+            (n : ℝ) ^ (5/4 : ℝ) := by
+          rw [show (5/4 : ℝ) = 1 + 1/4 by norm_num, Real.rpow_add hnR, Real.rpow_one]
+        rw [he, mul_div_assoc, ← Real.rpow_sub hnR]
+        norm_num
+
+theorem main_of_powerBound (hm : GapMomentPowerBound) :
+    Tendsto (fun n : ℕ => (tau n : ℝ) / n) atTop (𝓝 0) :=
+  main_of_gapMoment (gapMomentSmall_of_powerBound hm)
+
+#print axioms MO429783.gapMomentSmall_of_powerBound
+#print axioms MO429783.main_of_powerBound
+
 end MO429783
