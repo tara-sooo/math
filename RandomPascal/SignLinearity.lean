@@ -20,7 +20,7 @@ def rawPlanes (c : Certificate) : List V4 :=
   c.terms.toList.flatMap (fun t => termPlanes t.v ++ termPlanes t.w)
 
 theorem planes_eq_raw (c : Certificate) :
-    planes c = ((rawPlanes c |>.map normalize).filter relevantPlane).eraseDups.toArray := rfl
+    planes c = (((rawPlanes c).map normalize).filter relevantPlane).eraseDups.toArray := rfl
 
 def FixedSign (s : Set R4) (g : R4 → ℝ) : Prop :=
   (∀ x ∈ s, 0 ≤ g x) ∨ (∀ x ∈ s, g x ≤ 0)
@@ -227,12 +227,14 @@ theorem gap_linearOn (cert : Certificate) (s : Set R4)
   obtain ⟨i, hi⟩ := exists_diff_branch s 0 1 h01
   obtain ⟨j, hj⟩ := exists_diff_branch s 1 2 h12
   obtain ⟨k, hk⟩ := exists_diff_branch s 2 3 h23
-  let A := potential cert
-  let H := correction cert
-  have hl (t : Term) (ht : t ∈ cert.terms.toList) :=
+  have hl (t : Term) (ht : t ∈ cert.terms.toList) :
+      LinearOn s (fun x => |realDot t.v (x 0) (x 1) (x 2)|) ∧
+      LinearOn s (fun x => |realDot t.w (x 0) (x 1) (x 2)|) :=
     ⟨(input_forms cert s hs t ht t.v (Or.inl rfl)).1,
      (input_forms cert s hs t ht t.w (Or.inr rfl)).1⟩
-  have hr (t : Term) (ht : t ∈ cert.terms.toList) :=
+  have hr (t : Term) (ht : t ∈ cert.terms.toList) :
+      LinearOn s (fun x => |realDot t.v (x 1) (x 2) (x 3)|) ∧
+      LinearOn s (fun x => |realDot t.w (x 1) (x 2) (x 3)|) :=
     ⟨(input_forms cert s hs t ht t.v (Or.inl rfl)).2,
      (input_forms cert s hs t ht t.w (Or.inr rfl)).2⟩
   have hL := potential_linearOn cert s _ _ _ (linearOn_coord s 0)
