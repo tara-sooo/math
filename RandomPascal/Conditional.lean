@@ -22,7 +22,7 @@ theorem abs_realDot_le (v : V3) (a b c : ℝ)
   unfold realDot vectorCost
   calc |(v.a : ℝ)*a + (v.b : ℝ)*b + (v.c : ℝ)*c|
       ≤ |(v.a : ℝ)*a| + |(v.b : ℝ)*b| + |(v.c : ℝ)*c| :=
-        (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
+        (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
     _ = |(v.a : ℝ)| *a + |(v.b : ℝ)| *b + |(v.c : ℝ)| *c := by
       simp only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hc]
     _ ≤ _ := by
@@ -99,7 +99,7 @@ private theorem fold_zero (ts : List Term) (g : Term → ℝ) (hg : ∀ t, g t =
     ts.foldr (fun t acc => g t+acc) 0 = 0 := by
   induction ts with
   | nil => rfl
-  | cons t ts ih => simp [List.foldr_cons, hg, ih]
+  | cons t ts ih => simp [List.foldr_cons, hg]
 
 theorem potential_zero (cert : Certificate) : potential cert 0 0 0 = 0 := by
   unfold potential
