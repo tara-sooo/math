@@ -24,7 +24,7 @@ theorem abs_realDot_le (v : V3) (a b c : ℝ)
       ≤ |(v.a : ℝ)*a| + |(v.b : ℝ)*b| + |(v.c : ℝ)*c| :=
         (abs_add_le _ _).trans (add_le_add_right (abs_add_le _ _) _)
     _ = |(v.a : ℝ)|*a + |(v.b : ℝ)|*b + |(v.c : ℝ)|*c := by
-      rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hc]
+      simp only [abs_mul, abs_of_nonneg ha, abs_of_nonneg hb, abs_of_nonneg hc]
     _ ≤ _ := by
       have h1 := mul_le_mul_of_nonneg_left (show a ≤ a+b+c by linarith)
         (abs_nonneg (v.a : ℝ))
@@ -42,7 +42,8 @@ def termValue (t : Term) (a b c : ℝ) : ℝ :=
 
 theorem termCost_nonneg (t : Term) : 0 ≤ termCost t := by
   unfold termCost
-  positivity [vectorCost_nonneg t.v, vectorCost_nonneg t.w]
+  exact div_nonneg (mul_nonneg (abs_nonneg _) (add_nonneg
+    (vectorCost_nonneg t.v) (vectorCost_nonneg t.w))) (by norm_num)
 
 theorem termValue_le (t : Term) (a b c : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
@@ -55,7 +56,11 @@ theorem termValue_le (t : Term) (a b c : ℝ)
   have h4 := mul_le_mul_of_nonneg_right (le_abs_self (t.f : ℝ))
     (show 0 ≤ |realDot t.v a b c| + |realDot t.w a b c| by positivity)
   have h5 := mul_le_mul_of_nonneg_left h3 (abs_nonneg (t.f : ℝ))
-  linarith
+  calc _ ≤ |(t.f : ℝ)| * (|realDot t.v a b c| + |realDot t.w a b c|) /
+      (2*100000) := div_le_div_of_nonneg_right h4 (by norm_num)
+    _ ≤ |(t.f : ℝ)| * ((vectorCost t.v+vectorCost t.w)*(a+b+c)) /
+      (2*100000) := div_le_div_of_nonneg_right h5 (by norm_num)
+    _ = _ := by ring
 
 theorem fold_terms_le (ts : List Term) (a b c : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
