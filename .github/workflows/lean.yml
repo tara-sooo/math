@@ -33,6 +33,7 @@ jobs:
       - name: Audit conditional claims
         run: lake env lean CheckClaims.lean
       - name: Execute exact integer certificate checker
+        if: ${{ !cancelled() }}
         timeout-minutes: 45
         run: |
           lake build verify-pascal
