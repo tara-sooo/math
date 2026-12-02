@@ -88,7 +88,9 @@ theorem cone_of_pos_smul (ns : List R4) (x : R4) (t : ℝ)
   intro u hu
   have H := hx u hu
   rw [dot4_smul] at H
-  exact nonneg_of_mul_nonneg_right H ht
+  by_contra h
+  have hn := mul_neg_of_pos_of_neg ht (lt_of_not_ge h)
+  linarith
 
 theorem mass_realV4 (r : V4) :
     mass4 (realV4 r) = (r.a : ℝ)+r.b+r.c+r.d := by
