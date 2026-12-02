@@ -617,6 +617,141 @@ theorem right_bin_multiplicity_le (t : ℝ) (ht : 4 ≤ |t|)
 #print axioms RiemannZeta.GuthMaynard.norm_riemannZeta_le_five_mul_norm
 #print axioms RiemannZeta.GuthMaynard.right_bin_multiplicity_le
 
+
+/-! ### Uniform bin bound, including small ordinates -/
+
+theorem zeta_order_pos {z : ℂ} (hz : riemannZeta z = 0) :
+    0 < analyticOrderNatAt riemannZeta z := by
+  have hz1 : z ≠ 1 := by
+    intro he
+    subst z
+    exact riemannZeta_one_ne_zero hz
+  have hzmem : z ∈ ({(1 : ℂ)}ᶜ : Set ℂ) := by
+    simpa using hz1
+  have hpre : IsPreconnected ({(1 : ℂ)}ᶜ : Set ℂ) :=
+    (isConnected_compl_singleton_of_one_lt_rank (by simp) (1 : ℂ)).isPreconnected
+  have h2ne : riemannZeta (2 : ℂ) ≠ 0 :=
+    riemannZeta_ne_zero_of_one_le_re (by norm_num)
+  have h2mem : (2 : ℂ) ∈ ({(1 : ℂ)}ᶜ : Set ℂ) := by norm_num
+  have h2order : analyticOrderAt riemannZeta (2 : ℂ) ≠ ⊤ := by
+    rw [analyticOrderAt_eq_zero.mpr (Or.inr h2ne)]
+    exact ENat.natCast_ne_top 0
+  have htop := analyticOn_riemannZeta.analyticOrderAt_ne_top_of_isPreconnected
+    hpre h2mem hzmem h2order
+  have hne := (analyticOn_riemannZeta z hzmem).analyticOrderAt_ne_zero.mpr hz
+  by_contra hn
+  have hz0 : analyticOrderNatAt riemannZeta z = 0 := by omega
+  have hcast := Nat.cast_analyticOrderNatAt htop
+  rw [hz0] at hcast
+  exact hne (by simpa using hcast.symm)
+
+/-- A single finite set of zeros containing every bounded-height bin
+in the right half strip whose center has absolute value below 4. -/
+noncomputable def smallZetaZeros : Finset ℂ :=
+  ((isCompact_closedBall (0 : ℂ) (6 : ℝ)).inter_riemannZetaZeros_finite).toFinset
+
+noncomputable def smallZeroMass : ℝ :=
+  ((∑ z ∈ smallZetaZeros, analyticOrderNatAt riemannZeta z : ℕ) : ℝ)
+
+theorem smallZeroMass_nonneg : 0 ≤ smallZeroMass := by
+  unfold smallZeroMass
+  positivity
+
+noncomputable def rightBinBound (T : ℝ) : ℝ :=
+  smallZeroMass +
+    Real.log (5 * (T + 5) / (3/5)) / Real.log ((7/4 : ℝ) / (13/8))
+
+theorem rightBinBound_nonneg {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ rightBinBound T := by
+  unfold rightBinBound
+  apply add_nonneg smallZeroMass_nonneg
+  apply div_nonneg
+  · apply Real.log_nonneg
+    linarith
+  · exact (Real.log_pos (by norm_num : (1 : ℝ) < (7/4)/(13/8))).le
+
+/-- Bound the multiplicity in any closed unit-height bin, for a finite
+subset of actual zeros of height at most T. The center is arbitrary. -/
+theorem right_bin_multiplicity_uniform (T t : ℝ) (hT : 0 ≤ T)
+    (S : Finset ℂ)
+    (hS : ∀ z ∈ S, riemannZeta z = 0 ∧
+      1/2 ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T ∧ |z.im - t| ≤ 1/2) :
+    ((∑ z ∈ S, analyticOrderNatAt riemannZeta z : ℕ) : ℝ) ≤ rightBinBound T := by
+  classical
+  rcases S.eq_empty_or_nonempty with hEmpty | hNonempty
+  · rw [hEmpty, Finset.sum_empty, Nat.cast_zero]
+    exact rightBinBound_nonneg hT
+  · obtain ⟨w, hw⟩ := hNonempty
+    obtain ⟨_, _, _, hwT, hwt⟩ := hS w hw
+    have htT : |t| ≤ T + 1/2 := by
+      calc
+        |t| = |w.im + (t - w.im)| := by
+          rw [show w.im + (t - w.im) = t by ring]
+        _ ≤ |w.im| + |t - w.im| := abs_add_le _ _
+        _ = |w.im| + |w.im - t| := by rw [abs_sub_comm t w.im]
+        _ ≤ T + 1/2 := add_le_add hwT hwt
+    have hD : 0 < Real.log ((7/4 : ℝ) / (13/8)) := Real.log_pos (by norm_num)
+    have hlog0 : 0 ≤ Real.log (5 * (T + 5) / (3/5)) :=
+      Real.log_nonneg (by linarith)
+    by_cases ht : 4 ≤ |t|
+    · have hloc := right_bin_multiplicity_le t ht S (by
+        intro z hz
+        obtain ⟨hz0, hr1, hr2, _, hzIm⟩ := hS z hz
+        exact ⟨hz0, hr1, hr2, hzIm⟩)
+      have hl : Real.log (5 * (|t| + 4) / (3/5)) ≤
+          Real.log (5 * (T + 5) / (3/5)) :=
+        Real.log_le_log (by positivity) (by linarith)
+      unfold rightBinBound
+      calc
+        _ ≤ Real.log (5 * (|t| + 4) / (3/5)) /
+            Real.log ((7/4 : ℝ) / (13/8)) := hloc
+        _ ≤ Real.log (5 * (T + 5) / (3/5)) /
+            Real.log ((7/4 : ℝ) / (13/8)) :=
+          div_le_div_of_nonneg_right hl hD.le
+        _ ≤ _ := le_add_of_nonneg_left smallZeroMass_nonneg
+    · have hsub : S ⊆ smallZetaZeros := by
+        intro z hz
+        obtain ⟨hz0, hr1, hr2, _, hzIm⟩ := hS z hz
+        have hzi : |z.im| ≤ |t| + |z.im - t| := by
+          calc
+            |z.im| = |t + (z.im - t)| := by
+              rw [show t + (z.im - t) = z.im by ring]
+            _ ≤ |t| + |z.im - t| := abs_add_le _ _
+        have hnorm : ‖z‖ ≤ 6 := by
+          have hre : |z.re| ≤ 1 := by
+            rw [abs_of_nonneg (by linarith : 0 ≤ z.re)]
+            exact hr2
+          have h := Complex.norm_le_abs_re_add_abs_im z
+          linarith
+        unfold smallZetaZeros
+        rw [Set.Finite.mem_toFinset, Set.mem_inter_iff]
+        exact ⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hnorm,
+          mem_riemannZetaZeros.mpr hz0⟩
+      have hs : (∑ z ∈ S, analyticOrderNatAt riemannZeta z) ≤
+          ∑ z ∈ smallZetaZeros, analyticOrderNatAt riemannZeta z :=
+        Finset.sum_le_sum_of_subset hsub
+      have hs' : ((∑ z ∈ S, analyticOrderNatAt riemannZeta z : ℕ) : ℝ) ≤
+          smallZeroMass := by
+        unfold smallZeroMass
+        exact_mod_cast hs
+      exact hs'.trans (le_add_of_nonneg_right (div_nonneg hlog0 hD.le))
+
+theorem right_bin_card_uniform (T t : ℝ) (hT : 0 ≤ T)
+    (S : Finset ℂ)
+    (hS : ∀ z ∈ S, riemannZeta z = 0 ∧
+      1/2 ≤ z.re ∧ z.re ≤ 1 ∧ |z.im| ≤ T ∧ |z.im - t| ≤ 1/2) :
+    (S.card : ℝ) ≤ rightBinBound T := by
+  have hcard : S.card ≤ ∑ z ∈ S, analyticOrderNatAt riemannZeta z := by
+    calc
+      S.card = ∑ _z ∈ S, (1 : ℕ) := by simp
+      _ ≤ _ := Finset.sum_le_sum (fun z hz => zeta_order_pos (hS z hz).1)
+  exact (show (S.card : ℝ) ≤ ((∑ z ∈ S, analyticOrderNatAt riemannZeta z : ℕ) : ℝ)
+    from by exact_mod_cast hcard).trans (right_bin_multiplicity_uniform T t hT S hS)
+
+#print axioms RiemannZeta.GuthMaynard.zeta_order_pos
+#print axioms RiemannZeta.GuthMaynard.right_bin_multiplicity_uniform
+#print axioms RiemannZeta.GuthMaynard.right_bin_card_uniform
+
 end
 
 end RiemannZeta.GuthMaynard
