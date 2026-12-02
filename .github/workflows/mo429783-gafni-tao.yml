@@ -50,7 +50,9 @@ jobs:
           start = s.index("theorem rpow_quarter_le_window")
           stop = s.index("/-- Stadlmann, Theorem 1", start)
           assert "theorem main_of_shortGapDensity" in prefix
-          p.write_text(prefix + s[start:stop] + "\nend MO429783\n")
+          p.write_text((prefix + s[start:stop] + "\nend MO429783\n").replace("Nat.infinite_setOfPred_prime", "Nat.infinite_setOf_prime"))
+          q = Path("LeftToSolve/MO429783AlmostAll.lean")
+          q.write_text(q.read_text().replace("Nat.infinite_setOfPred_prime", "Nat.infinite_setOf_prime"))
           PY
           lean --version
           lake update
@@ -99,7 +101,9 @@ jobs:
           start = s.index("theorem rpow_quarter_le_window")
           stop = s.index("/-- Stadlmann, Theorem 1", start)
           assert "theorem main_of_shortGapDensity" in prefix
-          p.write_text(prefix + s[start:stop] + "\nend MO429783\n")
+          p.write_text((prefix + s[start:stop] + "\nend MO429783\n").replace("Nat.infinite_setOfPred_prime", "Nat.infinite_setOf_prime"))
+          q = Path("LeftToSolve/MO429783AlmostAll.lean")
+          q.write_text(q.read_text().replace("Nat.infinite_setOfPred_prime", "Nat.infinite_setOf_prime"))
           PY
           export LEAN_PATH="$(lake env printenv LEAN_PATH):$PWD"
           lake env lean -o LeftToSolve/MO429783.olean LeftToSolve/MO429783.lean
