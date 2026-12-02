@@ -1,0 +1,10 @@
+{
+  "signedSquareMotions": 289,
+  "nonzeroMomentDefect": 272,
+  "withNegativeLength": 265,
+  "withZeroLength": 49,
+  "withPartialSide": 289,
+  "relativeAxisCases": 48,
+  "nonzeroTranslationCases": 2304,
+  "bothRelativeGlides": 1936
+}
