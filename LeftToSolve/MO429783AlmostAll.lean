@@ -26,7 +26,7 @@ def Input : Prop :=
 theorem prime_le_lastPrime {p x : ℕ} (hp : p.Prime) (hpx : p ≤ x) :
     p ≤ lastPrime x := by
   have hc : Nat.count Nat.Prime p < Nat.count Nat.Prime (x+1) :=
-    Nat.count_strict_mono Nat.Prime hp (by omega)
+    Nat.count_strict_mono hp (by omega)
   change Nat.count Nat.Prime p < x.primeCounting at hc
   have hx : x.primeCounting ≠ 0 := by omega
   unfold lastPrime
@@ -198,7 +198,7 @@ theorem tailRegion_measure (n h : ℕ) :
     _ ≤ ∑ p ∈ tailSet n, volume.real (Set.Ico ((p : ℝ)-h) (p : ℝ)) :=
       measureReal_biUnion_finset_le _ _
     _ = (h : ℝ) * (tailSet n).card := by
-      simp [Real.volume_real_Ico, max_eq_left (Nat.cast_nonneg h), mul_comm, nsmul_eq_mul]
+      simp [Real.volume_real_Ico, mul_comm, nsmul_eq_mul]
 
 /-- If the last prime is too far to the left, a unit cell shifted back
 by h is covered by the initial interval, the density-zero exceptional
@@ -272,7 +272,7 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
     apply Or.inr
     change y ∈ ⋃ p ∈ tailSet n, Set.Ico ((p : ℝ)-h) (p : ℝ)
     exact Set.mem_iUnion₂.mpr ⟨p, htail, by constructor <;> linarith⟩
-  have hfinite : volume ((B ∪ D) ∪ P) ≠ ∞ := by
+  have hfinite : volume ((B ∪ D) ∪ P) ≠ ⊤ := by
     let Q := Set.Ico (-(h : ℝ)) (max R (n : ℝ))
     have hsub : (B ∪ D) ∪ P ⊆ Q := by
       intro y hy
@@ -286,11 +286,11 @@ theorem bad_cells_bound (E : Set ℝ) (R : ℝ) (hR : 1 ≤ R)
         have hpn : (p : ℝ) ≤ n := by exact_mod_cast (Finset.mem_Ioc.mp hpI).2
         exact ⟨by linarith [hyp.1, Nat.cast_nonneg (α := ℝ) p],
           hyp.2.trans_le (hpn.trans (le_max_right _ _))⟩
-    have hQ : volume Q ≠ ∞ := by
+    have hQ : volume Q ≠ ⊤ := by
       dsimp [Q]
       rw [Real.volume_Ico]
       exact ENNReal.ofReal_ne_top
-    exact ne_of_lt ((measure_mono hsub).trans_lt (lt_top_iff_ne_top.mpr hQ))
+    exact measure_ne_top_of_subset hsub hQ
   have hB : volume.real B = (h : ℝ) + R := by
     change volume.real (Set.Ico (-(h : ℝ)) R) = _
     rw [Real.volume_real_Ico_of_le (by linarith : -(h : ℝ) ≤ R)]
