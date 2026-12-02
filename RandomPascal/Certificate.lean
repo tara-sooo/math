@@ -315,4 +315,39 @@ def reflected (x : V4) : V4 := ⟨x.d,x.c,x.b,x.a⟩
 def checkAll (c : Certificate) (rs : Array V4) : Bool :=
   rs.all (checkRay c)
 
+
+/-- Real-valued potential corresponding to the integer coefficient data. -/
+def realDot (v : V3) (a b c : ℝ) : ℝ :=
+  (v.a : ℝ)*a + (v.b : ℝ)*b + (v.c : ℝ)*c
+
+noncomputable def potential (cert : Certificate) (a b c : ℝ) : ℝ :=
+  (a+b+c)/3 + cert.terms.toList.foldr (fun t acc =>
+    (t.f : ℝ) * (|realDot t.v a b c| + |realDot t.w a b c|) /
+      (2*100000) + acc) 0
+
+noncomputable def correction (cert : Certificate) (a b c : ℝ) : ℝ :=
+  (cert.h0 : ℝ)*(a-c)/100000 +
+    cert.terms.toList.foldr (fun t acc =>
+      (t.h : ℝ) * (|realDot t.v a b c| - |realDot t.w a b c|) /
+        100000 + acc) 0
+
+/-- The unscaled local inequality that must follow from the exact checker. -/
+def LocalCertificate (cert : Certificate) (p : ℝ) : Prop :=
+  ∀ a b c d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → 0 ≤ d →
+    (a+b+c+d)/100000 ≤
+      gap (potential cert) (correction cert) p p p a b c d
+
+/-- Interval coverage is independent of the ray-completeness argument. -/
+theorem certificate_cover
+    (h1 : ∀ p : ℝ, 1/5 ≤ p → p ≤ 203/1000 → LocalCertificate cert1 p)
+    (h2 : ∀ p : ℝ, 203/1000 ≤ p → p ≤ 206/1000 → LocalCertificate cert2 p)
+    (h3 : ∀ p : ℝ, 206/1000 ≤ p → p ≤ 1 → LocalCertificate cert3 p)
+    (p : ℝ) (hp : 1/5 ≤ p) (hp' : p ≤ 1) :
+    ∃ cert : Certificate, LocalCertificate cert p := by
+  by_cases h : p ≤ 203/1000
+  · exact ⟨cert1, h1 p hp h⟩
+  by_cases h' : p ≤ 206/1000
+  · exact ⟨cert2, h2 p (le_of_lt (lt_of_not_ge h)) h'⟩
+  · exact ⟨cert3, h3 p (le_of_lt (lt_of_not_ge h')) hp'⟩
+
 end RandomPascal
