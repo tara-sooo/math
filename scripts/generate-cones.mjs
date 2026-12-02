@@ -49,7 +49,35 @@ function generate(c,limit=30000) {
     const m=models[b],n=m.ts.length;const cache=new Map();
     function vertex(x){const key=x.join(",");let v=cache.get(key);if(v)return v;let ds=new Float64Array(n),gap=m.lf.map(l=>dot(l,x)/S);for(let i=0;i<n;i++){let d=ds[i]=dot(m.ts[i].v,x);for(let k=0;k<4;k++)gap[k]+=m.tf[i][k]*Math.abs(d)/S}v={x,ds,gap};if(cache.size>15000)cache.clear();cache.set(key,v);return v}
     function lower(vs,signs){let lo=vs.map(v=>v.gap.slice());for(let i=0;i<n;i++){let sign=signs[i];for(let j=0;j<4;j++){let d=vs[j].ds[i];let loss=(Math.abs(d)-sign*d)/S;if(loss===0)continue;for(let k=0;k<4;k++)if(m.tf[i][k]>0)lo[j][k]-=m.tf[i][k]*loss}}return lo}
-    function exact(vs,signs){for(const v of vs){let x=v.x.map(BigInt);let lo=m.linear.map(l=>l.reduce((s,y,i)=>s+y*x[i],0n));for(let i=0;i<n;i++){let d=BigInt(v.ds[i]),ad=d<0n?-d:d;for(let k=0;k<4;k++){let w=m.ts[i].w[k];lo[k]+=w*(w>0n?BigInt(signs[i])*d:ad)}}if(lo.some(x=>x<0n))return false}return true}
+    // Cache exact gap values per vertex; only sign-disagreement losses
+    // need to be subtracted for each new cone. This is algebraically
+    // identical to the original full signed support calculation.
+    function exactGap(v) {
+      if(v.eg)return v.eg;
+      const x=v.x.map(BigInt),g=m.linear.map(l=>l.reduce((s,y,i)=>s+y*x[i],0n));
+      for(let i=0;i<n;i++){
+        const d=BigInt(Math.abs(v.ds[i]));
+        if(d===0n)continue;
+        for(let k=0;k<4;k++)g[k]+=m.ts[i].w[k]*d;
+      }
+      return v.eg=g;
+    }
+    function exact(vs,signs){
+      for(const v of vs){
+        const lo=exactGap(v).slice();
+        for(let i=0;i<n;i++){
+          const d=v.ds[i];
+          if(d*signs[i]>=0)continue;
+          const loss=2n*BigInt(Math.abs(d));
+          for(let k=0;k<4;k++){
+            const w=m.ts[i].w[k];
+            if(w>0n)lo[k]-=w*loss;
+          }
+        }
+        if(lo.some(x=>x<0n))return false;
+      }
+      return true;
+    }
     const rootV=Array.from({length:4},(_,j)=>{let x=[0,0,0,0];for(let t=0;t<=j;t++)x[p[t]]=S/(j+1);return vertex(x)});
     const tree=[];const stack=[{vs:rootV,depth:0}];
     while(stack.length&&stats.nodes<limit){
