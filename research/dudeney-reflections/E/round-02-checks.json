@@ -1,0 +1,10 @@
+{
+  "radicalSignPairs": 63,
+  "lengthCases": 302,
+  "lengthFeasible": 23,
+  "lengthInfeasible": 279,
+  "lengthExhaustiveCutComparisons": 242,
+  "angleCases": 500,
+  "angleFeasible": 298,
+  "angleInfeasible": 202
+}
