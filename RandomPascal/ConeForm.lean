@@ -114,7 +114,8 @@ theorem canonical_abs (v : V4) (x : R4) :
     t.canonical.eval x = t.eval x := by
   unfold AbsAtom.canonical AbsAtom.eval
   push_cast
-  rw [canonical_abs]
+  have he := canonical_abs t.normal x
+  rw [he]
   ring
 
 /-- Insertion-order aggregation of equal normalized forms. -/
