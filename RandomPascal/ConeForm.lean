@@ -113,10 +113,10 @@ theorem canonical_abs (v : V4) (x : R4) :
 @[simp] theorem AbsAtom.eval_canonical (t : AbsAtom) (x : R4) :
     t.canonical.eval x = t.eval x := by
   unfold AbsAtom.canonical AbsAtom.eval
-  push_cast
-  have he := canonical_abs t.normal x
-  rw [he]
-  ring
+  have hc : ((Int.ofNat (gcd4 t.normal) : Int) : ℝ) = (gcd4 t.normal : ℝ) :=
+    Int.cast_natCast _
+  rw [Int.cast_mul, hc, mul_assoc]
+  exact congrArg (fun y : ℝ => (t.coeff : ℝ) * y) (canonical_abs t.normal x).symm
 
 /-- Insertion-order aggregation of equal normalized forms. -/
 def insertAtom (t : AbsAtom) : List AbsAtom → List AbsAtom
