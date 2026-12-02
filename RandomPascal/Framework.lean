@@ -9,6 +9,8 @@ connection to the finite-row probability distribution are separate obligations.
 No assertion of the unconditional threshold theorem is made here.
 -/
 
+noncomputable section
+
 namespace RandomPascal
 
 /-- The two possible values of one child, mixed with addition probability p. -/
@@ -53,6 +55,7 @@ theorem bernstein_ge (t b0 b1 b2 b3 m : ℝ)
 
 /-- The four polarized coefficients: the two mixed coefficients are
 averages over the three ways to choose one or two high probabilities. -/
+set_option maxHeartbeats 2000000 in
 theorem gap_polarization (f h : ℝ → ℝ → ℝ → ℝ)
     (L U t a b c d : ℝ) :
     gap f h (L+(U-L)*t) (L+(U-L)*t) (L+(U-L)*t) a b c d =
@@ -98,7 +101,7 @@ def boundary (f h : ℝ → ℝ → ℝ → ℝ) (ε a b c : ℝ) : ℝ :=
 
 theorem walk_drift (f h : ℝ → ℝ → ℝ → ℝ)
     (E : ℝ → ℝ → ℝ → ℝ → ℝ) (ε : ℝ)
-    (local : ∀ a b c d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → 0 ≤ d →
+    (hlocal : ∀ a b c d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → 0 ≤ d →
       ε*(a+b+c+d) ≤ E a b c d - (f a b c+f b c d)/2 +
         h a b c - h b c d)
     (xs : List ℝ) (a b c : ℝ)
@@ -115,10 +118,10 @@ theorem walk_drift (f h : ℝ → ℝ → ℝ → ℝ)
     have hds : ∀ x ∈ ds, 0 ≤ x := by
       intro x hx'
       exact hx x (by simp [hx'])
-    have hl := local a b c d ha hb hc hd
+    have hl := hlocal a b c d ha hb hc hd
     have hr := ih b c d hb hc hd hds
     simp only [walk, endValue, List.sum_cons]
-    unfold boundary at hl hr ⊢
+    unfold boundary at hr ⊢
     nlinarith
 
 theorem endValue_pad (g : ℝ → ℝ → ℝ → ℝ)
@@ -141,7 +144,7 @@ def expectedWindowSum (f : ℝ → ℝ → ℝ → ℝ) (p : ℝ)
   walk (expect3 f p p p) 0 0 0 (xs ++ [0,0,0])
 
 theorem padded_drift (f h : ℝ → ℝ → ℝ → ℝ) (p ε : ℝ)
-    (local : ∀ a b c d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → 0 ≤ d →
+    (hlocal : ∀ a b c d : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ c → 0 ≤ d →
       ε*(a+b+c+d) ≤ gap f h p p p a b c d)
     (xs : List ℝ) (hx : ∀ x ∈ xs, 0 ≤ x) :
     rowPotential f xs + 4*ε*xs.sum ≤ expectedWindowSum f p xs := by
@@ -155,7 +158,7 @@ theorem padded_drift (f h : ℝ → ℝ → ℝ → ℝ) (p ε : ℝ)
   have H := walk_drift f h (expect3 f p p p) ε
     (by
       intro a b c d ha hb hc hd
-      exact local a b c d ha hb hc hd)
+      exact hlocal a b c d ha hb hc hd)
     (xs ++ [0,0,0]) 0 0 0 le_rfl le_rfl le_rfl hp
   rw [endValue_pad] at H
   simpa [rowPotential, expectedWindowSum, List.sum_append] using H
