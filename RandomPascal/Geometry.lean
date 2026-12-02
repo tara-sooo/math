@@ -2,6 +2,8 @@ import RandomPascal.Framework
 
 open scoped BigOperators
 
+noncomputable section
+
 namespace RandomPascal
 
 /-- Once a vector is written as a nonnegative sum of generators of one
