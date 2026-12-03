@@ -1,0 +1,173 @@
+Route A round 11. Verbatim relevant excerpts from actual GitHub Actions job logs. Interim failures included; separate new A reports from E dependencies. Raw full logs at linked jobs.
+
+=== code 9252d05b8fca1420e56609e76c09c7d4397e30f1 / https://github.com/tara-sooo/math/actions/runs/47072287333/job/144134530890 ===
+=== research/dudeney-reflections/A/ClosedStar.lean ===
+2026-12-03T09:07:14.7186441Z research/dudeney-reflections/A/ClosedStar.lean:91:15: error(lean.invalidField): Invalid field `tail`: The environment does not contain `Function.tail`, so it is not possible to project the field `tail` from an expression
+2026-12-03T09:07:14.7187227Z   ih
+2026-12-03T09:07:14.7187400Z of type
+2026-12-03T09:07:14.7188174Z   x ∈ cell b✝ → DualReach l r (fun e => sel (l e) ∧ sel (r e)) a b✝
+2026-12-03T09:07:14.7188960Z research/dudeney-reflections/A/ClosedStar.lean:92:15: error(lean.invalidField): Invalid field `tail`: The environment does not contain `Function.tail`, so it is not possible to project the field `tail` from an expression
+2026-12-03T09:07:14.7189916Z   ih
+2026-12-03T09:07:14.7190076Z of type
+2026-12-03T09:07:14.7190352Z   x ∈ cell b✝ → DualReach l r (fun e => sel (l e) ∧ sel (r e)) a b✝
+2026-12-03T09:07:14.7190993Z 'DudeneyReflections.A.Round11.Star.closed_star_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:07:14.7191561Z 'DudeneyReflections.A.Round11.Star.selected_dual_connected' depends on axioms: [propext,
+2026-12-03T09:07:14.7191925Z  sorryAx,
+2026-12-03T09:07:14.7192100Z  Classical.choice,
+2026-12-03T09:07:14.7192285Z  Quot.sound]
+2026-12-03T09:07:14.7192584Z 'DudeneyReflections.A.Round11.Star.owner_dual_connected' depends on axioms: [propext,
+2026-12-03T09:07:14.7192925Z  sorryAx,
+2026-12-03T09:07:14.7193090Z  Classical.choice,
+2026-12-03T09:07:14.7193273Z  Quot.sound]
+2026-12-03T09:07:14.7193585Z 'DudeneyReflections.A.Round11.Star.complement_dual_connected' depends on axioms: [propext,
+2026-12-03T09:07:14.7193948Z  sorryAx,
+2026-12-03T09:07:14.7194121Z  Classical.choice,
+2026-12-03T09:07:14.7194298Z  Quot.sound]
+2026-12-03T09:07:15.0551064Z === research/dudeney-reflections/A/FrontierLines.lean ===
+2026-12-03T09:07:20.0051756Z 'DudeneyReflections.A.Round11.Frontier.real_functional_surjective' depends on axioms: [propext,
+2026-12-03T09:07:20.0052230Z  Classical.choice,
+2026-12-03T09:07:20.0066068Z  Quot.sound]
+2026-12-03T09:07:20.0066738Z 'DudeneyReflections.A.Round11.Frontier.hull_in_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:07:20.0067651Z 'DudeneyReflections.A.Round11.Frontier.hull_exposed_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:07:20.0068508Z 'DudeneyReflections.A.Round11.Frontier.finite_hull_frontier_face' depends on axioms: [propext,
+2026-12-03T09:07:20.0069011Z  Classical.choice,
+2026-12-03T09:07:20.0069252Z  Quot.sound]
+2026-12-03T09:07:20.0069717Z 'DudeneyReflections.A.Round11.Frontier.finite_vertex_support_lines' depends on axioms: [propext,
+2026-12-03T09:07:20.0070264Z  Classical.choice,
+2026-12-03T09:07:20.0070517Z  Quot.sound]
+2026-12-03T09:07:20.0070983Z 'DudeneyReflections.A.Round11.Frontier.frontier_finite_closed_union' depends on axioms: [propext,
+2026-12-03T09:07:20.0071533Z  Classical.choice,
+2026-12-03T09:07:20.0071780Z  Quot.sound]
+2026-12-03T09:07:20.0072245Z 'DudeneyReflections.A.Round11.Frontier.triangle_union_frontier_lines' depends on axioms: [propext,
+2026-12-03T09:07:20.0072809Z  Classical.choice,
+2026-12-03T09:07:20.0073080Z  Quot.sound]
+2026-12-03T09:07:20.3689025Z DudeneyReflections.A.Round11.Star.selected_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:07:20.3689726Z Audited 11 axiom reports
+2026-12-03T09:07:20.3690286Z DudeneyReflections.A.Round11.Star.owner_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:07:20.3691138Z DudeneyReflections.A.Round11.Star.complement_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:07:20.3691897Z research/dudeney-reflections/A/ClosedStar.lean: sorry dependency
+2026-12-03T09:07:20.3732130Z ##[error]Process completed with exit code 1.
+2026-12-03T09:07:20.3790190Z 
+
+=== code db6c31aa22dc90af6de33ab3e397d0544cadd0f5 / https://github.com/tara-sooo/math/actions/runs/47073080557/job/144137308346 ===
+=== research/dudeney-reflections/A/ClosedStar.lean ===
+2026-12-03T09:12:47.2891808Z research/dudeney-reflections/A/ClosedStar.lean:91:36: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+2026-12-03T09:12:47.2893240Z   l e
+2026-12-03T09:12:47.2894028Z in the target expression
+2026-12-03T09:12:47.2894682Z   (fun e => sel (l e) ∧ sel (r e)) e
+2026-12-03T09:12:47.2894968Z 
+2026-12-03T09:12:47.2895093Z F : Type u_1
+2026-12-03T09:12:47.2895396Z E : Type u_2
+2026-12-03T09:12:47.2899474Z inst✝ : Fintype F
+2026-12-03T09:12:47.2899831Z U : Set Plane
+2026-12-03T09:12:47.2900228Z cell : F → Set Plane
+2026-12-03T09:12:47.2900591Z l r : E → F
+2026-12-03T09:12:47.2900931Z seg : E → Set Plane
+2026-12-03T09:12:47.2901291Z sel : F → Prop
+2026-12-03T09:12:47.2901694Z hclosed : ∀ (f : F), IsClosed (cell f)
+2026-12-03T09:12:47.2902126Z hconn : IsPreconnected U
+2026-12-03T09:12:47.2902536Z hcover : U ⊆ ⋃ f, cell f
+2026-12-03T09:12:47.2903017Z hsel : ∀ x ∈ U, ∀ (f : F), x ∈ cell f → sel f
+2026-12-03T09:12:47.2903904Z hhit : ∀ (f : F), sel f → (U ∩ cell f).Nonempty
+2026-12-03T09:12:47.2904752Z hstar : ∀ x ∈ U, ∀ (a b : F), x ∈ cell a → x ∈ cell b → Relation.ReflTransGen (pointStep cell l r seg x) a b
+2026-12-03T09:12:47.2905438Z seed : F
+2026-12-03T09:12:47.2905914Z hseed : sel seed
+2026-12-03T09:12:47.2906244Z x : Plane
+2026-12-03T09:12:47.2906580Z hx : x ∈ U
+2026-12-03T09:12:47.2906871Z a b : F
+2026-12-03T09:12:47.2907228Z ha : x ∈ cell a
+2026-12-03T09:12:47.2907572Z b✝ c✝ : F
+2026-12-03T09:12:47.2908043Z a✝ : Relation.ReflTransGen (pointStep cell l r seg x) a b✝
+2026-12-03T09:12:47.2908756Z ih : x ∈ cell b✝ → DualReach l r (fun e => sel (l e) ∧ sel (r e)) a b✝
+2026-12-03T09:12:47.2909309Z hb : x ∈ cell c✝
+2026-12-03T09:12:47.2909658Z ha' : x ∈ cell b✝
+2026-12-03T09:12:47.2910001Z hb' : x ∈ cell c✝
+2026-12-03T09:12:47.2910293Z e : E
+2026-12-03T09:12:47.2910610Z left✝ : x ∈ seg e
+2026-12-03T09:12:47.2910944Z hsa : sel b✝
+2026-12-03T09:12:47.2911285Z hsb : sel c✝
+2026-12-03T09:12:47.2911587Z hl : l e = b✝
+2026-12-03T09:12:47.2911964Z hr : r e = c✝
+2026-12-03T09:12:47.2912336Z ⊢ (fun e => sel (l e) ∧ sel (r e)) e
+2026-12-03T09:12:47.2913196Z research/dudeney-reflections/A/ClosedStar.lean:92:36: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+2026-12-03T09:12:47.2914038Z   l e
+2026-12-03T09:12:47.2914344Z in the target expression
+2026-12-03T09:12:47.2914761Z   (fun e => sel (l e) ∧ sel (r e)) e
+2026-12-03T09:12:47.2915030Z 
+2026-12-03T09:12:47.2915154Z F : Type u_1
+2026-12-03T09:12:47.2915451Z E : Type u_2
+2026-12-03T09:12:47.2915948Z inst✝ : Fintype F
+2026-12-03T09:12:47.2916269Z U : Set Plane
+2026-12-03T09:12:47.2916624Z cell : F → Set Plane
+2026-12-03T09:12:47.2916975Z l r : E → F
+2026-12-03T09:12:47.2917299Z seg : E → Set Plane
+2026-12-03T09:12:47.2917661Z sel : F → Prop
+2026-12-03T09:12:47.2918042Z hclosed : ∀ (f : F), IsClosed (cell f)
+2026-12-03T09:12:47.2918481Z hconn : IsPreconnected U
+2026-12-03T09:12:47.2918879Z hcover : U ⊆ ⋃ f, cell f
+2026-12-03T09:12:47.2919600Z hsel : ∀ x ∈ U, ∀ (f : F), x ∈ cell f → sel f
+2026-12-03T09:12:47.2920131Z hhit : ∀ (f : F), sel f → (U ∩ cell f).Nonempty
+2026-12-03T09:12:47.2920933Z hstar : ∀ x ∈ U, ∀ (a b : F), x ∈ cell a → x ∈ cell b → Relation.ReflTransGen (pointStep cell l r seg x) a b
+2026-12-03T09:12:47.2921584Z seed : F
+2026-12-03T09:12:47.2921877Z hseed : sel seed
+2026-12-03T09:12:47.2922179Z x : Plane
+2026-12-03T09:12:47.2922498Z hx : x ∈ U
+2026-12-03T09:12:47.2922775Z a b : F
+2026-12-03T09:12:47.2923081Z ha : x ∈ cell a
+2026-12-03T09:12:47.2923413Z b✝ c✝ : F
+2026-12-03T09:12:47.2923873Z a✝ : Relation.ReflTransGen (pointStep cell l r seg x) a b✝
+2026-12-03T09:12:47.2924568Z ih : x ∈ cell b✝ → DualReach l r (fun e => sel (l e) ∧ sel (r e)) a b✝
+2026-12-03T09:12:47.2925121Z hb : x ∈ cell c✝
+2026-12-03T09:12:47.2925546Z ha' : x ∈ cell b✝
+2026-12-03T09:12:47.2926109Z hb' : x ∈ cell c✝
+2026-12-03T09:12:47.2926464Z e : E
+2026-12-03T09:12:47.2926790Z left✝ : x ∈ seg e
+2026-12-03T09:12:47.2927147Z hsa : sel b✝
+2026-12-03T09:12:47.2927454Z hsb : sel c✝
+2026-12-03T09:12:47.2927786Z hr : r e = b✝
+2026-12-03T09:12:47.2928104Z hl : l e = c✝
+2026-12-03T09:12:47.2928469Z ⊢ (fun e => sel (l e) ∧ sel (r e)) e
+2026-12-03T09:12:47.2929332Z 'DudeneyReflections.A.Round11.Star.refinement_star_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:47.2930605Z 'DudeneyReflections.A.Round11.Star.proper_split_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:47.2931847Z 'DudeneyReflections.A.Round11.Star.owner_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:47.2933098Z 'DudeneyReflections.A.Round11.Star.closed_star_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:47.2934204Z 'DudeneyReflections.A.Round11.Star.selected_dual_connected' depends on axioms: [propext,
+2026-12-03T09:12:47.2934887Z  sorryAx,
+2026-12-03T09:12:47.2935192Z  Classical.choice,
+2026-12-03T09:12:47.2935526Z  Quot.sound]
+2026-12-03T09:12:47.2936466Z 'DudeneyReflections.A.Round11.Star.owner_dual_connected' depends on axioms: [propext,
+2026-12-03T09:12:47.2937134Z  sorryAx,
+2026-12-03T09:12:47.2937427Z  Classical.choice,
+2026-12-03T09:12:47.2937736Z  Quot.sound]
+2026-12-03T09:12:47.2938332Z 'DudeneyReflections.A.Round11.Star.complement_dual_connected' depends on axioms: [propext,
+2026-12-03T09:12:47.2939028Z  sorryAx,
+2026-12-03T09:12:47.2939313Z  Classical.choice,
+2026-12-03T09:12:47.2939620Z  Quot.sound]
+2026-12-03T09:12:47.3281332Z === research/dudeney-reflections/A/FrontierLines.lean ===
+2026-12-03T09:12:53.3574068Z 'DudeneyReflections.A.Round11.Frontier.triangle_arrangement_owner_cover' depends on axioms: [propext,
+2026-12-03T09:12:53.3574806Z  Classical.choice,
+2026-12-03T09:12:53.3575103Z  Quot.sound]
+2026-12-03T09:12:53.3575961Z 'DudeneyReflections.A.Round11.Frontier.real_functional_surjective' depends on axioms: [propext,
+2026-12-03T09:12:53.3576697Z  Classical.choice,
+2026-12-03T09:12:53.3576999Z  Quot.sound]
+2026-12-03T09:12:53.3577624Z 'DudeneyReflections.A.Round11.Frontier.hull_in_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:53.3578693Z 'DudeneyReflections.A.Round11.Frontier.hull_exposed_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:12:53.3579681Z 'DudeneyReflections.A.Round11.Frontier.finite_hull_frontier_face' depends on axioms: [propext,
+2026-12-03T09:12:53.3580290Z  Classical.choice,
+2026-12-03T09:12:53.3580570Z  Quot.sound]
+2026-12-03T09:12:53.3581100Z 'DudeneyReflections.A.Round11.Frontier.finite_vertex_support_lines' depends on axioms: [propext,
+2026-12-03T09:12:53.3581704Z  Classical.choice,
+2026-12-03T09:12:53.3581972Z  Quot.sound]
+2026-12-03T09:12:53.3582475Z 'DudeneyReflections.A.Round11.Frontier.frontier_finite_closed_union' depends on axioms: [propext,
+2026-12-03T09:12:53.3582968Z  Classical.choice,
+2026-12-03T09:12:53.3583185Z  Quot.sound]
+2026-12-03T09:12:53.3583603Z 'DudeneyReflections.A.Round11.Frontier.triangle_union_frontier_lines' depends on axioms: [propext,
+2026-12-03T09:12:53.3584917Z  Classical.choice,
+2026-12-03T09:12:53.3585277Z  Quot.sound]
+2026-12-03T09:12:53.7637916Z DudeneyReflections.A.Round11.Star.selected_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:12:53.7638862Z DudeneyReflections.A.Round11.Star.owner_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:12:53.7639821Z DudeneyReflections.A.Round11.Star.complement_dual_connected: disallowed axioms ['sorryAx']
+2026-12-03T09:12:53.7640621Z research/dudeney-reflections/A/ClosedStar.lean: sorry dependency
+2026-12-03T09:12:53.7641139Z Audited 15 axiom reports
+2026-12-03T09:12:53.7694687Z ##[error]Process completed with exit code 1.
+2026-12-03T09:12:53.7780285Z 
