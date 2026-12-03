@@ -394,4 +394,75 @@ theorem no_connected_dense_unique_boundary {I X : Type*}
 #print axioms strip_interior_unique
 #print axioms connected_unique_owner
 #print axioms no_connected_dense_unique_boundary
+/-! Round 11: exact boundary-root and arc-count consumers.
+The geometric producer supplies a cyclic exterior edge list and
+the actual arc/corner incidences. -/
+
+/-- A permutation of boundary intervals cannot have just one owner
+change. The difference of an owner indicator telescopes without
+any choice of orientation or enumeration of ordinary bends. -/
+theorem two_owner_changes {J K : Type*} [Fintype J] [DecidableEq J] [DecidableEq K]
+    (next : Equiv.Perm J) (label : J → K)
+    (hne : ∃ j,label (next j)≠label j) :
+    2≤(Finset.univ.filter fun j => label (next j)≠label j).card := by
+  classical
+  obtain ⟨x,hx⟩ := hne
+  by_contra hn
+  have hcard : (Finset.univ.filter fun j => label (next j)≠label j).card≤1 := by omega
+  have hsame (j : J) (hj : j≠x) : label (next j)=label j := by
+    by_contra he
+    exact hj (Finset.card_le_one.mp hcard j (by simp [he]) x (by simp [hx]))
+  let w : J → ℤ := fun j => if label j=label x then 1 else 0
+  have he : (∑ j,w (next j))=∑ j,w j := next.sum_comp w
+  have hz : (∑ j,w j-w (next j))=0 := by
+    rw [Finset.sum_sub_distrib,he,sub_self]
+  have hone : (∑ j,w j-w (next j))=1 := by
+    rw [Finset.sum_eq_single x]
+    · simp [w,hx]
+    · intro j _ hj
+      simp [w,hsame j hj]
+    · simp
+  omega
+
+/-- A nonconstant labeling of a single cyclic boundary necessarily
+has a change; this supplies the premise of two_owner_changes. -/
+theorem cyclic_nonconstant_change {J K : Type*} (next : Equiv.Perm J) (label : J → K)
+    (hcycle : ∀ a b,∃ m : ℕ,(next^[m]) a=b)
+    (hne : ∃ a b,label a≠label b) :
+    ∃ j,label (next j)≠label j := by
+  by_contra hn
+  have h (j : J) : label (next j)=label j := by
+    by_contra hj
+    exact hn ⟨j,hj⟩
+  obtain ⟨a,b,hab⟩ := hne
+  obtain ⟨m,hm⟩ := hcycle a b
+  have hi (m : ℕ) : label ((next^[m]) a)=label a := by
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      rw [Function.iterate_succ_apply',h,ih]
+  exact hab ((hi m).symm.trans (congrArg label hm))
+
+/-- Opposite square corners have the same parity, and parity is
+injective on any set of distinct corners containing no opposites. -/
+theorem square_arc_fiber_two {J E : Type*} [Fintype E] [DecidableEq J]
+    (arc : E → J) (corner : E → Fin 4)
+    (hinj : ∀ e f,arc e=arc f → corner e=corner f → e=f)
+    (hopp : ∀ e f,arc e=arc f → (corner e).val%2=(corner f).val%2 → corner e=corner f)
+    (j : J) :
+    (Finset.univ.filter fun e => arc e=j).card≤2 := by
+  classical
+  let f : {e // arc e=j} → Fin 2 := fun e => ⟨(corner e.1).val%2,Nat.mod_lt _ (by decide)⟩
+  have hi : Function.Injective f := by
+    intro e g he
+    have hpar : (corner e.1).val%2=(corner g.1).val%2 := congrArg Fin.val he
+    have hArc : arc e.1=arc g.1 := e.2.trans g.2.symm
+    exact Subtype.ext (hinj e.1 g.1 hArc (hopp e.1 g.1 hArc hpar))
+  have h := Fintype.card_le_of_injective f hi
+  rwa [Fintype.card_subtype,Fintype.card_fin] at h
+
+#print axioms two_owner_changes
+#print axioms cyclic_nonconstant_change
+#print axioms square_arc_fiber_two
+
 end DudeneyReflections.E.Round8
