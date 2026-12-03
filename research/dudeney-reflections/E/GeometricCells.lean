@@ -222,7 +222,7 @@ theorem signCell_cover {I : Type*} (K : Set Plane) (L : I → Plane →L[ℝ] �
     refine mem_iUnion.mpr ⟨s,hx,mem_iInter.mpr ?_⟩
     intro i
     by_cases h : a i≤L i x
-    · simpa [s,signHalf,h] using h
+    · simp [s,signHalf,h]
     · have h' : L i x≤a i := le_of_not_ge h
       simpa [s,signHalf,h] using h'
 
@@ -289,8 +289,7 @@ theorem finite_closed_empty_interiors {X I : Type*} [TopologicalSpace X] [Fintyp
     | @insert i T hi ih =>
       rw [show (⋃ j∈insert i T,C j)=C i ∪ ⋃ j∈T,C j by
         ext x
-        simp [Finset.mem_insert,or_and_right]
-        aesop,interior_union_isClosed_of_interior_empty (hc i) ih,he i]
+        simp [Finset.mem_insert],interior_union_isClosed_of_interior_empty (hc i) ih,he i]
   simpa using h Finset.univ
 
 theorem prune_closed_empty_cells {X I : Type*} [TopologicalSpace X] [Fintype I]
