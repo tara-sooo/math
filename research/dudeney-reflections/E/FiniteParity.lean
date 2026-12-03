@@ -401,7 +401,8 @@ def meshBoundaryMap {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
     apply Subtype.ext
     funext e
     change boundary l r (faceExtend (a • x)) e = a*boundary l r (faceExtend x) e
-    cases hl : l e <;> cases hr : r e <;> (simp [boundary,faceExtend,hl,hr,smul_eq_mul]; ring)
+    cases hl : l e <;> cases hr : r e <;> simp [boundary,faceExtend,hl,hr,smul_eq_mul]
+    ring
 
 theorem meshBoundary_injective {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
     (tail head : E → V) (o : V) (l r : E → Option F)

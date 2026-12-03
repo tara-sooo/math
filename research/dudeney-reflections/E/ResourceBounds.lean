@@ -376,15 +376,15 @@ structure PlacementTable (V : Type*) [Fintype V] (n k : ℕ) where
   cv : V → ℕ
   rf : V → ℕ
   edges : ℕ
-  totalTarget : ∑ v,target v=n
-  meshEuler : edges+1=Fintype.card V+k
+  totalTarget : ∑ v,target v = n
+  meshEuler : edges+1 = Fintype.card V+k
   meshHandshake : (∑ v, (resource v+2))=2*edges
-  resourceSplit : ∀ v, resource v=inward v+excess v
-  rootBudget : ∀ v, root v+split v≤inward v
-  splitBudget : ∀ v, split v≤target v
-  flatBudget : ∀ v, convexJunction v+flat v≤excess v
-  localCC : ∀ v, cv v=rf v+target v+resource v+root v+2*convexJunction v+flat v
-  twoRoots : 2≤(∑ v,root v)+(∑ v,split v)
+  resourceSplit : ∀ v, resource v = inward v+excess v
+  rootBudget : ∀ v, root v+split v ≤ inward v
+  splitBudget : ∀ v, split v ≤ target v
+  flatBudget : ∀ v, convexJunction v+flat v ≤ excess v
+  localCC : ∀ v, cv v = rf v+target v+resource v+root v+2*convexJunction v+flat v
+  twoRoots : 2 ≤ (∑ v,root v)+(∑ v,split v)
 
 theorem placement_total_resource {V : Type*} [Fintype V] (n k : ℕ)
     (T : PlacementTable V n k) : (∑ v,T.resource v)=2*(k-1) := by
@@ -395,15 +395,15 @@ theorem placement_total_resource {V : Type*} [Fintype V] (n k : ℕ)
 
 theorem placement_budgets {V : Type*} [Fintype V] (n k : ℕ)
     (T : PlacementTable V n k) :
-    (∑ v,T.root v)+(∑ v,T.excess v)≤2*(k-1) ∧
-    (∑ v,T.excess v)+2≤2*(k-1) ∧
-    (∑ v,T.convexJunction v)+(∑ v,T.flat v)≤∑ v,T.excess v := by
+    (∑ v,T.root v)+(∑ v,T.excess v) ≤ 2*(k-1) ∧
+    (∑ v,T.excess v)+2 ≤ 2*(k-1) ∧
+    (∑ v,T.convexJunction v)+(∑ v,T.flat v) ≤ ∑ v,T.excess v := by
   have hR := placement_total_resource n k T
   have hsplit : (∑ v,T.resource v)=∑ v,(T.inward v+T.excess v) :=
     Finset.sum_congr rfl (fun v _ => T.resourceSplit v)
-  have hr : (∑ v,(T.root v+T.split v))≤∑ v,T.inward v :=
+  have hr : (∑ v,(T.root v+T.split v)) ≤ ∑ v,T.inward v :=
     Finset.sum_le_sum (fun v _ => T.rootBudget v)
-  have hf : (∑ v,(T.convexJunction v+T.flat v))≤∑ v,T.excess v :=
+  have hf : (∑ v,(T.convexJunction v+T.flat v)) ≤ ∑ v,T.excess v :=
     Finset.sum_le_sum (fun v _ => T.flatBudget v)
   simp only [Finset.sum_add_distrib] at hsplit hr hf
   have ht := T.twoRoots
@@ -421,7 +421,7 @@ theorem placement_cc_total {V : Type*} [Fintype V] (n k : ℕ)
 
 def componentSum {V I : Type*} [Fintype V] [DecidableEq I]
     (comp : V → I) (f : V → ℕ) (i : I) : ℕ :=
-  ∑ v ∈ Finset.univ with comp v=i, f v
+  ∑ v ∈ Finset.univ with comp v = i, f v
 
 theorem componentSum_total {V I : Type*} [Fintype V] [Fintype I] [DecidableEq I]
     (comp : V → I) (f : V → ℕ) :
@@ -430,7 +430,7 @@ theorem componentSum_total {V I : Type*} [Fintype V] [Fintype I] [DecidableEq I]
 
 theorem componentSum_root_cost {V I : Type*} [Fintype V] [DecidableEq I]
     (comp : V → I) (n k : ℕ) (T : PlacementTable V n k) (i : I) :
-    componentSum comp T.root i+componentSum comp T.split i≤componentSum comp T.resource i := by
+    componentSum comp T.root i+componentSum comp T.split i ≤ componentSum comp T.resource i := by
   unfold componentSum
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
@@ -441,7 +441,7 @@ theorem componentSum_root_cost {V I : Type*} [Fintype V] [DecidableEq I]
 
 theorem componentSum_split_cost {V I : Type*} [Fintype V] [DecidableEq I]
     (comp : V → I) (n k : ℕ) (T : PlacementTable V n k) (i : I) :
-    componentSum comp T.split i≤componentSum comp T.target i := by
+    componentSum comp T.split i ≤ componentSum comp T.target i := by
   exact Finset.sum_le_sum (fun v _ => T.splitBudget v)
 
 /-- Constructor from vertex-local mesh counts and actual VD components.
@@ -459,8 +459,8 @@ def resourceDataOfTables {P S I : Type*} [Fintype P] [Fintype S] [Fintype I] [De
       componentSum cp T.root i+componentSum cs U.root i+
       componentSum cp T.flat i+componentSum cs U.flat i=
       componentSum cp T.resource i+componentSum cs U.resource i+2)
-    (hweight : ∀ i, 1≤componentSum cp T.target i+componentSum cs U.target i+beta i)
-    (harc : 4+(∑ v,U.split v)≤2*((∑ v,U.root v)+(∑ v,U.split v))) :
+    (hweight : ∀ i, 1 ≤ componentSum cp T.target i+componentSum cs U.target i+beta i)
+    (harc : 4+(∑ v,U.split v) ≤ 2*((∑ v,U.root v)+(∑ v,U.split v))) :
     ResourceData I n k where
   t := componentSum cp T.target
   s := componentSum cs U.target
