@@ -118,7 +118,7 @@ theorem odd_rounding_strong (n k : ℕ) (hn : n%4=3)
 
 /-- Generic Nat-infimum rounding: the nonempty feasible set is explicit.
 Use r=1 for all n≥5 and r=2 for n≡3 mod 4. -/
-theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0<n)
+theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0 < n)
     (hne : S.Nonempty) (h : ∀ k ∈ S, n≤4*(k-r)) :
     r + (n + 3) / 4 ≤ sInf S := by
   apply le_csInf hne
@@ -180,12 +180,12 @@ theorem angle_divisibility (n t s p q : ℕ)
   have h' : n ∣ 4*t+n*(2*p) := ⟨2*q+s,h⟩
   exact (Nat.dvd_add_iff_left (dvd_mul_right n (2*p))).mpr h'
 
-theorem odd_angle_data (n t s p q : ℕ) (hn : 0<n)
+theorem odd_angle_data (n t s p q : ℕ) (hn : 0 < n)
     (hodd : Odd n) (ht : t≤n) (h : 4*t+n*(2*p)=n*(2*q+s)) :
     (t=0 ∨ t=n) ∧ ∃ b : ℕ, s=2*b ∧ (t=n → p+2=q+b) := by
   have hc : Nat.Coprime n 4 := by
     have hc2 : Nat.Coprime n 2 := Nat.coprime_two_right.mpr hodd
-    have hc4 := (Nat.coprime_pow_right_iff (by decide : 0<2) n 2).mpr hc2
+    have hc4 := (Nat.coprime_pow_right_iff (by decide : 0 < 2) n 2).mpr hc2
     simpa using hc4
   have hd : n ∣ t := hc.dvd_of_dvd_mul_left (angle_divisibility n t s p q h)
   have ht' : t=0 ∨ t=n := by
@@ -213,7 +213,7 @@ theorem even_angle_data (m t s p q : ℕ) (hm : 0 < m) (hodd : Odd m)
       2*(2*t+m*(2*p)) = 4*t+(2*m)*(2*p) := by ring
       _ = (2*m)*(2*q+s) := h
       _ = 2*(m*(2*q+s)) := by ring
-  have he' := Nat.eq_of_mul_eq_mul_left (by decide : 0<2) he
+  have he' := Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) he
   have hd' : m ∣ 2*t+m*(2*p) := ⟨2*q+s,he'⟩
   have hd : m ∣ 2*t := (Nat.dvd_add_iff_left (dvd_mul_right m (2*p))).mpr hd'
   have ht : m ∣ t := (Nat.coprime_two_right.mpr hodd).dvd_of_dvd_mul_left hd
@@ -230,7 +230,7 @@ theorem unified_even_exclusion {I : Type*} [Fintype I] (n k : ℕ)
   classical
   let j := k-1
   have hn' : n=2*(2*j+1) := by dsimp [j]; omega
-  have hm : 0<2*j+1 := by omega
+  have hm : 0 < 2*j+1 := by omega
   have hod : Odd (2*j+1) := ⟨j,by omega⟩
   have hsat := even_saturation n k _ D.cp _ _ D.cs _ D.excessS heq
     D.cornerCount D.boundaryBudget D.interiorBudget D.flatBudget
@@ -272,8 +272,8 @@ theorem unified_odd_bounds {I : Type*} [Fintype I] (n k : ℕ)
     (D : ResourceData I n k) (hn : 5≤n) (hodd : Odd n) :
     n≤4*(k-1) ∧ (n%4=3 → n≤4*(k-2)) := by
   classical
-  have hpos : 0<n := by omega
-  have hex : ∃ i, 0<D.t i := by
+  have hpos : 0 < n := by omega
+  have hex : ∃ i, 0 < D.t i := by
     by_contra! h
     have hz : ∀ i, D.t i=0 := fun i => by have hi := h i; omega
     have ht := D.totalT
@@ -866,5 +866,91 @@ theorem componentSum_extend {V I : Type*} [Fintype V] [Fintype I] [DecidableEq I
   simp [extendComponent,v.2]
 
 #print axioms componentSum_extend
+
+/-- The actual sector sum gives the signed turning charge on every
+physical vertex, including the zero row. Scaling by 2*n is deferred
+to the common intrinsic-corner correspondence. -/
+theorem WedgeInput.defect_sum {n : ℕ} (W : WedgeInput n) :
+    (∑ i, (1-W.angle i))=(W.resource:ℝ)+2*(W.target:ℝ)/(n:ℝ) := by
+  have hd : (W.resource:ℝ)+2=(W.degree:ℝ) := by
+    exact_mod_cast (show W.resource+2=W.degree by
+      unfold WedgeInput.resource
+      have h := W.degree_ge
+      omega)
+  have hm := W.count_eq
+  have ht := W.total
+  have hc := W.corner_boundary
+  rw [Finset.sum_sub_distrib]
+  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,mul_one]
+  cases hb : W.onBoundary
+  · have hk : W.atCorner=false := by
+      cases h : W.atCorner
+      · rfl
+      · simp [h,hb] at hc
+    simp [hb] at hm ht
+    have hmr : (W.sectors:ℝ)=W.degree := by exact_mod_cast hm
+    rw [ht]
+    simp [WedgeInput.target,hk]
+    linarith
+  · simp [hb] at hm ht
+    have hmr : (W.sectors:ℝ)+1=W.degree := by exact_mod_cast hm
+    cases hk : W.atCorner
+    · simp [hk] at ht
+      rw [ht]
+      simp [WedgeInput.target,hk]
+      linarith
+    · simp [hk] at ht
+      rw [ht]
+      simp [WedgeInput.target,hk]
+      linarith
+
+/-- On a true vertex the local degree equation follows from sector
+classification. Straight marks are excluded only from the VD graph. -/
+theorem WedgeInput.true_degree {n : ℕ} (hn : 3≤n) (W : WedgeInput n)
+    (htrue : 0 < W.cv+W.rf) :
+    W.cv+W.rf+W.target+W.root+W.flat=W.resource+2 ∧
+      (W.target=0 → 2≤W.cv+W.rf) := by
+  classical
+  have hd := W.degree_ge
+  have hm := W.count_eq
+  have ht := W.total
+  have hc := W.corner_boundary
+  have hnR : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  cases hb : W.onBoundary
+  · have hk : W.atCorner=false := by
+      cases h : W.atCorner
+      · rfl
+      · simp [h,hb] at hc
+    simp [hb] at hm ht
+    have hcases := interior_angle_classification W.angle W.positive ht (by omega)
+    rcases hcases with ⟨h1,h2,h3,h4⟩|⟨h1,h2,h3,h4⟩|⟨hdeg,h|h|h⟩
+    all_goals
+      try rcases h with ⟨h2,h3,h4⟩
+      unfold WedgeInput.cv WedgeInput.rf at htrue
+      unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root
+        WedgeInput.flat WedgeInput.resource
+      simp_all <;> omega
+  · simp [hb] at hm ht
+    have hCC := (W.local_count hn).2
+    unfold WedgeInput.cv WedgeInput.rf at htrue
+    cases hk : W.atCorner
+    · simp [hk] at ht
+      have hcases := boundary_angle_classification W.angle W.positive 1 ht (by omega) le_rfl
+      rcases hcases with ⟨h1,h2,h3⟩|⟨_,_,h1,h2,h3⟩
+      · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
+          WedgeInput.resource WedgeInput.convexJunction at hCC ⊢
+        simp_all <;> split_ifs <;> omega
+      · simp_all
+    · simp [hk] at ht
+      have hlt : 1-2/(n:ℝ) < 1 := by linarith [div_pos (by norm_num : (0:ℝ) < 2) hnR]
+      have hcases := boundary_angle_classification W.angle W.positive _ ht (by omega) hlt.le
+      rcases hcases with ⟨h1,h2,h3⟩|⟨_,he,_,_,_⟩
+      · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
+          WedgeInput.resource
+        simp_all <;> omega
+      · linarith
+
+#print axioms WedgeInput.defect_sum
+#print axioms WedgeInput.true_degree
 
 end DudeneyReflections.E.Round7
