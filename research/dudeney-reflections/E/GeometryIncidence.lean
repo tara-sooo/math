@@ -227,6 +227,96 @@ theorem local_cc_from_classification (d cv rf fl C F : ℕ)
     cv=rf+(d-2)+2*C+F := by omega
 
 
+/-- Finite line arrangement: near a point, inactive halfplane tests
+are constant and active tests are homogeneous in the displacement.
+This is the local analytic core of A34.2, before circular sector sorting. -/
+theorem finite_halfplane_local {I E : Type*} [Fintype I]
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : I → E →L[ℝ] ℝ) (b : I → ℝ) (x : E) :
+    ∃ ε > 0, ∀ y ∈ Metric.ball x ε, ∀ i,
+      L i y ≤ b i ↔ L i x < b i ∨ (L i x=b i ∧ L i (y-x)≤0) := by
+  classical
+  let U : I → Set E := fun i =>
+    if L i x < b i then {y | L i y < b i}
+    else if b i < L i x then {y | b i < L i y} else Set.univ
+  have hO : IsOpen (⋂ i, U i) := by
+    apply isOpen_iInter_of_finite
+    intro i
+    dsimp [U]
+    split_ifs
+    · exact isOpen_lt (L i).continuous continuous_const
+    · exact isOpen_lt continuous_const (L i).continuous
+    · exact isOpen_univ
+  have hx : x∈⋂ i,U i := by
+    apply mem_iInter.mpr
+    intro i
+    dsimp [U]
+    split_ifs <;> simp_all
+  obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp hO x hx
+  refine ⟨ε,hε,?_⟩
+  intro y hy i
+  have hmem := mem_iInter.mp (hball hy) i
+  rcases lt_trichotomy (L i x) (b i) with hlt|heq|hgt
+  · have hly : L i y < b i := by simpa [U,hlt] using hmem
+    constructor
+    · intro _
+      exact Or.inl hlt
+    · intro _
+      exact hly.le
+  · rw [map_sub,heq]
+    simp
+  · have hly : b i < L i y := by simpa [U,not_lt.mpr hgt.le,hgt] using hmem
+    have hne : L i x≠b i := ne_of_gt hgt
+    simp [not_le.mpr hly,not_lt.mpr hgt.le,hne]
+
+/-- For a supporting line through x, the side test is independent of
+positive distance along the direction. -/
+theorem active_halfplane_ray {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] ℝ) (b : ℝ) (x v : E) (t : ℝ)
+    (h : L x=b) (ht : 0<t) :
+    L (x+t • v)≤b ↔ L v≤0 := by
+  rw [map_add,map_smul,h]
+  simp only [smul_eq_mul]
+  constructor
+  · intro hh
+    have hmul : t*L v≤0 := by linarith
+    by_contra! hpos
+    exact (not_lt_of_ge hmul) (mul_pos ht hpos)
+  · intro hv
+    have hh := mul_nonpos_of_nonneg_of_nonpos ht.le hv
+    linarith
+
+/-- A37.1 strip construction: any x has an integer-period representative
+in a closed interval of length b. -/
+theorem strip_representative (u x b : ℝ) (hb : 0<b) :
+    ∃ j : ℤ, u≤x+(j:ℝ)*b ∧ x+(j:ℝ)*b≤u+b := by
+  let j := ⌈(u-x)/b⌉
+  have hlo := Int.le_ceil ((u-x)/b)
+  have hhi := Int.ceil_lt_add_one ((u-x)/b)
+  have hl : (u-x)≤(j:ℝ)*b := (div_le_iff₀ hb).mp hlo
+  have hu : (j:ℝ)*b<((u-x)/b+1)*b := mul_lt_mul_of_pos_right hhi hb
+  have he : ((u-x)/b+1)*b=u-x+b := by field_simp
+  rw [he] at hu
+  exact ⟨j,by linarith,by linarith⟩
+
+/-- Distinct integer strip translates have disjoint strict slice
+interiors. This is the finite overlap check in A37.1. -/
+theorem strip_interior_unique (u x b : ℝ) (hb : 0<b) (j l : ℤ)
+    (hj : u<x+(j:ℝ)*b ∧ x+(j:ℝ)*b<u+b)
+    (hl : u<x+(l:ℝ)*b ∧ x+(l:ℝ)*b<u+b) : j=l := by
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with h | h
+  · have hz : j+1≤l := by omega
+    have hz' : (j:ℝ)+1≤(l:ℝ) := by exact_mod_cast hz
+    have hm := mul_le_mul_of_nonneg_right hz' hb.le
+    nlinarith [hj.1,hl.2]
+  · have hz : l+1≤j := by omega
+    have hz' : (l:ℝ)+1≤(j:ℝ) := by exact_mod_cast hz
+    have hm := mul_le_mul_of_nonneg_right hz' hb.le
+    nlinarith [hl.1,hj.2]
+
+
 #print axioms fiber_sum
 #print axioms incidence_angle_balance
 #print axioms corner_graph_rank
@@ -240,4 +330,8 @@ theorem local_cc_from_classification (d cv rf fl C F : ℕ)
 #print axioms local_source_corner_charge
 #print axioms local_square_corner_charge
 #print axioms local_cc_from_classification
+#print axioms finite_halfplane_local
+#print axioms active_halfplane_ray
+#print axioms strip_representative
+#print axioms strip_interior_unique
 end DudeneyReflections.E.Round8
