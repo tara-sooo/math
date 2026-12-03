@@ -403,13 +403,13 @@ change. The difference of an owner indicator telescopes without
 any choice of orientation or enumeration of ordinary bends. -/
 theorem two_owner_changes {J K : Type*} [Fintype J] [DecidableEq J] [DecidableEq K]
     (next : Equiv.Perm J) (label : J → K)
-    (hne : ∃ j,label (next j)≠label j) :
-    2≤(Finset.univ.filter fun j => label (next j)≠label j).card := by
+    (hne : ∃ j,label (next j) ≠ label j) :
+    2 ≤ (Finset.univ.filter fun j => label (next j) ≠ label j).card := by
   classical
   obtain ⟨x,hx⟩ := hne
   by_contra hn
-  have hcard : (Finset.univ.filter fun j => label (next j)≠label j).card≤1 := by omega
-  have hsame (j : J) (hj : j≠x) : label (next j)=label j := by
+  have hcard : (Finset.univ.filter fun j => label (next j) ≠ label j).card ≤ 1 := by omega
+  have hsame (j : J) (hj : j ≠ x) : label (next j)=label j := by
     by_contra he
     exact hj (Finset.card_le_one.mp hcard j (by simp [he]) x (by simp [hx]))
   let w : J → ℤ := fun j => if label j=label x then 1 else 0
@@ -428,8 +428,8 @@ theorem two_owner_changes {J K : Type*} [Fintype J] [DecidableEq J] [DecidableEq
 has a change; this supplies the premise of two_owner_changes. -/
 theorem cyclic_nonconstant_change {J K : Type*} (next : Equiv.Perm J) (label : J → K)
     (hcycle : ∀ a b,∃ m : ℕ,(next^[m]) a=b)
-    (hne : ∃ a b,label a≠label b) :
-    ∃ j,label (next j)≠label j := by
+    (hne : ∃ a b,label a ≠ label b) :
+    ∃ j,label (next j) ≠ label j := by
   by_contra hn
   have h (j : J) : label (next j)=label j := by
     by_contra hj
@@ -450,7 +450,7 @@ theorem square_arc_fiber_two {J E : Type*} [Fintype E] [DecidableEq J]
     (hinj : ∀ e f,arc e=arc f → corner e=corner f → e=f)
     (hopp : ∀ e f,arc e=arc f → (corner e).val%2=(corner f).val%2 → corner e=corner f)
     (j : J) :
-    (Finset.univ.filter fun e => arc e=j).card≤2 := by
+    (Finset.univ.filter fun e => arc e=j).card ≤ 2 := by
   classical
   let f : {e // arc e=j} → Fin 2 := fun e => ⟨(corner e.1).val%2,Nat.mod_lt _ (by decide)⟩
   have hi : Function.Injective f := by

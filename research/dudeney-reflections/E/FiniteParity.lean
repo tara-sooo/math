@@ -722,7 +722,7 @@ theorem minimal_one_connected {V E : Type*} [DecidableEq V] [Fintype E]
     then 1 else 0
   have hz := component_one_even tail head (tail e0) hall
   change EvenMask tail head z at hz
-  have hn : z≠0 := by
+  have hn : z ≠ 0 := by
     intro h
     have he := congrFun h e0
     have hr : DualReach tail head (fun _ => True) (tail e0) (tail e0) := Relation.ReflTransGen.refl
@@ -824,7 +824,7 @@ theorem minimal_one_degree_two {V E : Type*} [DecidableEq V] [Fintype V] [Fintyp
   have hconn := minimal_one_connected tail head e0 hinc hall hmin
   have hr := cycle_space_rank tail head (tail e0) hconn
   rw [minimal_one_rank tail head (tail e0) e0 hall hmin] at hr
-  have hl (v : V) : 2≤incidenceDegree tail head v := by
+  have hl (v : V) : 2 ≤ incidenceDegree tail head v := by
     obtain ⟨j,hj⟩ := even_one_degree tail head hall v
     have hp := positive_degree tail head v (hinc v)
     omega
@@ -891,12 +891,12 @@ theorem owner_support_cycle {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
     [Fintype W] [Fintype E] [DecidableEq K]
     (tail head : E → V) (l r : E → Option F) (label : Option F → K)
     (i : K) (a : Option F)
-    (ho : label none≠i) (ha : label a=i)
+    (ho : label none ≠ i) (ha : label a=i)
     (hdual : DualReach l r (fun _ => True) none a)
     (hin : ∀ f, label f=i →
       DualReach l r (fun e => label (l e)=i ∧ label (r e)=i) a f)
-    (hout : ∀ f, label f≠i →
-      DualReach l r (fun e => label (l e)≠i ∧ label (r e)≠i) none f)
+    (hout : ∀ f, label f ≠ i →
+      DualReach l r (fun e => label (l e) ≠ i ∧ label (r e) ≠ i) none f)
     (heven : ∀ x : F → Bit,EvenMask tail head (boundary l r (faceExtend x)))
     (hcomplete : ∀ z,EvenMask tail head z → ∃ x : F → Bit,boundary l r (faceExtend x)=z)
     (ct ch : {e // boundary l r (ownerBit label i) e=1} → W)
@@ -907,7 +907,7 @@ theorem owner_support_cycle {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
       ∀ v,incidenceDegree ct ch v=2 := by
   classical
   let z := boundary l r (ownerBit label i)
-  have hn : z≠0 := owner_boundary_nonzero l r label i none a ho ha hdual
+  have hn : z ≠ 0 := owner_boundary_nonzero l r label i none a ho ha hdual
   have hbit : ∀ b : Bit,b=0 ∨ b=1 := by decide
   have hsel : ∃ e : E,z e=1 := by
     by_contra h
@@ -935,14 +935,14 @@ Same-label steps disappear, different-label steps retain their edge ID. -/
 theorem quotient_dual_reach {F K E : Type*} [DecidableEq K]
     (l r : E → F) (label : F → K) {a b : F}
     (h : DualReach l r (fun _ => True) a b) :
-    DualReach (fun e : {e // label (l e)≠label (r e)} => label (l e.1))
-      (fun e : {e // label (l e)≠label (r e)} => label (r e.1))
+    DualReach (fun e : {e // label (l e) ≠ label (r e)} => label (l e.1))
+      (fun e : {e // label (l e) ≠ label (r e)} => label (r e.1))
       (fun _ => True) (label a) (label b) := by
   induction h with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hstep ih =>
     obtain ⟨e,_,he⟩ := hstep
-    by_cases hne : label (l e)≠label (r e)
+    by_cases hne : label (l e) ≠ label (r e)
     · apply ih.tail
       refine ⟨⟨e,hne⟩,trivial,?_⟩
       rcases he with h|h
@@ -1026,7 +1026,7 @@ theorem active_incident {V E : Type*} (tail head : E → V) (v : ActiveVertex ta
 theorem boundary_one_iff {F E K : Type*} [DecidableEq K]
     (l r : E → F) (label : F → K) (i : K) (e : E) :
     boundary l r (ownerBit label i) e=1 ↔
-      (label (l e)=i ∧ label (r e)≠i) ∨ (label (r e)=i ∧ label (l e)≠i) := by
+      (label (l e)=i ∧ label (r e) ≠ i) ∨ (label (r e)=i ∧ label (l e) ≠ i) := by
   have hm : -(1:Bit)=1 := by decide
   unfold boundary ownerBit
   by_cases h1 : label (l e)=i <;> by_cases h2 : label (r e)=i <;> simp_all
@@ -1046,19 +1046,19 @@ theorem cut_euler_from_full_mesh {V W E F K : Type*}
     (heuler : Fintype.card E+1=Fintype.card V+Fintype.card F)
     (heven : ∀ x : F → Bit,EvenMask tail head (boundary l r (faceExtend x)))
     (hin : ∀ f,DualReach l r (fun e => label (l e)=label (r e)) (rep (label f)) f)
-    (hout : ∀ i : K,∀ f,label f≠some i →
-      DualReach l r (fun e => label (l e)≠some i ∧ label (r e)≠some i) none f)
-    (ct ch : {e : E // label (l e)≠label (r e)} → W)
+    (hout : ∀ i : K,∀ f,label f ≠ some i →
+      DualReach l r (fun e => label (l e) ≠ some i ∧ label (r e) ≠ some i) none f)
+    (ct ch : {e : E // label (l e) ≠ label (r e)} → W)
     (emb : W → V) (hemb : Function.Injective emb)
     (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
     (hinc : ∀ w,∃ e,ct e=w ∨ ch e=w)
     (o : W)
     (hbase : ∀ e,label (l e.1)=none ∨ label (r e.1)=none →
       DualReach ct ch (fun _ => True) o (ct e)) :
-    Fintype.card {e : E // label (l e)≠label (r e)}+1=Fintype.card W+Fintype.card K ∧
+    Fintype.card {e : E // label (l e) ≠ label (r e)}+1=Fintype.card W+Fintype.card K ∧
       ∀ w,DualReach ct ch (fun _ => True) o w := by
   classical
-  let keep : E → Prop := fun e => label (l e)≠label (r e)
+  let keep : E → Prop := fun e => label (l e) ≠ label (r e)
   let cl : {e // keep e} → Option K := fun e => label (l e.1)
   let cr : {e // keep e} → Option K := fun e => label (r e.1)
   have hc : ∀ z,EvenMask tail head z → ∃ x : F → Bit,boundary l r (faceExtend x)=z :=
@@ -1085,8 +1085,8 @@ theorem cut_euler_from_full_mesh {V W E F K : Type*}
       let t : {e // z e=1} → W := ct ∘ fe
       let h : {e // z e=1} → W := ch ∘ fe
       let X := ActiveVertex t h
-      letI : Fintype X := Fintype.ofFinite _
-      letI : DecidableEq X := Classical.decEq _
+      let _ : Fintype X := Fintype.ofFinite _
+      let _ : DecidableEq X := Classical.decEq _
       let et : {e // z e=1} → X := activeTail t h
       let eh : {e // z e=1} → X := activeHead t h
       let ex : X → V := fun x => emb x.1
@@ -1115,7 +1115,7 @@ theorem cut_euler_from_full_mesh {V W E F K : Type*}
               have h1 : label (l a)=some j := ha.symm ▸ h2
               exact ⟨hl ▸ h1,ih.2.tail ⟨a,⟨h1,h2⟩,Or.inr ⟨hl,hr⟩⟩⟩
         exact (haux _ hr).2
-      have hnot : label none≠some j := by simp [hlabel]
+      have hnot : label none ≠ some j := by simp [hlabel]
       obtain ⟨⟨x,hx⟩,_⟩ := owner_support_cycle tail head l r label (some j) (rep (some j))
         hnot (hrep _) (hdual _) hown (hout j) heven hc et eh ex hex hti hhi (active_incident t h)
       have hm (a : {e // keep e}) (ha : cl a=some j ∨ cr a=some j) : z a.1=1 := by

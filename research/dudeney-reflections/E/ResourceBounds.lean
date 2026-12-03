@@ -558,13 +558,13 @@ forced by any nonflat sector. Conversely, with no reflex sector, the
 angle sum is at most the sector count, strictly if a convex one exists. -/
 theorem angle_count_constraints {m : ℕ} (a : Fin m → ℝ)
     (ha : ∀ i,0 < a i) :
-    ((reflexCount a:ℝ)+(flatCount a:ℝ)≤∑ i,a i) ∧
+    ((reflexCount a:ℝ)+(flatCount a:ℝ) ≤ ∑ i,a i) ∧
     (0 < convexCount a+reflexCount a →
       (reflexCount a:ℝ)+(flatCount a:ℝ)<∑ i,a i) ∧
-    (reflexCount a=0 → (∑ i,a i)≤(m:ℝ)) ∧
+    (reflexCount a=0 → (∑ i,a i) ≤ (m:ℝ)) ∧
     (reflexCount a=0 → 0 < convexCount a → (∑ i,a i) < (m:ℝ)) := by
   classical
-  let w : Fin m → ℝ := fun i => if 1≤a i then 1 else 0
+  let w : Fin m → ℝ := fun i => if 1 ≤ a i then 1 else 0
   have hw : (∑ i,w i)=(reflexCount a:ℝ)+(flatCount a:ℝ) := by
     unfold reflexCount flatCount
     push_cast
@@ -576,19 +576,19 @@ theorem angle_count_constraints {m : ℕ} (a : Fin m → ℝ)
     · simp [not_le_of_gt h,ne_of_lt h,not_lt_of_ge h.le]
     · simp [h]
     · simp [h,h.le,ne_of_gt h]
-  have hle (i : Fin m) : w i≤a i := by
+  have hle (i : Fin m) : w i ≤ a i := by
     dsimp [w]
     split_ifs with h
     · exact h
     · exact (ha i).le
-  have hrzero (h : reflexCount a=0) (i : Fin m) : a i≤1 := by
+  have hrzero (h : reflexCount a=0) (i : Fin m) : a i ≤ 1 := by
     by_contra hn
     have hi : 1 < a i := lt_of_not_ge hn
-    have hpos : (1:ℕ)≤reflexCount a := by
+    have hpos : (1:ℕ) ≤ reflexCount a := by
       unfold reflexCount
       calc
         1=(if 1 < a i then (1:ℕ) else 0) := by simp [hi]
-        _≤∑ j : Fin m, if 1 < a j then (1:ℕ) else 0 :=
+        _ ≤ ∑ j : Fin m, if 1 < a j then (1:ℕ) else 0 :=
           Finset.single_le_sum (f := fun j : Fin m => if 1 < a j then (1:ℕ) else 0)
             (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
     omega
@@ -604,7 +604,7 @@ theorem angle_count_constraints {m : ℕ} (a : Fin m → ℝ)
   · rw [← hw]
     exact Finset.sum_le_sum (fun i _ => hle i)
   · intro h
-    have hex : ∃ i,a i≠1 := by
+    have hex : ∃ i,a i ≠ 1 := by
       by_contra hn
       have hall (i : Fin m) : a i=1 := by
         by_contra hi
@@ -619,7 +619,7 @@ theorem angle_count_constraints {m : ℕ} (a : Fin m → ℝ)
     · simp [not_le_of_gt hlt,ha i]
     · simp [hgt.le,hgt]
   · intro h
-    have hh : (∑ i,a i)≤∑ _ : Fin m,(1:ℝ) :=
+    have hh : (∑ i,a i) ≤ ∑ _ : Fin m,(1:ℝ) :=
       Finset.sum_le_sum (fun i _ => hrzero h i)
     simpa using hh
   · intro h h'
@@ -633,14 +633,14 @@ The five cases distinguish boundary marks, boundary roots/corners,
 straight interior marks, ordinary bends, and interior junctions. -/
 theorem boundary_angle_classification {m : ℕ} (a : Fin m → ℝ)
     (ha : ∀ i,0 < a i) (A : ℝ) (hA : (∑ i,a i)=A)
-    (hm : 1≤m) (hA1 : A≤1) :
+    (hm : 1 ≤ m) (hA1 : A ≤ 1) :
     (convexCount a=m ∧ reflexCount a=0 ∧ flatCount a=0) ∨
       (m=1 ∧ A=1 ∧ convexCount a=0 ∧ reflexCount a=0 ∧ flatCount a=1) := by
   have ht := angle_count_total a
   obtain ⟨hl,hs,_,_⟩ := angle_count_constraints a ha
   rw [hA] at hl hs
-  have hbound : reflexCount a+flatCount a≤1 := by
-    have hh : ((reflexCount a+flatCount a:ℕ):ℝ)≤1 := by push_cast; linarith
+  have hbound : reflexCount a+flatCount a ≤ 1 := by
+    have hh : ((reflexCount a+flatCount a:ℕ):ℝ) ≤ 1 := by push_cast; linarith
     exact_mod_cast hh
   by_cases hz : reflexCount a+flatCount a=0
   · left
@@ -653,20 +653,20 @@ theorem boundary_angle_classification {m : ℕ} (a : Fin m → ℝ)
       have h := hs (by omega)
       linarith
     have hAeq : A=1 := by linarith
-    omega
+    exact ⟨by omega,hAeq,by omega,by omega,by omega⟩
 
 theorem interior_angle_classification {m : ℕ} (a : Fin m → ℝ)
-    (ha : ∀ i,0 < a i) (hA : (∑ i,a i)=2) (hm : 2≤m) :
+    (ha : ∀ i,0 < a i) (hA : (∑ i,a i)=2) (hm : 2 ≤ m) :
     (m=2 ∧ convexCount a=0 ∧ reflexCount a=0 ∧ flatCount a=2) ∨
     (m=2 ∧ convexCount a=1 ∧ reflexCount a=1 ∧ flatCount a=0) ∨
-    (3≤m ∧ ((convexCount a=m ∧ reflexCount a=0 ∧ flatCount a=0) ∨
+    (3 ≤ m ∧ ((convexCount a=m ∧ reflexCount a=0 ∧ flatCount a=0) ∨
       (convexCount a=m-1 ∧ reflexCount a=1 ∧ flatCount a=0) ∨
       (convexCount a=m-1 ∧ reflexCount a=0 ∧ flatCount a=1))) := by
   have ht := angle_count_total a
   obtain ⟨hl,hs,hu,hus⟩ := angle_count_constraints a ha
   rw [hA] at hl hs hu hus
-  have hb : reflexCount a+flatCount a≤2 := by
-    have h : ((reflexCount a+flatCount a:ℕ):ℝ)≤2 := by push_cast; linarith
+  have hb : reflexCount a+flatCount a ≤ 2 := by
+    have h : ((reflexCount a+flatCount a:ℕ):ℝ) ≤ 2 := by push_cast; linarith
     exact_mod_cast h
   by_cases hbig : reflexCount a+flatCount a=2
   · left
@@ -676,11 +676,11 @@ theorem interior_angle_classification {m : ℕ} (a : Fin m → ℝ)
       have h := hs (by omega)
       linarith
     omega
-  · have hb' : reflexCount a+flatCount a≤1 := by omega
+  · have hb' : reflexCount a+flatCount a ≤ 1 := by omega
     by_cases he : m=2
     · right
       left
-      have hr : reflexCount a≠0 := by
+      have hr : reflexCount a ≠ 0 := by
         intro hz
         have hc : 0 < convexCount a := by omega
         have hh := hus hz hc
@@ -699,7 +699,7 @@ structure WedgeInput (n : ℕ) where
   onBoundary : Bool
   atCorner : Bool
   angle : Fin sectors → ℝ
-  degree_ge : 2≤degree
+  degree_ge : 2 ≤ degree
   count_eq : sectors+(if onBoundary then 1 else 0)=degree
   corner_boundary : atCorner=true → onBoundary=true
   positive : ∀ i,0 < angle i
@@ -719,21 +719,21 @@ def split {n : ℕ} (W : WedgeInput n) : ℕ :=
 noncomputable def cv {n : ℕ} (W : WedgeInput n) := convexCount W.angle
 noncomputable def rf {n : ℕ} (W : WedgeInput n) := reflexCount W.angle
 noncomputable def flat {n : ℕ} (W : WedgeInput n) : ℕ := by
-  classical exact if !W.onBoundary && decide (3≤W.degree) && decide (flatCount W.angle=1)
+  classical exact if !W.onBoundary && decide (3 ≤ W.degree) && decide (flatCount W.angle=1)
     then 1 else 0
 noncomputable def convexJunction {n : ℕ} (W : WedgeInput n) : ℕ := by
-  classical exact if !W.onBoundary && decide (3≤W.degree) && decide (W.cv=W.sectors)
+  classical exact if !W.onBoundary && decide (3 ≤ W.degree) && decide (W.cv=W.sectors)
     then 1 else 0
 
 theorem local_budget {n : ℕ} (W : WedgeInput n) :
-    W.resource=W.inward+W.excess ∧ W.root+W.split≤W.inward ∧ W.split≤W.target := by
+    W.resource=W.inward+W.excess ∧ W.root+W.split ≤ W.inward ∧ W.split ≤ W.target := by
   have hb := W.corner_boundary
-  unfold resource inward excess root split target
+  unfold inward excess root split target
   cases hs : W.onBoundary <;> cases hc : W.atCorner <;>
-    simp_all <;> split_ifs <;> omega
+    simp_all <;> (try split_ifs) <;> omega
 
-theorem local_count {n : ℕ} (hn : 3≤n) (W : WedgeInput n) :
-    W.convexJunction+W.flat≤W.excess ∧
+theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
+    W.convexJunction+W.flat ≤ W.excess ∧
     W.cv=W.rf+W.target+W.resource+W.root+2*W.convexJunction+W.flat := by
   classical
   have hd := W.degree_ge
@@ -751,7 +751,7 @@ theorem local_count {n : ℕ} (hn : 3≤n) (W : WedgeInput n) :
     rcases hcases with ⟨h1,h2,h3,h4⟩|⟨h1,h2,h3,h4⟩|⟨hdeg,h|h|h⟩
     all_goals
       try rcases h with ⟨h2,h3,h4⟩
-      unfold convexJunction flat cv rf excess target resource root
+      unfold convexJunction flat cv rf excess target root resource
       simp_all <;> omega
   · simp [hb] at hm ht
     cases hk : W.atCorner
@@ -766,23 +766,23 @@ theorem local_count {n : ℕ} (hn : 3≤n) (W : WedgeInput n) :
           have h := hsum.2.2.2 h2 (by omega)
           rw [ht,hs] at h
           norm_num at h
-        unfold convexJunction flat cv rf excess target resource root
+        unfold convexJunction flat cv rf excess target root resource
         have hd' : 0 < W.degree-2 := hgt
-        simp_all <;> split_ifs <;> omega
+        simp_all <;> (try split_ifs) <;> omega
       · have hdeg : W.degree=2 := by omega
-        unfold convexJunction flat cv rf excess target resource root
+        unfold convexJunction flat cv rf excess target root resource
         simp_all
     · simp [hk] at ht
       have hlt : 1-2/(n:ℝ) < 1 := by linarith [div_pos (by norm_num : (0:ℝ) < 2) hnR]
       have hcases := boundary_angle_classification W.angle W.positive _ ht (by omega) hlt.le
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,he,_,_,_⟩
-      · unfold convexJunction flat cv rf excess target resource root
+      · unfold convexJunction flat cv rf excess target root resource
         simp_all <;> omega
       · linarith
 
 /-- No genuine sector implies a zero table row, even though the
 physical straight-mark vertex must stay in Euler and handshake. -/
-theorem zero_row {n : ℕ} (hn : 3≤n) (W : WedgeInput n) (hz : W.cv+W.rf=0) :
+theorem zero_row {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) (hz : W.cv+W.rf=0) :
     W.target=0 ∧ W.resource=0 ∧ W.root=0 ∧ W.flat=0 ∧ W.split=0 ∧
       W.convexJunction=0 ∧ W.cv=0 ∧ W.rf=0 := by
   have h := (local_count hn W).2
@@ -796,11 +796,11 @@ format. All local budget/CC fields now follow from positive angle
 sums and actual degree. Euler, handshake and the two-root lemma are
 supplied by the finite mesh consumer. -/
 noncomputable def placementOfWedges {V : Type*} [Fintype V] (n k : ℕ)
-    (hn : 3≤n) (W : V → WedgeInput n) (edges : ℕ)
+    (hn : 3 ≤ n) (W : V → WedgeInput n) (edges : ℕ)
     (hTarget : (∑ v,(W v).target)=n)
     (hEuler : edges+1=Fintype.card V+k)
     (hHandshake : (∑ v,(W v).degree)=2*edges)
-    (hRoots : 2≤(∑ v,(W v).root)+(∑ v,(W v).split)) :
+    (hRoots : 2 ≤ (∑ v,(W v).root)+(∑ v,(W v).split)) :
     PlacementTable V n k where
   target v := (W v).target
   resource v := (W v).resource
@@ -890,26 +890,23 @@ theorem WedgeInput.defect_sum {n : ℕ} (W : WedgeInput n) :
     simp [hb] at hm ht
     have hmr : (W.sectors:ℝ)=W.degree := by exact_mod_cast hm
     rw [ht]
-    simp [WedgeInput.target,hk]
-    linarith
+    simp [WedgeInput.target,hk] <;> linarith
   · simp [hb] at hm ht
     have hmr : (W.sectors:ℝ)+1=W.degree := by exact_mod_cast hm
     cases hk : W.atCorner
     · simp [hk] at ht
       rw [ht]
-      simp [WedgeInput.target,hk]
-      linarith
+      simp [WedgeInput.target,hk] <;> linarith
     · simp [hk] at ht
       rw [ht]
-      simp [WedgeInput.target,hk]
-      linarith
+      simp [WedgeInput.target,hk] <;> linarith
 
 /-- On a true vertex the local degree equation follows from sector
 classification. Straight marks are excluded only from the VD graph. -/
-theorem WedgeInput.true_degree {n : ℕ} (hn : 3≤n) (W : WedgeInput n)
+theorem WedgeInput.true_degree {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n)
     (htrue : 0 < W.cv+W.rf) :
     W.cv+W.rf+W.target+W.root+W.flat=W.resource+2 ∧
-      (W.target=0 → 2≤W.cv+W.rf) := by
+      (W.target=0 → 2 ≤ W.cv+W.rf) := by
   classical
   have hd := W.degree_ge
   have hm := W.count_eq
@@ -939,7 +936,7 @@ theorem WedgeInput.true_degree {n : ℕ} (hn : 3≤n) (W : WedgeInput n)
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,_,h1,h2,h3⟩
       · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
           WedgeInput.resource WedgeInput.convexJunction at hCC ⊢
-        simp_all <;> split_ifs <;> omega
+        simp_all <;> (try split_ifs) <;> omega
       · simp_all
     · simp [hk] at ht
       have hlt : 1-2/(n:ℝ) < 1 := by linarith [div_pos (by norm_num : (0:ℝ) < 2) hnR]

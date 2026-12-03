@@ -31,7 +31,7 @@ theorem componentSum_subtype {V I : Type*} [Fintype V] [DecidableEq I]
   unfold componentSum
   rw [Finset.sum_filter]
   rw [← Fintype.sum_subtype_add_sum_subtype (fun v => c v=i)]
-  have h0 : (∑ v : {v // c v≠i}, if c v.1=i then f v.1 else 0)=0 :=
+  have h0 : (∑ v : {v // c v ≠ i}, if c v.1=i then f v.1 else 0)=0 :=
     Finset.sum_eq_zero (fun v _ => if_neg v.2)
   rw [h0,add_zero]
   apply Finset.sum_congr rfl
@@ -98,8 +98,8 @@ theorem component_incidence {P S E I : Type*}
       (n:ℝ)*(2*q v)+(n:ℝ)*s v)
     (hdP : ∀ v,(Finset.univ.filter fun e => src e=v).card+t v+bp v+fp v=p v+2)
     (hdS : ∀ v,(Finset.univ.filter fun e => dst e=v).card+s v+bs v+fs v=q v+2)
-    (hnP : ∀ v,t v=0 → 2≤(Finset.univ.filter fun e => src e=v).card)
-    (hnS : ∀ v,s v=0 → 2≤(Finset.univ.filter fun e => dst e=v).card)
+    (hnP : ∀ v,t v=0 → 2 ≤ (Finset.univ.filter fun e => src e=v).card)
+    (hnS : ∀ v,s v=0 → 2 ≤ (Finset.univ.filter fun e => dst e=v).card)
     (i : I)
     (hconn : (cornerGraph (compSrc src cp i) (compDst src dst cp cs same i)).Connected) :
     let beta := Fintype.card {e // cp (src e)=i}+1-
@@ -109,7 +109,7 @@ theorem component_incidence {P S E I : Type*}
     (2*beta+componentSum cp t i+componentSum cs s i+
       componentSum cp bp i+componentSum cs bs i+componentSum cp fp i+componentSum cs fs i=
       componentSum cp p i+componentSum cs q i+2) ∧
-    1≤componentSum cp t i+componentSum cs s i+beta := by
+    1 ≤ componentSum cp t i+componentSum cs s i+beta := by
   classical
   let P' := {v // cp v=i}
   let S' := {v // cs v=i}
@@ -145,11 +145,11 @@ theorem component_incidence {P S E I : Type*}
   refine ⟨hangle,heuler,?_⟩
   by_contra hn
   have hP0 (v : P') : t v.1=0 := by
-    have hv : t v.1≤∑ a : P',t a.1 :=
+    have hv : t v.1 ≤ ∑ a : P',t a.1 :=
       Finset.single_le_sum (f := fun a : P' => t a.1) (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
     omega
   have hS0 (v : S') : s v.1=0 := by
-    have hv : s v.1≤∑ a : S',s a.1 :=
+    have hv : s v.1 ≤ ∑ a : S',s a.1 :=
       Finset.single_le_sum (f := fun a : S' => s a.1) (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
     omega
   have hb := corner_free_cycle a b (fun v => by rw [hcP]; exact hnP v.1 (hP0 v))
@@ -159,11 +159,11 @@ theorem component_incidence {P S E I : Type*}
 /-- The local wedge table receives the handshake from the actual
 cut incidence, rather than an independent cardinality assumption. -/
 noncomputable def placementFromCut {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
-    (n k : ℕ) (hn : 3≤n) (tail head : E → V) (W : V → WedgeInput n)
+    (n k : ℕ) (hn : 3 ≤ n) (tail head : E → V) (W : V → WedgeInput n)
     (hdeg : ∀ v,(W v).degree=incidenceDegree tail head v)
     (hTarget : (∑ v,(W v).target)=n)
     (hEuler : Fintype.card E+1=Fintype.card V+k)
-    (hRoots : 2≤(∑ v,(W v).root)+(∑ v,(W v).split)) :
+    (hRoots : 2 ≤ (∑ v,(W v).root)+(∑ v,(W v).split)) :
     PlacementTable V n k :=
   placementOfWedges n k hn W (Fintype.card E) hTarget hEuler
     (by simp only [hdeg]; exact incidence_handshake tail head) hRoots
@@ -174,7 +174,7 @@ are premises; all global component equations and the lower bound
 are derived using the existing verified theorems. -/
 theorem lower_bound_from_true_vd {P S E I : Type*}
     [Fintype P] [Fintype S] [Fintype E] [Fintype I] [DecidableEq P] [DecidableEq S] [DecidableEq I]
-    (n k : ℕ) (hn : 5≤n) (T : PlacementTable P n k) (U : PlacementTable S 4 k)
+    (n k : ℕ) (hn : 5 ≤ n) (T : PlacementTable P n k) (U : PlacementTable S 4 k)
     (kp : P → Prop) [DecidablePred kp] (ks : S → Prop) [DecidablePred ks]
     (cp : {v // kp v} → I) (cs : {v // ks v} → I) (defaultLabel : I)
     (src : E → {v // kp v}) (dst : E → {v // ks v})
@@ -189,13 +189,13 @@ theorem lower_bound_from_true_vd {P S E I : Type*}
       T.target v.1+T.root v.1+T.flat v.1=T.resource v.1+2)
     (hdS : ∀ v : {v // ks v}, (Finset.univ.filter fun e => dst e=v).card+
       U.target v.1+U.root v.1+U.flat v.1=U.resource v.1+2)
-    (hnP : ∀ v : {v // kp v},T.target v.1=0 → 2≤(Finset.univ.filter fun e => src e=v).card)
-    (hnS : ∀ v : {v // ks v},U.target v.1=0 → 2≤(Finset.univ.filter fun e => dst e=v).card)
+    (hnP : ∀ v : {v // kp v},T.target v.1=0 → 2 ≤ (Finset.univ.filter fun e => src e=v).card)
+    (hnS : ∀ v : {v // ks v},U.target v.1=0 → 2 ≤ (Finset.univ.filter fun e => dst e=v).card)
     (hconn : ∀ i,(cornerGraph (compSrc src cp i) (compDst src dst cp cs same i)).Connected)
     (hcv : (∑ v,T.cv v)=∑ v,U.cv v)
     (hrf : (∑ v,T.rf v)=∑ v,U.rf v)
-    (harc : 4+(∑ v,U.split v)≤2*((∑ v,U.root v)+(∑ v,U.split v))) :
-    1+(n+3)/4≤k ∧ (n%4=3 → 2+(n+3)/4≤k) := by
+    (harc : 4+(∑ v,U.split v) ≤ 2*((∑ v,U.root v)+(∑ v,U.split v))) :
+    1+(n+3)/4 ≤ k ∧ (n%4=3 → 2+(n+3)/4 ≤ k) := by
   classical
   let pc := extendComponent kp cp defaultLabel
   let sc := extendComponent ks cs defaultLabel
