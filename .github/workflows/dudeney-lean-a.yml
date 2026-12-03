@@ -1,0 +1,126 @@
+name: Dudeney Lean geometry A
+on:
+  push:
+    branches:
+      - research/dudeney-reflections-a
+    paths:
+      - 'research/dudeney-reflections/A/**'
+      - '.github/workflows/dudeney-lean-a.yml'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dudeney-geometry-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  foundations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            research/dudeney-reflections/A
+            .github/workflows
+          sparse-checkout-cone-mode: false
+      - name: Extract verified E10 dependency and build configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=6c617a1d16a36a2eca04facfae7f0bb4fcb18a9b
+          git fetch --no-tags --depth=1 origin "$pin"
+          git show "$pin:lean-toolchain" > lean-toolchain
+          git show "$pin:lakefile.toml" > lakefile.toml
+          mkdir -p "$RUNNER_TEMP/a-lean-deps"
+          git show "$pin:research/dudeney-reflections/E/GeometricCells.lean" > "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean"
+          test "$(git hash-object "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean")" = 39399572ea627acf2f49582c2cd7eaf2757a8965
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Initialize Lake manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake --version
+          lake update
+          test -f lake-manifest.json
+      - name: Set up pinned Lean and mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: true
+      - name: Verify toolchain and dependency revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake --version
+          lake env lean --version
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.1
+      - name: Check A geometry sources and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dudeney-logs"
+          (cd "$RUNNER_TEMP/a-lean-deps"; true)
+          lake env lean -DwarningAsError=true --root="$RUNNER_TEMP/a-lean-deps" -o "$RUNNER_TEMP/a-lean-deps/GeometricCells.olean" "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean"
+          export LEAN_PATH="$RUNNER_TEMP/a-lean-deps:$(lake env printenv LEAN_PATH)"
+          shopt -s nullglob
+          files=(research/dudeney-reflections/A/*.lean)
+          test "${#files[@]}" -gt 0
+          failed=0
+          for file in "${files[@]}"; do
+            echo "=== $file ==="
+            log="$RUNNER_TEMP/dudeney-logs/$(basename "$file").log"
+            if ! lake env lean -DwarningAsError=true "$file" 2>&1 | tee "$log"; then
+              failed=1
+            fi
+          done
+          python3 - "$RUNNER_TEMP/dudeney-logs" <<'PY'
+          import pathlib, re, sys
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          errors = []
+          total = 0
+          for file in sorted(pathlib.Path("research/dudeney-reflections/E").glob("*.lean")):
+              log = (pathlib.Path(sys.argv[1]) / (file.name + ".log")).read_text()
+              expected = re.findall(r"^\s*#print axioms\s+(\S+)", file.read_text(), re.M)
+              reports = {}
+              for name, deps in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log):
+                  reports[name] = {d.strip() for d in deps.split(",") if d.strip()}
+              for name in re.findall(r"'([^']+)' does not depend on any axioms", log):
+                  reports[name] = set()
+              for name in expected:
+                  matches = [n for n in reports if n == name or n.endswith("." + name)]
+                  if len(matches) != 1:
+                      errors.append(f"{file}: missing/ambiguous axiom report for {name}")
+              if not expected:
+                  errors.append(f"{file}: no #print axioms checks")
+              for name, deps in reports.items():
+                  total += 1
+                  if deps - allowed:
+                      errors.append(f"{name}: disallowed axioms {sorted(deps - allowed)}")
+              if re.search(r"\bsorryAx\b|\bdeclaration uses 'sorry'", log):
+                  errors.append(f"{file}: sorry dependency")
+          print(f"Audited {total} axiom reports")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          PY
+          exit "$failed"
+      - name: Preserve Lean logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dudeney-lean-a-logs
+          path: ${{ runner.temp }}/dudeney-logs/
+          if-no-files-found: warn
