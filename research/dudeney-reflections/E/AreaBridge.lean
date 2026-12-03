@@ -254,7 +254,7 @@ The fan volume premise remains separate. -/
 noncomputable def point2 (x y : ℝ) : Plane := WithLp.toLp 2 ![x,y]
 
 noncomputable def regularVertex (n : ℕ) (i : Fin n) : Plane :=
-  point2 (Real.cos (2*Real.pi*(i : ℝ)/n)) (Real.sin (2*Real.pi*(i : ℝ)/n))
+  point2 (Real.cos (2*Real.pi*(i.val : ℝ)/n)) (Real.sin (2*Real.pi*(i.val : ℝ)/n))
 
 noncomputable def regularHull (n : ℕ) : Set Plane :=
   convexHull ℝ (range (regularVertex n))
@@ -264,7 +264,7 @@ theorem regularVertex_norm (n : ℕ) (i : Fin n) :
   have h : ‖regularVertex n i‖ ^ 2 = 1 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
     simpa [regularVertex, point2, PiLp.toLp_apply] using
-      Real.cos_sq_add_sin_sq (2*Real.pi*(i : ℝ)/n)
+      Real.cos_sq_add_sin_sq (2*Real.pi*(i.val : ℝ)/n)
   nlinarith [norm_nonneg (regularVertex n i)]
 
 theorem regularHull_in_unit_disk (n : ℕ) :
@@ -349,6 +349,30 @@ theorem regular_dissection_no_opposite {k n : ℕ}
   exact mem_iUnion.mpr ⟨i,hx⟩
 
 
+/-- Actual finite union of closed triangles is closed, even when some
+input triangles are degenerate. -/
+theorem triangle_union_closed (T : Finset (Fin 3 → Plane)) :
+    IsClosed (⋃ t ∈ T, convexHull ℝ (range t)) := by
+  apply isClosed_biUnion_finset
+  intro t _
+  exact (Set.finite_range t).isClosed_convexHull ℝ
+
+/-- Every physical boundary point is on an input triangle boundary.
+This does not identify all input triangle edges with physical cuts. -/
+theorem triangle_union_frontier_subset (T : Finset (Fin 3 → Plane)) :
+    frontier (⋃ t ∈ T, convexHull ℝ (range t)) ⊆
+      ⋃ t ∈ T, frontier (convexHull ℝ (range t)) := by
+  intro x hx
+  rw [frontier, (triangle_union_closed T).closure_eq] at hx
+  obtain ⟨t,ht⟩ := mem_iUnion.mp hx.1
+  obtain ⟨hT,hxt⟩ := mem_iUnion.mp ht
+  refine mem_iUnion.mpr ⟨t,mem_iUnion.mpr ⟨hT,?_⟩⟩
+  refine ⟨subset_closure hxt,?_⟩
+  intro hi
+  exact hx.2 (interior_mono (fun y hy =>
+    mem_iUnion.mpr ⟨t,mem_iUnion.mpr ⟨hT,hy⟩⟩) hi)
+
+
 #print axioms finite_convex_union_null
 #print axioms triangle_union_null
 #print axioms isometry_volume_preserving
@@ -372,4 +396,6 @@ theorem regular_dissection_no_opposite {k n : ℕ}
 #print axioms opposite_other_dist_sq
 #print axioms image_no_opposite
 #print axioms regular_dissection_no_opposite
+#print axioms triangle_union_closed
+#print axioms triangle_union_frontier_subset
 end DudeneyReflections.E.Round5

@@ -130,8 +130,19 @@ theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0<n)
 /-! Round 8: a single finite resource interface, with no special-case
 saturation assumptions. Geometry must supply these fields. -/
 structure ResourceData (I : Type*) [Fintype I] (n k : ℕ) where
-  t s p q bp bs fp fs c beta : I → ℕ
-  cp cs excessS : ℕ
+  t : I → ℕ
+  s : I → ℕ
+  p : I → ℕ
+  q : I → ℕ
+  bp : I → ℕ
+  bs : I → ℕ
+  fp : I → ℕ
+  fs : I → ℕ
+  c : I → ℕ
+  beta : I → ℕ
+  cp : ℕ
+  cs : ℕ
+  excessS : ℕ
   totalT : ∑ i, t i = n
   totalS : ∑ i, s i = 4
   totalP : ∑ i, p i = 2*(k-1)
@@ -188,12 +199,13 @@ theorem odd_angle_data (n t s p q : ℕ) (hn : 0<n)
     refine ⟨s/2,by omega,?_⟩
     omega
   · have he : n*(4+2*p)=n*(2*q+s) := by
-      rw [Nat.mul_add, ← hz, Nat.mul_comm n 4]
-      exact h
+      calc
+        n*(4+2*p) = 4*t+n*(2*p) := by rw [hz]; ring
+        _ = _ := h
     have he' := Nat.eq_of_mul_eq_mul_left hn he
     exact ⟨s/2,by omega,by omega⟩
 
-theorem even_angle_data (m t s p q : ℕ) (hm : 0<m) (hodd : Odd m)
+theorem even_angle_data (m t s p q : ℕ) (hm : 0 < m) (hodd : Odd m)
     (h : 4*t+(2*m)*(2*p)=(2*m)*(2*q+s)) :
     ∃ a b : ℕ, t=m*a ∧ s=2*b ∧ q+b=p+a := by
   have he : 2*(2*t+m*(2*p))=2*(m*(2*q+s)) := by
@@ -214,7 +226,7 @@ theorem even_angle_data (m t s p q : ℕ) (hm : 0<m) (hodd : Odd m)
   exact ⟨a,s/2,ha,by omega,by omega⟩
 
 theorem unified_even_exclusion {I : Type*} [Fintype I] (n k : ℕ)
-    (D : ResourceData I n k) (hn : n%4=2) (heq : n+2=4*k) : False := by
+    (D : ResourceData I n k) (_hn : n%4=2) (heq : n+2=4*k) : False := by
   classical
   let j := k-1
   have hn' : n=2*(2*j+1) := by dsimp [j]; omega
