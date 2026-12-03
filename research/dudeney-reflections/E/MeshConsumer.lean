@@ -2,6 +2,7 @@ import Mathlib
 import FiniteParity
 import GeometryIncidence
 import ResourceBounds
+import AreaBridge
 
 /-! Round 11: downstream consumer of the actual mesh and intrinsic
 corner correspondence. Imports the verified definitions, no copied
@@ -238,4 +239,52 @@ theorem lower_bound_from_true_vd {P S E I : Type*}
 #print axioms component_incidence
 #print axioms placementFromCut
 #print axioms lower_bound_from_true_vd
+/-! Actual metric-to-arc bridge, using the checked E10 opposite-corner
+theorem and the cyclic boundary incidence supplied by geometry. -/
+open DudeneyReflections.E.Round5
+open Set
+
+noncomputable def squareCorner (s : ℝ) : Fin 4 → Plane :=
+  ![point2 0 0,point2 s 0,point2 s s,point2 0 s]
+
+theorem square_corner_parity (A : Set (Fin 4))
+    (h0 : ¬ ((0:Fin 4)∈A ∧ (2:Fin 4)∈A))
+    (h1 : ¬ ((1:Fin 4)∈A ∧ (3:Fin 4)∈A))
+    (i j : Fin 4) (hi : i∈A) (hj : j∈A) (hpar : i.val%2=j.val%2) :
+    i=j := by
+  fin_cases i <;> fin_cases j <;> norm_num at hpar ⊢ <;> tauto
+
+theorem actual_square_arc_packing {n k : ℕ} (hn : 5 ≤ n)
+    (P : Fin k → Set Plane) (g : Fin k → Plane ≃ᵢ Plane) (s : ℝ) (hs : 0 < s)
+    (hp : ∀ i,∃ T : Finset (Fin 3 → Plane),P i=⋃ t ∈ T,convexHull ℝ (range t))
+    (hA : (⋃ i,P i)=regularHull n) (hB : (⋃ i,g i '' P i)=rectangle s s)
+    (hdA : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))))
+    (hdB : Pairwise (fun i j => Disjoint (interior (g i '' P i)) (interior (g j '' P j))))
+    {J E : Type*} [Fintype J] [Fintype E] [DecidableEq J]
+    (arc : E → J) (corner : E → Fin 4) (owner : J → Fin k) (split : Fin 4 → ℕ)
+    (hinj : ∀ e f,arc e=arc f → corner e=corner f → e=f)
+    (hmem : ∀ e,squareCorner s (corner e)∈g (owner (arc e)) '' P (owner (arc e)))
+    (hc : ∀ c,(Finset.univ.filter fun e => corner e=c).card=1+split c) :
+    4+(∑ c,split c) ≤ 2*Fintype.card J := by
+  classical
+  have hno := regular_dissection_no_opposite_actual hn P g s hs hp hA hB hdA hdB
+  have hpar : ∀ e f,arc e=arc f → (corner e).val%2=(corner f).val%2 → corner e=corner f := by
+    intro e f he hp'
+    let A : Set (Fin 4) := {c | squareCorner s c∈g (owner (arc e)) '' P (owner (arc e))}
+    have h0 : ¬ ((0:Fin 4)∈A ∧ (2:Fin 4)∈A) := by
+      simpa [A,squareCorner] using (hno (owner (arc e))).1
+    have h1 : ¬ ((1:Fin 4)∈A ∧ (3:Fin 4)∈A) := by
+      simpa [A,squareCorner] using (hno (owner (arc e))).2
+    have he' : corner e∈A := hmem e
+    have hf' : corner f∈A := by
+      change squareCorner s (corner f)∈g (owner (arc e)) '' P (owner (arc e))
+      rw [he]
+      exact hmem f
+    exact square_corner_parity A h0 h1 _ _ he' hf' hp'
+  exact arc_incidence_packing arc corner split (by decide)
+    (square_arc_fiber_two arc corner hinj hpar) hc
+
+#print axioms square_corner_parity
+#print axioms actual_square_arc_packing
+
 end DudeneyReflections.E.Round11
