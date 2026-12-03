@@ -1,0 +1,9 @@
+[
+  {
+    "module": "PolygonDissection.ExteriorProfileCover",
+    "source_blob": "7e9ff8eb3ee1a9d17a24b80e5a8987a28bd8b04e",
+    "before": "        · exact ⟨⟨i,hi⟩,k,of_decide_eq_true (by simpa only [dif_pos hi] using checked.1)⟩",
+    "after": "        · refine ⟨⟨i,hi⟩,k,?_⟩\n          change w.rotate k = refs[i]'hi\n          exact of_decide_eq_true (by simpa only [dif_pos hi] using checked.1)",
+    "reason": "Lean 4.33.1 uses distinct Fin and Nat array GetElem instances in the simp goal. Explicitly normalize the Fin-index target to the Nat index with its bounds proof."
+  }
+]
