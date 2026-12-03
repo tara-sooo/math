@@ -120,11 +120,205 @@ theorem odd_rounding_strong (n k : ℕ) (hn : n%4=3)
 Use r=1 for all n≥5 and r=2 for n≡3 mod 4. -/
 theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0<n)
     (hne : S.Nonempty) (h : ∀ k ∈ S, n≤4*(k-r)) :
-    r+(n+3)/4≤sInf S := by
+    r + (n + 3) / 4 ≤ sInf S := by
   apply le_csInf hne
   intro k hk
   have hk' := h k hk
   omega
+
+
+/-! Round 8: a single finite resource interface, with no special-case
+saturation assumptions. Geometry must supply these fields. -/
+structure ResourceData (I : Type*) [Fintype I] (n k : ℕ) where
+  t s p q bp bs fp fs c beta : I → ℕ
+  cp cs excessS : ℕ
+  totalT : ∑ i, t i = n
+  totalS : ∑ i, s i = 4
+  totalP : ∑ i, p i = 2*(k-1)
+  totalQ : ∑ i, q i = 2*(k-1)
+  angle : ∀ i, 4*t i+n*(2*p i)=n*(2*q i+s i)
+  euler : ∀ i, 2*beta i+t i+s i+bp i+bs i+fp i+fs i=p i+q i+2
+  nonemptyWeight : ∀ i, 1 ≤ t i+s i+beta i
+  rootCost : ∀ i, bs i+c i ≤ q i
+  splitCost : ∀ i, c i ≤ s i
+  twoRoots : 2 ≤ (∑ i, bs i)+(∑ i, c i)
+  arcPacking : 4+(∑ i, c i) ≤ 2*((∑ i, bs i)+(∑ i, c i))
+  cornerCount : n+(∑ i, bp i)+2*cp+(∑ i, fp i) =
+    4+(∑ i, bs i)+2*cs+(∑ i, fs i)
+  boundaryBudget : (∑ i, bs i)+excessS ≤ 2*(k-1)
+  interiorBudget : excessS+2 ≤ 2*(k-1)
+  flatBudget : cs+(∑ i, fs i) ≤ excessS
+
+theorem entry_le_total {I : Type*} [Fintype I] (f : I → ℕ) (i : I) :
+    f i ≤ ∑ j, f j := by
+  classical
+  exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+
+theorem entry_zero_off_saturation {I : Type*} [Fintype I] (f : I → ℕ)
+    (i j : I) (hne : j ≠ i) (h : f i = ∑ l, f l) : f j=0 := by
+  classical
+  have hs := Finset.sum_erase_add (s := Finset.univ) f (Finset.mem_univ i)
+  have hj : f j ≤ ∑ l ∈ Finset.univ.erase i, f l :=
+    Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_erase.mpr ⟨hne,Finset.mem_univ j⟩)
+  omega
+
+/-- The actual scaled angle balance implies the needed divisibility,
+rather than requiring a second independent charge hypothesis. -/
+theorem angle_divisibility (n t s p q : ℕ)
+    (h : 4*t+n*(2*p)=n*(2*q+s)) : n ∣ 4*t := by
+  have h' : n ∣ 4*t+n*(2*p) := ⟨2*q+s,h⟩
+  exact (Nat.dvd_add_iff_left (dvd_mul_right n (2*p))).mpr h'
+
+theorem odd_angle_data (n t s p q : ℕ) (hn : 0<n)
+    (hodd : Odd n) (ht : t≤n) (h : 4*t+n*(2*p)=n*(2*q+s)) :
+    (t=0 ∨ t=n) ∧ ∃ b : ℕ, s=2*b ∧ (t=n → p+2=q+b) := by
+  have hc : Nat.Coprime n 4 := by
+    have hc2 : Nat.Coprime n 2 := Nat.coprime_two_right.mpr hodd
+    have hc4 := (Nat.coprime_pow_right_iff (by decide : 0<2) n 2).mpr hc2
+    simpa using hc4
+  have hd : n ∣ t := hc.dvd_of_dvd_mul_left (angle_divisibility n t s p q h)
+  have ht' : t=0 ∨ t=n := by
+    by_cases hz : t=0
+    · exact Or.inl hz
+    · exact Or.inr (le_antisymm ht (Nat.le_of_dvd (Nat.pos_of_ne_zero hz) hd))
+  refine ⟨ht',?_⟩
+  rcases ht' with hz | hz
+  · have he : n*(2*p)=n*(2*q+s) := by simpa [hz] using h
+    have he' := Nat.eq_of_mul_eq_mul_left hn he
+    refine ⟨s/2,by omega,?_⟩
+    omega
+  · have he : n*(4+2*p)=n*(2*q+s) := by
+      rw [Nat.mul_add, ← hz, Nat.mul_comm n 4]
+      exact h
+    have he' := Nat.eq_of_mul_eq_mul_left hn he
+    exact ⟨s/2,by omega,by omega⟩
+
+theorem even_angle_data (m t s p q : ℕ) (hm : 0<m) (hodd : Odd m)
+    (h : 4*t+(2*m)*(2*p)=(2*m)*(2*q+s)) :
+    ∃ a b : ℕ, t=m*a ∧ s=2*b ∧ q+b=p+a := by
+  have he : 2*(2*t+m*(2*p))=2*(m*(2*q+s)) := by
+    calc
+      2*(2*t+m*(2*p)) = 4*t+(2*m)*(2*p) := by ring
+      _ = (2*m)*(2*q+s) := h
+      _ = 2*(m*(2*q+s)) := by ring
+  have he' := Nat.eq_of_mul_eq_mul_left (by decide : 0<2) he
+  have hd' : m ∣ 2*t+m*(2*p) := ⟨2*q+s,he'⟩
+  have hd : m ∣ 2*t := (Nat.dvd_add_iff_left (dvd_mul_right m (2*p))).mpr hd'
+  have ht : m ∣ t := (Nat.coprime_two_right.mpr hodd).dvd_of_dvd_mul_left hd
+  obtain ⟨a,ha⟩ := ht
+  have hmul : m*(2*a+2*p)=m*(2*q+s) := by
+    calc
+      m*(2*a+2*p)=2*t+m*(2*p) := by rw [ha]; ring
+      _ = _ := he'
+  have hcancel := Nat.eq_of_mul_eq_mul_left hm hmul
+  exact ⟨a,s/2,ha,by omega,by omega⟩
+
+theorem unified_even_exclusion {I : Type*} [Fintype I] (n k : ℕ)
+    (D : ResourceData I n k) (hn : n%4=2) (heq : n+2=4*k) : False := by
+  classical
+  let j := k-1
+  have hn' : n=2*(2*j+1) := by dsimp [j]; omega
+  have hm : 0<2*j+1 := by omega
+  have hod : Odd (2*j+1) := ⟨j,by omega⟩
+  have hsat := even_saturation n k _ D.cp _ _ D.cs _ D.excessS heq
+    D.cornerCount D.boundaryBudget D.interiorBudget D.flatBudget
+  rcases hsat with ⟨hbp,_,hfp,hbs,hfs⟩
+  have hp0 : ∀ i, D.bp i=0 := fun i => by have h := entry_le_total D.bp i; omega
+  have hf0 : ∀ i, D.fp i=0 := fun i => by have h := entry_le_total D.fp i; omega
+  have hg0 : ∀ i, D.fs i=0 := fun i => by have h := entry_le_total D.fs i; omega
+  have hex : ∀ i, ∃ a b : ℕ, D.t i=(2*j+1)*a ∧ D.s i=2*b ∧ D.q i+b=D.p i+a := by
+    intro i
+    apply even_angle_data (2*j+1) _ _ _ _ hm hod
+    simpa only [← hn'] using D.angle i
+  choose a b ht hs hb using hex
+  have ha' := D.totalT
+  simp_rw [ht, ← Finset.mul_sum] at ha'
+  have ha : ∑ i, a i=2 := Nat.eq_of_mul_eq_mul_left hm (by rw [ha',hn']; ring)
+  have hb' := D.totalS
+  simp_rw [hs, ← Finset.mul_sum] at hb'
+  have hbsum : ∑ i, b i=2 := by omega
+  have he : ∀ i, 2*D.beta i+(2*j+1)*a i+2*b i+D.bs i=D.p i+D.q i+2 := by
+    intro i
+    have h := D.euler i
+    rw [ht i, hs i, hp0 i, hf0 i, hg0 i] at h
+    omega
+  have hw : ∀ i, 1≤a i+b i+D.beta i := by
+    intro i
+    by_contra! hc
+    have h := D.nonemptyWeight i
+    have ha0 : a i=0 := by omega
+    have hb0 : b i=0 := by omega
+    rw [ht i,hs i,ha0,hb0] at h
+    simp at h
+    omega
+  exact even_saturated_components_impossible j a b D.p D.q D.bs D.beta ha hbsum
+    D.totalP D.totalQ hbs he hw hb (fun i => by have h := D.rootCost i; omega)
+
+/-- All source corners in one component, with actual root counts
+rather than hand-supplied saturation implications. -/
+theorem unified_odd_bounds {I : Type*} [Fintype I] (n k : ℕ)
+    (D : ResourceData I n k) (hn : 5≤n) (hodd : Odd n) :
+    n≤4*(k-1) ∧ (n%4=3 → n≤4*(k-2)) := by
+  classical
+  have hpos : 0<n := by omega
+  have hex : ∃ i, 0<D.t i := by
+    by_contra! h
+    have hz : ∀ i, D.t i=0 := fun i => by have hi := h i; omega
+    have ht := D.totalT
+    simp [hz] at ht
+    omega
+  obtain ⟨i,hi⟩ := hex
+  have htbound : D.t i≤n := by rw [← D.totalT]; exact entry_le_total D.t i
+  obtain ⟨ht',b,hs,hbal'⟩ := odd_angle_data n (D.t i) (D.s i) (D.p i) (D.q i)
+    hpos hodd htbound (D.angle i)
+  have ht : D.t i=n := by omega
+  have hbal := hbal' ht
+  have hp : D.p i≤2*(k-1) := by rw [← D.totalP]; exact entry_le_total D.p i
+  have hq : D.q i≤2*(k-1) := by rw [← D.totalQ]; exact entry_le_total D.q i
+  have hsi : D.s i≤4 := by rw [← D.totalS]; exact entry_le_total D.s i
+  have hb : b≤2 := by omega
+  have he := D.euler i
+  rw [ht,hs] at he
+  have hbase : n≤4*(k-1) := by omega
+  refine ⟨hbase,?_⟩
+  intro hmod
+  apply odd_rounding_strong n k hmod hbase
+  intro heq
+  have hqeq : D.q i=2*(k-1) := by omega
+  have hsat : D.q i=∑ l, D.q l := by rw [D.totalQ]; exact hqeq
+  have hz : ∀ l, l≠i → D.q l=0 := fun l hl => entry_zero_off_saturation D.q i l hl hsat
+  have hbs0 : ∀ l, l≠i → D.bs l=0 := fun l hl => by
+    have h := D.rootCost l
+    rw [hz l hl] at h
+    omega
+  have hc0 : ∀ l, l≠i → D.c l=0 := fun l hl => by
+    have h := D.rootCost l
+    rw [hz l hl] at h
+    omega
+  have hbsum : (∑ l, D.bs l)=D.bs i := Finset.sum_eq_single i
+    (fun l _ hl => hbs0 l hl) (by simp)
+  have hcsum : (∑ l, D.c l)=D.c i := Finset.sum_eq_single i
+    (fun l _ hl => hc0 l hl) (by simp)
+  have hr := D.twoRoots
+  have ha := D.arcPacking
+  rw [hbsum,hcsum] at hr ha
+  have hc := D.splitCost i
+  omega
+
+theorem unified_resource_bound {I : Type*} [Fintype I] (n k : ℕ)
+    (D : ResourceData I n k) (hn : 5≤n) :
+    1+(n+3)/4 ≤ k ∧ (n%4=3 → 2+(n+3)/4 ≤ k) := by
+  by_cases hodd : n%2=1
+  · have ho : Odd n := ⟨n/2,by omega⟩
+    have h := unified_odd_bounds n k D hn ho
+    exact ⟨by omega,fun hm => by have hh := h.2 hm; omega⟩
+  · have hbasic := resource_basic n k _ D.cp _ _ D.cs _ D.excessS
+      D.cornerCount D.boundaryBudget D.interiorBudget D.flatBudget
+    have hne : n+2≠4*k := by
+      intro he
+      exact unified_even_exclusion n k D (by omega) he
+    have h := even_rounding n k (by omega) hbasic hne
+    exact ⟨by omega,by omega⟩
 
 
 #print axioms resource_basic
@@ -138,4 +332,12 @@ theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0<n)
 #print axioms even_rounding
 #print axioms odd_rounding_strong
 #print axioms resource_minimum_bound
+#print axioms entry_le_total
+#print axioms entry_zero_off_saturation
+#print axioms angle_divisibility
+#print axioms odd_angle_data
+#print axioms even_angle_data
+#print axioms unified_even_exclusion
+#print axioms unified_odd_bounds
+#print axioms unified_resource_bound
 end DudeneyReflections.E.Round7
