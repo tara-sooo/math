@@ -752,7 +752,7 @@ theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
     all_goals
       try rcases h with ⟨h2,h3,h4⟩
       unfold convexJunction flat cv rf excess target root resource
-      simp_all <;> (try split_ifs) <;> omega
+      simp_all; (try split_ifs) <;> omega
   · simp [hb] at hm ht
     cases hk : W.atCorner
     · simp [hk] at ht
@@ -768,7 +768,7 @@ theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
           norm_num at h
         unfold convexJunction flat cv rf excess target root resource
         have hd' : 0 < W.degree-2 := hgt
-        simp_all <;> (try split_ifs) <;> omega
+        simp_all; try split_ifs; omega
       · have hdeg : W.degree=2 := by omega
         unfold convexJunction flat cv rf excess target root resource
         simp_all
@@ -777,7 +777,7 @@ theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
       have hcases := boundary_angle_classification W.angle W.positive _ ht (by omega) hlt.le
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,he,_,_,_⟩
       · unfold convexJunction flat cv rf excess target root resource
-        simp_all <;> omega
+        simp_all; omega
       · linarith
 
 /-- No genuine sector implies a zero table row, even though the
@@ -928,16 +928,22 @@ theorem WedgeInput.true_degree {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n)
         WedgeInput.flat WedgeInput.resource
       simp_all <;> omega
   · simp [hb] at hm ht
-    have hCC := (W.local_count hn).2
     unfold WedgeInput.cv WedgeInput.rf at htrue
     cases hk : W.atCorner
     · simp [hk] at ht
       have hcases := boundary_angle_classification W.angle W.positive 1 ht (by omega) le_rfl
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,_,h1,h2,h3⟩
-      · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
-          WedgeInput.resource at hCC ⊢
-        unfold WedgeInput.convexJunction at hCC
-        simp_all <;> (try split_ifs) <;> omega
+      · have hgt : 0 < W.degree-2 := by
+          by_contra hz
+          have hd2 : W.degree=2 := by omega
+          have hs : W.sectors=1 := by omega
+          have hsum := angle_count_constraints W.angle W.positive
+          have h := hsum.2.2.2 h2 (by omega)
+          rw [ht,hs] at h
+          norm_num at h
+        unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
+          WedgeInput.resource
+        simp_all; omega
       · simp_all
     · simp [hk] at ht
       have hlt : 1-2/(n:ℝ) < 1 := by linarith [div_pos (by norm_num : (0:ℝ) < 2) hnR]
