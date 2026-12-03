@@ -650,4 +650,237 @@ theorem cut_owner_euler {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
 #print axioms owner_even_mask_minimal
 #print axioms cut_owner_euler
 
+/-! Round 11: B10.G1/F36 minimal-support boundary theorem.
+All edges remain occurrences; even parallel edges are distinct. -/
+
+theorem reach_edge {V E : Type*} (tail head : E → V) (keep : E → Prop)
+    (e : E) (he : keep e) :
+    DualReach tail head keep (tail e) (head e) :=
+  Relation.ReflTransGen.single ⟨e,he,Or.inl ⟨rfl,rfl⟩⟩
+
+theorem reach_symm {V E : Type*} (tail head : E → V) (keep : E → Prop)
+    {a b : V} (h : DualReach tail head keep a b) :
+    DualReach tail head keep b a := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hstep ih =>
+    obtain ⟨e,he,h⟩ := hstep
+    exact (Relation.ReflTransGen.single (show DualStep tail head keep _ _ from
+      ⟨e,he,h.elim (fun h => Or.inr ⟨h.2,h.1⟩) (fun h => Or.inl ⟨h.2,h.1⟩)⟩)).trans ih
+
+theorem reach_mono {V E : Type*} (tail head : E → V) (p q : E → Prop)
+    (hsub : ∀ e,p e → q e) {a b : V} (h : DualReach tail head p a b) :
+    DualReach tail head q a b := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hstep ih =>
+    obtain ⟨e,he,hh⟩ := hstep
+    exact ih.tail ⟨e,hsub e he,hh⟩
+
+/-- Restrict an even all-one mask to a reachable component. -/
+theorem component_one_even {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (o : V) (hall : EvenMask tail head (fun _ => 1)) :
+    EvenMask tail head (fun e => if DualReach tail head (fun _ => True) o (tail e)
+      then 1 else 0) := by
+  classical
+  have hiff (e : E) : DualReach tail head (fun _ => True) o (tail e) ↔
+      DualReach tail head (fun _ => True) o (head e) := by
+    have he := reach_edge tail head (fun _ => True) e trivial
+    exact ⟨fun h => h.trans he,fun h => h.trans (reach_symm tail head _ he)⟩
+  intro v
+  by_cases hv : DualReach tail head (fun _ => True) o v
+  · rw [← hall v]
+    unfold charge
+    apply Finset.sum_congr rfl
+    intro e _
+    by_cases ht : tail e=v
+    · simp [ht,hv]
+    · by_cases hh : head e=v
+      · have hr : DualReach tail head (fun _ => True) o (tail e) := (hiff e).mpr (hh ▸ hv)
+        simp [ht,hh,hr]
+      · simp [ht,hh]
+  · unfold charge
+    apply Finset.sum_eq_zero
+    intro e _
+    by_cases ht : tail e=v
+    · simp [ht,hv]
+    · by_cases hh : head e=v
+      · have hr : ¬ DualReach tail head (fun _ => True) o (tail e) :=
+          fun h => hv (hh ▸ (hiff e).mp h)
+        simp [ht,hh,hr]
+      · simp [ht,hh]
+
+theorem minimal_one_connected {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (e0 : E)
+    (hinc : ∀ v,∃ e,tail e=v ∨ head e=v)
+    (hall : EvenMask tail head (fun _ => 1))
+    (hmin : ∀ z,EvenMask tail head z → z=0 ∨ z=(fun _ => 1)) :
+    ∀ v,DualReach tail head (fun _ => True) (tail e0) v := by
+  classical
+  let z : E → Bit := fun e => if DualReach tail head (fun _ => True) (tail e0) (tail e)
+    then 1 else 0
+  have hz := component_one_even tail head (tail e0) hall
+  change EvenMask tail head z at hz
+  have hn : z≠0 := by
+    intro h
+    have he := congrFun h e0
+    simp [z,Relation.ReflTransGen.refl] at he
+  have heq := (hmin z hz).resolve_left hn
+  have hr (e : E) : DualReach tail head (fun _ => True) (tail e0) (tail e) := by
+    have h := congrFun heq e
+    by_contra hn'
+    simp [z,hn'] at h
+  intro v
+  obtain ⟨e,he|he⟩ := hinc v
+  · exact he ▸ hr e
+  · exact he ▸ (hr e).trans (reach_edge tail head (fun _ => True) e trivial)
+
+def incidenceDegree {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (v : V) : ℕ :=
+  (Finset.univ.filter (fun e => tail e=v)).card+
+    (Finset.univ.filter (fun e => head e=v)).card
+
+theorem incidence_handshake {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) :
+    (∑ v,incidenceDegree tail head v)=2*Fintype.card E := by
+  have hf (f : E → V) : (∑ v, (Finset.univ.filter fun e => f e=v).card)=Fintype.card E := by
+    simpa only [Finset.sum_const,Nat.nsmul_eq_mul,mul_one,Finset.card_univ] using
+      (Finset.sum_fiberwise Finset.univ f (fun _ => (1:ℕ)))
+  unfold incidenceDegree
+  rw [Finset.sum_add_distrib,hf,hf]
+  omega
+
+theorem even_one_degree {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (hall : EvenMask tail head (fun _ => 1)) (v : V) :
+    Even (incidenceDegree tail head v) := by
+  have h := hall v
+  unfold charge at h
+  rw [Finset.sum_sub_distrib] at h
+  have hf (f : E → V) :
+      (∑ e : E, if f e=v then (1:Bit) else 0) =
+        ((Finset.univ.filter fun e => f e=v).card:Bit) := by
+    rw [← Finset.sum_filter]
+    simp
+  rw [hf,hf] at h
+  have he : ((incidenceDegree tail head v : ℕ):Bit)=0 := by
+    unfold incidenceDegree
+    push_cast
+    have hc := sub_eq_zero.mp h
+    rw [hc]
+    rw [← two_mul]
+    norm_num
+  exact ZMod.natCast_eq_zero_iff_even.mp he
+
+theorem positive_degree {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (v : V) (h : ∃ e,tail e=v ∨ head e=v) :
+    0<incidenceDegree tail head v := by
+  obtain ⟨e,he|he⟩ := h
+  · have hh : 0<(Finset.univ.filter fun a => tail a=v).card :=
+      Finset.card_pos.mpr ⟨e,by simp [he]⟩
+    unfold incidenceDegree
+    omega
+  · have hh : 0<(Finset.univ.filter fun a => head a=v).card :=
+      Finset.card_pos.mpr ⟨e,by simp [he]⟩
+    unfold incidenceDegree
+    omega
+
+theorem minimal_one_rank {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (o : V) (e0 : E)
+    (hall : EvenMask tail head (fun _ => 1))
+    (hmin : ∀ z,EvenMask tail head z → z=0 ∨ z=(fun _ => 1)) :
+    Module.finrank Bit (LinearMap.ker (reducedCharge tail head o))=1 := by
+  let L := reducedCharge tail head o
+  let u : LinearMap.ker L := ⟨fun _ => 1,(reduced_ker_iff tail head o _).mpr hall⟩
+  let M : Bit →ₗ[Bit] LinearMap.ker L :=
+    { toFun := fun a => a • u
+      map_add' := fun a b => add_smul a b u
+      map_smul' := fun a b => mul_smul a b u }
+  have hi : Function.Injective M := by
+    intro a b he
+    have h := congrFun (congrArg Subtype.val he) e0
+    change a*1=b*1 at h
+    simpa using h
+  have hs : Function.Surjective M := by
+    intro z
+    rcases hmin z.1 ((reduced_ker_iff tail head o _).mp z.2) with h|h
+    · refine ⟨0,?_⟩
+      apply Subtype.ext
+      simpa [M] using h.symm
+    · refine ⟨1,?_⟩
+      apply Subtype.ext
+      simpa [M,u] using h.symm
+  have h := (LinearEquiv.ofBijective M ⟨hi,hs⟩).finrank_eq
+  rw [CommSemiring.finrank_self] at h
+  exact h.symm
+
+theorem minimal_one_degree_two {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (e0 : E)
+    (hinc : ∀ v,∃ e,tail e=v ∨ head e=v)
+    (hall : EvenMask tail head (fun _ => 1))
+    (hmin : ∀ z,EvenMask tail head z → z=0 ∨ z=(fun _ => 1)) :
+    ∀ v,incidenceDegree tail head v=2 := by
+  classical
+  have hconn := minimal_one_connected tail head e0 hinc hall hmin
+  have hr := cycle_space_rank tail head (tail e0) hconn
+  rw [minimal_one_rank tail head (tail e0) e0 hall hmin] at hr
+  have hl (v : V) : 2≤incidenceDegree tail head v := by
+    obtain ⟨j,hj⟩ := even_one_degree tail head hall v
+    have hp := positive_degree tail head v (hinc v)
+    omega
+  have hh := incidence_handshake tail head
+  intro v
+  by_contra hn
+  have hlt : 2<incidenceDegree tail head v := by have h := hl v; omega
+  have hsum : (∑ _ : V, (2:ℕ)) < ∑ w,incidenceDegree tail head w :=
+    Finset.sum_lt_sum (fun w _ => hl w) ⟨v,Finset.mem_univ _,hlt⟩
+  simp only [Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul] at hsum
+  omega
+
+/-- The exact restriction of a minimal full mask to its actual support
+has the all-one minimality property, not a separate assumed cycle. -/
+theorem minimal_mask_restriction {V W E : Type*} [DecidableEq V] [DecidableEq W] [Fintype E]
+    (z : E → Bit) (tail head : E → V)
+    (ct ch : {e // z e=1} → W) (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (hz : EvenMask tail head z)
+    (hmin : ∀ w,EvenMask tail head w → (∀ e,z e=0 → w e=0) → w=0 ∨ w=z) :
+    EvenMask ct ch (fun _ => 1) ∧
+      (∀ w,EvenMask ct ch w → w=0 ∨ w=(fun _ => 1)) := by
+  classical
+  have hbit : ∀ b : Bit,b=0 ∨ b=1 := by decide
+  have he : extendCut (fun e => z e=1) (fun _ => 1)=z := by
+    funext e
+    rcases hbit (z e) with h|h <;> simp [extendCut,h]
+  constructor
+  · apply (extendCut_even_iff (fun e => z e=1) tail head ct ch emb hemb ht hh _).mp
+    rw [he]
+    exact hz
+  · intro w hw
+    have hfull := (extendCut_even_iff (fun e => z e=1) tail head ct ch emb hemb ht hh w).mpr hw
+    have hsub (e : E) (he' : z e=0) : extendCut (fun e => z e=1) w e=0 := by
+      simp [extendCut,he']
+    rcases hmin _ hfull hsub with h|h
+    · left
+      funext e
+      have hh' := congrFun h e.1
+      rw [extendCut_apply] at hh'
+      exact hh'
+    · right
+      funext e
+      have hh' := congrFun h e.1
+      rw [extendCut_apply] at hh'
+      exact hh'.trans e.2
+
+#print axioms reach_edge
+#print axioms reach_symm
+#print axioms reach_mono
+#print axioms component_one_even
+#print axioms minimal_one_connected
+#print axioms incidence_handshake
+#print axioms even_one_degree
+#print axioms positive_degree
+#print axioms minimal_one_rank
+#print axioms minimal_one_degree_two
+#print axioms minimal_mask_restriction
+
 end DudeneyReflections.E.Round9
