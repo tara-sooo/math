@@ -1,0 +1,56 @@
+name: A110312 external proof port probe
+on:
+  push:
+    branches: [research/dudeney-reflections-lts]
+    paths:
+      - '.github/workflows/a110312-external-port.yml'
+      - 'research/dudeney-reflections/lts/port_probe.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a110312-external-port-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned research toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Initialize Lake
+        run: lake update
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: true
+      - name: Fetch exact external source, without unrelated artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/triangle-square-dissection"
+          git clone --depth 1 --filter=blob:none --sparse --branch v1.0.0 https://github.com/kanicoro0/triangle-square-dissection.git "$root"
+          git -C "$root" sparse-checkout set --no-cone /PolygonDissection/ /PolygonDissection.lean /LICENSE.md /LICENSES/ /CITATION.md /ATTRIBUTION.md
+          test "$(git -C "$root" rev-parse HEAD)" = 32094203b7074c781eac1f485156bd4259f18b98
+          du -sh "$root/PolygonDissection"
+          df -h "$RUNNER_TEMP"
+      - name: Compile in the current research toolchain and inventory incompatibilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ELAN_TOOLCHAIN="$(cat lean-toolchain)"
+          lean --version
+          lake env python3 research/dudeney-reflections/lts/port_probe.py "$RUNNER_TEMP/triangle-square-dissection" "$RUNNER_TEMP/port" 2>&1 | tee "$RUNNER_TEMP/port.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: triangle-lower-bound-port-probe
+          path: |
+            ${{ runner.temp }}/port/inventory.json
+            ${{ runner.temp }}/port.log
+          if-no-files-found: warn
