@@ -1,0 +1,73 @@
+{
+  "chargeCases": 240,
+  "survivingSmallCharges": {
+    "6": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "8": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "12": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "16": [
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        3
+      ]
+    ]
+  },
+  "distinctOctagonChordPairs": 6,
+  "rationalSquaredRatios": [
+    {
+      "i": 2,
+      "j": 4,
+      "squaredRatio": [
+        1,
+        2
+      ]
+    }
+  ],
+  "triangleBound": "3 < 49/16"
+}
