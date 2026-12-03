@@ -46,7 +46,7 @@ theorem saturated_component_weights {I : Type*} [Fintype I]
   have hlt : (∑ _l : I, (1 : ℕ)) < ∑ l, (a l+b l+beta l) :=
     Finset.sum_lt_sum (fun l _ => hn l) ⟨i,Finset.mem_univ i,by have h := hn i; omega⟩
   rw [hw] at hlt
-  simpa using hlt
+  simp at hlt
 
 /-- A square-only tree with two square corners cannot occur if all
 noncorner roots are in S: B≤q contradicts both component equations.
@@ -74,7 +74,8 @@ theorem even_saturated_components_impossible {I : Type*} [Fintype I]
     have hbeta : beta i=0 := by omega
     have h1 := hbal i
     have h2 := he i
-    rw [ha0,hb1,hbeta] at h1 h2
+    rw [ha0,hb1] at h1 h2
+    rw [hbeta] at h2
     exact square_only_tree_impossible (p i) (q i) (B i) (by omega) (by omega) (hroot i)
   simp [hz] at hb
 
@@ -105,7 +106,7 @@ theorem odd_saturation_impossible (j p q b B F beta : ℕ)
   · omega
 
 theorem square_arc_no_two_split (J c : ℕ) (h : 4+c≤2*J)
-    (hJ : 2≤J) (hc : J=c) (hb : c≤2) : False := by omega
+    (_hJ : 2≤J) (hc : J=c) (hb : c≤2) : False := by omega
 
 /-- Rounding of the basic bound, with the unique even equality
 case excluded by the saturated component theorem. -/
@@ -114,6 +115,17 @@ theorem even_rounding (n k : ℕ) (hn : n%2=0)
 
 theorem odd_rounding_strong (n k : ℕ) (hn : n%4=3)
     (h : n≤4*(k-1)) (hex : n+5≠4*k) : n≤4*(k-2) := by omega
+
+/-- Generic Nat-infimum rounding: the nonempty feasible set is explicit.
+Use r=1 for all n≥5 and r=2 for n≡3 mod 4. -/
+theorem resource_minimum_bound (S : Set ℕ) (n r : ℕ) (hn : 0<n)
+    (hne : S.Nonempty) (h : ∀ k ∈ S, n≤4*(k-r)) :
+    r+(n+3)/4≤sInf S := by
+  apply le_csInf hne
+  intro k hk
+  have hk' := h k hk
+  omega
+
 
 #print axioms resource_basic
 #print axioms even_saturation
@@ -125,4 +137,5 @@ theorem odd_rounding_strong (n k : ℕ) (hn : n%4=3)
 #print axioms square_arc_no_two_split
 #print axioms even_rounding
 #print axioms odd_rounding_strong
+#print axioms resource_minimum_bound
 end DudeneyReflections.E.Round7
