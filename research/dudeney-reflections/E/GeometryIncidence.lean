@@ -156,6 +156,77 @@ theorem arc_incidence_packing {J C E : Type*} [Fintype J] [Fintype C] [Fintype E
   simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul,hcard] at hA hC
   omega
 
+/-- The boundary-owner obstruction does not require a Jordan-curve
+theorem. The known target frontier already separates its interior
+from the exterior. Actual connected complement is essential. -/
+theorem boundary_owner_impossible {X : Type*} [TopologicalSpace X]
+    (K P Q : Set X) (hK : IsClosed K) (hext : Kᶜ.Nonempty)
+    (hP : P ⊆ K) (hQ : Q ⊆ K)
+    (hreg : closure (interior P)=P)
+    (hconn : IsPreconnected Pᶜ)
+    (hne : (interior Q).Nonempty)
+    (hdis : Disjoint (interior P) (interior Q)) :
+    ¬ frontier K ⊆ P := by
+  intro hfront
+  obtain ⟨x,hx⟩ := hne
+  have hxn : x∉P := by
+    intro hxP
+    rw [← hreg] at hxP
+    obtain ⟨z,hzQ,hzP⟩ := mem_closure_iff.1 hxP (interior Q) isOpen_interior hx
+    exact Set.disjoint_left.mp hdis hzP hzQ
+  have hsub : Pᶜ ⊆ interior K ∪ Kᶜ := by
+    intro y hy
+    by_cases hk : y∈K
+    · apply Or.inl
+      by_contra hni
+      exact hy (hfront ⟨subset_closure hk,hni⟩)
+    · exact Or.inr hk
+  obtain ⟨y,hy⟩ := hext
+  have hya : y∈Pᶜ := fun h => hy (hP h)
+  obtain ⟨z,_,hz⟩ := hconn (interior K) (Kᶜ) isOpen_interior hK.isOpen_compl hsub
+    ⟨x,hxn,interior_mono hQ hx⟩ ⟨y,hya,hy⟩
+  exact hz.2 (interior_subset hz.1)
+
+/-- Flat sectors contribute zero signed turning charge. This is why
+they are omitted from the VD graph but not from physical angle sums. -/
+theorem omit_flat_defect {I : Type*} [Fintype I] (a : I → ℝ) [DecidablePred (fun i => a i ≠ 1)] :
+    (∑ i ∈ Finset.univ.filter (fun i => a i ≠ 1), (1-a i)) =
+      ∑ i, (1-a i) := by
+  classical
+  rw [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases h : a i=1 <;> simp [h]
+
+/-- In units of pi, the local charge is the number of sectors
+minus the available angle. The flat-omission lemma handles the true
+corner subset without changing this sum. -/
+theorem local_defect {I : Type*} [Fintype I] (a : I → ℝ) (A : ℝ)
+    (h : ∑ i, a i=A) :
+    (∑ i, (1-a i))=(Fintype.card I:ℝ)-A := by
+  rw [Finset.sum_sub_distrib,h]
+  simp
+
+theorem local_source_corner_charge (n : ℕ) (hn : 0<n) (r : ℕ)
+    (d A : ℝ) (hd : d=(r:ℝ)+1) (ha : A=1-2/(n:ℝ)) :
+    2*(n:ℝ)*(d-A)=(n:ℝ)*(2*r)+4 := by
+  have hn' : (n:ℝ)≠0 := by exact_mod_cast (Nat.ne_of_gt hn)
+  rw [hd,ha]
+  field_simp
+  <;> ring
+
+theorem local_square_corner_charge (n r : ℕ) (d A : ℝ)
+    (hd : d=(r:ℝ)+1) (ha : A=1/2) :
+    2*(n:ℝ)*(d-A)=(n:ℝ)*(2*r)+(n:ℝ) := by rw [hd,ha]; ring
+
+theorem local_cc_from_classification (d cv rf fl C F : ℕ)
+    (hd : 3≤d) (ht : d=cv+rf+fl)
+    (h : (rf=0 ∧ fl=0 ∧ C=1 ∧ F=0) ∨
+      (rf=1 ∧ fl=0 ∧ C=0 ∧ F=0) ∨
+      (rf=0 ∧ fl=1 ∧ C=0 ∧ F=1)) :
+    cv=rf+(d-2)+2*C+F := by omega
+
+
 #print axioms fiber_sum
 #print axioms incidence_angle_balance
 #print axioms corner_graph_rank
@@ -163,4 +234,10 @@ theorem arc_incidence_packing {J C E : Type*} [Fintype J] [Fintype C] [Fintype E
 #print axioms corner_free_cycle
 #print axioms resource_from_turns
 #print axioms arc_incidence_packing
+#print axioms boundary_owner_impossible
+#print axioms omit_flat_defect
+#print axioms local_defect
+#print axioms local_source_corner_charge
+#print axioms local_square_corner_charge
+#print axioms local_cc_from_classification
 end DudeneyReflections.E.Round8
