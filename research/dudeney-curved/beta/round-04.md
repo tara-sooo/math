@@ -1,0 +1,269 @@
+# β — round 4: rank-one audit, uniform corner forcing, and finite cyclic transport cuts
+
+2026-12-04 JST. Continue the existing beta branch under the pinned [round-04-synthesis.md](https://github.com/tara-sooo/math/blob/195ae3dad5abfc59abe6bf683b889578cd1d1c3f/research/dudeney-curved/round-04-synthesis.md), §7. Paper mathematics; not Lean-checked. Target: arbitrary closed Jordan pieces, including positive-area and nonrectifiable boundaries.
+
+## 0. Results
+
+* BETA14 independently verifies K6. No gap found in the rank-one classification, compact horizontal sections, or actual integer-step density argument. The entire rank-one branch is closed, conditional on J3's necessary actual nonlinear ray (and hence on the already scoped external polygon theorem). No need to resume the R3 integer search.
+* BETA15 proves **uniform forced corner triangles** for every planar nonnegative fractional solution, not just Jordan pieces. This supplies an explicit universal corner scale to strengthen G7; no instance-specific unknown positive neighborhood is needed. It yields uniform pairwise exclusion neighborhoods of every one of the six intrinsic equilateral-triangle symmetries, independently of the third motion and the square placement. For exact symmetry linear parts the excluded translation region is the interior of a regular hexagon, larger than the generic inradius estimate.
+* BETA16 specializes these exclusions to mixed crystallographic orders. For order 3, the rotation center is excluded in explicit disks about the triangle centroid and all three vertices, for every reversing motion. For orders 4 and 6, the reversing relative map is excluded near any intrinsic triangle reflection, regardless of rotation center. Exact dense-plane examples for each of orders 3,4,6 satisfy individual containment of all three assigned corner triangles in an equal-area square, and the A11 existence-of-a-self-reversing-side condition, but are impossible by the new theorem. We do not assert that they satisfy every A11/A12 coefficient identity. These are excluded affine subfamilies, not exclusion of an entire rotation order.
+* BETA17 gives an exact elimination of the two preserving piece densities in the finite-order rotation case: for a prescribed reversing-piece density, finitely many cyclic interval inequalities on each rotation orbit are necessary and sufficient for the other two nonnegative densities. Eliminating the remaining unknown density by explicit upper/lower masks gives a finite polygon-arrangement test on the actual affine parameters. This is stronger than using only orbit-average equality; it is not a full characterization after the unknown density is discarded. A local mass bound and a strict positive-area certificate for the order-3 example are derived.
+
+BETA15–17 do not use the external polygon impossibility theorem, F10 or any coefficient-field descent, or assume null cut boundary. No complete mixed dense-plane elimination or three-piece Jordan counterexample.
+
+## 1. Setup
+
+Let h=sqrt(3), a=3^(1/4), T a closed equilateral triangle of side 2, S a closed square of side a in any pose. Let
+
+    D=diam(S)=sqrt(2h),   d=2-D>0.
+
+For useful exact bounds, 1/8<d<1/5: D<15/8 follows from h<7/4, since 2h<7/2<225/64; D>9/5 follows from h>5/3, since 2h>10/3>81/25. Also a>13/10 (fourth powers).
+
+Normalize h1=id, h2=A preserving, h3=B reversing in the mixed branch. The source-to-target equation is
+
+    sum f_i=1_T,       sum U_hi f_i=1_S,                (39)
+    U_g f(x)=f(g^-1 x).
+
+The f_i are the canonical half-weight functions from I1/BETA1 for actual Jordan pieces. Several new results apply more broadly to any measurable nonnegative functions satisfying (39), called the planar fractional relaxation. They satisfy 0<=f_i<=1 a.e., and are zero a.e. off the compact admissible set T cap h_i^-1 S. Equal area for actual Jordan pieces, even initially variable square side, is already I1. We do not assume the fractional f_i take half-integral values or correspond to connected sets.
+
+## BETA14. Independent audit of K6
+
+### 14.1 Rank-one motion classification
+
+Let V be the actual pure translation vector subgroup of G=<A,B> (or of two preserving generators) and N=closure V. Conjugation transports translation vectors by the orthogonal linear part. If the connected component of N is a line, all linear parts preserve that line. Take it horizontal, so linear parts are diagonal sign matrices; preserving ones are I and -I.
+
+For two preserving motions, two translations either generate a lattice (independent) or have an invariant affine line; two half-turns preserve the line through their centers, and a half-turn with a translation preserves the line through its center parallel to the translation. Coincident centers give a fixed point. These cases cannot be rank-one solutions by I4/G5. For one half-turn and one reversing map, put the half-turn at the origin and use mirror eigenaxes: A=-I, B=(x+u,-y+v). Translations generated by B² and (AB)² have vectors (2u,0),(0,-2v), a discrete subgroup including zero-component degeneracies. It is invariant under both linear parts, and modulo it A²=B²=(AB)²=id, so the whole group is a union of at most four translation cosets, hence discrete. This also excludes rank one without relying on K6.
+
+The remaining preserving map is a translation (p,q). If the reversing linear part is diag(-1,1), choose the horizontal origin on its axis so B=(-x,y+u). The pure translation subgroup generated by A, B A B^-1 and B² has horizontal component contained in pZ. Its closure cannot contain the horizontal connected line, including p=0. If reversing linear part is diag(1,-1), choose the vertical origin on its axis:
+    A(x,y)=(x+p,y+q), B(x,y)=(x+u,-y).
+If q=0 the line y=0 is invariant (I4). Otherwise reverse the vertical axis if necessary to have q>0. The exact module is
+    V=Z(p,q)+Z(p,-q)+Z(2u,0).
+Indeed these translations occur, their group is normal, and modulo it only B of order two remains. If p,u are rationally commensurate or one is zero, V is contained in a product of discrete coordinate subgroups and is discrete. Otherwise 2pZ+2uZ is dense horizontally, and there are actual vectors with every vertical height nq by powers of A. Hence N=R×qZ. This checks BETA4/G6b as required. No folded-profile condition or arithmetic period bound is needed.
+
+### 14.2 Compact horizontal sections
+
+For a compact Jordan circle C, let L be its relatively open set of points having a full relative neighborhood in a straight line. Z=C\L is compact. For each real y put
+    K_y={x:(x,y)∈Z}.
+It is compact. If it contained an interval, it would contain a nondegenerate closed interval [r,s]. The corresponding segment is a proper compact connected subset of C: C is homeomorphic to a circle and cannot itself be a segment. Under a homeomorphism from S¹ to C this subset pulls back to a nondegenerate proper compact connected arc (remove a point of its complement to identify the remaining circle with an interval). Interior points of that arc have relative neighborhoods in C contained in the horizontal segment, hence lie in L, contradiction. Therefore K_y is closed with empty interior, i.e. nowhere dense.
+
+For any nonzero p its image in R/pZ is also compact nowhere dense. If the image contained an open arc, choose a bounded open subinterval lifting part of that arc. Each point of the subinterval then belongs to one of finitely many translates of K_y by integer multiples of p, since K_y is bounded. Those translates are closed nowhere dense, and a finite union of them cannot contain an open interval. This avoids any false assertion that projection of an arbitrary nowhere-dense planar set is nowhere dense.
+
+### 14.3 Actual nonlinear ray and nearest-neighbor integer sequence
+
+Use J3 in its precise scope: a hypothetical Jordan three-piece dissection has an infinite simple ray of intrinsic boundary occurrences, eventually ordinary, alternating actual source and target point links, all fully nonlinear, if the selective straightening reduction and external polygon theorem hold. Each occurrence consists of a piece label and a point of that piece boundary. The ray has distinct occurrences; it need not have distinct coordinates across labels. No formal/nonadmissible group words are introduced.
+
+Under the classification above, every source link leaves intrinsic coordinates unchanged; a target link from i to j is h_j^-1 h_i. Their horizontal action is x->x+d_i-d_j where d_1=0,d_2=p,d_3=u. Their vertical action is y->±y+nq for an integer n. Thus along the actual ray from x0,y0,
+
+    x_n=x0+k_n p+l_n u, k_n,l_n∈Z,
+    y_n∈(y0+qZ) union (-y0+qZ),
+    l_(n+1)-l_n∈{-1,0,1}.
+
+All positions lie in the compact union of intrinsic boundaries, so there are only finitely many attained heights. If l_n were bounded, bounded horizontal position and p≠0 would bound k_n, yielding finitely many distinct occurrences (including labels), contrary to simplicity. Hence l_n is unbounded above or below. Starting at l_0=0 and changing by at most one, it visits all integers on an infinite half-line. The residues x0+l_n u modulo p are dense in R/pZ, by irrationality of u/p. For completeness the integer cyclic subgroup of an irrational element is dense by the pigeonhole approximation to zero and small-step integer multiples; the nonnegative half-orbit also has arbitrarily large positive powers approaching zero, so its closure contains negative powers and the whole cyclic subgroup. The negative half-line follows by sign reversal.
+
+Every fully nonlinear occurrence lies in its circle's nonlocally-straight Z. Thus all these residues lie in the union of projected K_y for three labels and finitely many heights, a finite union of compact nowhere-dense sets. It is closed and cannot contain a dense subset of the quotient circle. Contradiction.
+
+This independently confirms K6 for every topology pair, with both signs and no star/path assumption. The only conditional dependency is the previously established J3 ray necessity (external polygon theorem through selective straightening). We have checked K6 itself and the rank-one classification, not independently rebuilt that external Lean theorem or every step of selective straightening. Pure-line closure was excluded by the invariant-line reduction. The R3 m,j,k list remains a correct conditional set of arithmetic restrictions where derived, but is no longer the main research branch. The following work concerns mixed dense-plane groups.
+
+## BETA15. Uniform corner forcing and pairwise triangle-symmetry exclusion
+
+### 15.1 Uniform forcing lemma for the planar fractional relaxation
+
+Assume (39) for any three plane isometries h_i. Put D_i=T cap h_i^-1 S. These are compact convex polygons (possibly lower-dimensional). Every f_i is zero a.e. off D_i, since the two nonnegative partition identities force both support conditions. The union of D_i covers T exactly: if a point of T were missing, by closedness a relative neighborhood would miss the finite union; any relative neighborhood of a point of the nondegenerate closed triangle has positive planar area, contradicting the source identity.
+
+Each D_i has diameter at most D<2, so contains at most one T vertex. The three T vertices must be covered by exactly three sets, each with one distinct vertex, and each vertex belongs to exactly one D_i. Relabel the vertices v_i by these unique admissible owners. In particular this conclusion holds without imposing any special corner constraints on a fractional solution; for a Jordan solution it agrees with I2.
+
+Now if x∈T and |x-v_i|<d, then for every j≠i,
+
+    |x-v_j| >= |v_i-v_j|-|x-v_i| > 2-d=D.
+
+Since v_j∈D_j, we have x∉D_j. Thus the full relative neighborhood T cap B(v_i,d) is contained in D_i, and f_i=1 a.e. there (others zero). This radius d is universal: it depends only on the target diameter and not on the motions, placement, or boundary regularity.
+
+Let
+    W_i=v_i+(d/2)(T-v_i).
+It is a closed equilateral corner triangle of side d, contained in T∩closed ball of radius d about v_i; all interior points have strict radius <d. By the lemma f_i=1 a.e. on W_i and h_i W_i⊂S (closure of its interior and closedness of S). Each weight has integral at least |W_i|=h d²/4. Moreover the interiors of the three forced image triangles h_i W_i are pairwise disjoint: otherwise their overlap is an open positive-area region where target density sum is at least 2.
+
+A stronger curved forced region, if needed, is T minus the union of the two closed radius-D disks about the other vertices; every point of it is uniquely admissible to i by the same diameter argument. The small homothetic triangles suffice for this round and keep all masks polygonal. This is a uniform strengthening of G7's forced-corner scale: one can use the fixed scale d/2 (or any smaller fixed rational scale), rather than an existential scale depending on a hypothetical Jordan partition. It is not an independent assumption about angles of the unknown cuts.
+
+### 15.2 Pairwise separation from triangle symmetries
+
+Write Sym(T) for the six plane isometries carrying T onto itself (three rotations including identity, three reflections). For every two different motion labels i,j define their relative map g=h_i^-1 h_j, and normalize the target by h_i^-1 for the following comparison. Necessary for a solution of (39):
+
+    max_(v vertex of T) |g(v)-s(v)| >= h d/3
+                   for every s∈Sym(T).                (40)
+
+Proof. Suppose the maximum is smaller. The maximum of the norm of an affine function on T occurs at a vertex, by convexity and barycentric coordinates, so the same bound holds for every point of T. Let v_i,v_j be the two assigned vertices. Their images in the normalized target are v_i,g(v_j), separated by at most D. If s(v_j)≠v_i, the triangle inequality gives
+
+    |v_i-g(v_j)| >= 2-|g(v_j)-s(v_j)| > 2-d=D
+
+because h/3<1, contradiction. Thus s(v_j)=v_i. Symmetry s carries W_j exactly to W_i (homothety commutes with isometries). Each W has inradius rho=h d/6. If c_i,c_j are their incenters, s(c_j)=c_i and |g(c_j)-c_i|<h d/3=2rho. The open inscribed disks of W_i and g(W_j) then overlap with positive area, hence their interiors overlap. This contradicts forced image disjointness from BETA15.1. QED.
+
+Equation (40) is pairwise and holds regardless of the third relative motion, even if that third motion is arbitrarily far from a fixed-center or translation group. It is not merely a uniform separation of triples from a common fixed point. It excludes neighborhoods of the nonidentity intrinsic rotations and reflections as well as identity. In particular it does not follow from the centroid-displacement lower bound alone.
+
+### 15.3 Stronger exclusion for the exact symmetry linear parts
+
+If g has the same linear part as an intrinsic symmetry s, write g(x)=s(x)+t, t a translation vector. The difference body W_i-W_i is independent of i because the W_i are translates of (d/2)T. It is the regular hexagon centered at the origin whose vertices are the six differences of distinct vertices of a side-d equilateral triangle. Indeed the difference of two convex hulls is the convex hull of their vertex differences (use products of barycentric weights); its six nonzero extreme points have equal length d and successive angles pi/3. Denote this hexagon by H_d. Its inradius is h d/2.
+
+Then
+
+    t notin int H_d                                      (41)
+
+is necessary for any solution. If t∈int H_d, then |t|<d (the disk of radius d contains H_d), so the same diameter argument forces s(v_j)=v_i. Now g(W_j)=W_i+t. For any compact convex set K with interior, t∈int(K-K) implies int K intersects int(K+t): choose lambda>1 with lambda t∈K-K, express lambda t=x-y for x,y∈K, and mix both x,y with a common interior point using weight 1/lambda on x,y. Their resulting points are interior and differ by t. This proves positive-area overlap for t in int H_d, a contradiction. This also explains why boundary t cases are not excluded by the strict test: touching without overlap is allowed.
+
+In particular for exact symmetry linear parts, |t|<h d/2 is excluded, a stronger radius than (40). Equation (41) gives an exact polygonal exclusion region, not merely a disk estimate. We claim sharpness only for the intersection test of these two forced equilateral corner triangles at a matched pair, not for the full dissection problem.
+
+## BETA16. Explicit mixed crystallographic affine exclusions and examples
+
+### 16.1 Entire open center neighborhoods for rotation order 3
+
+Let A have angle +120 or -120 degrees and center c. The rotation with that angle about the centroid o is an intrinsic symmetry s. Thus A(x)=s(x)+(I-R)(c-o). For either angle, |(I-R)z|=h |z|. Apply (41) to the relative pair id,A. It excludes
+
+    (I-R)(c-o) ∈ int H_d,
+in particular every center with
+    |c-o| < d/2.                                       (42)
+
+This is independent of B, including actual glides, dense-plane translation modules and arbitrary square orientations/placements. No assumption that c is inside T is used. At the centroid itself, the only way the two assigned vertex images fit into a square of diameter D<2 is to map the two distinct source vertices to the same vertex of T; their uniformly forced wedges then coincide.
+
+There are three more uniform forbidden center neighborhoods for order 3. Fix a triangle vertex v, and let A_v rotate by the same angle about v. For every ordered pair of distinct triangle vertices x,y,
+
+    |x-A_v(y)| >= 2.
+
+If one is v this is exactly 2. Otherwise both vectors from v have length 2 and make angle 60 degrees; after rotation of one by ±120 degrees the angle between them is 60 or 180 degrees, so the distance is 2 or 4. For center c, A(y)=A_v(y)+(I-R)(c-v). Hence |x-A(y)|>=2-h|c-v|. If |c-v|<d/h, every possible pair of id/A assigned vertices violates the target diameter. Thus
+
+    |c-v| >= d/h for every T vertex v                 (43)
+
+is necessary in the order-3 branch. This exclusion uses only corner containment (not the overlap argument); (42) is stronger in a different region and excludes cases where the corner images individually fit. No analog of (43) is asserted for order 6, since two images can coincide under a 60-degree rotation about a vertex.
+
+### 16.2 Near-intrinsic reflections in mixed orders 4 and 6
+
+Let B=M x+b and let M be the linear reflection of any intrinsic triangle reflection s. Then B=s+t for an actual affine displacement t (difference of the two maps in fixed coordinates). The whole hexagonal neighborhood t∈int H_d is excluded, by (41) applied to id,B, for every A. Even if the mirror slope is slightly perturbed, (40) gives an open excluded neighborhood in the affine-isometry parameters.
+
+These exclusions intersect the actual dense-plane crystallographic families, rather than just their discrete degeneracies. To check this precisely use G6c: center A at c, write B(z)=bar z+u+iv in mirror axes centered there. For A of order m=3,4,6 and u≠0 the translation subgroup is dense in the plane iff
+    v/u∉Q           for m=4,
+    v/u∉h Q         for m=3,6.
+The exact subgroup is R t+R bar t+R(2u) with R=Z[ζ], t=(1-ζ^-1)(u+iv). For reference, one derives t from B A B^-1 A, 2u from B², and conjugates by the linear image; quotient by the generated normal translation subgroup gives the dihedral presentation, so this is the full kernel. The rank-two lattice R t is contained in it for nonzero b=u+iv. It is discrete iff the other generators are in t Q(ζ) (clear rational denominators in the quadratic lattice basis); equivalently u/b∈Q(ζ), since bar b/b=2u/b-1. For the displayed orders Q(ζ)=Q(i) or Q(ih). Nondiscreteness then implies plane closure, since a connected invariant line is impossible for rotation orders greater than 2. This checks the needed G6c criterion; no use of the rational span in place of actual membership in A11/A12.
+
+### 16.3 Three exact examples: individual corner triangles fit, new obstruction rejects
+
+These are parameter examples, NOT actual dissections or feasible full fractional instances. They show the excluded regions are populated by dense-plane motions that pass the simple assigned-corner and even individual corner-triangle containment tests. They also pass the necessary A11 condition that at least one actual T side has a self-negative affine line orbit. We do not assert all A11/A12 formal sums vanish, nor that these examples were previously surviving every other necessary test.
+
+Use coordinates L=(-1,0), R=(1,0), C=(0,h), o=(0,h/3). Set
+    epsilon=sqrt(2)/1000,
+and take the square of side a centered at L, with horizontal/vertical sides. Assign L to id, C to A, R to B for these proposed parameters. All three image triangles individually fit in the square because each is contained in the radius-d ball about its corresponding assigned image vertex and d<1/5, a/2>13/20. The pairwise forced-disjointness test fails, as detailed below.
+
+Order 3: A=rotation +120 degrees about o; it sends C to L. Set B(x,y)=(x-2+epsilon,-y). Its actual glide axis is the T base y=0, so B maps the base's oriented line to its negative (A11 existence condition). In mirror axes centered at o, u=-2+epsilon and v=-2h/3. Then u≠0, and v/u∉h Q since u irrational. Thus N=R². B(R)=(-1+epsilon,0); all assigned image vertices are within epsilon of L, so all W_i images fit individually. But A is the intrinsic rotation symmetry itself, so (42) or direct forced-triangle overlap rejects every B and every S for that A, not just this square.
+
+Order 4: A=rotation +90 degrees about c=((h-1)/2,0), on the T base. Let B(x,y)=(-x,y+epsilon), a genuine vertical glide differing from the intrinsic reflection in x=0 by (0,epsilon). A sends C to
+    (-(h+1)/2,-(h-1)/2).
+Relative to L both coordinates of its displacement have magnitude (h-1)/2<3/8. B(R)=(-1,epsilon). Thus each W_i image fits: coordinate excursions are at most 3/8+d<23/40<13/20<a/2. The actual A² half-turn about c reverses the base oriented line, satisfying the A11 existence condition. In vertical mirror axes centered at c, |v|=h-1, u=epsilon; v/u irrational because otherwise (h-1)²=epsilon²(v/u)² would be rational, whereas (h-1)²=4-2h irrational. Thus N=R². But epsilon<h d/2 (use d>1/8, h>5/3), so the pair id,B is forbidden by (41). This excludes all sufficiently close affine perturbations of B as in (40), independently of A.
+
+Order 6: A=rotation +60 degrees about R=(1,0), sends C to L (direct multiplication by the 60-degree matrix). Same B as order 4. A³ is a half-turn about R on the base, hence reverses its oriented line. In vertical mirror axes centered at R, |v|=2, u=epsilon. The ratio v/u is a nonzero rational multiple of sqrt(2); it does not belong to h Q, since sqrt(2/3) is irrational (prime exponents in rational squares are even). N=R². Individual corner triangles fit in the square as in order 3; the id,B pair violates (41).
+
+The order-4 and order-6 examples use B near an intrinsic reflection; for order 3 that particular mirror direction would be incompatible with J6, so we deliberately used instead A at the intrinsic 120-degree symmetry and B on a triangle side. These distinctions preserve the exact no-half-turn direction constraint. The examples have strict containment margins and strict forbidden-region inequalities, so there are neighborhoods of their affine parameters with the same individual containment and exclusion properties; density holds at parameters in those neighborhoods satisfying the stated irrational-ratio criteria. The A11 actual side-axis condition is asserted for the exact examples, not for every perturbation. No search over all centers or affine modules was performed.
+
+## BETA17. Exact finite-order cyclic transport elimination
+
+This is an analytical reduction for finite A, complementary to BETA15's geometry and G7's general measurable Hall theorem. It uses actual affine A and B, not merely their linear parts. In this section let A be a genuine rotation of finite order m>=2 about any center, and B any isometry (in the mixed application reversing). Since A is centered at its own fixed point, A^m=id as an affine map.
+
+### 17.1 Eliminate f1,f2 exactly for a prescribed third density
+
+Let f=f3 be any measurable function satisfying
+
+    0<=f<=1_(T cap B^-1 S) a.e.
+Define the remaining supplies and demands
+    s(x)=1_T(x)-f(x),   d0(x)=1_S(x)-f(B^-1 x).
+Both are nonnegative. We ask whether nonnegative f1,f2 exist satisfying the remaining equations
+    f1(x)+f2(x)=s(x),
+    f1(x)+f2(A^-1 x)=d0(x).                            (44)
+
+For an orbit of A of size m, index x_j=A^j x (indices mod m), s_j=s(x_j), d_j=d0(x_j). Then (44) requires
+
+    f2_j-f2_(j-1)=s_j-d_j,   0<=f2_j<=s_j.             (45)
+
+The following are necessary and sufficient on that finite orbit:
+
+    sum_(j=0..m-1) s_j = sum_(j=0..m-1) d_j,           (46)
+    sum_(j∈J) d_j <= sum_(j∈J union (J-1)) s_j
+     for every nonempty proper cyclic interval J.      (47)
+
+A cyclic interval is a consecutive set of indices of length 1,...,m-1 on the circle; J-1 subtracts one mod m. Necessity follows directly by summing (44): demand at j can come only from supply j (identity) or j-1 (A).
+
+For sufficiency, any proper subset of target indices is a disjoint union of maximal cyclic intervals. Their neighbor sets J union (J-1) are disjoint: each interval adds just the preceding index outside the subset, and these preceding indices are distinct. Thus the inequalities for intervals imply all subset Hall inequalities; the full subset condition is (46). Construct the finite bipartite transportation network with supply j and demand j, edges j->j and j->j+1, and exact capacities s_j,d_j to source/sink. All internal edges can be given capacity sum s_j. By finite max-flow/min-cut the Hall inequalities and total equality yield a nonnegative full flow. Its two edge flows from j are f1_j and f2_j, giving (45).
+
+Alternatively (45) gives an explicit measurable construction. Pick index 0 in each orbit; let C_0=0 and C_j=sum_(r=1..j)(s_r-d_r) for 1<=j<m. Then all solutions of recurrence are f2_j=t+C_j provided (46) (the j=0 equation closes the cycle). The feasible t interval is
+    [max_j(-C_j), min_j(s_j-C_j)].
+It is nonempty precisely when (45) has a solution, already proved by (46),(47). Choose its left endpoint and set f1_j=s_j-f2_j.
+
+For the global a.e. statement, discard the rotation center (a singleton) and any null exceptional sets together with their finitely many A-translates. Choose the lexicographically smallest coordinate point of each finite orbit as representative: all comparisons are Borel, so this choice is measurable and indexing by the first j giving the original point is measurable. The preceding explicit formulas assemble measurable f1,f2, setting them zero on exceptional orbits. Their support is bounded since f1,f2<=s<=1_T, and target support follows from (44) and nonnegativity. This proves:
+
+**For a fixed admissible f3, the planar fractional system (39) is feasible with that f3 iff (46),(47) hold a.e. on finite A-orbits.**
+
+This keeps all geometric supports and the actual B-preimage arguments in the remaining unknown function; it does not merely compare A-averaged profiles. It reduces the unknown functions from three to one with an explicit finite family of linear functional inequalities. It is distinct from proving the existence of that last function; no Jordan or half-integral rounding.
+
+### 17.2 Eliminate the remaining unknown by explicit forced masks
+
+For fixed motions and target pose, first check that the source admissible sets D_i=T∩h_i^-1 S cover T (otherwise no fractional solution) and identify the unique corner owners by diameter. Define also E_i=S∩h_i T. Target support requires union E_i=S, by the same closed-cover argument.
+
+Use the following known forced regions (all Boolean combinations of finitely many polygons):
+
+    M_i=T \ (union_(j≠i) D_j),
+    N_i=S \ (union_(j≠i) E_j),
+    L_i=1_(M_i union h_i^-1 N_i union W_i),
+    U_i=1_(D_i \ (union_(j≠i) {L_j=1})).
+
+The sets M_i,N_i are where all other motions are unavailable in source or target; W_i are the uniform forced triangles from BETA15.1. All three force f_i=1 a.e. in their indicated intrinsic regions. Thus necessarily L_i<=f_i<=U_i a.e. (if L_i>U_i on positive area, already impossible). Boundaries of these polygonal masks can be ignored for a.e. tests. This does not assume any cut shape or infer sufficiency from masks. In what follows write L=L_3,U=U_3.
+
+For x_j=A^j x let T_j=1_T(x_j), S_j=1_S(x_j), and
+    L_j^a=L(x_j), U_j^a=U(x_j),
+    L_j^b=L(B^-1 x_j), U_j^b=U(B^-1 x_j).
+Define Dtot=sum(T_j-S_j). From (46) and L<=f<=U, necessary pointwise inequalities are
+
+    sum L_j^a - sum U_j^b <= Dtot <= sum U_j^a - sum L_j^b.
+                                                               (48)
+
+For each proper cyclic interval J, put J'=J union (J-1). Equation (47) implies
+
+    sum_(j∈J) S_j - sum_(j∈J') T_j
+       <= sum_(j∈J) f(B^-1 x_j) - sum_(j∈J') f(x_j)
+       <= sum_(j∈J) U_j^b - sum_(j∈J') L_j^a.             (49)
+
+These are exact necessary local capacity cuts for the two preserving maps in the presence of the reversing map. They can fail even when global orbit sums have compatible bounds; proper interval cuts retain one-step A (not arbitrary powers as allowable motions). If desired use f1/f2 masks too in (45), replacing 0 and s_j by max(L_2(x_j),s_j-U_1(x_j)) and min(U_2(x_j),s_j-L_1(x_j)); the t-interval formula remains exact for prescribed f. We do not claim (48),(49) after discarding f are jointly sufficient: different constraints can require inconsistent values of the same third density, including across different A-orbits coupled by B.
+
+A useful explicit area bound follows without any variation hypothesis. From (46),
+
+    F_a=sum f(x_j)=Dtot+sum f(B^-1 x_j).
+
+Hence
+    max(sum L_j^a, Dtot+sum L_j^b) <= F_a
+       <= min(sum U_j^a, Dtot+sum U_j^b).
+Integrating over the plane gives
+
+    (1/m) integral max(sum L_j^a, Dtot+sum L_j^b)
+       <= integral f
+       <= (1/m) integral min(sum U_j^a, Dtot+sum U_j^b).  (50)
+
+All functions have bounded support because only finitely many images/preimages of compact supports occur. Without masks, (46) also yields integral f >= ||Dtot||_1/(2m), since Dtot is difference of two sums of nonnegative functions each of integral m integral f. Equation (50) can sharpen this lower bound by the forced third-piece region and its actual admissible upper area. No lower bound on cut length or boundary smoothness.
+
+### 17.3 Exact finite arrangement test, including affine placement
+
+For fixed parameters, every term in (48),(49),(50) is an indicator or finite sum of indicators of Boolean combinations of polygons under one of finitely many explicit affine maps. Take all their supporting lines; outside their union (a null set), the finitely many sign cells are open convex polygonal regions, possibly unbounded. On each nonempty cell every indicator is constant. Thus (48),(49) a.e. can be checked by finitely many exact membership/sign tests, one for each nonempty cell. A failed cell is an open positive-area certificate (within compact support where discrepancy is nonzero). Integrals in (50) are finite sums of cell areas times integer coefficients, computable by exact polygon clipping/shoelace on the bounded support.
+
+For fixed finite m the same necessary tests have a finite semialgebraic parameter description across orientations and positions: represent orthogonal matrices by real entries and polynomial orthogonality/determinant conditions, translations by real coordinates, and W_i by the fixed algebraic d. For each of finitely many corner assignments and sign patterns of the finitely many affine-in-x boundary equations of the masks, existence of an open sign cell where a numerical indicator inequality fails is an existential system of strict polynomial inequalities in x and parameters. This equivalence uses strict signs away from boundary lines; all supporting-line equations can be chosen with nonzero normal for the nondegenerate polygons involved. One may eliminate x by real quantifier elimination (or linear feasibility for fixed coefficients). This is an exact finite characterization of passage of these particular necessary cuts, not a global solution of the infinite functional system. No quantifier elimination or global parameter search was executed.
+
+### 17.4 Strict positive-area orbit cut in the order-3 example
+
+In BETA16.3 order 3, A is a symmetry of T. Let x range over the interior of W_L (the corner triangle at L). A cycles these three corner triangles; its orbit contains one point each in W_L,W_R,W_C. Thus all three T_j=1. The square centered at L contains W_L, but cannot contain points of the other two W's: for any such point y, |y-L|>=2-d=D, whereas every point of the centered square is at distance at most D/2 from L. Hence sum S_j=1 throughout this open triangle and Dtot=2.
+
+The masks forced by the proposed assignment make U^a=0 on W_L and W_C (these are the id and A owners), and at most 1 on W_R. If a source-admissibility check were to force a different assignment, that would already reject this proposed triple, since its specified corner images are inside S and diameter gives unique owners. Therefore sum U_j^a<=1; sum L_j^b>=0. The upper inequality in (48) would require 2<=1, impossible on an open set of area h d²/4. This is a concrete exact orbital capacity certificate, not just disagreement at a vertex of zero measure. It uses only source-side uniform forced regions; extra masks can only tighten it. The simpler overlap proof of BETA16 already excludes the example for all S; this section illustrates the analytical cuts for a fixed square.
+
+## 8. Sources, verification, and next work
+
+Pinned project inputs:
+- [Round 4 handoff](https://github.com/tara-sooo/math/blob/195ae3dad5abfc59abe6bf683b889578cd1d1c3f/research/dudeney-curved/round-04-synthesis.md), K1–K6, §7. K6 audited independently above; no new polygon theorem dependence for BETA15–17.
+- [Own R1](https://github.com/tara-sooo/math/blob/d268ae8f04117e16debd39be6297477924539d42/research/dudeney-curved/beta/round-01.md), BETA1 half-weight equations; [own R2](https://github.com/tara-sooo/math/blob/1a1061c8ae22bd7c8fef50b3418522da5ca62599/research/dudeney-curved/beta/round-02.md), BETA4 rank-one classification; [own R3](https://github.com/tara-sooo/math/blob/62b16ecf50221a89da015126cc13c7286e9d7a3c/research/dudeney-curved/beta/round-03.md), existing branch blob b0d0421138eb349cfc10a1f6033e8d1dadfc746a re-read unchanged. No need to enumerate its residual integer list after K6.
+- [Gamma R2](https://github.com/tara-sooo/math/blob/e83e401a0f1536414a0788c03daa9dab256f9f37/research/dudeney-curved/gamma/round-02.md), G6 exact modules and crystallographic ratio test; G7 general fractional Hall and existential corner anchoring as integrated in J5. BETA15 supplies explicit uniform scale, BETA17 finite-order conditional elimination. No coefficient-field argument of gamma R3 imported.
+- [Alpha R2](https://github.com/tara-sooo/math/blob/fa3ce3d20ca814aeb50e56e6ca07367517962866/research/dudeney-curved/alpha/round-02.md) and J1–J3 integrated in [round-03-synthesis](https://github.com/tara-sooo/math/blob/62e73dc1df4ed5d0bd96be097721c88e4c501ec2/research/dudeney-curved/round-03-synthesis.md), necessary actual nonlinear ray; alpha A11 existence condition in [alpha R3](https://github.com/tara-sooo/math/blob/b732a93a2c5c99fd81260b203d30b4c165ff746c/research/dudeney-curved/alpha/round-03.md), K1. We use actual glide/half-turn on base in examples, not merely matching linear axes.
+- Standard tools: compact Jordan circle topology, density of irrational circle rotations, elementary convex geometry, finite max-flow/min-cut, finite orbit measurable indexing, polygon arrangements. No fresh external literature search or priority claim, no independent build of external polygon theorem, no Lean/axiom verification. Exploratory coordinate calculations for possible rotation centers used numerical and symbolic local Python; all retained examples and exclusions are proved exactly in the text without reliance on floating-point output. No computational search or enumeration is asserted as a proof. No external numerical geometry package needed to check the final theorems.
+
+Audit priorities: (i) K6 actual-step and section argument (independently passes here); (ii) exact support cover and owner uniqueness even for fractional densities, universal radius and strict triangle overlap; (iii) crystallographic example signs/ratio arithmetic and explicit distinction from full A11/A12; (iv) cyclic interval neighbor disjointness and measurable recurrence, and bound directions in (48)–(50).
+
+Next work: mixed finite dense-plane orders remain broadly open outside the proved affine exclusion neighborhoods. Combine the exact module and full A11/A12 sums with (48),(49) over compact parameter regions, using uniform corner triangles rather than free small scales; look for uniform failed cells or stronger masks from propagation of forced values around A/B words. For order 3, centers outside (42),(43) still need treatment even with actual glide on a T side. For orders 4/6, glides outside the pairwise symmetry neighborhoods remain. No assumption of global finite search or polygonalization in arbitrary smooth cases. Rank-one research can remain closed subject to J3 and existing external theorem scope.
