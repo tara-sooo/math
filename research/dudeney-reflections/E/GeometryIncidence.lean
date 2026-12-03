@@ -45,7 +45,7 @@ theorem corner_graph_rank {P S E : Type*} [Fintype P] [Fintype S] [Fintype E]
     Fintype.card P+Fintype.card S ≤ Fintype.card E+1 := by
   classical
   let G := cornerGraph src dst
-  letI : Fintype G.edgeSet := Fintype.ofFinite _
+  let _ : Fintype G.edgeSet := Fintype.ofFinite _
   have hsub : G.edgeSet ⊆ Set.range (fun e : E =>
       s(Sum.inl (src e),Sum.inr (dst e))) := by
     change (cornerGraph src dst).edgeSet ⊆ _
@@ -59,9 +59,10 @@ theorem corner_graph_rank {P S E : Type*} [Fintype P] [Fintype S] [Fintype E]
     apply Subtype.ext
     rw [← hf x, ← hf y, he]
   have hcard := Fintype.card_le_of_injective f hinj
-  have hr := hconn.card_vert_le_card_edgeSet_add_one
+  have hc : G.Connected := hconn
+  have hr := hc.card_vert_le_card_edgeSet_add_one
   rw [Nat.card_eq_fintype_card, Fintype.card_sum, Nat.card_eq_fintype_card] at hr
-  omega
+  exact hr.trans (Nat.add_le_add_right hcard 1)
 
 /-- Degree sums and the local degree identities imply the component Euler
 resource identity. beta is now computed from actual corner occurrences

@@ -280,14 +280,14 @@ theorem unified_odd_bounds {I : Type*} [Fintype I] (n k : ℕ)
     simp [hz] at ht
     omega
   obtain ⟨i,hi⟩ := hex
-  have htbound : D.t i≤n := by rw [← D.totalT]; exact entry_le_total D.t i
+  have htbound : D.t i≤n := (entry_le_total D.t i).trans_eq D.totalT
   obtain ⟨ht',b,hs,hbal'⟩ := odd_angle_data n (D.t i) (D.s i) (D.p i) (D.q i)
     hpos hodd htbound (D.angle i)
   have ht : D.t i=n := by omega
   have hbal := hbal' ht
-  have hp : D.p i≤2*(k-1) := by rw [← D.totalP]; exact entry_le_total D.p i
-  have hq : D.q i≤2*(k-1) := by rw [← D.totalQ]; exact entry_le_total D.q i
-  have hsi : D.s i≤4 := by rw [← D.totalS]; exact entry_le_total D.s i
+  have hp : D.p i≤2*(k-1) := (entry_le_total D.p i).trans_eq D.totalP
+  have hq : D.q i≤2*(k-1) := (entry_le_total D.q i).trans_eq D.totalQ
+  have hsi : D.s i≤4 := (entry_le_total D.s i).trans_eq D.totalS
   have hb : b≤2 := by omega
   have he := D.euler i
   rw [ht,hs] at he

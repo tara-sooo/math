@@ -320,8 +320,7 @@ theorem regularVertex_norm (n : ℕ) (i : Fin n) :
     ‖regularVertex n i‖ = 1 := by
   have h : ‖regularVertex n i‖ ^ 2 = 1 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
-    simpa [regularVertex, point2, PiLp.toLp_apply] using
-      Real.cos_sq_add_sin_sq (2*Real.pi*(i.val : ℝ)/n)
+    simp [regularVertex, point2, PiLp.toLp_apply]
   nlinarith [norm_nonneg (regularVertex n i)]
 
 theorem regularHull_in_unit_disk (n : ℕ) :
@@ -400,7 +399,7 @@ theorem regular_dissection_no_opposite {k n : ℕ}
     by_contra! hle
     exact (not_lt_of_ge (ENNReal.ofReal_le_ofReal hle)) hvol
   intro i
-  apply image_no_opposite (P i) (g i) _ s hs'
+  apply image_no_opposite (n := n) (P i) (g i) _ s hs'
   intro x hx
   rw [← hA]
   exact mem_iUnion.mpr ⟨i,hx⟩
