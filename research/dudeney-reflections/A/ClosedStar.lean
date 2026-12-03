@@ -88,8 +88,8 @@ theorem selected_dual_connected {F E : Type*} [Fintype F]
     have hsa := hsel x hx _ ha'
     have hsb := hsel x hx _ hb'
     rcases he' with ⟨hl,hr⟩ | ⟨hr,hl⟩
-    · exact (ih ha').tail ⟨e,by rw [hl,hr]; exact ⟨hsa,hsb⟩,Or.inl ⟨hl,hr⟩⟩
-    · exact (ih ha').tail ⟨e,by rw [hl,hr]; exact ⟨hsb,hsa⟩,Or.inr ⟨hl,hr⟩⟩
+    · exact (ih ha').tail ⟨e,by change sel (l e) ∧ sel (r e); rw [hl,hr]; exact ⟨hsa,hsb⟩,Or.inl ⟨hl,hr⟩⟩
+    · exact (ih ha').tail ⟨e,by change sel (l e) ∧ sel (r e); rw [hl,hr]; exact ⟨hsb,hsa⟩,Or.inr ⟨hl,hr⟩⟩
 
 /-- All closed faces, with the exterior represented by none.
 Only the local star connectivity is a geometric premise. The membership
