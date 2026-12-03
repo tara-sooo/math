@@ -468,4 +468,186 @@ theorem mesh_boundary_complete {V E F : Type*} [DecidableEq V]
 #print axioms cycle_space_rank
 #print axioms meshBoundary_injective
 #print axioms mesh_boundary_complete
+/-! Round 10: actual cut-edge subtype and owner quotient of the mesh.
+The cut vertices are represented by an injective embedding into the
+physical mesh vertices; every retained edge has its actual endpoints. -/
+def extendCut {E : Type*} (keep : E → Prop) [DecidablePred keep]
+    (z : {e // keep e} → Bit) (e : E) : Bit :=
+  if h : keep e then z ⟨e,h⟩ else 0
+
+theorem extendCut_apply {E : Type*} (keep : E → Prop) [DecidablePred keep]
+    (z : {e // keep e} → Bit) (e : {e // keep e}) :
+    extendCut keep z e.1=z e := by
+  simp [extendCut,e.2]
+
+theorem extendCut_charge {V W E : Type*} [DecidableEq V] [DecidableEq W] [Fintype E]
+    (keep : E → Prop) [DecidablePred keep]
+    (tail head : E → V) (ct ch : {e // keep e} → W)
+    (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (z : {e // keep e} → Bit) (w : W) :
+    charge tail head (extendCut keep z) (emb w)=charge ct ch z w := by
+  unfold charge
+  rw [← Finset.sum_subtype_add_sum_subtype keep]
+  have hz : (∑ e : {e // ¬keep e}, ((if head e.1=emb w then extendCut keep z e.1 else 0) -
+      (if tail e.1=emb w then extendCut keep z e.1 else 0)))=0 := by
+    apply Finset.sum_eq_zero
+    intro e _
+    have h := e.2
+    by_cases a : head e.1=emb w <;> by_cases b : tail e.1=emb w <;>
+      simp [extendCut,h,a,b]
+  rw [hz,add_zero]
+  apply Finset.sum_congr rfl
+  intro e _
+  rw [extendCut_apply,← ht e,← hh e]
+  simp only [hemb.eq_iff]
+
+theorem extendCut_even_iff {V W E : Type*} [DecidableEq V] [DecidableEq W] [Fintype E]
+    (keep : E → Prop) [DecidablePred keep]
+    (tail head : E → V) (ct ch : {e // keep e} → W)
+    (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (z : {e // keep e} → Bit) :
+    EvenMask tail head (extendCut keep z) ↔ EvenMask ct ch z := by
+  constructor
+  · intro h w
+    rw [← extendCut_charge keep tail head ct ch emb hemb ht hh z w]
+    exact h (emb w)
+  · intro h v
+    by_cases hv : ∃ w,emb w=v
+    · obtain ⟨w,rfl⟩ := hv
+      rw [extendCut_charge keep tail head ct ch emb hemb ht hh]
+      exact h w
+    · unfold charge
+      apply Finset.sum_eq_zero
+      intro e _
+      by_cases he : keep e
+      · have ht' : tail e≠v := fun h' => hv ⟨ct ⟨e,he⟩,(ht ⟨e,he⟩).trans h'⟩
+        have hh' : head e≠v := fun h' => hv ⟨ch ⟨e,he⟩,(hh ⟨e,he⟩).trans h'⟩
+        simp [ht',hh']
+      · by_cases h1 : head e=v <;> by_cases h2 : tail e=v <;> simp [extendCut,he,h1,h2]
+
+theorem extendCut_owner_boundary {F E K : Type*} [DecidableEq K]
+    (l r : E → F) (label : F → K) (y : K → Bit) :
+    extendCut (fun e => label (l e)≠label (r e))
+      (fun e => boundary l r (y ∘ label) e.1)=boundary l r (y ∘ label) := by
+  funext e
+  by_cases h : label (l e)=label (r e)
+  · simp [extendCut,boundary,h]
+  · simp [extendCut,h]
+
+theorem owner_boundary_nonzero {F E K : Type*} [DecidableEq K]
+    (l r : E → F) (label : F → K) (i : K) (o a : F)
+    (ho : label o≠i) (ha : label a=i)
+    (hconn : DualReach l r (fun _ => True) o a) :
+    boundary l r (ownerBit label i)≠0 := by
+  intro h
+  have h' : ∀ e,True → boundary l r (ownerBit label i) e=0 :=
+    fun e _ => congrFun h e
+  have hc := dual_constant l r _ (ownerBit label i) h' hconn
+  simp [ownerBit,ho,ha] at hc
+
+/-- Every actual even submask of an owner boundary is represented by
+the full mesh, and hence is either zero or the owner boundary. -/
+theorem owner_even_mask_minimal {V E F K : Type*} [DecidableEq V]
+    [Fintype E] [DecidableEq K] (tail head : E → V)
+    (l r : E → Option F) (label : Option F → K) (i : K) (a : Option F)
+    (ho : label none≠i) (ha : label a=i)
+    (hin : ∀ f, label f=i →
+      DualReach l r (fun e => label (l e)=i ∧ label (r e)=i) a f)
+    (hout : ∀ f, label f≠i →
+      DualReach l r (fun e => label (l e)≠i ∧ label (r e)≠i) none f)
+    (hcomplete : ∀ z, EvenMask tail head z → ∃ x : F → Bit, boundary l r (faceExtend x)=z)
+    (z : E → Bit) (hz : EvenMask tail head z)
+    (hsub : ∀ e, boundary l r (ownerBit label i) e=0 → z e=0) :
+    z=0 ∨ z=boundary l r (ownerBit label i) := by
+  obtain ⟨x,hx⟩ := hcomplete z hz
+  rw [← hx] at hsub ⊢
+  exact owner_boundary_minimal l r label i none a ho ha hin hout (faceExtend x) rfl hsub
+
+/-- Cut-only Euler law, without any planar Euler axiom for the cut graph.
+Full mesh parity completeness, actual retained endpoints, owner dual
+connectivity and cut primal connectivity imply exactly k bounded owners
+in its cycle-space rank. Unused mesh vertices are not counted. -/
+theorem cut_owner_euler {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
+    [DecidableEq K] [Fintype V] [Fintype W] [Fintype E] [Fintype K]
+    (tail head : E → V) (l r : E → Option F)
+    (label : Option F → Option K) (rep : Option K → Option F)
+    (hlabel : label none=none) (hrep : ∀ i,label (rep i)=i) (hrep0 : rep none=none)
+    (hdual : ∀ f,DualReach l r (fun _ => True) none f)
+    (hin : ∀ f,DualReach l r (fun e => label (l e)=label (r e)) (rep (label f)) f)
+    (heven : ∀ x : F → Bit,EvenMask tail head (boundary l r (faceExtend x)))
+    (hcomplete : ∀ z,EvenMask tail head z → ∃ x : F → Bit,boundary l r (faceExtend x)=z)
+    (ct ch : {e : E // label (l e)≠label (r e)} → W)
+    (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (o : W) (hconn : ∀ v,DualReach ct ch (fun _ => True) o v) :
+    Fintype.card {e : E // label (l e)≠label (r e)}+1=Fintype.card W+Fintype.card K := by
+  classical
+  let keep : E → Prop := fun e => label (l e)≠label (r e)
+  let cl : {e // keep e} → Option K := fun e => label (l e.1)
+  let cr : {e // keep e} → Option K := fun e => label (r e.1)
+  have hanchor (y : K → Bit) : faceExtend (fun f : F => faceExtend y (label (some f))) =
+      faceExtend y ∘ label := by
+    funext f
+    cases f with
+    | none => simp [faceExtend,hlabel]
+    | some f => rfl
+  have hext (y : K → Bit) : extendCut keep (boundary cl cr (faceExtend y)) =
+      boundary l r (faceExtend y ∘ label) :=
+    extendCut_owner_boundary l r label (faceExtend y)
+  have hcutEven (y : K → Bit) : EvenMask ct ch (boundary cl cr (faceExtend y)) := by
+    apply (extendCut_even_iff keep tail head ct ch emb hemb ht hh _).mp
+    rw [hext,← hanchor]
+    exact heven _
+  let L := meshBoundaryMap ct ch o cl cr hcutEven
+  have hi : Function.Injective L := by
+    intro x y h
+    have hxy : boundary cl cr (faceExtend x)=boundary cl cr (faceExtend y) :=
+      congrArg Subtype.val h
+    have he := congrArg (extendCut keep) hxy
+    rw [hext,hext] at he
+    have hzero (z : K → Bit) : (faceExtend z ∘ label) none=0 := by simp [faceExtend,hlabel]
+    have heq := boundary_injective_anchored l r none hdual _ _ (hzero x) (hzero y) he
+    funext k
+    have hk := congrFun heq (rep (some k))
+    simpa [Function.comp_def,hrep,faceExtend] using hk
+  have hs : Function.Surjective L := by
+    intro z
+    have hz := (reduced_ker_iff ct ch o z.1).mp z.2
+    have hfull := (extendCut_even_iff keep tail head ct ch emb hemb ht hh z.1).mpr hz
+    obtain ⟨x,hx⟩ := hcomplete _ hfull
+    have hzero : ∀ e,label (l e)=label (r e) → boundary l r (faceExtend x) e=0 := by
+      intro e he
+      rw [hx]
+      simp [extendCut,keep,he]
+    obtain ⟨y,hy,hyrep⟩ := cut_mask_factors l r label rep hrep hin (faceExtend x) hzero
+    have hy0 : y none=0 := by rw [hyrep,hrep0]; rfl
+    let yy : K → Bit := fun k => y (some k)
+    have hyy : faceExtend yy=y := by
+      funext a
+      cases a with
+      | none => exact hy0.symm
+      | some a => rfl
+    refine ⟨yy,?_⟩
+    apply Subtype.ext
+    funext e
+    have h := congrFun hx e.1
+    rw [extendCut_apply] at h
+    change boundary l r (faceExtend yy ∘ label) e.1=z.1 e
+    rw [hyy,← hy]
+    exact h
+  have hdim := (LinearEquiv.ofBijective L ⟨hi,hs⟩).finrank_eq
+  rw [Module.finrank_fintype_fun_eq_card] at hdim
+  have hrank := cycle_space_rank ct ch o hconn
+  omega
+
+#print axioms extendCut_apply
+#print axioms extendCut_charge
+#print axioms extendCut_even_iff
+#print axioms extendCut_owner_boundary
+#print axioms owner_boundary_nonzero
+#print axioms owner_even_mask_minimal
+#print axioms cut_owner_euler
+
 end DudeneyReflections.E.Round9
