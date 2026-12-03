@@ -56,13 +56,23 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dudeney-logs"
           shopt -s nullglob
-          files=(research/dudeney-reflections/E/*.lean)
+          src=research/dudeney-reflections/E
+          module_dir="$RUNNER_TEMP/dudeney-modules"
+          mkdir -p "$module_dir"
+          # Compile the three imported E modules before their consumer.
+          files=("$src/FiniteParity.lean" "$src/GeometryIncidence.lean" "$src/ResourceBounds.lean")
+          for f in "$src"/*.lean; do
+            case "$(basename "$f")" in
+              FiniteParity.lean|GeometryIncidence.lean|ResourceBounds.lean) ;;
+              *) files+=("$f") ;;
+            esac
+          done
           test "${#files[@]}" -gt 0
           failed=0
           for file in "${files[@]}"; do
             echo "=== $file ==="
             log="$RUNNER_TEMP/dudeney-logs/$(basename "$file").log"
-            if ! lake env lean -DwarningAsError=true "$file" 2>&1 | tee "$log"; then
+            if ! lake env bash -c 'export LEAN_PATH="$1${LEAN_PATH:+:$LEAN_PATH}"; exec lean --root="$2" -DwarningAsError=true -o "$1/$(basename "$3" .lean).olean" "$3"' _ "$module_dir" "$src" "$file" 2>&1 | tee "$log"; then
               failed=1
             fi
           done
