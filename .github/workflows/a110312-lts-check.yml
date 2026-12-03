@@ -44,10 +44,12 @@ jobs:
           cp "$LTS_ROOT/reductions/oeis-a110312.R1.lean" "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
           cp "$LTS_ROOT/proofs/oeis-a110312.R1.H2.lean" "$CHECK_ROOT/H2.lean"
           cp "$LTS_ROOT/H1-Bridge.lean" "$CHECK_ROOT/H1Bridge.lean"
+          cp "$LTS_ROOT/H1-FourPiece.lean" "$CHECK_ROOT/H1FourPiece.lean"
           cp "$E_AREA" "$CHECK_ROOT/DudeneyAreaBridge.lean"
           printf '\n#print axioms OMA.R_oeis_a110312_R1.main\n' >> "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
           printf '\n#print axioms OMA.solution\n' >> "$CHECK_ROOT/H2.lean"
           printf '\n#print axioms A110312Triangle.piece_basic\n#print axioms A110312Triangle.dissects_volume\n#print axioms A110312Triangle.triangle_of_bounds\n' >> "$CHECK_ROOT/H1Bridge.lean"
+          printf '\n#print axioms A110312Four.segment_split\n#print axioms A110312Four.diagonal_flip\n#print axioms A110312Four.source_cover\n#print axioms A110312Four.rearrangement_identities\n#print axioms A110312Four.target_fan_grouping\n' >> "$CHECK_ROOT/H1FourPiece.lean"
           lake env bash -c '
             set -euo pipefail
             export LEAN_PATH="$CHECK_ROOT:${LEAN_PATH:-}"
@@ -62,6 +64,7 @@ jobs:
             else
               failed=1
             fi
+            lean H1FourPiece.lean 2>&1 | tee H1FourPiece.log || failed=1
             exit "$failed"
           '
       - name: Audit new theorem dependencies
@@ -73,6 +76,7 @@ jobs:
           root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ltscheck"
           wanted = {"reduction.log": ["OMA.R_oeis_a110312_R1.main"],
                     "H2.log": ["OMA.solution"],
+                    "H1FourPiece.log": ["A110312Four.segment_split", "A110312Four.diagonal_flip", "A110312Four.source_cover", "A110312Four.rearrangement_identities", "A110312Four.target_fan_grouping"],
                     "H1Bridge.log": ["A110312Triangle.piece_basic", "A110312Triangle.dissects_volume", "A110312Triangle.triangle_of_bounds"]}
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           errors = []
