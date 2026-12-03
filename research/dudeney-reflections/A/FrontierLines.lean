@@ -5,7 +5,7 @@ import GeometricCells
 No noncollinearity assumption on the input triangles. We use finite
 exposed vertex sets (not necessarily facets), so repeated vertices are
 harmless. Degenerate input hulls are pruned by the verified E10 lemma. -/
-namespace DudeneyReflections.A.Round11
+namespace DudeneyReflections.A.Round11.Frontier
 open Set
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
@@ -15,7 +15,7 @@ theorem real_functional_surjective (L : Plane →L[ℝ] ℝ) (h : L ≠ 0) :
   classical
   have hex : ∃ z : Plane, L z ≠ 0 := by
     by_contra hn
-    push_neg at hn
+    push Not at hn
     apply h
     ext z
     exact hn z
@@ -63,12 +63,16 @@ theorem hull_exposed_vertices (T : Finset Plane) (x : Plane)
     by_cases h : L v = L x
     · simp [h]
     · simp [h,hwzero v hv h]
-  · rw [Finset.sum_filter,← hcomb]
-    apply Finset.sum_congr rfl
-    intro v hv
-    by_cases h : L v = L x
-    · simp [h]
-    · simp [h,hwzero v hv h]
+  · calc
+      (∑ v ∈ T.filter (fun v => L v = L x), w v • v) =
+          ∑ v ∈ T, w v • v := by
+        rw [Finset.sum_filter]
+        apply Finset.sum_congr rfl
+        intro v hv
+        by_cases h : L v = L x
+        · simp [h]
+        · simp [h,hwzero v hv h]
+      _ = x := hcomb
 
 /-- For a full-dimensional finite hull, every frontier point lies
 in the hull of a finite subset that is contained in a real affine line.
@@ -82,7 +86,7 @@ theorem finite_hull_frontier_face (T : Finset Plane)
         Function.Surjective L ∧ ∀ v ∈ S, L v = a := by
   classical
   have hc : IsClosed (convexHull ℝ (T : Set Plane)) :=
-    T.finite_toSet.isCompact_convexHull.isClosed
+    (T.finite_toSet.isCompact_convexHull ℝ).isClosed
   have hx' : x ∈ convexHull ℝ (T : Set Plane) := by
     simpa only [hc.closure_eq] using hx.1
   obtain ⟨L,hL,hs⟩ := geometric_hahn_banach_of_nonempty_interior_point
@@ -148,12 +152,12 @@ theorem triangle_union_frontier_lines {J : Type*} [Fintype J]
   let V : Finset Plane := Finset.univ.biUnion
     (fun j : J => (T j).biUnion (fun t => Finset.univ.image t))
   obtain ⟨I,hI,L,a,hL,hfront⟩ := finite_vertex_support_lines V
-  letI : Fintype I := hI
+  let _ : Fintype I := hI
   refine ⟨I,hI,L,a,hL,?_⟩
   intro j
   let C : {t // t ∈ T j} → Set Plane := fun t => convexHull ℝ (range t.1)
   have hc : ∀ t, IsClosed (C t) := fun t =>
-    (Set.finite_range t.1).isCompact_convexHull.isClosed
+    ((Set.finite_range t.1).isCompact_convexHull ℝ).isClosed
   have hcover : (⋃ t,C t)=P j := by
     rw [hP j]
     ext x
@@ -190,4 +194,4 @@ theorem triangle_union_frontier_lines {J : Type*} [Fintype J]
 #print axioms finite_vertex_support_lines
 #print axioms frontier_finite_closed_union
 #print axioms triangle_union_frontier_lines
-end DudeneyReflections.A.Round11
+end DudeneyReflections.A.Round11.Frontier
