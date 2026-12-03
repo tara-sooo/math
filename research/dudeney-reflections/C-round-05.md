@@ -120,6 +120,78 @@ On the other hand, specializing formal word composition at z=1 makes g2=id, g3(w
 
 For a preserving W with identity linear part and a fixed point, B_W t=0, so B_W=0 by t outside K². Thus P(z)=Q(z)=0 individually. Each after clearing denominators divisible by f, giving P(1),Q(1) multiples of 24 and P(-1),Q(-1) multiples of 8 (f(-1)=-8). In particular signed g3 exponent sum divisible24. This imposes exact congruences on actual words without bounding their length. These follow from one translation row matrix, not a separate independent closure row; D15/C23b duality correction respected. The same reversing-word argument generalizes whenever z has a monic integer minimal polynomial with f(1) even and M expressed by D1 as R-power times a triangle-side reflection; with suitable denominator care other integral polynomial cases may work. No claim for t in K², or for arbitrary finite even group with no D1 mirror relation.
 
+## C28. Complete exclusion of the half-turn branch (strengthens C25)
+
+**Theorem. There is no mixed-sign common three-piece dissection with R=-I, for ANY mirror direction or affine translations.** This closes the entire order-two rotation branch, not just the specific slope or a degree bound. It uses C24-C25 and the exact O/N alternatives, not the special modular tests of C26. In particular C26 can be omitted from the shortest proof.
+
+Continue C25's notation. We know m outside F, [F(m):F]=2, r,s>0. There are two exhaustive cases by C24.
+
+### C28.1. No T-S length component: diagonal orientation impossible
+
+If no T-S length component, the square is at 45 degrees to the mirror axes (alignment was excluded in C25), so r=s and 2rs=L=h(1+m²). By a common rotation/relabeling of T and, if needed, reflection of coordinates, select the closest triangle side as horizontal base. The three unoriented side directions are spaced by 60 degrees, so 0<=m<=1/h. The endpoints are in F and excluded; hence 0<m<1/h. Changing coordinates uses matrices over F, so the new finite mirror slope is a fractional linear transformation of the old over F; degree two is unchanged. Equivalently reapply C25 after normalization.
+
+The + sorted triangle coordinates are 0,1+h m,2, and the - sorted coordinates are -2m,0,h-m. Their gaps give the following N alternatives:
+- On + axis, the first endpoint ratio L/[2(1+h m)]<1, since h<2 and m²<h m. Thus an N equation is either the second endpoint or the middle:
+    P_1(X) = h X² + 2n h X + h-2n =0,
+    P_2(X) = (h+3n) X² + h-n =0,
+  evaluated at X=m, n positive integer.
+- On - axis the second endpoint ratio L/(3-m²)<1: since m²<1/3, it is less than (4h/3)/(8/3)=h/2<1. Thus N is either first endpoint or middle:
+    Q_1(X) = (h-2l) X² - 2l h X + h =0,
+    Q_2(X) = (h+2l) X² - 2l h X + h =0,
+  at X=m, l positive integer.
+
+Because m has degree two over F, ANY two nonzero polynomials of degree<=2 over F vanishing at m must be proportional over F (both scalar multiples of its minimal polynomial).
+
+Both axes cannot have O: since r=s, the same magnitude would be a rational multiple of a U-form and a V-form, forcing m in F by C25's disjoint roots. If both axes N, P_2 cannot be proportional to either Q_i (zero versus nonzero linear coefficient). P_1 proportional to Q_i would require scalar lambda=-n/l by comparing linear coefficients; comparing constants h-2n=lambda h is impossible since lambda rational and n nonzero. Thus both N impossible.
+
+It remains one N and one O. For the O axis, r=s=k E(1,m) for some nonzero rational k and projected edge form E in that axis. From 2r²=L, the O equation is
+    h(1+X²)-2k² E(1,X)²=0.
+Its possible coefficient triples (X²,X,constant) are:
+    U_1: (h,0,h-8k²);
+    U_2,U_3: (h-6k²,+/-4k² h,h-2k²);
+    V_1: (h-8k²,0,h);
+    V_2,V_3: (h-2k²,+/-4k² h,h-6k²).
+All are nonzero polynomials. (Sign of linear coefficient is immaterial in the comparisons.)
+
+If + is N, - O:
+- P_1 and V_1 cannot be proportional by linear coefficient. For V_2 or V_3 the proportionality scalar would be rational and nonzero (compare linear terms), yet the leading terms h=lambda(h-2k²) are incompatible by comparing rational and h coefficients.
+- P_2 and V_2/V_3 cannot be proportional by linear coefficient. With V_1, proportionality would give lambda=(h-n)/h from constants. Then leading terms require
+    h+3n=(1-n/h)(h-8k²)=h-n-8k²+(8k² n/3)h.
+  The h coefficients contradict k,n nonzero.
+
+If - is N, + O:
+- Q_i and U_1 cannot be proportional by linear coefficient.
+- With U_2/U_3 the linear coefficients force rational nonzero lambda, but constants h=lambda(h-2k²) contradict comparing coefficients.
+This exhausts all alternatives and proves no-T-S impossible. This part needs only F-quadratic degree and actual projection ratios, not any special arithmetic of Q(a).
+
+### C28.2. T-S component: the Q(a) branch impossible
+
+Now a T-S component exists, so C13 gives a in K, and by C25 [K:F]=2 hence K=F(a)=Q(a). Choose as the triangle base the edge whose tangent or normal was transported to the square in C24(i). There is always such an edge, since every T terminal belongs to a triangle side. Its length is 2. The square has one unit direction obtained by I,-I,M,-M from that edge's unit tangent or normal (quarter-turn only interchanges projection magnitudes). Therefore in the new T coordinates, with m the new mirror slope,
+    r=a,  s=a |m|.
+This follows because the two e-axis projections of the base edge vector (2,0) have magnitudes 2,2|m|, and M changes only one projection sign. We may arrange 0<m<=1: reflect coordinates if needed; if |m|>1 interchange the two preserving owners as the identity reference, applying the inverse of the old half-turn to the whole S placement. This changes the relative mirror matrix M to -M, interchanges its eigenaxes, does not change the material incidence or square side lines, and replaces slope magnitude by its reciprocal. If horizontal/vertical or m=1, K=F and contradiction by C13. So in fact 0<m<1, m outside F. Coordinate changes preserve K=Q(a) (or reapply the field result). We keep r=a,s=a m, and 2rs=2h m.
+
+Elementary field fact: any square root of a positive rational number in K belongs to F. Indeed write x=u+a v with u,v in F. If x² is positive rational, all field embeddings of x are real. The complex embedding a->i a sends x to sigma(u)+i a sigma(v), with sigma the nontrivial real embedding of F. It is nonreal if v!=0. Thus v=0. This uses X^4-3 irreducible and the actual real subfield decomposition, not an assumption that every algebraic element of K is totally real.
+
+Rule out N on + axis. Its three projected differences have magnitudes 2,1+h m,|1-h m|, all nonzero. If N with a product including 2:
+    2h m = 2n(1+h m) is impossible for n>=1;
+    2h m = 2n|1-h m| implies h m rational (solve the two signs; a zero coefficient case is inconsistent), so m in F, impossible.
+The remaining product is |1-3m²|. Then 2h m=n|1-3m²|. Set x=h m>0; this says 2x=n|1-x²|, so x solves x² +/- (2/n)x -1=0, giving x= (+/-1 + sqrt(1+n²))/n (choose the positive root). Hence sqrt(1+n²) is in K, so in F by the field fact, forcing x,m in F. Contradiction. Therefore + has O.
+
+Rule out N on - axis. Because m<1<h, the three gaps/differences have magnitudes 2m,h-m,h+m. If 2h m=n*2m(h+m), impossible n>=1. If 2h m=n*2m(h-m), m=h(1-1/n) in F, impossible. Finally if 2h m=n(3-m²), then n=2h m/(3-m²)<=h<2 since m<=1. Thus n=1, (m+h)²=6, so m+h in F by the same field fact, impossible. Therefore - has O as well.
+
+Both O are impossible. If they select the same projection magnitude (r or s), it would be a rational multiple of a U-form and a V-form, forcing m in F by C25. There are just two distinct selections:
+- + selects r=a; - selects s=a m. On + the form 2 would force a rational, so a rational multiple of +/-1+h m gives h m=c a+e with c nonzero rational, e=+/-1. On - the form 2m would force a rational, so a m=d(h+delta m) for d nonzero rational and delta=+/-1. Multiply by h and substitute h m:
+      c h+e a = d(3+delta(c a+e)).
+  Comparing the h coefficient in basis 1,a,h,a³ gives c=0, contradiction.
+- + selects s=a m; - selects r=a. The - possibilities a=d(2m) or a=d(h+delta m) give m=c a+e h with c nonzero rational and e in {0,+/-1}. Hence a m=c h+e a³. But every + form evaluated at m belongs to Q+Q a³: 2 or +/-1+h m=+/-1+3e+c a³. The + O condition s in Q+Q a³ contradicts c!=0.
+
+This exhausts T-S as well. QED.
+
+### C28.3. Consequences and shortest dependency route
+
+R=-I entire mixed branch now closed on paper: C24 independent normal deformation -> C25 projection O/N and quadratic degree -> C28.1 no-T-S via quadratic proportionality -> C28.2 T-S via K=Q(a), rational square-root fact and basis comparison. This works with arbitrary affine translations, all allowed flats/bends, no assumption on actual translation field or word length. C26 special congruence-family proof and integration slope-a proof become unnecessary in this shortest half-turn exclusion path; keep them as independent alternative checks. C28 does not use C18-C22 (R=I) or a proof of universal A4 applicability. It does not extend to other finite even rotations: the two invariant coordinate axes are special to R=-I. C28 is new paper proof pending independent F audit, not a kernel result.
+
+
 ## Status and remaining obligations
 
-New main theorem C25: entire half-turn branch reduced to mirror slope quadratic over Q(h), independent of bends/flats/translations. C24 removes need to prove universal square anchoring in the half-turn group by using two independent opposite-pair deformations even if -I present and each opposite pair split between row components. C25 excludes axis-aligned projections, reduces the only surviving orientation cases to exact quadratic equations, and distinguishes K=Q(a) when T-S from other quadratic fields (diagonal square, no T-S). C26 independently checks the integration's explicit slope-a proof and extends to an infinite rational-multiple congruence family using two prime residues; both-O impossible for every rational multiple of a. C27 eliminates ALL reversing fixed-point affine words in the t_half=a survivor when affine translation outside K² and gives exact preserving-cycle congruences. These are proof-level eliminations of stated families, not candidate enumeration or full theorem. The rest of the half-turn quadratic fields, rotations of finite even order >2 (C24 also applies when no quarter-turn), and general infinite-order allowed coefficient fields remain. For t_half=a with translation in K², no full exclusion yet; even outside K² preserving identity words remain. Fourth-round R=I paper theorem C18-C22 remains subject to F independent audit; no specific counterexample found or further full audit claimed here. E's successful dedicated CI as recorded in synthesis does not kernel-check these C proofs. No new Lean build, source import, public submission or changes to other role branches/plan/CI. No historical novelty claim.
+New main theorem C28: entire mixed half-turn R=-I branch excluded on paper, independent of bends/flats/translations. C25's reduction to quadratic mirror slope is an intermediate lemma, not the final residual. C24 removes need to prove universal square anchoring in the half-turn group by using two independent opposite-pair deformations even if -I present and each opposite pair split between row components. C25 excludes axis-aligned projections, reduces the only surviving orientation cases to exact quadratic equations, and distinguishes K=Q(a) when T-S from other quadratic fields (diagonal square, no T-S). C26 independently checks the integration's explicit slope-a proof and extends to an infinite rational-multiple congruence family using two prime residues; both-O impossible for every rational multiple of a. C27 eliminates ALL reversing fixed-point affine words in the t_half=a survivor when affine translation outside K² and gives exact preserving-cycle congruences. These are proof-level eliminations of stated families, not candidate enumeration or full theorem. Rotations of finite even order >2 (C24 also applies when no quarter-turn) and general infinite-order allowed coefficient fields remain. There is no remaining half-turn field case under C28, subject to independent audit. For t_half=a with translation in K², no full exclusion yet; even outside K² preserving identity words remain. Fourth-round R=I paper theorem C18-C22 remains subject to F independent audit; no specific counterexample found or further full audit claimed here. E's successful dedicated CI as recorded in synthesis does not kernel-check these C proofs. No new Lean build, source import, public submission or changes to other role branches/plan/CI. No historical novelty claim.
