@@ -171,3 +171,36 @@ Route A round 11. Verbatim relevant excerpts from actual GitHub Actions job logs
 2026-12-03T09:12:53.7641139Z Audited 15 axiom reports
 2026-12-03T09:12:53.7694687Z ##[error]Process completed with exit code 1.
 2026-12-03T09:12:53.7780285Z 
+
+=== Fourth run: SUCCESS (run 47073858851, job 144139865378; code ed3bc5c17c23402ac68901288828b78094d1895a) ===
+=== research/dudeney-reflections/A/ClosedStar.lean ===
+2026-12-03T09:16:51.2124246Z 'DudeneyReflections.A.Round11.Star.refinement_star_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2135109Z 'DudeneyReflections.A.Round11.Star.proper_split_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2136486Z 'DudeneyReflections.A.Round11.Star.owner_representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2137793Z 'DudeneyReflections.A.Round11.Star.closed_star_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2139106Z 'DudeneyReflections.A.Round11.Star.selected_dual_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2140393Z 'DudeneyReflections.A.Round11.Star.owner_dual_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.2142043Z 'DudeneyReflections.A.Round11.Star.complement_dual_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:51.5915058Z === research/dudeney-reflections/A/FrontierLines.lean ===
+2026-12-03T09:16:57.6961967Z 'DudeneyReflections.A.Round11.Frontier.triangle_arrangement_owner_cover' depends on axioms: [propext,
+2026-12-03T09:16:57.6962697Z  Classical.choice,
+2026-12-03T09:16:57.6962971Z  Quot.sound]
+2026-12-03T09:16:57.6963508Z 'DudeneyReflections.A.Round11.Frontier.real_functional_surjective' depends on axioms: [propext,
+2026-12-03T09:16:57.6964553Z  Classical.choice,
+2026-12-03T09:16:57.6964826Z  Quot.sound]
+2026-12-03T09:16:57.6965432Z 'DudeneyReflections.A.Round11.Frontier.hull_in_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:57.6966621Z 'DudeneyReflections.A.Round11.Frontier.hull_exposed_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+2026-12-03T09:16:57.6967973Z 'DudeneyReflections.A.Round11.Frontier.finite_hull_frontier_face' depends on axioms: [propext,
+2026-12-03T09:16:57.6968757Z  Classical.choice,
+2026-12-03T09:16:57.6969187Z  Quot.sound]
+2026-12-03T09:16:57.6969853Z 'DudeneyReflections.A.Round11.Frontier.finite_vertex_support_lines' depends on axioms: [propext,
+2026-12-03T09:16:57.6970491Z  Classical.choice,
+2026-12-03T09:16:57.6970896Z  Quot.sound]
+2026-12-03T09:16:57.6971463Z 'DudeneyReflections.A.Round11.Frontier.frontier_finite_closed_union' depends on axioms: [propext,
+2026-12-03T09:16:57.6972126Z  Classical.choice,
+2026-12-03T09:16:57.6987294Z  Quot.sound]
+2026-12-03T09:16:57.6988110Z 'DudeneyReflections.A.Round11.Frontier.triangle_union_frontier_lines' depends on axioms: [propext,
+2026-12-03T09:16:57.6988946Z  Classical.choice,
+2026-12-03T09:16:57.6989248Z  Quot.sound]
+2026-12-03T09:16:58.1188002Z Audited 15 axiom reports
+2026-12-03T09:16:58.1280356Z 
