@@ -666,7 +666,7 @@ theorem reach_symm {V E : Type*} (tail head : E → V) (keep : E → Prop)
   | tail _ hstep ih =>
     obtain ⟨e,he,h⟩ := hstep
     exact (Relation.ReflTransGen.single (show DualStep tail head keep _ _ from
-      ⟨e,he,h.elim (fun h => Or.inr ⟨h.2,h.1⟩) (fun h => Or.inl ⟨h.2,h.1⟩)⟩)).trans ih
+      ⟨e,he,h.elim Or.inr Or.inl⟩)).trans ih
 
 theorem reach_mono {V E : Type*} (tail head : E → V) (p q : E → Prop)
     (hsub : ∀ e,p e → q e) {a b : V} (h : DualReach tail head p a b) :
@@ -677,6 +677,7 @@ theorem reach_mono {V E : Type*} (tail head : E → V) (p q : E → Prop)
     obtain ⟨e,he,hh⟩ := hstep
     exact ih.tail ⟨e,hsub e he,hh⟩
 
+open scoped Classical in
 /-- Restrict an even all-one mask to a reachable component. -/
 theorem component_one_even {V E : Type*} [DecidableEq V] [Fintype E]
     (tail head : E → V) (o : V) (hall : EvenMask tail head (fun _ => 1)) :
@@ -696,7 +697,7 @@ theorem component_one_even {V E : Type*} [DecidableEq V] [Fintype E]
     by_cases ht : tail e=v
     · simp [ht,hv]
     · by_cases hh : head e=v
-      · have hr : DualReach tail head (fun _ => True) o (tail e) := (hiff e).mpr (hh ▸ hv)
+      · have hr : DualReach tail head (fun _ => True) o (tail e) := (hiff e).mpr (by simpa only [hh] using hv)
         simp [ht,hh,hr]
       · simp [ht,hh]
   · unfold charge
@@ -882,5 +883,108 @@ theorem minimal_mask_restriction {V W E : Type*} [DecidableEq V] [DecidableEq W]
 #print axioms minimal_one_rank
 #print axioms minimal_one_degree_two
 #print axioms minimal_mask_restriction
+
+/-- Every owner boundary support is connected and degree two, using
+the actual support subtype, full-mesh face representation, and
+restricted dual connectivity of the owner and its complement. -/
+theorem owner_support_cycle {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
+    [Fintype W] [Fintype E] [DecidableEq K]
+    (tail head : E → V) (l r : E → Option F) (label : Option F → K)
+    (i : K) (a : Option F)
+    (ho : label none≠i) (ha : label a=i)
+    (hdual : DualReach l r (fun _ => True) none a)
+    (hin : ∀ f, label f=i →
+      DualReach l r (fun e => label (l e)=i ∧ label (r e)=i) a f)
+    (hout : ∀ f, label f≠i →
+      DualReach l r (fun e => label (l e)≠i ∧ label (r e)≠i) none f)
+    (heven : ∀ x : F → Bit,EvenMask tail head (boundary l r (faceExtend x)))
+    (hcomplete : ∀ z,EvenMask tail head z → ∃ x : F → Bit,boundary l r (faceExtend x)=z)
+    (ct ch : {e // boundary l r (ownerBit label i) e=1} → W)
+    (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (hinc : ∀ w,∃ e,ct e=w ∨ ch e=w) :
+    (∃ o : W,∀ v,DualReach ct ch (fun _ => True) o v) ∧
+      ∀ v,incidenceDegree ct ch v=2 := by
+  classical
+  let z := boundary l r (ownerBit label i)
+  have hn : z≠0 := owner_boundary_nonzero l r label i none a ho ha hdual
+  have hbit : ∀ b : Bit,b=0 ∨ b=1 := by decide
+  have hsel : ∃ e : E,z e=1 := by
+    by_contra h
+    apply hn
+    funext e
+    exact (hbit (z e)).resolve_right (fun he => h ⟨e,he⟩)
+  obtain ⟨e0,he0⟩ := hsel
+  have hform : faceExtend (fun f : F => ownerBit label i (some f))=ownerBit label i := by
+    funext f
+    cases f with
+    | none => simp [faceExtend,ownerBit,ho]
+    | some f => rfl
+  have hz : EvenMask tail head z := by
+    unfold z
+    rw [← hform]
+    exact heven _
+  have hmin := minimal_mask_restriction z tail head ct ch emb hemb ht hh hz
+    (fun w hw hsub => owner_even_mask_minimal tail head l r label i a ho ha hin hout
+      hcomplete w hw hsub)
+  exact ⟨⟨ct ⟨e0,he0⟩,minimal_one_connected ct ch ⟨e0,he0⟩ hinc hmin.1 hmin.2⟩,
+    minimal_one_degree_two ct ch ⟨e0,he0⟩ hinc hmin.1 hmin.2⟩
+
+/-- Project a full mesh dual walk to the actual owner quotient.
+Same-label steps disappear, different-label steps retain their edge ID. -/
+theorem quotient_dual_reach {F K E : Type*} [DecidableEq K]
+    (l r : E → F) (label : F → K) {a b : F}
+    (h : DualReach l r (fun _ => True) a b) :
+    DualReach (fun e : {e // label (l e)≠label (r e)} => label (l e.1))
+      (fun e : {e // label (l e)≠label (r e)} => label (r e.1))
+      (fun _ => True) (label a) (label b) := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hstep ih =>
+    obtain ⟨e,_,he⟩ := hstep
+    by_cases hne : label (l e)≠label (r e)
+    · apply ih.tail
+      refine ⟨⟨e,hne⟩,trivial,?_⟩
+      rcases he with h|h
+      · exact Or.inl ⟨congrArg label h.1,congrArg label h.2⟩
+      · exact Or.inr ⟨congrArg label h.1,congrArg label h.2⟩
+    · have hh := not_ne_iff.mp hne
+      rcases he with ⟨hl,hr⟩|⟨hl,hr⟩
+      · rw [hl,hr] at hh
+        exact hh ▸ ih
+      · rw [hl,hr] at hh
+        exact hh.symm ▸ ih
+
+/-- A connected quotient dual graph and connected individual boundary
+supports imply primal cut connectivity. The exterior boundary is one
+of these supports. All incidences refer to actual cut edge IDs. -/
+theorem cut_connected_of_owner_boundaries {V E K : Type*}
+    (tail head : E → V) (l r : E → K) (outside : K) (o : V)
+    (hdual : ∀ i,DualReach l r (fun _ => True) outside i)
+    (hinc : ∀ v,∃ e,tail e=v ∨ head e=v)
+    (hbase : ∀ e,l e=outside ∨ r e=outside →
+      DualReach tail head (fun _ => True) o (tail e))
+    (howner : ∀ i e f,(l e=i ∨ r e=i) → (l f=i ∨ r f=i) →
+      DualReach tail head (fun _ => True) (tail e) (tail f)) :
+    ∀ v,DualReach tail head (fun _ => True) o v := by
+  have h (i : K) : ∀ e,l e=i ∨ r e=i →
+      DualReach tail head (fun _ => True) o (tail e) := by
+    have hi := hdual i
+    induction hi with
+    | refl => exact hbase
+    | tail _ hstep ih =>
+      intro f hf
+      obtain ⟨e,_,he⟩ := hstep
+      have he1 : l e=_ ∨ r e=_ := he.elim (fun h => Or.inl h.1) (fun h => Or.inr h.2)
+      have he2 : l e=_ ∨ r e=_ := he.elim (fun h => Or.inr h.2) (fun h => Or.inl h.1)
+      exact (ih e he1).trans (howner _ e f he2 hf)
+  intro v
+  obtain ⟨e,he|he⟩ := hinc v
+  · exact he ▸ h (l e) e (Or.inl rfl)
+  · exact he ▸ (h (l e) e (Or.inl rfl)).trans (reach_edge tail head (fun _ => True) e trivial)
+
+#print axioms owner_support_cycle
+#print axioms quotient_dual_reach
+#print axioms cut_connected_of_owner_boundaries
 
 end DudeneyReflections.E.Round9
