@@ -1,5 +1,5 @@
 // B10: two-flat 4B saturated terminal model plus marked local flag and owner tests.
-function run(log){
+function run(log,all=false,emit=()=>{}){
 const A=[4,0,1,2],B=[2,1,1,1],C=[0,2,1,0],H=[2,3,2,1];
 const Z=()=>Array(7).fill(0),sum=a=>a.reduce((x,y)=>x+y,0),add=(a,b)=>a.map((x,i)=>x+b[i]),tot=a=>a.reduce(add,Z()),Bcnt=a=>a[2]+a[3],F=a=>a[6],J=a=>sum(a.slice(0,4)),split=a=>a[0]+a[1],cc=a=>Bcnt(a)+2*a[4]+F(a);
 function* product(xs,i=0,p=[]){if(i===xs.length){yield p;return}for(const x of xs[i])yield* product(xs,i+1,[...p,x])}
@@ -311,11 +311,12 @@ function scalar2(p,s,v,sig,rec,flats){
   }
  }
  const groups=colors.map(c=>{const uniq=new Map();for(const a of match(terms.filter(t=>colorOf(t[3])===c))){const rows=a.map(c=>c.col.sort(cmp)).sort(cmp),ds=a.flatMap(c=>c.ds).sort(cmp);uniq.set(k([rows,ds]),{rows,ds,mates:a.map(c=>[...c.mate,c.swap])})}return [...uniq.values()]});
+ let first=null;
  for(const cs of product(groups)){
   counters.match++;const rows=cs.flatMap(c=>c.rows);
-  if(lengthFeasible(rows,v.R)&&routeOK(p,s,v,sig,rec,flats,cs.flatMap(c=>c.ds))){counters.rowPass++;return {p,s,variant:v,rows,ds:cs.flatMap(c=>c.ds),mates:cs.flatMap(c=>c.mates)}}
+  if(lengthFeasible(rows,v.R)&&routeOK(p,s,v,sig,rec,flats,cs.flatMap(c=>c.ds))){counters.rowPass++;const w={p,s,variant:v,rows,ds:cs.flatMap(c=>c.ds),mates:cs.flatMap(c=>c.mates)};if(!all)return w;if(!first)first=w;emit({rec,flats,...w})}
  }
- return false
+ return first
 }
 const sig=[B,B,B,B],out=[];
 for(const rec of product(sig.map(opts))){
@@ -326,7 +327,7 @@ for(const rec of product(sig.map(opts))){
  const P=layout(sig,rec,0),S=layout(sig,rec,1),flats=[];
  rec.forEach((r,c)=>r.forEach((a,pl)=>{if(F(a))flats.push({c,pl})}));
  if(flats.length!==2||flats[0].c===flats[1].c)throw Error("flat resources");
- const witnesses={},counts={},stats={};
+ const witnesses={},counts={},passingMatchings={};
  let compatible=false;
  for(const p of P)for(const s of S){
   const w=s.filter(r=>r.length===1);if(w.length!==2)continue;
@@ -335,13 +336,14 @@ for(const rec of product(sig.map(opts))){
   compatible=true;counters.layouts++;
   for(const v of splitVariants(s,flats)){
    counters.variants++;counts[v.kind]=(counts[v.kind]||0)+1;
-   if(witnesses[v.kind])continue;
-   const z=scalar2(p,s,v,sig,rec,flats);if(z)witnesses[v.kind]=z;
+   if(witnesses[v.kind]&&!all)continue;
+   const before=counters.rowPass;const z=scalar2(p,s,v,sig,rec,flats);passingMatchings[v.kind]=(passingMatchings[v.kind]||0)+counters.rowPass-before;if(z&&!witnesses[v.kind])witnesses[v.kind]=z;
   }
  }
- if(compatible){const record={rec,flats,counts,pass:Object.keys(witnesses).sort(),witnesses};out.push(record);log(record)}
+ if(compatible){const record={rec,flats,counts,pass:Object.keys(witnesses).sort(),passingMatchings,witnesses};out.push(record);log(record)}
 }
 if(out.length!==4)throw Error("B8 two-flat inventory mismatch: "+out.length);
 log({summary:out.map(x=>({flats:x.flats,pass:x.pass,counts:x.counts})),counters,localStats});return out;
 }
-run(x=>console.log(JSON.stringify(x)));
+if(typeof module!=="undefined"&&module.exports)module.exports={run};
+if(typeof require!=="undefined"&&require.main===module){const all=process.argv.includes("--all")||process.argv.includes("--emit");run(x=>console.log(JSON.stringify(x)),all,x=>{if(process.argv.includes("--emit"))console.log(JSON.stringify({candidate:x}))});}
