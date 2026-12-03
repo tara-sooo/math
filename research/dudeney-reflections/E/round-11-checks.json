@@ -1,0 +1,10 @@
+{
+  "trials": 512,
+  "materialOccurrences": 27648,
+  "components": 991,
+  "straightMarks": 34816,
+  "cornerFree": 46,
+  "permutedLabels": 6381,
+  "reflections": 3456,
+  "checks": "all passed"
+}
