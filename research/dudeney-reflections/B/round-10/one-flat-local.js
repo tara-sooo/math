@@ -1,5 +1,5 @@
 // Round 10: local sector flag orders, CCW roles, owner-consistent terminal constraints.
-function run(log){
+function run(log,all=false,emit=()=>{}){
 const A=[4,0,1,2],B=[2,1,1,1],C=[0,2,1,0],H=[2,3,2,1];
 const Z=()=>Array(7).fill(0),sum=a=>a.reduce((x,y)=>x+y,0),add=(a,b)=>a.map((x,i)=>x+b[i]),tot=a=>a.reduce(add,Z()),Bcnt=a=>a[2]+a[3],F=a=>a[6],J=a=>sum(a.slice(0,4)),split=a=>a[0]+a[1],cc=a=>Bcnt(a)+2*a[4]+F(a);
 function* product(xs,i=0,p=[]){if(i===xs.length){yield p;return}for(const x of xs[i])yield* product(xs,i+1,[...p,x])}
@@ -286,7 +286,8 @@ function scalar(p,s,vs,treeLimit,sig,rec){
    }
   }return true
  }
- for(const cs of product(groups)){stats.match++;if(normalOK(cs.flatMap(c=>c.ns))&&feasible(cs.flatMap(c=>c.rows))&&routeOK(p,s,vs,sig,rec,cs.flatMap(c=>c.ds))){stats.accepted++;return {p,s,vs,rows:cs.flatMap(c=>c.rows),ds:cs.flatMap(c=>c.ds),ns:cs.flatMap(c=>c.ns)}}}return false
+ let first=null;
+ for(const cs of product(groups)){stats.match++;if(normalOK(cs.flatMap(c=>c.ns))&&feasible(cs.flatMap(c=>c.rows))&&routeOK(p,s,vs,sig,rec,cs.flatMap(c=>c.ds))){stats.accepted++;const w={p,s,vs,rows:cs.flatMap(c=>c.rows),ds:cs.flatMap(c=>c.ds),ns:cs.flatMap(c=>c.ns)};if(!all)return w;if(!first)first=w;emit({rec,...w})}}return first
 }
 const results={};let tested=0;
 for(const [name,sig] of [["BBBB",[B,B,B,B]]]){
@@ -298,7 +299,7 @@ for(const [name,sig] of [["BBBB",[B,B,B,B]]]){
   if(8+split(ap)>4*J(ap)||8+ap[0]+2*ap[1]>12||Bcnt(ap)!==0||Bcnt(bs)+f!==4||F(ap)>1)continue;
   if(name==="ABBC"&&F(ap)!==1||name==="BBBB"&&ap[4]!==0)continue;
   const P=layout(sig,rec,0),S=layout(sig,rec,1),fi=rec.findIndex(r=>F(r[0])+F(r[1]));
-  let compatible=false,good=false,ct=0,witness=null;
+  let compatible=false,good=false,ct=0,witness=null;const before=stats.accepted;
   for(const p of P)for(const s of S){
    const w=cnt(s.filter(r=>r.length===1).flat().map(colorOf));if(!w.size)continue;
    const odd=[...w].filter(([c,v])=>v%2).map(x=>x[0]);if(odd.length>1)continue;
@@ -306,10 +307,10 @@ for(const [name,sig] of [["BBBB",[B,B,B,B]]]){
     const X=[x,"long:x"],Y=[y,"long:y"],F=[fi,"flat:f"],vs=[[X,Y],[F,X],[Y,F]];
     if(!odd.every(c=>vs.map(colorOf).includes(c))||!even([...p.flat(),...s.flat(),...vs].map(colorOf)))continue;
     compatible=true;ct++;
-    if(!good){tested++;const w=scalar(p,s,vs,sig.length,sig,rec);if(w){good=true;witness=w}}
+    if(!good||all){tested++;const w=scalar(p,s,vs,sig.length,sig,rec);if(w){good=true;if(!witness)witness=w}}
    }
   }
-  if(compatible){prior++;if(good)pass++;log({name,rec,compatible:ct,pass:good,witness})}
+  if(compatible){prior++;if(good)pass++;log({name,rec,compatible:ct,pass:good,passingMatchings:stats.accepted-before,witness})}
  }
  results[name]={prior,pass}
 }
@@ -317,4 +318,5 @@ log({results,tested,stats});
 if(results.BBBB.prior!==4)throw Error("B8 profile count mismatch");
 return results
 }
-run(x=>console.log(JSON.stringify(x)));
+if(typeof module!=="undefined"&&module.exports)module.exports={run};
+if(typeof require!=="undefined"&&require.main===module){const all=process.argv.includes("--all")||process.argv.includes("--emit");run(x=>console.log(JSON.stringify(x)),all,x=>{if(process.argv.includes("--emit"))console.log(JSON.stringify({candidate:x}))});}
