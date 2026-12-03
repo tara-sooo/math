@@ -768,8 +768,7 @@ theorem even_one_degree {V E : Type*} [DecidableEq V] [Fintype E]
     push_cast
     have hc := sub_eq_zero.mp h
     rw [hc]
-    rw [← two_mul]
-    norm_num
+    rw [← two_mul,show (2:Bit)=0 by decide,zero_mul]
   exact ZMod.natCast_eq_zero_iff_even.mp he
 
 theorem positive_degree {V E : Type*} [DecidableEq V] [Fintype E]
@@ -798,7 +797,7 @@ theorem minimal_one_rank {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
       map_smul' := fun a b => mul_smul a b u }
   have hi : Function.Injective M := by
     intro a b he
-    have h := congrFun (congrArg Subtype.val he) e0
+    have h := congrArg (fun z : LinearMap.ker L => z.1 e0) he
     change a*1=b*1 at h
     simpa using h
   have hs : Function.Surjective M := by
@@ -975,9 +974,9 @@ theorem cut_connected_of_owner_boundaries {V E K : Type*}
     | tail _ hstep ih =>
       intro f hf
       obtain ⟨e,_,he⟩ := hstep
-      have he1 : l e=_ ∨ r e=_ := he.elim (fun h => Or.inl h.1) (fun h => Or.inr h.2)
-      have he2 : l e=_ ∨ r e=_ := he.elim (fun h => Or.inr h.2) (fun h => Or.inl h.1)
-      exact (ih e he1).trans (howner _ e f he2 hf)
+      rcases he with ⟨hl,hr⟩|⟨hl,hr⟩
+      · exact (ih e (Or.inl hl)).trans (howner _ e f (Or.inr hr) hf)
+      · exact (ih e (Or.inr hr)).trans (howner _ e f (Or.inl hl) hf)
   intro v
   obtain ⟨e,he|he⟩ := hinc v
   · exact he ▸ h (l e) e (Or.inl rfl)
@@ -986,5 +985,154 @@ theorem cut_connected_of_owner_boundaries {V E K : Type*}
 #print axioms owner_support_cycle
 #print axioms quotient_dual_reach
 #print axioms cut_connected_of_owner_boundaries
+
+/-- Lift a path by endpoint-preserving maps. No injectivity requirement:
+the source may be an actual support subtype of the target graph. -/
+theorem reach_map {V W E H : Type*}
+    (tail head : E → V) (ct ch : H → W)
+    (fv : V → W) (fe : E → H)
+    (ht : ∀ e,fv (tail e)=ct (fe e))
+    (hh : ∀ e,fv (head e)=ch (fe e))
+    {a b : V} (h : DualReach tail head (fun _ => True) a b) :
+    DualReach ct ch (fun _ => True) (fv a) (fv b) := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hstep ih =>
+    obtain ⟨e,_,he⟩ := hstep
+    apply ih.tail
+    refine ⟨fe e,trivial,?_⟩
+    rcases he with ⟨hl,hr⟩|⟨hl,hr⟩
+    · exact Or.inl ⟨(ht e).symm.trans (congrArg fv hl),(hh e).symm.trans (congrArg fv hr)⟩
+    · exact Or.inr ⟨(ht e).symm.trans (congrArg fv hl),(hh e).symm.trans (congrArg fv hr)⟩
+
+/-- Canonical active vertex type: never count vertices not incident to
+a retained edge. This is an actual subtype, not a new graph model. -/
+def ActiveVertex {V E : Type*} (tail head : E → V) :=
+  {v : V // ∃ e,tail e=v ∨ head e=v}
+
+def activeTail {V E : Type*} (tail head : E → V) (e : E) : ActiveVertex tail head :=
+  ⟨tail e,⟨e,Or.inl rfl⟩⟩
+
+def activeHead {V E : Type*} (tail head : E → V) (e : E) : ActiveVertex tail head :=
+  ⟨head e,⟨e,Or.inr rfl⟩⟩
+
+theorem active_incident {V E : Type*} (tail head : E → V) (v : ActiveVertex tail head) :
+    ∃ e,activeTail tail head e=v ∨ activeHead tail head e=v := by
+  obtain ⟨e,he|he⟩ := v.2
+  · exact ⟨e,Or.inl (Subtype.ext he)⟩
+  · exact ⟨e,Or.inr (Subtype.ext he)⟩
+
+theorem boundary_one_iff {F E K : Type*} [DecidableEq K]
+    (l r : E → F) (label : F → K) (i : K) (e : E) :
+    boundary l r (ownerBit label i) e=1 ↔
+      (label (l e)=i ∧ label (r e)≠i) ∨ (label (r e)=i ∧ label (l e)≠i) := by
+  unfold boundary ownerBit
+  by_cases h1 : label (l e)=i <;> by_cases h2 : label (r e)=i <;>
+    simp [h1,h2,show -(1:Bit)=1 by decide]
+
+/-- Derive the cut Euler equation directly from the full mesh data
+and the target exterior cycle. Each bounded owner's support is
+constructed as a subtype of the actual cut vertices, and its
+connectivity follows from the minimal-even-mask theorem. -/
+theorem cut_euler_from_full_mesh {V W E F K : Type*}
+    [DecidableEq V] [DecidableEq W] [DecidableEq K]
+    [Fintype V] [Fintype W] [Fintype E] [Fintype F] [Fintype K]
+    (tail head : E → V) (l r : E → Option F)
+    (label : Option F → Option K) (rep : Option K → Option F)
+    (hlabel : label none=none) (hrep : ∀ i,label (rep i)=i) (hrep0 : rep none=none)
+    (p : V) (hprimal : ∀ v,DualReach tail head (fun _ => True) p v)
+    (hdual : ∀ f,DualReach l r (fun _ => True) none f)
+    (heuler : Fintype.card E+1=Fintype.card V+Fintype.card F)
+    (heven : ∀ x : F → Bit,EvenMask tail head (boundary l r (faceExtend x)))
+    (hin : ∀ f,DualReach l r (fun e => label (l e)=label (r e)) (rep (label f)) f)
+    (hout : ∀ i : K,∀ f,label f≠some i →
+      DualReach l r (fun e => label (l e)≠some i ∧ label (r e)≠some i) none f)
+    (ct ch : {e : E // label (l e)≠label (r e)} → W)
+    (emb : W → V) (hemb : Function.Injective emb)
+    (ht : ∀ e,emb (ct e)=tail e.1) (hh : ∀ e,emb (ch e)=head e.1)
+    (hinc : ∀ w,∃ e,ct e=w ∨ ch e=w)
+    (o : W)
+    (hbase : ∀ e,label (l e.1)=none ∨ label (r e.1)=none →
+      DualReach ct ch (fun _ => True) o (ct e)) :
+    Fintype.card {e : E // label (l e)≠label (r e)}+1=Fintype.card W+Fintype.card K ∧
+      ∀ w,DualReach ct ch (fun _ => True) o w := by
+  classical
+  let keep : E → Prop := fun e => label (l e)≠label (r e)
+  let cl : {e // keep e} → Option K := fun e => label (l e.1)
+  let cr : {e // keep e} → Option K := fun e => label (r e.1)
+  have hc : ∀ z,EvenMask tail head z → ∃ x : F → Bit,boundary l r (faceExtend x)=z :=
+    fun z hz => (mesh_boundary_complete tail head p l r hprimal hdual heuler heven z hz).exists
+  have hq : ∀ i,DualReach cl cr (fun _ => True) none i := by
+    intro i
+    have h := quotient_dual_reach l r label (hdual (rep i))
+    rw [hlabel,hrep] at h
+    exact h
+  have howner (i : Option K) (e f : {e // keep e})
+      (he : cl e=i ∨ cr e=i) (hf : cl f=i ∨ cr f=i) :
+      DualReach ct ch (fun _ => True) (ct e) (ct f) := by
+    cases i with
+    | none =>
+      exact (reach_symm ct ch _ (hbase e he)).trans (hbase f hf)
+    | some j =>
+      let z := boundary l r (ownerBit label (some j))
+      have hsel : ∀ e : E,z e=1 → keep e := by
+        intro e h
+        rcases (boundary_one_iff l r label (some j) e).mp h with h|h
+        · exact fun heq => h.2 (heq ▸ h.1)
+        · exact fun heq => h.2 (heq.symm ▸ h.1)
+      let fe : {e // z e=1} → {e // keep e} := fun e => ⟨e.1,hsel e.1 e.2⟩
+      let t : {e // z e=1} → W := ct ∘ fe
+      let h : {e // z e=1} → W := ch ∘ fe
+      let X := ActiveVertex t h
+      letI : Fintype X := Fintype.ofFinite _
+      letI : DecidableEq X := Classical.decEq _
+      let et : {e // z e=1} → X := activeTail t h
+      let eh : {e // z e=1} → X := activeHead t h
+      let ex : X → V := fun x => emb x.1
+      have hex : Function.Injective ex := fun a b hab => Subtype.ext (hemb hab)
+      have hti (e : {e // z e=1}) : ex (et e)=tail e.1 := ht (fe e)
+      have hhi (e : {e // z e=1}) : ex (eh e)=head e.1 := hh (fe e)
+      have hown : ∀ f,label f=some j →
+          DualReach l r (fun e => label (l e)=some j ∧ label (r e)=some j) (rep (some j)) f := by
+        intro f hf
+        have hr := hin f
+        rw [hf] at hr
+        have haux : ∀ b, DualReach l r (fun e => label (l e)=label (r e)) (rep (some j)) b →
+            label b=some j ∧
+            DualReach l r (fun e => label (l e)=some j ∧ label (r e)=some j)
+              (rep (some j)) b := by
+          intro b hb
+          induction hb with
+          | refl => exact ⟨hrep _,Relation.ReflTransGen.refl⟩
+          | tail _ hs ih =>
+            obtain ⟨a,ha,hd⟩ := hs
+            rcases hd with ⟨hl,hr⟩|⟨hl,hr⟩
+            · have h1 : label (l a)=some j := hl.symm ▸ ih.1
+              have h2 : label (r a)=some j := ha ▸ h1
+              exact ⟨hr ▸ h2,ih.2.tail ⟨a,⟨h1,h2⟩,Or.inl ⟨hl,hr⟩⟩⟩
+            · have h2 : label (r a)=some j := hr.symm ▸ ih.1
+              have h1 : label (l a)=some j := ha.symm ▸ h2
+              exact ⟨hl ▸ h1,ih.2.tail ⟨a,⟨h1,h2⟩,Or.inr ⟨hl,hr⟩⟩⟩
+        exact (haux _ hr).2
+      have hnot : label none≠some j := by simp [hlabel]
+      obtain ⟨⟨x,hx⟩,_⟩ := owner_support_cycle tail head l r label (some j) (rep (some j))
+        hnot (hrep _) (hdual _) hown (hout j) heven hc et eh ex hex hti hhi (active_incident t h)
+      have hm (a : {e // keep e}) (ha : cl a=some j ∨ cr a=some j) : z a.1=1 := by
+        apply (boundary_one_iff l r label (some j) a.1).mpr
+        rcases ha with ha|ha
+        · exact Or.inl ⟨ha,fun hb => a.2 (ha.trans hb.symm)⟩
+        · exact Or.inr ⟨ha,fun hb => a.2 (hb.trans ha.symm)⟩
+      let ee : {e // z e=1} := ⟨e.1,hm e he⟩
+      let ff : {e // z e=1} := ⟨f.1,hm f hf⟩
+      have hp := (reach_symm et eh _ (hx (et ee))).trans (hx (et ff))
+      exact reach_map et eh ct ch (fun x : X => x.1) fe (fun _ => rfl) (fun _ => rfl) hp
+  have hconn := cut_connected_of_owner_boundaries ct ch cl cr none o hq hinc hbase howner
+  exact ⟨cut_owner_euler tail head l r label rep hlabel hrep hrep0 hdual hin heven hc
+    ct ch emb hemb ht hh o hconn,hconn⟩
+
+#print axioms reach_map
+#print axioms active_incident
+#print axioms boundary_one_iff
+#print axioms cut_euler_from_full_mesh
 
 end DudeneyReflections.E.Round9
