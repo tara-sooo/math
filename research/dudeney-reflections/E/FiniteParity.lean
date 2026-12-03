@@ -47,7 +47,7 @@ theorem chord_zero_iff {V E : Type*} [DecidableEq V] [Fintype E]
     EvenMask (chordEnd tail a) (chordEnd head b) (zeroExtend z) ↔
     EvenMask tail head z := by
   unfold EvenMask
-  simp [charge,Fintype.sum_option,chordEnd,zeroExtend]
+  simp [charge,Fintype.sum_option,chordEnd,zeroExtend,ite_self]
 
 /-- Chord step, with arbitrary even mask decomposed into old cycle
 and a multiple of a single new cell boundary. No dimension oracle. -/
@@ -94,14 +94,12 @@ theorem split_vertex_balance {V E : Type*} [DecidableEq V] [Fintype E]
     charge (splitTail tail) (splitHead head) z none =
       z (some none)-z none := by
   simp [charge,Fintype.sum_option,splitTail,splitHead]
-  ring
 
 theorem split_lift_charge {V E : Type*} [DecidableEq V] [Fintype E]
     (tail head : Option E → V) (z : Option E → Bit) (v : V) :
     charge (splitTail tail) (splitHead head) (splitLift z) (some v) =
       charge tail head z v := by
   simp [charge,Fintype.sum_option,splitTail,splitHead,splitLift]
-  ring
 
 theorem split_even_iff {V E : Type*} [DecidableEq V] [Fintype E]
     (tail head : Option E → V) (z : Option E → Bit) :
@@ -274,7 +272,7 @@ theorem path_charge {V E : Type*} [DecidableEq V] [Fintype E]
   classical
   induction h with
   | refl => exact ⟨0,fun v => by rw [charge_zero]; simp⟩
-  | tail hab hbc ih =>
+  | tail _ hbc ih =>
     obtain ⟨z,hz⟩ := ih
     obtain ⟨e,_,he⟩ := hbc
     rcases he with ⟨ht,hh⟩ | ⟨ht,hh⟩
