@@ -76,7 +76,6 @@ const colorOf=e=>pair(e[0][0],e[1][0]);
 const cnt=xs=>{const m=new Map();for(const x of xs)m.set(x,(m.get(x)||0)+1);return m};
 const even=xs=>[...cnt(xs).values()].every(x=>x%2===0);
 const layout=(sig,rec,i)=>layouts(i===0?8:4,sig.map((s,j)=>[s[i],...rec[j][i].slice(0,4)]),i===0?4:2);
-const sign=(p,q)=>{if(!p)return Math.sign(q);if(p<0)return -sign(-p,-q);if(q>=0)return 1;return Math.sign(p**4-4*p*p*q*q-4*q**4)};
 function scalar(p,s,vs,treeLimit){
  // exact integer elimination by cross-multiplication; RHS represented by (coefficient of b, constant).
  const terms=[];
@@ -85,25 +84,24 @@ function scalar(p,s,vs,treeLimit){
  const colors=[...new Set(terms.map(x=>x[0]))].sort();
  function* match(g){if(!g.length){yield [];return}const [r,z,l,e]=g[0];for(let j=1;j<g.length;j++){const [s,w,m,h]=g[j];const allowed=[h,[h[1],h[0]]].some(a=>e.every((v,i)=>v[0]===a[i][0]&&(v[0]>=treeLimit||v[1]!==a[i][1])));if(!allowed)continue;if(l!=="?"&&m!=="?"&&l!==m)continue;if((l==="1"&&s<12&&m!=="1")||(m==="1"&&r<12&&l!=="1"))continue;for(const rest of match(g.slice(1,j).concat(g.slice(j+1))))yield [[[r,z],[s,w]],...rest]}}
  const groups=colors.map(c=>{const unique=new Map();for(const a of match(terms.filter(x=>x[0]===c).map(x=>x.slice(1)))){const rows=a.map(c=>c.sort(cmp)).sort(cmp);unique.set(k(rows),rows)}return [...unique.values()]});
- const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){const c=a%b;a=b;b=c}return a};
+ const gcd=(a,b)=>{if(a<0n)a=-a;if(b<0n)b=-b;while(b){const c=a%b;a=b;b=c}return a};
  function feasible(cols){
-  const N=cols.length,mat=Array.from({length:13},(_,i)=>[...Array(N).fill(0),+(i<8),+(8<=i&&i<12)]);
-  cols.forEach((c,j)=>c.forEach(([r,z])=>mat[r][j]+=z));
+  const N=cols.length,mat=Array.from({length:13},(_,i)=>[...Array(N).fill(0n),BigInt(i<8),BigInt(8<=i&&i<12)]);
+  cols.forEach((c,j)=>c.forEach(([r,z])=>mat[r][j]+=BigInt(z)));
   let row=0;const piv=[];
   for(let j=0;j<N;j++){
-   let i=mat.findIndex((r,l)=>l>=row&&r[j]!==0);if(i<0)continue;
+   let i=mat.findIndex((r,l)=>l>=row&&r[j]!==0n);if(i<0)continue;
    [mat[i],mat[row]]=[mat[row],mat[i]];const a=mat[row][j];
    for(let l=0;l<13;l++)if(l!==row&&mat[l][j]){
-    const b=mat[l][j],g=gcd(a,b);let r=mat[l].map((x,h)=>x*(a/g)-mat[row][h]*(b/g));const d=r.reduce(gcd,0);if(d)r=r.map(x=>x/d);
-    if(r.some(x=>!Number.isSafeInteger(x)))throw Error("overflow");mat[l]=r;
+    const b=mat[l][j],g=gcd(a,b);let r=mat[l].map((x,h)=>x*(a/g)-mat[row][h]*(b/g));const d=r.reduce(gcd,0n);if(d)r=r.map(x=>x/d);
+    mat[l]=r;
    }
    piv.push(j);row++
   }
   for(let i=row;i<13;i++)if(mat[i][N]||mat[i][N+1])return false;
   for(let i=0;i<piv.length;i++){
-   const j=piv[i],r=mat[i];if(r.slice(0,N).every((x,h)=>h===j||x===0)){
-    // All integer values are bounded in the small row system. BigInt avoids sign overflow.
-    const a=BigInt(r[N])*BigInt(Math.sign(r[j])),b=BigInt(r[N+1])*BigInt(Math.sign(r[j]));
+   const j=piv[i],r=mat[i];if(r.slice(0,N).every((x,h)=>h===j||x===0n)){
+    const sg=r[j]>0n?1n:-1n,a=r[N]*sg,b=r[N+1]*sg;
     function exact(p,q){if(p===0n)return q>0n?1:q<0n?-1:0;if(p<0n)return -exact(-p,-q);if(q>=0n)return 1;const z=p**4n-4n*p*p*q*q-4n*q**4n;return z>0n?1:z<0n?-1:0}
     if(exact(a,b)<=0)return false
    }
