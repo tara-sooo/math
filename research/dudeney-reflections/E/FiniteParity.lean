@@ -46,8 +46,14 @@ theorem chord_zero_iff {V E : Type*} [DecidableEq V] [Fintype E]
     (tail head : E → V) (a b : V) (z : E → Bit) :
     EvenMask (chordEnd tail a) (chordEnd head b) (zeroExtend z) ↔
     EvenMask tail head z := by
-  unfold EvenMask
-  simp [charge,Fintype.sum_option,chordEnd,zeroExtend,ite_self]
+  have he (v : V) : charge (chordEnd tail a) (chordEnd head b) (zeroExtend z) v =
+      charge tail head z v := by
+    unfold charge
+    rw [Fintype.sum_option]
+    change ((if b=v then (0:Bit) else 0)-(if a=v then (0:Bit) else 0)) +
+      (∑ e, ((if head e=v then z e else 0)-(if tail e=v then z e else 0))) = _
+    by_cases hb : b=v <;> by_cases ha : a=v <;> simp [hb,ha]
+  simp only [EvenMask,he]
 
 /-- Chord step, with arbitrary even mask decomposed into old cycle
 and a multiple of a single new cell boundary. No dimension oracle. -/
@@ -313,7 +319,7 @@ theorem reducedCharge_surjective {V E : Type*} [DecidableEq V] [Fintype V] [Fint
     change charge tail head z v.1=_
     rw [hz,if_neg (Ne.symm v.2),sub_zero]
     have he : (u.1=v.1) ↔ u=v := Subtype.ext_iff.symm
-    rw [he]
+    simp only [he]
   choose p hp using hp
   intro y
   refine ⟨∑ u, y u • p u,?_⟩
@@ -366,7 +372,7 @@ theorem cycle_space_rank {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
   let L := reducedCharge tail head o
   have hs : Function.Surjective L := reducedCharge_surjective tail head o hconn
   have hr := L.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hs, Submodule.finrank_top,
+  rw [LinearMap.range_eq_top.mpr hs, finrank_top,
     Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card] at hr
   have hv : Fintype.card {v : V // v≠o}=Fintype.card V-1 := by
     rw [Fintype.card_subtype_compl (fun v : V => v=o), Fintype.card_subtype_eq]
@@ -395,7 +401,7 @@ def meshBoundaryMap {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
     apply Subtype.ext
     funext e
     change boundary l r (faceExtend (a • x)) e = a*boundary l r (faceExtend x) e
-    cases hl : l e <;> cases hr : r e <;> simp [boundary,faceExtend,hl,hr,smul_eq_mul] <;> ring
+    cases hl : l e <;> cases hr : r e <;> (simp [boundary,faceExtend,hl,hr,smul_eq_mul]; ring)
 
 theorem meshBoundary_injective {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
     (tail head : E → V) (o : V) (l r : E → Option F)

@@ -9,6 +9,10 @@ theorem octagon_square_side_gt_two (a : ℝ) (ha : 0<a)
     (h : a^2=2+2*Real.sqrt 2) : 2<a := by
   have hs : Real.sqrt 2 ^ 2=2 := Real.sq_sqrt (by norm_num)
   have hn : 0≤Real.sqrt 2 := Real.sqrt_nonneg _
+  have hroot : 1 < Real.sqrt 2 := by
+    by_contra! hle
+    have hh := mul_nonneg (sub_nonneg.mpr hle) (show 0≤1+Real.sqrt 2 by linarith)
+    nlinarith
   by_contra! hb
   have hp := mul_nonneg (sub_nonneg.mpr hb) (show 0≤2+a by linarith)
   nlinarith
@@ -59,7 +63,7 @@ theorem octagon_hab_flat_free_impossible {P : Type*}
     (hside : 2<len (.inr 0)+len (.inr 1)) : False := by
   obtain ⟨u,v,_,hv⟩ := proper_side_requires_square_pair mate len hp hm 0 1 hside
   have hc := hcol (.inr u)
-  rw [hv,hs,hs] at hc
+  simp only [hv,hs] at hc
   have he := hab_color_injective hc
   exact hfix (.inr u) (he ▸ hv)
 
