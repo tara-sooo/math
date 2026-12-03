@@ -1,0 +1,273 @@
+# E11 final verification ledger
+
+Most recent completed E dedicated run at reporting: 47075495183 / job 144145536216, code e965f1e34144b3f0e546cbfec872765605845586, FAILURE. 203 reported declarations, 202 standard-only (171 prior + 31 new), one WedgeInput.true_degree uses sorryAx from failed elaboration. ResourceBounds also has four strict linter errors; MeshConsumer import fails because ResourceBounds.olean was not produced. FiniteParity and GeometryIncidence both pass strict file checks. This is not a whole-build success. No sorry or new axiom introduced in source.
+
+Repair d7428302d7b570571332497a95010e757c5e067a: replaced redundant tactic sequence focusing, supplied proof that a noncorner boundary true vertex has positive resource using the strict sector-sum inequality. All research files saved on E branch. Repair dedicated run 47076480366 state at reporting: [{"id":144148939430,"status":"in_progress","conclusion":null,"active":["Initialize Lake manifest"]}]. No success claimed for this repair without completed logs. This ledger is outside E/** so the documentation commit does not cancel the repair CI.
+
+A verified separately: ed3bc5c17c23402ac68901288828b78094d1895a, run47073858851/job144139865378 success, 15 audited. See E/round-11.md for exact interface map and open geometry obligations.
+
+## Actual completed E job declaration audit
+
+=== FiniteParity.lean ===
+DudeneyReflections.E.Round9.charge_sub: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.charge_mul: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.chord_zero_iff: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.chord_decompose: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.split_vertex_balance: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.split_lift_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.split_even_iff: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.split_even_decompose: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.dual_constant: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.boundary_injective_anchored: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.owner_boundary_minimal: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.cut_mask_factors: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.charge_add: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.charge_zero: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.charge_one_edge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.sum_charge_zero: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.path_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.reducedCharge_surjective: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.reduced_ker_iff: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.cycle_space_rank: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.meshBoundary_injective: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.mesh_boundary_complete: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.extendCut_apply: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.extendCut_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.extendCut_even_iff: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.extendCut_owner_boundary: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.owner_boundary_nonzero: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.owner_even_mask_minimal: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.cut_owner_euler: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.reach_edge: (none)
+DudeneyReflections.E.Round9.reach_symm: (none)
+DudeneyReflections.E.Round9.reach_mono: (none)
+DudeneyReflections.E.Round9.component_one_even: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.minimal_one_connected: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.incidence_handshake: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.even_one_degree: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.positive_degree: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.minimal_one_rank: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.minimal_one_degree_two: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.minimal_mask_restriction: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.owner_support_cycle: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.quotient_dual_reach: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.cut_connected_of_owner_boundaries: (none)
+DudeneyReflections.E.Round9.reach_map: (none)
+DudeneyReflections.E.Round9.active_incident: (none)
+DudeneyReflections.E.Round9.boundary_one_iff: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.cut_euler_from_full_mesh: propext, Classical.choice, Quot.sound
+
+
+=== GeometryIncidence.lean ===
+DudeneyReflections.E.Round8.fiber_sum: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.incidence_angle_balance: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.corner_graph_rank: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.incidence_cycle_identity: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.corner_free_cycle: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.resource_from_turns: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.arc_incidence_packing: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.boundary_owner_impossible: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.omit_flat_defect: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.local_defect: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.local_source_corner_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.local_square_corner_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.local_cc_from_classification: propext, Quot.sound
+DudeneyReflections.E.Round8.finite_halfplane_local: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.active_halfplane_ray: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.strip_representative: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.strip_interior_unique: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.connected_unique_owner: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.no_connected_dense_unique_boundary: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round8.two_owner_changes: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.cyclic_nonconstant_change: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round8.square_arc_fiber_two: propext, Classical.choice, Quot.sound
+
+
+=== ResourceBounds.lean ===
+DudeneyReflections.E.Round7.resource_basic: propext, Quot.sound
+DudeneyReflections.E.Round7.even_saturation: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.saturated_component_weights: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.square_only_tree_impossible: propext, Quot.sound
+DudeneyReflections.E.Round7.even_saturated_components_impossible: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round7.odd_component_bound: propext, Quot.sound
+DudeneyReflections.E.Round7.odd_saturation_impossible: propext, Quot.sound
+DudeneyReflections.E.Round7.square_arc_no_two_split: propext, Quot.sound
+DudeneyReflections.E.Round7.even_rounding: propext, Quot.sound
+DudeneyReflections.E.Round7.odd_rounding_strong: propext, Quot.sound
+DudeneyReflections.E.Round7.resource_minimum_bound: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.entry_le_total: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.entry_zero_off_saturation: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.angle_divisibility: propext
+DudeneyReflections.E.Round7.odd_angle_data: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.even_angle_data: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.unified_even_exclusion: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.unified_odd_bounds: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.unified_resource_bound: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.three_piece_frontier: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.unified_minimum_bound: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.placement_total_resource: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.placement_budgets: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.placement_cc_total: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.componentSum_total: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.componentSum_root_cost: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.componentSum_split_cost: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.resourceDataOfTables: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.angle_count_total: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.angle_count_constraints: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.boundary_angle_classification: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.interior_angle_classification: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.WedgeInput.local_budget: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.WedgeInput.local_count: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.WedgeInput.zero_row: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.placementOfWedges: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.componentSum_extend: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.WedgeInput.defect_sum: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round7.WedgeInput.true_degree: propext, sorryAx, Classical.choice, Quot.sound
+research/dudeney-reflections/E/ResourceBounds.lean:755:15: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+research/dudeney-reflections/E/ResourceBounds.lean:771:17: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+research/dudeney-reflections/E/ResourceBounds.lean:771:37: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+research/dudeney-reflections/E/ResourceBounds.lean:780:17: error: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+research/dudeney-reflections/E/ResourceBounds.lean:940:41: error: omega could not prove the goal:
+
+=== AreaBridge.lean ===
+DudeneyReflections.E.Round5.unit_plane_polar: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.nearest_regular_angle: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regularVertex_support: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.closedBall_subset_of_unit_support: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round5.regularHull_contains_inner_disk: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regularHull_volume_gt_two: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regular_dissection_no_opposite_actual: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round5.finite_convex_union_null: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.triangle_union_null: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.isometry_volume_preserving: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.isometry_volume_image: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.isometry_image_null: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.volume_union_of_disjoint_interiors: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round5.polygonal_dissection_volume: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.closed_subset_eq_of_volume_eq: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.disjoint_interiors_of_null_inter: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round5.rectangle_volume: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.square_volume: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.square_dist_sq_le: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.normalized_packing_from_area: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.nat_minimum_of_witness: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.four_of_exclusion: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regularVertex_norm: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regularHull_in_unit_disk: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regularHull_dist_le: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.connected_interior_nonempty: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.opposite_main_dist_sq: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.opposite_other_dist_sq: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.image_no_opposite: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.regular_dissection_no_opposite: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.triangle_union_closed: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.triangle_union_frontier_subset: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.closed_cover_remove_null: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.convex_empty_interior_null: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round5.convex_cover_remove_empty_interior: propext,
+ Classical.choice,
+ Quot.sound
+
+
+=== B3LengthCertificates.lean ===
+DudeneyReflections.E.Round4.whole_length: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round4.triangle_pair_length: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round4.split_length_lt: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round4.split_pair_length_lt: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round4.local_certificate_reject: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round4.certificates_valid: propext
+DudeneyReflections.E.Round4.all_listed_matchings_rejected: propext, Classical.choice, Quot.sound
+
+
+=== FoundationDraft.lean ===
+DudeneyReflections.E.separated_cover_card: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.three_corners_require_three: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.other_corner_excluded: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.normalized_diagonal_lt_two: propext, Classical.choice, Quot.sound
+
+
+=== FoundationRound2Draft.lean ===
+DudeneyReflections.E.Round2.length_cut_sign: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round2.angle_scaled_cut: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round2.diagonal_scalar_obstruction: propext, Classical.choice, Quot.sound
+
+
+=== FoundationRound3Draft.lean ===
+DudeneyReflections.E.Round3.support_translation_sum: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round3.rotation_sub_id_kernel: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round3.common_kernel_det_zero: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round3.glide_kills_axial_defect: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round3.closed_size_ratio: propext, Classical.choice, Quot.sound
+
+
+=== GeneralPolygon.lean ===
+DudeneyReflections.E.Round6.orbit_charge_transport: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.charge_dvd: propext
+DudeneyReflections.E.Round6.charge_coprime: propext, Quot.sound
+DudeneyReflections.E.Round6.charge_all_corners: propext, Quot.sound
+DudeneyReflections.E.Round6.charge_square_even: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.small_orbit_order: propext, Quot.sound
+DudeneyReflections.E.Round6.regular_fan_area_gt: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.disk_separation: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.dissection_packing: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.common_center_cover: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.six_or_twelve_small_charge: propext, Quot.sound
+DudeneyReflections.E.Round6.sixteen_small_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.eight_small_charge: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.moment_pair_obstruction: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round6.triangle_radial_gap: propext, Classical.choice, Quot.sound
+
+
+=== GeometricCells.lean ===
+DudeneyReflections.E.Round10.upperCell_interior: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.lowerCell_interior: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.clip_cover: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.clip_disjoint_interiors: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.upperCell_convex: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.lowerCell_convex: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.proper_clip: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.chamber_owner_constant: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.chamber_unique_owner: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.owned_cells_exact: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.interior_disjoint_other_closed: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.labelled_cells_exact: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.segment_crossing_parameter: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.signCell_cover: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.signCell_convex: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.signCell_compact: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.signCell_strict: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.signCell_pairwise: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.finite_closed_empty_interiors: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.prune_closed_empty_cells: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round10.sign_arrangement_owner_cover: propext, Classical.choice, Quot.sound
+
+
+=== MeshConsumer.lean ===
+research/dudeney-reflections/E/MeshConsumer.lean:1:0: error: unknown module prefix 'ResourceBounds'
+
+=== OctagonTerminals.lean ===
+DudeneyReflections.E.Round9.octagon_square_side_gt_two: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.proper_side_requires_square_pair: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round9.hab_color_injective: propext, Classical.choice, Quot.sound
+DudeneyReflections.E.Round9.octagon_hab_flat_free_impossible: propext,
+ Classical.choice,
+ Quot.sound
+DudeneyReflections.E.Round9.octagon_aacc_flat_free_impossible: propext,
+ Classical.choice,
+ Quot.sound
+
+
