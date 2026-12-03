@@ -1,0 +1,101 @@
+name: A110312 LtS preparation check
+on:
+  push:
+    branches: [research/dudeney-reflections-lts]
+    paths:
+      - 'research/dudeney-reflections/lts/**'
+      - '.github/workflows/a110312-lts-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: a110312-lts-preparation
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Initialize Lake
+        run: |
+          lean --version
+          lake update
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: true
+      - name: Verify pinned input and check the reduction, H2 and H1 bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LTS_ROOT="$PWD/research/dudeney-reflections/lts"
+          export CHECK_ROOT="$RUNNER_TEMP/ltscheck"
+          export E_AREA="$PWD/research/dudeney-reflections/E/AreaBridge.lean"
+          mkdir -p "$CHECK_ROOT/OMAStatements" "$CHECK_ROOT/OMAReductions"
+          test "$(git hash-object "$LTS_ROOT/OMAStatements/S_oeis_a110312.lean")" = fd8ceb94a227d1754a7b32fb0cf3db4f4f58b13e
+          cp "$LTS_ROOT/OMAStatements/S_oeis_a110312.lean" "$CHECK_ROOT/OMAStatements/"
+          cp "$LTS_ROOT/reductions/oeis-a110312.R1.lean" "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
+          cp "$LTS_ROOT/proofs/oeis-a110312.R1.H2.lean" "$CHECK_ROOT/H2.lean"
+          cp "$LTS_ROOT/H1-Bridge.lean" "$CHECK_ROOT/H1Bridge.lean"
+          cp "$E_AREA" "$CHECK_ROOT/DudeneyAreaBridge.lean"
+          printf '\n#print axioms OMA.R_oeis_a110312_R1.main\n' >> "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
+          printf '\n#print axioms OMA.solution\n' >> "$CHECK_ROOT/H2.lean"
+          printf '\n#print axioms A110312Triangle.piece_basic\n#print axioms A110312Triangle.dissects_volume\n#print axioms A110312Triangle.triangle_of_bounds\n' >> "$CHECK_ROOT/H1Bridge.lean"
+          lake env bash -c '
+            set -euo pipefail
+            export LEAN_PATH="$CHECK_ROOT:${LEAN_PATH:-}"
+            cd "$CHECK_ROOT"
+            lean --version
+            lean -o OMAStatements/S_oeis_a110312.olean OMAStatements/S_oeis_a110312.lean
+            lean -o OMAReductions/R_oeis_a110312_R1.olean OMAReductions/R_oeis_a110312_R1.lean 2>&1 | tee reduction.log
+            failed=0
+            lean H2.lean 2>&1 | tee H2.log || failed=1
+            if lean -o DudeneyAreaBridge.olean DudeneyAreaBridge.lean 2>&1 | tee area.log; then
+              lean H1Bridge.lean 2>&1 | tee H1Bridge.log || failed=1
+            else
+              failed=1
+            fi
+            exit "$failed"
+          '
+      - name: Audit new theorem dependencies
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ltscheck"
+          wanted = {"reduction.log": ["OMA.R_oeis_a110312_R1.main"],
+                    "H2.log": ["OMA.solution"],
+                    "H1Bridge.log": ["A110312Triangle.piece_basic", "A110312Triangle.dissects_volume", "A110312Triangle.triangle_of_bounds"]}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          errors = []
+          for name, theorems in wanted.items():
+              p = root / name
+              log = p.read_text() if p.exists() else ""
+              reports = {n: set(x.strip() for x in d.split(",") if x.strip()) for n,d in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", log)}
+              reports.update({n: set() for n in re.findall(r"'([^']+)' does not depend on any axioms", log)})
+              for theorem in theorems:
+                  deps = reports.get(theorem)
+                  if deps is None or deps - allowed:
+                      errors.append((name,theorem,deps))
+                  else:
+                      print(theorem, sorted(deps))
+              if "sorryAx" in log or "declaration uses 'sorry'" in log:
+                  errors.append((name,"unexpected sorry"))
+          if errors:
+              print(errors)
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a110312-lts-check-logs
+          path: ${{ runner.temp }}/ltscheck/*.log
+          if-no-files-found: warn
