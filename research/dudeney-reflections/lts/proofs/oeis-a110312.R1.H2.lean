@@ -85,8 +85,6 @@ private theorem diamond_compl_connected : IsConnected diamondᶜ := by
   have hD : Convex ℝ D := by
     simpa [D, sub_eq_add_neg] using convex_halfSpace_lt (lin (-1)) (-1)
   have ab : (A ∩ B).Nonempty := ⟨!₂[2,0], by norm_num [A,B]⟩
-  have bc : (B ∩ C).Nonempty := ⟨!₂[0,-2], by norm_num [B,C]⟩
-  have cd : (C ∩ D).Nonempty := ⟨!₂[-2,0], by norm_num [C,D]⟩
   have hab : IsConnected (A ∪ B) :=
     IsConnected.union ab (hA.isConnected ⟨!₂[2,0], by norm_num [A]⟩)
       (hB.isConnected ⟨!₂[2,0], by norm_num [B]⟩)
@@ -111,13 +109,12 @@ private theorem top_cover {x : P} (hx : x ∈ diamond) (hy : 0 ≤ x 1) :
   apply mem_convexHull_of_exists_fintype w topTri
   · intro i
     fin_cases i <;> simp [w] <;> linarith
-  · simp [w, Fin.sum_univ_succ]
-    ring
+  · simp [w, Fin.sum_univ_succ] <;> ring
   · intro i
     exact ⟨i,rfl⟩
   · apply PiLp.ext
     intro i
-    fin_cases i <;> simp [w,topTri,Fin.sum_univ_succ] <;> ring
+    fin_cases i <;> simp [w,topTri,Fin.sum_univ_succ,PiLp.toLp_apply,smul_eq_mul] <;> ring
 
 private theorem bottom_cover {x : P} (hx : x ∈ diamond) (hy : x 1 ≤ 0) :
     x ∈ convexHull ℝ (range bottomTri) := by
@@ -126,13 +123,12 @@ private theorem bottom_cover {x : P} (hx : x ∈ diamond) (hy : x 1 ≤ 0) :
   apply mem_convexHull_of_exists_fintype w bottomTri
   · intro i
     fin_cases i <;> simp [w] <;> linarith
-  · simp [w, Fin.sum_univ_succ]
-    ring
+  · simp [w, Fin.sum_univ_succ] <;> ring
   · intro i
     exact ⟨i,rfl⟩
   · apply PiLp.ext
     intro i
-    fin_cases i <;> simp [w,bottomTri,Fin.sum_univ_succ] <;> ring
+    fin_cases i <;> simp [w,bottomTri,Fin.sum_univ_succ,PiLp.toLp_apply,smul_eq_mul] <;> ring
 
 private theorem top_subset : convexHull ℝ (range topTri) ⊆ diamond := by
   apply convexHull_min _ diamond_convex
@@ -277,7 +273,7 @@ theorem result : a 4 = 1 := by
   unfold a
   let S : Set ℕ := {k | ∃ s : ℝ, 0 < s ∧ DissectsInto (regularPolygon 4) (square s) k}
   change sInf S = 1
-  have h1 : 1 ∈ S := ⟨2*c, by positivity [c_pos], one_piece⟩
+  have h1 : 1 ∈ S := ⟨2*c, by linarith [c_pos], one_piece⟩
   have hl : ∀ k ∈ S, 1 ≤ k := by
     intro k hk
     by_contra! hn
