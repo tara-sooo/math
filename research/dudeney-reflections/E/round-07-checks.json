@@ -1,0 +1,85 @@
+{
+  "oddSaturationCandidates": 157152,
+  "oddAdmissible": 0,
+  "evenLocalCases": 24496,
+  "translationWitnessPairs": {
+    "6": 12,
+    "8": 24
+  },
+  "octagonSlopeJumps": {
+    "middle": [
+      -4,
+      0
+    ],
+    "center": [
+      4,
+      -4
+    ]
+  },
+  "bounds": [
+    {
+      "n": 5,
+      "lower": 3
+    },
+    {
+      "n": 6,
+      "lower": 3
+    },
+    {
+      "n": 7,
+      "lower": 4
+    },
+    {
+      "n": 8,
+      "lower": 3
+    },
+    {
+      "n": 9,
+      "lower": 4
+    },
+    {
+      "n": 10,
+      "lower": 4
+    },
+    {
+      "n": 11,
+      "lower": 5
+    },
+    {
+      "n": 12,
+      "lower": 4
+    },
+    {
+      "n": 13,
+      "lower": 5
+    },
+    {
+      "n": 14,
+      "lower": 5
+    },
+    {
+      "n": 15,
+      "lower": 6
+    },
+    {
+      "n": 16,
+      "lower": 5
+    },
+    {
+      "n": 17,
+      "lower": 6
+    },
+    {
+      "n": 18,
+      "lower": 6
+    },
+    {
+      "n": 19,
+      "lower": 7
+    },
+    {
+      "n": 20,
+      "lower": 6
+    }
+  ]
+}
