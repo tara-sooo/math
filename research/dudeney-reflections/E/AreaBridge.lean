@@ -123,8 +123,10 @@ theorem closed_subset_eq_of_volume_eq {K U : Set E}
   have hz : volume (K \ U) = 0 := by
     rw [measure_sdiff hsub hU.measurableSet.nullMeasurableSet hfinU, he, tsub_self]
   have ho : IsOpen (interior K \ U) := isOpen_interior.sdiff hU
-  have hz' : volume (interior K \ U) = 0 :=
-    measure_mono_null (fun _ hx => ⟨interior_subset hx.1, hx.2⟩) hz
+  have hsub' : interior K \ U ⊆ K \ U := by
+    intro x hx
+    exact ⟨interior_subset hx.1, hx.2⟩
+  have hz' : volume (interior K \ U) = 0 := measure_mono_null hsub' hz
   have hin : interior K ⊆ U := by
     intro x hx
     by_contra hn
@@ -140,8 +142,10 @@ theorem disjoint_interiors_of_null_inter {P Q : Set E}
   intro x hx hy
   have hp := (isOpen_interior.inter isOpen_interior).measure_pos
     (volume : Measure E) (show (interior P ∩ interior Q).Nonempty from ⟨x, hx, hy⟩)
-  have hz : volume (interior P ∩ interior Q) = 0 :=
-    measure_mono_null (fun _ h => ⟨interior_subset h.1, interior_subset h.2⟩) hn
+  have hsub : interior P ∩ interior Q ⊆ P ∩ Q := by
+    intro y hy'
+    exact ⟨interior_subset hy'.1, interior_subset hy'.2⟩
+  have hz : volume (interior P ∩ interior Q) = 0 := measure_mono_null hsub hn
   rw [hz] at hp
   exact (lt_irrefl (0 : ℝ≥0∞)) hp
 
@@ -160,7 +164,8 @@ theorem rectangle_volume (w h : ℝ) :
   have he : rectangle w h =
       (fun x : Plane => x.ofLp) ⁻¹' Icc (0 : Fin 2 → ℝ) v := by
     ext x
-    simp [rectangle, mem_Icc, Pi.le_def, Fin.forall_fin_two, v] <;> tauto
+    simp [rectangle, mem_Icc, Pi.le_def, Fin.forall_fin_two, v]
+    tauto
   rw [he, (PiLp.volume_preserving_ofLp (Fin 2)).measure_preimage
     measurableSet_Icc.nullMeasurableSet, Real.volume_Icc_pi]
   simp [Fin.prod_univ_two, v]
