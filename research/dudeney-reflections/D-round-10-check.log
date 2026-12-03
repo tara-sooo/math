@@ -1,0 +1,15 @@
+{"eps":1,"whole":[0],"roots":[[1,"W"],[2,"S"],[3,"E"]],"flatColors":["N"],"longerPairs":[[0,2],[1,3]]}
+{"eps":1,"whole":[1],"roots":[[0,"N"],[2,"S"],[3,"E"]],"flatColors":["W"],"longerPairs":[[0,2],[1,3]]}
+{"eps":1,"whole":[2],"roots":[[0,"N"],[1,"W"],[3,"E"]],"flatColors":["S"],"longerPairs":[[0,2],[1,3]]}
+{"eps":1,"whole":[3],"roots":[[0,"N"],[1,"W"],[2,"S"]],"flatColors":["E"],"longerPairs":[[0,2],[1,3]]}
+{"eps":1,"whole":[0,2],"roots":[[1,"W"],[3,"E"]],"flatColors":["N","S"],"longerPairs":[[0,2],[1,3]]}
+{"eps":1,"whole":[1,3],"roots":[[0,"N"],[2,"S"]],"flatColors":["W","E"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[0],"roots":[[1,"N"],[2,"W"],[3,"S"]],"flatColors":["E"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[1],"roots":[[0,"E"],[2,"W"],[3,"S"]],"flatColors":["N"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[2],"roots":[[0,"E"],[1,"N"],[3,"S"]],"flatColors":["W"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[3],"roots":[[0,"E"],[1,"N"],[2,"W"]],"flatColors":["S"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[0,2],"roots":[[1,"N"],[3,"S"]],"flatColors":["E","W"],"longerPairs":[[0,2],[1,3]]}
+{"eps":-1,"whole":[1,3],"roots":[[0,"E"],[2,"W"]],"flatColors":["N","S"],"longerPairs":[[0,2],[1,3]]}
+generic center cases: 12 two-flat connected order types: 1+3, 2+2
+all finite checks passed
+alternating color tests: 864 accepted: 56 {"pairing=0, reversed=0":8,"pairing=0, reversed=1":0,"pairing=0, reversed=2":0,"pairing=0, reversed=3":8,"pairing=1, reversed=0":0,"pairing=1, reversed=1":8,"pairing=1, reversed=2":8,"pairing=1, reversed=3":8,"pairing=2, reversed=0":8,"pairing=2, reversed=1":0,"pairing=2, reversed=2":0,"pairing=2, reversed=3":8}
