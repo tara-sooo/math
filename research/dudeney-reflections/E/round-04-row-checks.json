@@ -1,0 +1,28 @@
+{
+  "fixed": [
+    {
+      "layout": 1,
+      "matchings": 10395,
+      "rowGraphs": 440,
+      "positiveRowGraphs": 63,
+      "positiveMatchings": 1458,
+      "localChecks": 3223,
+      "doubleChecks": 136167
+    },
+    {
+      "layout": 2,
+      "matchings": 10395,
+      "rowGraphs": 618,
+      "positiveRowGraphs": 70,
+      "positiveMatchings": 1101,
+      "localChecks": 4637,
+      "doubleChecks": 174256
+    }
+  ],
+  "signed": {
+    "cases": 320,
+    "positive": 9,
+    "localChecks": 4701,
+    "doubleChecks": 106121
+  }
+}
