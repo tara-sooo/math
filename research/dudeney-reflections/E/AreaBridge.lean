@@ -465,19 +465,15 @@ theorem nearest_regular_angle (n : ℕ) (hn : 0<n) (θ : ℝ) :
   have hjhi := Int.lt_floor_add_one (θ*(n:ℝ)/(2*Real.pi)+1/2)
   change (j:ℝ)≤θ*(n:ℝ)/(2*Real.pi)+1/2 at hjlo
   change θ*(n:ℝ)/(2*Real.pi)+1/2<(j:ℝ)+1 at hjhi
-  have hδ : |θ-2*Real.pi*(j:ℝ)/n|≤Real.pi/n := by
-    apply abs_le.mpr
-    constructor
-    · apply (le_div_iff₀ hnR).mpr
-      have h := (le_div_iff₀ (by positivity : 0<2*Real.pi)).mp
-        (show (j:ℝ)-1/2≤θ*(n:ℝ)/(2*Real.pi) by linarith)
-      field_simp
-      nlinarith
-    · apply (le_div_iff₀ hnR).mpr
-      have h := (div_lt_iff₀ (by positivity : 0<2*Real.pi)).mp
-        (show θ*(n:ℝ)/(2*Real.pi)<(j:ℝ)+1/2 by linarith)
-      field_simp
-      nlinarith
+  have hlo := (le_div_iff₀ (by positivity : 0<2*Real.pi)).mp
+    (show (j:ℝ)-1/2 ≤ θ*(n:ℝ)/(2*Real.pi) by linarith)
+  have hhi := (div_lt_iff₀ (by positivity : 0<2*Real.pi)).mp
+    (show θ*(n:ℝ)/(2*Real.pi) < (j:ℝ)+1/2 by linarith)
+  have hδ : |θ-2*Real.pi*(j:ℝ)/n| ≤ Real.pi/n := by
+    rw [show θ-2*Real.pi*(j:ℝ)/n=(θ*(n:ℝ)-2*Real.pi*(j:ℝ))/n by
+      field_simp; ring,abs_div,abs_of_pos hnR]
+    apply (div_le_div_iff_of_pos_right hnR).mpr
+    exact abs_le.mpr ⟨by nlinarith [hlo],by nlinarith [hhi]⟩
   let r : ℤ := j % (n:ℤ)
   have hr0 : 0≤r := Int.emod_nonneg _ (by exact_mod_cast (Nat.ne_of_gt hn))
   have hrn : r<(n:ℤ) := Int.emod_lt_of_pos _ (by exact_mod_cast hn)
@@ -485,12 +481,12 @@ theorem nearest_regular_angle (n : ℕ) (hn : 0<n) (θ : ℝ) :
   have hir : (i.val:ℤ)=r := by dsimp [i]; omega
   have hj : j=(i.val:ℤ)+(n:ℤ)*(j/(n:ℤ)) := by
     rw [hir]
-    exact (Int.emod_add_ediv j (n:ℤ)).symm
+    exact (Int.emod_add_mul_ediv j (n:ℤ)).symm
   have hjR : (j:ℝ)=(i.val:ℝ)+(n:ℝ)*((j/(n:ℤ):ℤ):ℝ) := by exact_mod_cast hj
   have he : θ-2*Real.pi*(i.val:ℝ)/n =
       (θ-2*Real.pi*(j:ℝ)/n)+((j/(n:ℤ):ℤ):ℝ)*(2*Real.pi) := by
     rw [hjR]
-    field_simp <;> ring
+    field_simp; ring
   refine ⟨i,?_⟩
   rw [he,Real.cos_add_int_mul_two_pi]
   have hc := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (show Real.pi/(n:ℝ)≤Real.pi by
@@ -500,19 +496,18 @@ theorem nearest_regular_angle (n : ℕ) (hn : 0<n) (θ : ℝ) :
   rwa [Real.cos_abs] at hc
 
 theorem regularVertex_support (n : ℕ) (hn : 0<n) (u : Plane) (hu : ‖u‖=1) :
-    ∃ i : Fin n, Real.cos (Real.pi/n)≤⟪u,regularVertex n i⟫_ℝ := by
+    ∃ i : Fin n, Real.cos (Real.pi/n) ≤ ⟪u,regularVertex n i⟫_ℝ := by
   obtain ⟨θ,hc,hs⟩ := unit_plane_polar u hu
   obtain ⟨i,hi⟩ := nearest_regular_angle n hn θ
   refine ⟨i,?_⟩
   rw [PiLp.inner_apply,Fin.sum_univ_two]
-  simp [regularVertex,point2,PiLp.toLp_apply,Real.inner_apply,hc,hs]
   rw [Real.cos_sub] at hi
-  linarith
+  simpa [regularVertex,point2,PiLp.toLp_apply,Real.inner_apply,hc,hs] using hi
 
 /-- The nearest-point inequality gives disk containment directly. -/
 theorem closedBall_subset_of_unit_support {K : Set Plane} (hK : Convex ℝ K)
     (hc : IsCompact K) (hne : K.Nonempty) (r : ℝ)
-    (hs : ∀ u : Plane, ‖u‖=1 → ∃ y ∈ K, r≤⟪u,y⟫_ℝ) :
+    (hs : ∀ u : Plane, ‖u‖=1 → ∃ y ∈ K, r ≤ ⟪u,y⟫_ℝ) :
     Metric.closedBall (0:Plane) r⊆K := by
   intro x hx
   by_contra hnot
@@ -526,15 +521,15 @@ theorem closedBall_subset_of_unit_support {K : Set Plane} (hK : Convex ℝ K)
     rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr hn.le),inv_mul_cancel₀ hn.ne']
   obtain ⟨y,hy,hyu⟩ := hs u hu
   have hpy := hproj y hy
-  have hpy' : ⟪x-p,y⟫_ℝ≤⟪x-p,p⟫_ℝ := by
+  have hpy' : ⟪x-p,y⟫_ℝ ≤ ⟪x-p,p⟫_ℝ := by
     rw [inner_sub_right] at hpy
     linarith
-  have hup : ⟪u,y⟫_ℝ≤⟪u,p⟫_ℝ := by
+  have hup : ⟪u,y⟫_ℝ ≤ ⟪u,p⟫_ℝ := by
     dsimp [u]
     rw [real_inner_smul_left,real_inner_smul_left]
     exact mul_le_mul_of_nonneg_left hpy' (inv_nonneg.mpr hn.le)
-  have hux : ⟪u,p⟫_ℝ<⟪u,x⟫_ℝ := by
-    have hh : ⟪u,x-p⟫_ℝ>0 := by
+  have hux : ⟪u,p⟫_ℝ < ⟪u,x⟫_ℝ := by
+    have hh : ⟪u,x-p⟫_ℝ > 0 := by
       dsimp [u]
       rw [real_inner_smul_left,real_inner_self_eq_norm_sq]
       positivity
@@ -574,7 +569,8 @@ theorem regularHull_contains_inner_disk (n : ℕ) (hn : 5≤n) :
 
 theorem regularHull_volume_gt_two (n : ℕ) (hn : 5≤n) :
     ENNReal.ofReal 2 < volume (regularHull n) := by
-  have h := measure_mono (regularHull_contains_inner_disk n hn)
+  have h : volume (Metric.closedBall (0:Plane) (Real.sqrt (13/20))) ≤ volume (regularHull n) :=
+    measure_mono (regularHull_contains_inner_disk n hn)
   rw [EuclideanSpace.volume_closedBall_fin_two] at h
   have hr : ENNReal.ofReal (Real.sqrt (13/20)) ^ 2 * ENNReal.ofReal Real.pi =
       ENNReal.ofReal (13/20*Real.pi) := by

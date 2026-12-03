@@ -35,7 +35,7 @@ theorem clip_disjoint_interiors (C : Set Plane) (L : Plane →L[ℝ] ℝ) (a : �
     Disjoint (interior (upperCell C L a)) (interior (lowerCell C L a)) := by
   rw [upperCell_interior C L a hL,lowerCell_interior C L a hL,Set.disjoint_left]
   intro x hx hy
-  exact (not_lt_of_ge (le_of_lt hx.2)) hy.2
+  exact (not_lt_of_ge (le_of_lt (show a < L x from hx.2))) (show L x < a from hy.2)
 
 theorem upperCell_convex (C : Set Plane) (L : Plane →L[ℝ] ℝ) (a : ℝ)
     (hC : Convex ℝ C) : Convex ℝ (upperCell C L a) := by
@@ -88,7 +88,7 @@ theorem proper_clip (C : Set Plane) (L : Plane →L[ℝ] ℝ) (a : ℝ)
 /-- Connected chambers disjoint from the frontier of a closed piece
 are either wholly in its interior or wholly outside. -/
 theorem chamber_owner_constant {X : Type*} [TopologicalSpace X]
-    (U P : Set X) (hU : IsPreconnected U) (hP : IsClosed P)
+    (U P : Set X) (hU : IsPreconnected U) (_hP : IsClosed P)
     (havoid : Disjoint U (frontier P)) (hx : (U ∩ P).Nonempty) :
     U⊆interior P := by
   apply hU.subset_of_closure_inter_subset isOpen_interior
@@ -142,4 +142,64 @@ theorem owned_cells_exact {X I : Type*} [TopologicalSpace X] [Fintype I]
 #print axioms chamber_owner_constant
 #print axioms chamber_unique_owner
 #print axioms owned_cells_exact
+/-- Recover closed owner pieces without a separate density assumption.
+Regular closure and disjoint interiors exclude even boundary contacts
+of another owner inside the given owner's open interior. -/
+theorem interior_disjoint_other_closed {X : Type*} [TopologicalSpace X]
+    (P Q : Set X) (hq : closure (interior Q)=Q)
+    (hd : Disjoint (interior P) (interior Q)) :
+    Disjoint (interior P) Q := by
+  rw [Set.disjoint_left]
+  intro x hx hy
+  rw [← hq] at hy
+  obtain ⟨z,hzP,hzQ⟩ := mem_closure_iff.1 hy (interior P) isOpen_interior hx
+  exact Set.disjoint_left.mp hd hzP hzQ
+
+theorem labelled_cells_exact {X I J : Type*} [TopologicalSpace X] [Fintype J]
+    (P : I → Set X) (C : J → Set X) (label : J → I)
+    (hP : ∀ i,closure (interior (P i))=P i)
+    (hC : ∀ j,IsClosed (C j)) (hsub : ∀ j,C j⊆P (label j))
+    (hcover : (⋃ j,C j)=(⋃ i,P i))
+    (hdis : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j)))) :
+    ∀ i,(⋃ j : {j // label j=i},C j.1)=P i := by
+  classical
+  intro i
+  apply Subset.antisymm
+  · apply iUnion_subset
+    intro j
+    simpa only [j.2] using hsub j.1
+  · rw [← hP i]
+    apply closure_minimal _ (isClosed_iUnion_of_finite (fun j => hC j.1))
+    intro x hx
+    have hu : x∈⋃ j,C j := by rw [hcover]; exact mem_iUnion.mpr ⟨i,interior_subset hx⟩
+    obtain ⟨j,hj⟩ := mem_iUnion.mp hu
+    have hji : label j=i := by
+      by_contra hn
+      exact Set.disjoint_left.mp (interior_disjoint_other_closed (P i) (P (label j))
+        (hP (label j)) (hdis (Ne.symm hn))) hx (hsub j hj)
+    exact mem_iUnion.mpr ⟨⟨j,hji⟩,hj⟩
+
+/-- Exact crossing parameter, including uniqueness, for an affine line
+on an elementary straight segment. Strict opposite signs only. -/
+theorem segment_crossing_parameter (L : Plane →L[ℝ] ℝ) (a : ℝ)
+    (u v : Plane) (hu : L u < a) (hv : a < L v) :
+    ∃! t : ℝ, 0<t ∧ t<1 ∧ L ((1-t) • u+t • v)=a := by
+  have hd : 0 < L v-L u := by linarith
+  let t := (a-L u)/(L v-L u)
+  have ht0 : 0<t := div_pos (by linarith) hd
+  have ht1 : t<1 := (div_lt_iff₀ hd).mpr (by linarith)
+  have hte : t*(L v-L u)=a-L u := (div_mul_cancel₀ _ hd.ne')
+  refine ⟨t,⟨ht0,ht1,?_⟩,?_⟩
+  · simp only [map_add,map_smul,smul_eq_mul]
+    nlinarith
+  · intro s hs
+    obtain ⟨_,_,he⟩ := hs
+    simp only [map_add,map_smul,smul_eq_mul] at he
+    apply (mul_right_cancel₀ hd.ne')
+    nlinarith
+
+#print axioms interior_disjoint_other_closed
+#print axioms labelled_cells_exact
+#print axioms segment_crossing_parameter
+
 end DudeneyReflections.E.Round10

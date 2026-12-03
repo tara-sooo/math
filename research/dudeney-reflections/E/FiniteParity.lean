@@ -570,7 +570,7 @@ Full mesh parity completeness, actual retained endpoints, owner dual
 connectivity and cut primal connectivity imply exactly k bounded owners
 in its cycle-space rank. Unused mesh vertices are not counted. -/
 theorem cut_owner_euler {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
-    [DecidableEq K] [Fintype V] [Fintype W] [Fintype E] [Fintype K]
+    [DecidableEq K] [Fintype W] [Fintype E] [Fintype K]
     (tail head : E → V) (l r : E → Option F)
     (label : Option F → Option K) (rep : Option K → Option F)
     (hlabel : label none=none) (hrep : ∀ i,label (rep i)=i) (hrep0 : rep none=none)
@@ -606,7 +606,7 @@ theorem cut_owner_euler {V W E F K : Type*} [DecidableEq V] [DecidableEq W]
     have hxy : boundary cl cr (faceExtend x)=boundary cl cr (faceExtend y) :=
       congrArg Subtype.val h
     have he := congrArg (extendCut keep) hxy
-    rw [hext,hext] at he
+    simp only [hext] at he
     have hzero (z : K → Bit) : (faceExtend z ∘ label) none=0 := by simp [faceExtend,hlabel]
     have heq := boundary_injective_anchored l r none hdual _ _ (hzero x) (hzero y) he
     funext k
