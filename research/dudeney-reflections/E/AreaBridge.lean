@@ -502,7 +502,7 @@ theorem regularVertex_support (n : ℕ) (hn : 0<n) (u : Plane) (hu : ‖u‖=1) 
   refine ⟨i,?_⟩
   rw [PiLp.inner_apply,Fin.sum_univ_two]
   rw [Real.cos_sub] at hi
-  simpa [regularVertex,point2,PiLp.toLp_apply,Real.inner_apply,hc,hs] using hi
+  simpa [regularVertex,point2,PiLp.toLp_apply,Real.inner_apply,hc,hs,mul_comm] using hi
 
 /-- The nearest-point inequality gives disk containment directly. -/
 theorem closedBall_subset_of_unit_support {K : Set Plane} (hK : Convex ℝ K)
