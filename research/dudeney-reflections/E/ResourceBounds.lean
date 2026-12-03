@@ -361,6 +361,141 @@ theorem unified_minimum_bound (S : Set ℕ) (n : ℕ) (hn : 5≤n)
     exact (unified_resource_bound n k D hn).2 hm
 
 
+/-! Round 9: aggregate actual vertex count tables into ResourceData.
+The physical cut mesh supplies the vertex-local equations, rather than
+supplying global resource and convex/reflex constraints separately. -/
+structure PlacementTable (V : Type*) [Fintype V] (n k : ℕ) where
+  target : V → ℕ
+  resource : V → ℕ
+  inward : V → ℕ
+  excess : V → ℕ
+  root : V → ℕ
+  split : V → ℕ
+  flat : V → ℕ
+  convexJunction : V → ℕ
+  cv : V → ℕ
+  rf : V → ℕ
+  edges : ℕ
+  totalTarget : ∑ v,target v=n
+  meshEuler : edges+1=Fintype.card V+k
+  meshHandshake : (∑ v, (resource v+2))=2*edges
+  resourceSplit : ∀ v, resource v=inward v+excess v
+  rootBudget : ∀ v, root v+split v≤inward v
+  splitBudget : ∀ v, split v≤target v
+  flatBudget : ∀ v, convexJunction v+flat v≤excess v
+  localCC : ∀ v, cv v=rf v+target v+resource v+root v+2*convexJunction v+flat v
+  twoRoots : 2≤(∑ v,root v)+(∑ v,split v)
+
+theorem placement_total_resource {V : Type*} [Fintype V] (n k : ℕ)
+    (T : PlacementTable V n k) : (∑ v,T.resource v)=2*(k-1) := by
+  have h := T.meshHandshake
+  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul] at h
+  have he := T.meshEuler
+  omega
+
+theorem placement_budgets {V : Type*} [Fintype V] (n k : ℕ)
+    (T : PlacementTable V n k) :
+    (∑ v,T.root v)+(∑ v,T.excess v)≤2*(k-1) ∧
+    (∑ v,T.excess v)+2≤2*(k-1) ∧
+    (∑ v,T.convexJunction v)+(∑ v,T.flat v)≤∑ v,T.excess v := by
+  have hR := placement_total_resource n k T
+  have hsplit : (∑ v,T.resource v)=∑ v,(T.inward v+T.excess v) :=
+    Finset.sum_congr rfl (fun v _ => T.resourceSplit v)
+  have hr : (∑ v,(T.root v+T.split v))≤∑ v,T.inward v :=
+    Finset.sum_le_sum (fun v _ => T.rootBudget v)
+  have hf : (∑ v,(T.convexJunction v+T.flat v))≤∑ v,T.excess v :=
+    Finset.sum_le_sum (fun v _ => T.flatBudget v)
+  simp only [Finset.sum_add_distrib] at hsplit hr hf
+  have ht := T.twoRoots
+  omega
+
+theorem placement_cc_total {V : Type*} [Fintype V] (n k : ℕ)
+    (T : PlacementTable V n k) :
+    (∑ v,T.cv v)=(∑ v,T.rf v)+n+2*(k-1)+(∑ v,T.root v)+
+      2*(∑ v,T.convexJunction v)+(∑ v,T.flat v) := by
+  have h : (∑ v,T.cv v)=∑ v,(T.rf v+T.target v+T.resource v+T.root v+
+      2*T.convexJunction v+T.flat v) :=
+    Finset.sum_congr rfl (fun v _ => T.localCC v)
+  simpa only [Finset.sum_add_distrib,← Finset.mul_sum,T.totalTarget,
+    placement_total_resource n k T] using h
+
+def componentSum {V I : Type*} [Fintype V] [DecidableEq I]
+    (comp : V → I) (f : V → ℕ) (i : I) : ℕ :=
+  ∑ v ∈ Finset.univ with comp v=i, f v
+
+theorem componentSum_total {V I : Type*} [Fintype V] [Fintype I] [DecidableEq I]
+    (comp : V → I) (f : V → ℕ) :
+    (∑ i, componentSum comp f i)=∑ v,f v :=
+  Finset.sum_fiberwise Finset.univ comp f
+
+theorem componentSum_root_cost {V I : Type*} [Fintype V] [DecidableEq I]
+    (comp : V → I) (n k : ℕ) (T : PlacementTable V n k) (i : I) :
+    componentSum comp T.root i+componentSum comp T.split i≤componentSum comp T.resource i := by
+  unfold componentSum
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro v _
+  have h := T.rootBudget v
+  have hr := T.resourceSplit v
+  omega
+
+theorem componentSum_split_cost {V I : Type*} [Fintype V] [DecidableEq I]
+    (comp : V → I) (n k : ℕ) (T : PlacementTable V n k) (i : I) :
+    componentSum comp T.split i≤componentSum comp T.target i := by
+  exact Finset.sum_le_sum (fun v _ => T.splitBudget v)
+
+/-- Constructor from vertex-local mesh counts and actual VD components.
+The component angle and Euler premises are exactly the output of the
+checked GeometryIncidence incidence_angle_balance/incidence_cycle_identity
+lemmas. The global resource/CC/budget fields are derived here. -/
+def resourceDataOfTables {P S I : Type*} [Fintype P] [Fintype S] [Fintype I] [DecidableEq I]
+    (n k : ℕ) (T : PlacementTable P n k) (U : PlacementTable S 4 k)
+    (cp : P → I) (cs : S → I) (beta : I → ℕ)
+    (hcv : (∑ v,T.cv v)=∑ v,U.cv v)
+    (hrf : (∑ v,T.rf v)=∑ v,U.rf v)
+    (hangle : ∀ i, 4*componentSum cp T.target i+n*(2*componentSum cp T.resource i)=
+      n*(2*componentSum cs U.resource i+componentSum cs U.target i))
+    (heuler : ∀ i, 2*beta i+componentSum cp T.target i+componentSum cs U.target i+
+      componentSum cp T.root i+componentSum cs U.root i+
+      componentSum cp T.flat i+componentSum cs U.flat i=
+      componentSum cp T.resource i+componentSum cs U.resource i+2)
+    (hweight : ∀ i, 1≤componentSum cp T.target i+componentSum cs U.target i+beta i)
+    (harc : 4+(∑ v,U.split v)≤2*((∑ v,U.root v)+(∑ v,U.split v))) :
+    ResourceData I n k where
+  t := componentSum cp T.target
+  s := componentSum cs U.target
+  p := componentSum cp T.resource
+  q := componentSum cs U.resource
+  bp := componentSum cp T.root
+  bs := componentSum cs U.root
+  fp := componentSum cp T.flat
+  fs := componentSum cs U.flat
+  c := componentSum cs U.split
+  beta := beta
+  cp := ∑ v,T.convexJunction v
+  cs := ∑ v,U.convexJunction v
+  excessS := ∑ v,U.excess v
+  totalT := (componentSum_total cp T.target).trans T.totalTarget
+  totalS := (componentSum_total cs U.target).trans U.totalTarget
+  totalP := (componentSum_total cp T.resource).trans (placement_total_resource n k T)
+  totalQ := (componentSum_total cs U.resource).trans (placement_total_resource 4 k U)
+  angle := hangle
+  euler := heuler
+  nonemptyWeight := hweight
+  rootCost := componentSum_root_cost cs 4 k U
+  splitCost := componentSum_split_cost cs 4 k U
+  twoRoots := by rw [componentSum_total,componentSum_total]; exact U.twoRoots
+  arcPacking := by simp only [componentSum_total]; exact harc
+  cornerCount := by
+    simp only [componentSum_total]
+    have hp := placement_cc_total n k T
+    have hs := placement_cc_total 4 k U
+    omega
+  boundaryBudget := by rw [componentSum_total]; exact (placement_budgets 4 k U).1
+  interiorBudget := (placement_budgets 4 k U).2.1
+  flatBudget := by rw [componentSum_total]; exact (placement_budgets 4 k U).2.2
+
+
 #print axioms resource_basic
 #print axioms even_saturation
 #print axioms saturated_component_weights
@@ -382,4 +517,11 @@ theorem unified_minimum_bound (S : Set ℕ) (n : ℕ) (hn : 5≤n)
 #print axioms unified_resource_bound
 #print axioms three_piece_frontier
 #print axioms unified_minimum_bound
+#print axioms placement_total_resource
+#print axioms placement_budgets
+#print axioms placement_cc_total
+#print axioms componentSum_total
+#print axioms componentSum_root_cost
+#print axioms componentSum_split_cost
+#print axioms resourceDataOfTables
 end DudeneyReflections.E.Round7
