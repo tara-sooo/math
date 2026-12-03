@@ -213,7 +213,7 @@ theorem local_source_corner_charge (n : ℕ) (hn : 0<n) (r : ℕ)
     2*(n:ℝ)*(d-A)=(n:ℝ)*(2*r)+4 := by
   have hn' : (n:ℝ)≠0 := by exact_mod_cast (Nat.ne_of_gt hn)
   rw [hd,ha]
-  field_simp [hn'] <;> ring
+  field_simp [hn'] ; ring
 
 theorem local_square_corner_charge (n r : ℕ) (d A : ℝ)
     (hd : d=(r:ℝ)+1) (ha : A=1/2) :
