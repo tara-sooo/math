@@ -37,6 +37,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/a-lean-deps"
           git show "$pin:research/dudeney-reflections/E/GeometricCells.lean" > "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean"
           test "$(git hash-object "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean")" = 39399572ea627acf2f49582c2cd7eaf2757a8965
+          git show "$pin:research/dudeney-reflections/E/FiniteParity.lean" > "$RUNNER_TEMP/a-lean-deps/FiniteParity.lean"
+          test "$(git hash-object "$RUNNER_TEMP/a-lean-deps/FiniteParity.lean")" = 542decb536fae8e61e14772526023b236ee920d5
       - name: Install pinned Lean toolchain
         shell: bash
         run: |
@@ -72,8 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dudeney-logs"
-          (cd "$RUNNER_TEMP/a-lean-deps"; true)
           lake env lean -DwarningAsError=true --root="$RUNNER_TEMP/a-lean-deps" -o "$RUNNER_TEMP/a-lean-deps/GeometricCells.olean" "$RUNNER_TEMP/a-lean-deps/GeometricCells.lean"
+          lake env lean -DwarningAsError=true --root="$RUNNER_TEMP/a-lean-deps" -o "$RUNNER_TEMP/a-lean-deps/FiniteParity.olean" "$RUNNER_TEMP/a-lean-deps/FiniteParity.lean"
           export LEAN_PATH="$RUNNER_TEMP/a-lean-deps:$(lake env printenv LEAN_PATH)"
           shopt -s nullglob
           files=(research/dudeney-reflections/A/*.lean)
@@ -91,7 +93,7 @@ jobs:
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           errors = []
           total = 0
-          for file in sorted(pathlib.Path("research/dudeney-reflections/E").glob("*.lean")):
+          for file in sorted(pathlib.Path("research/dudeney-reflections/A").glob("*.lean")):
               log = (pathlib.Path(sys.argv[1]) / (file.name + ".log")).read_text()
               expected = re.findall(r"^\s*#print axioms\s+(\S+)", file.read_text(), re.M)
               reports = {}
@@ -112,6 +114,8 @@ jobs:
               if re.search(r"\bsorryAx\b|\bdeclaration uses 'sorry'", log):
                   errors.append(f"{file}: sorry dependency")
           print(f"Audited {total} axiom reports")
+          if not total:
+              errors.append("No A axiom reports audited")
           if errors:
               print("\n".join(errors), file=sys.stderr)
               sys.exit(1)
