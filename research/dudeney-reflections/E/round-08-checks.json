@@ -1,0 +1,8 @@
+{
+  "stripCases": 20172,
+  "strictStripCases": 14942,
+  "finiteMultigraphs": 21297,
+  "connectedMultigraphs": 15978,
+  "minDegreeTwoMultigraphs": 9500,
+  "localInteriorAngleCompositions": 44528
+}
