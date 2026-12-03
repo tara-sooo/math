@@ -316,6 +316,64 @@ theorem strip_interior_unique (u x b : ℝ) (hb : 0<b) (j l : ℤ)
     nlinarith [hl.1,hj.2]
 
 
+/-- Unique ownership on a connected boundary arc, with finitely many
+closed pieces. No parametrization or local-constant function is needed
+once the geometric uniqueness of the owner is proved. -/
+theorem connected_unique_owner {I X : Type*} [Fintype I] [TopologicalSpace X]
+    (D : Set X) (P : I → Set X) (hD : IsConnected D)
+    (hclosed : ∀ i, IsClosed (P i))
+    (hcover : D ⊆ ⋃ i,P i)
+    (hunique : ∀ x ∈ D, ∀ i j, x∈P i → x∈P j → i=j) :
+    ∃ i,D⊆P i := by
+  classical
+  obtain ⟨x,hx⟩ := hD.nonempty
+  obtain ⟨i,hxi⟩ := mem_iUnion.mp (hcover hx)
+  let U := ⋃ j : {j : I // j≠i}, P j.1
+  have hU : IsClosed U := isClosed_iUnion_of_finite (fun j => hclosed j.1)
+  have hnot : ∀ y ∈ D, y∈P i → y∉U := by
+    intro y hy hyp hyu
+    obtain ⟨j,hj⟩ := mem_iUnion.mp hyu
+    exact j.2 (hunique y hy j.1 i hj hyp)
+  have hsub : D⊆Uᶜ∪(P i)ᶜ := by
+    intro y hy
+    by_cases hp : y∈P i
+    · exact Or.inl (hnot y hy hp)
+    · exact Or.inr hp
+  refine ⟨i,?_⟩
+  intro y hy
+  by_contra hny
+  obtain ⟨z,hz,hzu,hzp⟩ := hD.isPreconnected Uᶜ (P i)ᶜ
+    hU.isOpen_compl (hclosed i).isOpen_compl hsub
+    ⟨x,hx,hnot x hx hxi⟩ ⟨y,hy,hny⟩
+  obtain ⟨j,hj⟩ := mem_iUnion.mp (hcover hz)
+  by_cases he : j=i
+  · exact hzp (he ▸ hj)
+  · exact hzu (mem_iUnion.mpr ⟨⟨j,he⟩,hj⟩)
+
+/-- The topological part of the two-root lemma: any connected subset
+dense in the target frontier cannot have unique ownership when there
+are at least two nonempty regular pieces with connected complements.
+The actual cyclic boundary parametrization supplies the connected
+dense set if zero or one root is removed. -/
+theorem no_connected_dense_unique_boundary {I X : Type*}
+    [Fintype I] [Nontrivial I] [TopologicalSpace X]
+    (K D : Set X) (P : I → Set X)
+    (hK : IsClosed K) (hext : Kᶜ.Nonempty)
+    (hD : IsConnected D) (hdense : frontier K⊆closure D)
+    (hsub : ∀ i,P i⊆K) (hclosed : ∀ i,IsClosed (P i))
+    (hreg : ∀ i,closure (interior (P i))=P i)
+    (hconn : ∀ i,IsPreconnected (P i)ᶜ)
+    (hne : ∀ i,(interior (P i)).Nonempty)
+    (hdis : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))))
+    (hcover : D⊆⋃ i,P i)
+    (hunique : ∀ x ∈ D, ∀ i j, x∈P i → x∈P j → i=j) : False := by
+  obtain ⟨i,hi⟩ := connected_unique_owner D P hD hclosed hcover hunique
+  obtain ⟨j,hj⟩ := exists_ne i
+  have hfront : frontier K⊆P i := hdense.trans (closure_minimal hi (hclosed i))
+  exact boundary_owner_impossible K (P i) (P j) hK hext (hsub i) (hsub j)
+    (hreg i) (hconn i) (hne j) (hdis hj.symm) hfront
+
+
 #print axioms fiber_sum
 #print axioms incidence_angle_balance
 #print axioms corner_graph_rank
@@ -333,4 +391,6 @@ theorem strip_interior_unique (u x b : ℝ) (hb : 0<b) (j l : ℤ)
 #print axioms active_halfplane_ray
 #print axioms strip_representative
 #print axioms strip_interior_unique
+#print axioms connected_unique_owner
+#print axioms no_connected_dense_unique_boundary
 end DudeneyReflections.E.Round8
