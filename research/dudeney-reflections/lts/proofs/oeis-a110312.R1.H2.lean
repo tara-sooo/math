@@ -22,10 +22,8 @@ private def bottomTri : Fin 3 → P :=
 
 private theorem vertex_eq (i : Fin 4) : vertex 4 i = verts i := by
   fin_cases i
-  · change !₂[Real.cos (2 * π * 0 / 4), Real.sin (2 * π * 0 / 4)] = !₂[1, 0]
-    simp
-  · change !₂[Real.cos (2 * π * 1 / 4), Real.sin (2 * π * 1 / 4)] = !₂[0, 1]
-    rw [show 2 * π * 1 / 4 = π / 2 by ring, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  · norm_num [vertex, verts]
+  · norm_num [vertex, verts, show 2 * π / 4 = π / 2 by ring]
   · change !₂[Real.cos (2 * π * 2 / 4), Real.sin (2 * π * 2 / 4)] = !₂[-1, 0]
     rw [show 2 * π * 2 / 4 = π by ring, Real.cos_pi, Real.sin_pi]
   · change !₂[Real.cos (2 * π * 3 / 4), Real.sin (2 * π * 3 / 4)] = !₂[0, -1]
@@ -43,12 +41,17 @@ private theorem lin (s : ℝ) : IsLinearMap ℝ (fun x : P => x 0 + s * x 1) whe
     ring
 
 private theorem diamond_convex : Convex ℝ diamond := by
-  have hp := lin 1
-  have hm := lin (-1)
-  simpa [diamond, sub_eq_add_neg] using
-    ((convex_halfSpace_ge hp (-1)).inter
-      ((convex_halfSpace_le hp 1).inter
-        ((convex_halfSpace_ge hm (-1)).inter (convex_halfSpace_le hm 1))))
+  intro x hx y hy u v hu hv huv
+  rcases hx with ⟨x0,x1,x2,x3⟩
+  rcases hy with ⟨y0,y1,y2,y3⟩
+  change -1 ≤ (u*x 0+v*y 0)+(u*x 1+v*y 1) ∧
+    (u*x 0+v*y 0)+(u*x 1+v*y 1) ≤ 1 ∧
+    -1 ≤ (u*x 0+v*y 0)-(u*x 1+v*y 1) ∧
+    (u*x 0+v*y 0)-(u*x 1+v*y 1) ≤ 1
+  exact ⟨by nlinarith [mul_nonneg hu (show 0 ≤ x 0+x 1+1 by linarith), mul_nonneg hv (show 0 ≤ y 0+y 1+1 by linarith)],
+    by nlinarith [mul_nonneg hu (sub_nonneg.mpr x1), mul_nonneg hv (sub_nonneg.mpr y1)],
+    by nlinarith [mul_nonneg hu (show 0 ≤ x 0-x 1+1 by linarith), mul_nonneg hv (show 0 ≤ y 0-y 1+1 by linarith)],
+    by nlinarith [mul_nonneg hu (sub_nonneg.mpr x3), mul_nonneg hv (sub_nonneg.mpr y3)]⟩
 
 private theorem diamond_closed : IsClosed diamond := by
   have c0 : Continuous (fun x : P => x 0) := PiLp.continuous_apply 2 _ 0
@@ -96,8 +99,9 @@ private theorem diamond_compl_connected : IsConnected diamondᶜ := by
       hc (hD.isConnected ⟨!₂[-2,0], by norm_num [D]⟩)
   have he : diamondᶜ = (((A ∪ B) ∪ C) ∪ D) := by
     ext x
-    simp only [diamond,A,B,C,D,mem_compl_iff,mem_setOf_eq,mem_union]
-    push_neg
+    simp only [diamond,A,B,C,D,mem_compl_iff,mem_ofPred_eq,mem_union]
+    rw [not_and_or, not_and_or, not_and_or]
+    simp only [not_le]
     tauto
   rw [he]
   exact hd
@@ -114,7 +118,7 @@ private theorem top_cover {x : P} (hx : x ∈ diamond) (hy : 0 ≤ x 1) :
     exact ⟨i,rfl⟩
   · apply PiLp.ext
     intro i
-    fin_cases i <;> simp [w,topTri,Fin.sum_univ_succ,PiLp.toLp_apply,smul_eq_mul] <;> ring
+    fin_cases i <;> simp [w,topTri,Fin.sum_univ_succ,smul_eq_mul] <;> ring
 
 private theorem bottom_cover {x : P} (hx : x ∈ diamond) (hy : x 1 ≤ 0) :
     x ∈ convexHull ℝ (range bottomTri) := by
@@ -128,7 +132,7 @@ private theorem bottom_cover {x : P} (hx : x ∈ diamond) (hy : x 1 ≤ 0) :
     exact ⟨i,rfl⟩
   · apply PiLp.ext
     intro i
-    fin_cases i <;> simp [w,bottomTri,Fin.sum_univ_succ,PiLp.toLp_apply,smul_eq_mul] <;> ring
+    fin_cases i <;> simp [w,bottomTri,Fin.sum_univ_succ,smul_eq_mul] <;> ring
 
 private theorem top_subset : convexHull ℝ (range topTri) ⊆ diamond := by
   apply convexHull_min _ diamond_convex
@@ -248,7 +252,7 @@ private theorem move_image : move '' diamond = square (2*c) := by
     change (0 ≤ c*(x 0+x 1+1) ∧ c*(x 0+x 1+1) ≤ 2*c ∧
       0 ≤ c*(x 0-x 1+1) ∧ c*(x 0-x 1+1) ≤ 2*c) ↔ _
     rw [show 2*c = c*2 by ring]
-    simp only [mul_nonneg_iff_of_pos_left c_pos, mul_le_mul_left c_pos, diamond, mem_setOf_eq]
+    simp only [mul_nonneg_iff_of_pos_left c_pos, mul_le_mul_left_of_pos c_pos, diamond, mem_ofPred_eq]
     constructor <;> intro h <;> rcases h with ⟨h0,h1,h2,h3⟩ <;>
       exact ⟨by linarith,by linarith,by linarith,by linarith⟩
   ext y
@@ -262,10 +266,15 @@ private theorem move_image : move '' diamond = square (2*c) := by
 private theorem one_piece : DissectsInto (regularPolygon 4) (square (2*c)) 1 := by
   rw [regular_four]
   refine ⟨fun _ => diamond, fun _ => move, fun _ => diamond_piece, ?_, ?_, ?_, ?_⟩
-  · simp
+  · ext x
+    simp only [mem_iUnion]
+    exact ⟨fun ⟨_, hx⟩ => hx, fun hx => ⟨0,hx⟩⟩
   · intro i j h
     exact (h (Subsingleton.elim i j)).elim
-  · simpa using move_image
+  · rw [← move_image]
+    ext x
+    simp only [mem_iUnion]
+    exact ⟨fun ⟨_, hx⟩ => hx, fun hx => ⟨0,hx⟩⟩
   · intro i j h
     exact (h (Subsingleton.elim i j)).elim
 
