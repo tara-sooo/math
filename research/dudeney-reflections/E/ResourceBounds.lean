@@ -333,6 +333,34 @@ theorem unified_resource_bound {I : Type*} [Fintype I] (n k : ℕ)
     exact ⟨by omega,by omega⟩
 
 
+/-- Once the finite actual resource data are extracted, this is exactly
+the three-piece frontier for every regular n≥5. -/
+theorem three_piece_frontier {I : Type*} [Fintype I] (n : ℕ)
+    (D : ResourceData I n 3) (hn : 5≤n) : n=5 ∨ n=6 ∨ n=8 := by
+  have h := unified_resource_bound n 3 D hn
+  by_cases he : n=7
+  · have hh := h.2 (by omega)
+    omega
+  · omega
+
+/-- Conditional minimum theorem, with nonemptiness and extraction
+explicit. Fin m represents the finite component index type. -/
+theorem unified_minimum_bound (S : Set ℕ) (n : ℕ) (hn : 5≤n)
+    (hne : S.Nonempty)
+    (extract : ∀ k ∈ S, ∃ m : ℕ, Nonempty (ResourceData (Fin m) n k)) :
+    1+(n+3)/4 ≤ sInf S ∧ (n%4=3 → 2+(n+3)/4 ≤ sInf S) := by
+  constructor
+  · apply le_csInf hne
+    intro k hk
+    obtain ⟨m,⟨D⟩⟩ := extract k hk
+    exact (unified_resource_bound n k D hn).1
+  · intro hm
+    apply le_csInf hne
+    intro k hk
+    obtain ⟨m,⟨D⟩⟩ := extract k hk
+    exact (unified_resource_bound n k D hn).2 hm
+
+
 #print axioms resource_basic
 #print axioms even_saturation
 #print axioms saturated_component_weights
@@ -352,4 +380,6 @@ theorem unified_resource_bound {I : Type*} [Fintype I] (n k : ℕ)
 #print axioms unified_even_exclusion
 #print axioms unified_odd_bounds
 #print axioms unified_resource_bound
+#print axioms three_piece_frontier
+#print axioms unified_minimum_bound
 end DudeneyReflections.E.Round7
