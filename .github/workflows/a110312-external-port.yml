@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/a110312-external-port.yml'
       - 'research/dudeney-reflections/lts/port_probe.py'
+      - 'research/dudeney-reflections/lts/port_patches.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -52,5 +53,7 @@ jobs:
           name: triangle-lower-bound-port-probe
           path: |
             ${{ runner.temp }}/port/inventory.json
+            ${{ runner.temp }}/port/status.json
+            ${{ runner.temp }}/port/logs/*.log
             ${{ runner.temp }}/port.log
           if-no-files-found: warn
