@@ -747,10 +747,11 @@ theorem local_count {n : ℕ} (hn : 3≤n) (W : WedgeInput n) :
       · simp [h,hb] at hc
     simp [hb,hnot] at hm ht
     have hcases := interior_angle_classification W.angle W.positive ht (by omega)
-    rcases hcases with h|h|⟨hdeg,h|h|h⟩ <;>
-      rcases h with ⟨h1,h2,h3,h4⟩ <|> rcases h with ⟨h1,h2,h3⟩
+    rcases hcases with ⟨h1,h2,h3,h4⟩|⟨h1,h2,h3,h4⟩|⟨hdeg,h|h|h⟩
     all_goals
-      simp [convexJunction,flat,cv,rf,excess,target,resource,root,hb,hnot,h1,h2,h3,*] <;> omega
+      try rcases h with ⟨h2,h3,h4⟩
+      unfold convexJunction flat cv rf excess target resource root
+      simp_all <;> omega
   · simp [hb] at hm ht
     cases hk : W.atCorner
     · simp [hk] at ht
@@ -769,7 +770,7 @@ theorem local_count {n : ℕ} (hn : 3≤n) (W : WedgeInput n) :
       · simp [convexJunction,flat,cv,rf,excess,target,resource,root,hb,hk,h2,h3,h4,
           show W.degree=2 by omega]
     · simp [hk] at ht
-      have hlt : 1-2/(n:ℝ)<1 := by positivity
+      have hlt : 1-2/(n:ℝ)<1 := by linarith [div_pos (by norm_num : (0:ℝ)<2) hnR]
       have hcases := boundary_angle_classification W.angle W.positive _ ht (by omega) hlt.le
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,he,_,_,_⟩
       · simp [convexJunction,flat,cv,rf,excess,target,resource,root,hb,hk,h1,h2,h3] <;> omega
@@ -832,5 +833,34 @@ noncomputable def placementOfWedges {V : Type*} [Fintype V] (n k : ℕ)
 #print axioms WedgeInput.local_count
 #print axioms WedgeInput.zero_row
 #print axioms placementOfWedges
+
+/-- Extend a true-vertex component label to the full physical vertex
+set without adding fake isolated VD components. All omitted counts
+are zero, so the component sums are exactly preserved. -/
+noncomputable def extendComponent {V I : Type*} (keep : V → Prop)
+    (label : {v // keep v} → I) (defaultLabel : I) : V → I := by
+  classical exact fun v => if h : keep v then label ⟨v,h⟩ else defaultLabel
+
+theorem componentSum_extend {V I : Type*} [Fintype V] [Fintype I] [DecidableEq I]
+    (keep : V → Prop) [DecidablePred keep]
+    (label : {v // keep v} → I) (defaultLabel : I) (f : V → ℕ)
+    (hz : ∀ v, ¬keep v → f v=0) (i : I) :
+    componentSum (extendComponent keep label defaultLabel) f i =
+      componentSum label (fun v => f v.1) i := by
+  classical
+  unfold componentSum
+  rw [Finset.sum_filter,Finset.sum_filter]
+  rw [← Fintype.sum_subtype_add_sum_subtype keep]
+  have hzero : (∑ v : {v // ¬keep v},
+      if extendComponent keep label defaultLabel v.1=i then f v.1 else 0)=0 := by
+    apply Finset.sum_eq_zero
+    intro v _
+    simp [hz v.1 v.2]
+  rw [hzero,add_zero]
+  apply Finset.sum_congr rfl
+  intro v _
+  simp [extendComponent,v.2]
+
+#print axioms componentSum_extend
 
 end DudeneyReflections.E.Round7
