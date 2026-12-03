@@ -1,0 +1,14 @@
+{
+  "graphs": 731,
+  "connected": 618,
+  "subdivisionMasks": 157300,
+  "chordEvenMasks": 19748,
+  "octagon4BOneFlat": {
+    "layouts": 96,
+    "matches": 360,
+    "lengthPass": 40,
+    "sourceColorPass": 40,
+    "layoutPass": 24,
+    "sourceColorMultisets": 81
+  }
+}
