@@ -232,6 +232,215 @@ theorem cut_mask_factors {F E K : Type*}
   funext f
   exact (dual_constant l r _ x hzero (hin f)).symm
 
+/-- Linear charge map on the actual edge occurrence space. -/
+theorem charge_add {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (x y : E → Bit) (v : V) :
+    charge tail head (fun e => x e+y e) v =
+      charge tail head x v+charge tail head y v := by
+  unfold charge
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro e _
+  split_ifs <;> ring
+
+theorem charge_zero {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (v : V) : charge tail head 0 v=0 := by
+  simp [charge]
+
+theorem charge_one_edge {V E : Type*} [DecidableEq V] [DecidableEq E] [Fintype E]
+    (tail head : E → V) (e : E) (v : V) :
+    charge tail head (fun i => if i=e then 1 else 0) v =
+      (if head e=v then 1 else 0)-(if tail e=v then 1 else 0) := by
+  unfold charge
+  rw [Finset.sum_eq_single e]
+  · simp
+  · intro i _ hi
+    simp [hi]
+  · simp
+
+theorem sum_charge_zero {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (z : E → Bit) : ∑ v, charge tail head z v=0 := by
+  unfold charge
+  rw [Finset.sum_comm]
+  simp [Finset.sum_sub_distrib,eq_comm]
+
+/-- A primal path transports one unit from its start to its end.
+Edge repetitions are harmless: their coefficients are taken mod 2. -/
+theorem path_charge {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (a b : V)
+    (h : DualReach tail head (fun _ => True) a b) :
+    ∃ z : E → Bit, ∀ v, charge tail head z v =
+      (if b=v then 1 else 0)-(if a=v then 1 else 0) := by
+  classical
+  induction h with
+  | refl => exact ⟨0,fun v => by rw [charge_zero]; simp⟩
+  | tail hab hbc ih =>
+    obtain ⟨z,hz⟩ := ih
+    obtain ⟨e,_,he⟩ := hbc
+    rcases he with ⟨ht,hh⟩ | ⟨ht,hh⟩
+    · refine ⟨fun i => z i+(if i=e then 1 else 0),?_⟩
+      intro v
+      rw [charge_add,hz,charge_one_edge,ht,hh]
+      ring
+    · refine ⟨fun i => z i-(if i=e then 1 else 0),?_⟩
+      intro v
+      rw [charge_sub,hz,charge_one_edge,ht,hh]
+      ring
+
+/-- Only one vertex equation is redundant. Removing a fixed root
+leaves a surjective incidence map whenever the primal graph is connected. -/
+def reducedCharge {V E : Type*} [DecidableEq V] [Fintype E]
+    (tail head : E → V) (o : V) :
+    (E → Bit) →ₗ[Bit] ({v : V // v≠o} → Bit) where
+  toFun z v := charge tail head z v.1
+  map_add' x y := by
+    funext v
+    exact charge_add tail head x y v.1
+  map_smul' a x := by
+    funext v
+    exact charge_mul tail head x a v.1
+
+theorem reducedCharge_surjective {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (o : V)
+    (hconn : ∀ v, DualReach tail head (fun _ => True) o v) :
+    Function.Surjective (reducedCharge tail head o) := by
+  classical
+  let L := reducedCharge tail head o
+  have hp : ∀ u : {v : V // v≠o}, ∃ z : E → Bit,
+      L z = fun v => if u=v then 1 else 0 := by
+    intro u
+    obtain ⟨z,hz⟩ := path_charge tail head o u.1 (hconn u.1)
+    refine ⟨z,?_⟩
+    funext v
+    change charge tail head z v.1=_
+    rw [hz,if_neg (Ne.symm v.2),sub_zero]
+    have he : (u.1=v.1) ↔ u=v := Subtype.ext_iff.symm
+    rw [he]
+  choose p hp using hp
+  intro y
+  refine ⟨∑ u, y u • p u,?_⟩
+  change L _=_
+  rw [map_sum]
+  simp only [map_smul,hp]
+  funext v
+  rw [Finset.sum_apply]
+  simp only [Pi.smul_apply,smul_eq_mul]
+  rw [Finset.sum_eq_single v]
+  · simp
+  · intro u _ hu
+    simp [hu]
+  · simp
+
+theorem reduced_ker_iff {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (o : V) (z : E → Bit) :
+    z ∈ LinearMap.ker (reducedCharge tail head o) ↔ EvenMask tail head z := by
+  classical
+  constructor
+  · intro hz
+    have hz' := LinearMap.mem_ker.mp hz
+    have hn : ∀ v : V, v≠o → charge tail head z v=0 := by
+      intro v hv
+      exact congrFun hz' ⟨v,hv⟩
+    intro v
+    by_cases h : v=o
+    · subst v
+      have hs := sum_charge_zero tail head z
+      rw [Finset.sum_eq_single o] at hs
+      · exact hs
+      · intro v _ hv
+        exact hn v hv
+      · simp
+    · exact hn v h
+  · intro hz
+    apply LinearMap.mem_ker.mpr
+    funext v
+    exact hz v.1
+
+/-- Rank formula for the cycle space of any connected finite graph
+with distinct edge IDs. In particular no spanning tree construction
+or planar Euler theorem is needed. -/
+theorem cycle_space_rank {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
+    (tail head : E → V) (o : V)
+    (hconn : ∀ v, DualReach tail head (fun _ => True) o v) :
+    Module.finrank Bit (LinearMap.ker (reducedCharge tail head o))+
+      Fintype.card V=Fintype.card E+1 := by
+  classical
+  let L := reducedCharge tail head o
+  have hs : Function.Surjective L := reducedCharge_surjective tail head o hconn
+  have hr := L.finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr hs, Submodule.finrank_top,
+    Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card] at hr
+  have hv : Fintype.card {v : V // v≠o}=Fintype.card V-1 := by
+    rw [Fintype.card_subtype_compl (fun v : V => v=o), Fintype.card_subtype_eq]
+  rw [hv] at hr
+  have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨o⟩
+  change Module.finrank Bit (LinearMap.ker L)+Fintype.card V=_
+  omega
+
+def faceExtend {F : Type*} (x : F → Bit) : Option F → Bit := fun f => f.elim 0 x
+
+/-- The boundary map of a finite mesh with exterior bit fixed to zero.
+The local fact that cell boundaries are even is its only parity premise. -/
+def meshBoundaryMap {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
+    (tail head : E → V) (o : V) (l r : E → Option F)
+    (heven : ∀ x : F → Bit, EvenMask tail head (boundary l r (faceExtend x))) :
+    (F → Bit) →ₗ[Bit] LinearMap.ker (reducedCharge tail head o) where
+  toFun x := ⟨boundary l r (faceExtend x),
+    (reduced_ker_iff tail head o _).mpr (heven x)⟩
+  map_add' x y := by
+    apply Subtype.ext
+    funext e
+    change boundary l r (faceExtend (x+y)) e =
+      boundary l r (faceExtend x) e+boundary l r (faceExtend y) e
+    cases hl : l e <;> cases hr : r e <;> simp [boundary,faceExtend,hl,hr] <;> ring
+  map_smul' a x := by
+    apply Subtype.ext
+    funext e
+    change boundary l r (faceExtend (a • x)) e = a*boundary l r (faceExtend x) e
+    cases hl : l e <;> cases hr : r e <;> simp [boundary,faceExtend,hl,hr,smul_eq_mul] <;> ring
+
+theorem meshBoundary_injective {V E F : Type*} [DecidableEq V] [Fintype E] [Fintype V]
+    (tail head : E → V) (o : V) (l r : E → Option F)
+    (heven : ∀ x : F → Bit, EvenMask tail head (boundary l r (faceExtend x)))
+    (hdual : ∀ f, DualReach l r (fun _ => True) none f) :
+    Function.Injective (meshBoundaryMap tail head o l r heven) := by
+  intro x y h
+  have he : boundary l r (faceExtend x)=boundary l r (faceExtend y) :=
+    congrArg Subtype.val h
+  have hh := boundary_injective_anchored l r none hdual (faceExtend x) (faceExtend y) rfl rfl he
+  funext f
+  exact congrFun hh (some f)
+
+/-- Finite mesh theorem: actual Euler count and primal/dual
+connectivity imply every even edge mask is a unique face boundary.
+The primal rank formula above supplies the dimension, not an axiom. -/
+theorem mesh_boundary_complete {V E F : Type*} [DecidableEq V]
+    [Fintype V] [Fintype E] [Fintype F]
+    (tail head : E → V) (o : V) (l r : E → Option F)
+    (hprimal : ∀ v, DualReach tail head (fun _ => True) o v)
+    (hdual : ∀ f, DualReach l r (fun _ => True) none f)
+    (heuler : Fintype.card E+1=Fintype.card V+Fintype.card F)
+    (heven : ∀ x : F → Bit, EvenMask tail head (boundary l r (faceExtend x)))
+    (z : E → Bit) (hz : EvenMask tail head z) :
+    ∃! x : F → Bit, boundary l r (faceExtend x)=z := by
+  let L := meshBoundaryMap tail head o l r heven
+  have hi : Function.Injective L := meshBoundary_injective tail head o l r heven hdual
+  have hdim := cycle_space_rank tail head o hprimal
+  have hd : Module.finrank Bit (F → Bit)=Module.finrank Bit (LinearMap.ker (reducedCharge tail head o)) := by
+    rw [Module.finrank_fintype_fun_eq_card]
+    omega
+  have hs : Function.Surjective L :=
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd).mp hi
+  let zz : LinearMap.ker (reducedCharge tail head o) :=
+    ⟨z,(reduced_ker_iff tail head o z).mpr hz⟩
+  obtain ⟨x,hx⟩ := hs zz
+  refine ⟨x,congrArg Subtype.val hx,?_⟩
+  intro y hy
+  apply hi
+  apply Subtype.ext
+  exact hy.trans (congrArg Subtype.val hx).symm
+
+
 #print axioms charge_sub
 #print axioms charge_mul
 #print axioms chord_zero_iff
@@ -244,4 +453,14 @@ theorem cut_mask_factors {F E K : Type*}
 #print axioms boundary_injective_anchored
 #print axioms owner_boundary_minimal
 #print axioms cut_mask_factors
+#print axioms charge_add
+#print axioms charge_zero
+#print axioms charge_one_edge
+#print axioms sum_charge_zero
+#print axioms path_charge
+#print axioms reducedCharge_surjective
+#print axioms reduced_ker_iff
+#print axioms cycle_space_rank
+#print axioms meshBoundary_injective
+#print axioms mesh_boundary_complete
 end DudeneyReflections.E.Round9
