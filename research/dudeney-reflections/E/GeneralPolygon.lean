@@ -170,13 +170,13 @@ theorem moment_pair_obstruction (R A c m p q : ℝ)
 radial support and second moment as an equal-area square. a = square
 circumradius, c = displacement of square center, h = sqrt 3. -/
 theorem triangle_radial_gap (h a c : ℝ) (hh : h^2=3) (hupper : h<7/4)
-    (ha : 0≤a) (hc : 0≤c) (ha2 : a^2=3*h/8) (hc2 : c^2=(2-h)/8) :
+    (_ha : 0≤a) (_hc : 0≤c) (ha2 : a^2=3*h/8) (hc2 : c^2=(2-h)/8) :
     a+c<1 := by
   by_contra! hbad
   have hs : 0≤(a+c-1)*(a+c+1) :=
     mul_nonneg (by linarith) (by linarith)
   have hp : 3-h ≤ 8*a*c := by nlinarith
-  have hpos : 0≤8*a*c+(3-h) := by nlinarith [mul_nonneg ha hc]
+  have hpos : 0≤8*a*c+(3-h) := by nlinarith [mul_nonneg _ha _hc]
   have hp' := mul_nonneg (sub_nonneg.mpr hp) hpos
   have hhprod : 64*a^2*c^2=6*h-9 := by
     rw [ha2,hc2]
