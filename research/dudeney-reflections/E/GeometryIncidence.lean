@@ -413,10 +413,10 @@ theorem two_owner_changes {J K : Type*} [Fintype J] [DecidableEq J] [DecidableEq
     by_contra he
     exact hj (Finset.card_le_one.mp hcard j (by simp [he]) x (by simp [hx]))
   let w : J → ℤ := fun j => if label j=label x then 1 else 0
-  have he : (∑ j,w (next j))=∑ j,w j := next.sum_comp w
-  have hz : (∑ j,w j-w (next j))=0 := by
+  have he : (∑ j,w (next j))=∑ j,w j := Equiv.sum_comp next w
+  have hz : (∑ j,(w j-w (next j)))=0 := by
     rw [Finset.sum_sub_distrib,he,sub_self]
-  have hone : (∑ j,w j-w (next j))=1 := by
+  have hone : (∑ j,(w j-w (next j)))=1 := by
     rw [Finset.sum_eq_single x]
     · simp [w,hx]
     · intro j _ hj

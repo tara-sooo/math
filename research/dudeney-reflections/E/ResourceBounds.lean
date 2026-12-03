@@ -752,7 +752,7 @@ theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
     all_goals
       try rcases h with ⟨h2,h3,h4⟩
       unfold convexJunction flat cv rf excess target root resource
-      simp_all <;> omega
+      simp_all <;> (try split_ifs) <;> omega
   · simp [hb] at hm ht
     cases hk : W.atCorner
     · simp [hk] at ht
@@ -890,16 +890,16 @@ theorem WedgeInput.defect_sum {n : ℕ} (W : WedgeInput n) :
     simp [hb] at hm ht
     have hmr : (W.sectors:ℝ)=W.degree := by exact_mod_cast hm
     rw [ht]
-    simp [WedgeInput.target,hk] <;> linarith
+    simp [WedgeInput.target,hk]; linarith
   · simp [hb] at hm ht
     have hmr : (W.sectors:ℝ)+1=W.degree := by exact_mod_cast hm
     cases hk : W.atCorner
     · simp [hk] at ht
       rw [ht]
-      simp [WedgeInput.target,hk] <;> linarith
+      simp [WedgeInput.target,hk]; linarith
     · simp [hk] at ht
       rw [ht]
-      simp [WedgeInput.target,hk] <;> linarith
+      simp [WedgeInput.target,hk]; linarith
 
 /-- On a true vertex the local degree equation follows from sector
 classification. Straight marks are excluded only from the VD graph. -/
@@ -935,7 +935,8 @@ theorem WedgeInput.true_degree {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n)
       have hcases := boundary_angle_classification W.angle W.positive 1 ht (by omega) le_rfl
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,_,h1,h2,h3⟩
       · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
-          WedgeInput.resource WedgeInput.convexJunction at hCC ⊢
+          WedgeInput.resource at hCC ⊢
+        unfold WedgeInput.convexJunction at hCC
         simp_all <;> (try split_ifs) <;> omega
       · simp_all
     · simp [hk] at ht
