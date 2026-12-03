@@ -431,7 +431,7 @@ theorem triangle_union_frontier_subset (T : Finset (Fin 3 → Plane)) :
 
 /-! Round 10: actual regular-hull metric premise, by angular rounding
 and convex projection. No fan-area formula or extra geometric axiom. -/
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 theorem unit_plane_polar (u : Plane) (hu : ‖u‖=1) :
     ∃ θ : ℝ, u 0=Real.cos θ ∧ u 1=Real.sin θ := by
@@ -471,7 +471,7 @@ theorem nearest_regular_angle (n : ℕ) (hn : 0<n) (θ : ℝ) :
     (show θ*(n:ℝ)/(2*Real.pi) < (j:ℝ)+1/2 by linarith)
   have hδ : |θ-2*Real.pi*(j:ℝ)/n| ≤ Real.pi/n := by
     rw [show θ-2*Real.pi*(j:ℝ)/n=(θ*(n:ℝ)-2*Real.pi*(j:ℝ))/n by
-      field_simp; ring,abs_div,abs_of_pos hnR]
+      field_simp,abs_div,abs_of_pos hnR]
     apply (div_le_div_iff_of_pos_right hnR).mpr
     exact abs_le.mpr ⟨by nlinarith [hlo],by nlinarith [hhi]⟩
   let r : ℤ := j % (n:ℤ)

@@ -488,7 +488,7 @@ theorem extendCut_charge {V W E : Type*} [DecidableEq V] [DecidableEq W] [Fintyp
     (z : {e // keep e} → Bit) (w : W) :
     charge tail head (extendCut keep z) (emb w)=charge ct ch z w := by
   unfold charge
-  rw [← Finset.sum_subtype_add_sum_subtype keep]
+  rw [← Fintype.sum_subtype_add_sum_subtype keep]
   have hz : (∑ e : {e // ¬keep e}, ((if head e.1=emb w then extendCut keep z e.1 else 0) -
       (if tail e.1=emb w then extendCut keep z e.1 else 0)))=0 := by
     apply Finset.sum_eq_zero

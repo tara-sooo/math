@@ -169,7 +169,7 @@ theorem labelled_cells_exact {X I J : Type*} [TopologicalSpace X] [Fintype J]
     intro j
     simpa only [j.2] using hsub j.1
   · rw [← hP i]
-    apply closure_minimal _ (isClosed_iUnion_of_finite (fun j => hC j.1))
+    apply closure_minimal _ (isClosed_iUnion_of_finite (fun j : {j // label j=i} => hC j.1))
     intro x hx
     have hu : x∈⋃ j,C j := by rw [hcover]; exact mem_iUnion.mpr ⟨i,interior_subset hx⟩
     obtain ⟨j,hj⟩ := mem_iUnion.mp hu
