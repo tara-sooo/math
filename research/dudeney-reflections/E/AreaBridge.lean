@@ -429,6 +429,183 @@ theorem triangle_union_frontier_subset (T : Finset (Fin 3 → Plane)) :
     mem_iUnion.mpr ⟨t,mem_iUnion.mpr ⟨hT,hy⟩⟩) hi)
 
 
+/-! Round 10: actual regular-hull metric premise, by angular rounding
+and convex projection. No fan-area formula or extra geometric axiom. -/
+open scoped RealInnerProductSpace
+
+theorem unit_plane_polar (u : Plane) (hu : ‖u‖=1) :
+    ∃ θ : ℝ, u 0=Real.cos θ ∧ u 1=Real.sin θ := by
+  have h := EuclideanSpace.real_norm_sq_eq u
+  rw [hu, Fin.sum_univ_two] at h
+  have hsq : (u 0)^2+(u 1)^2=1 := by nlinarith
+  have h0 : -1≤u 0 := by nlinarith [sq_nonneg (u 1)]
+  have h1 : u 0≤1 := by nlinarith [sq_nonneg (u 1)]
+  let θ := Real.arccos (u 0)
+  have hc : Real.cos θ=u 0 := Real.cos_arccos h0 h1
+  have hs : Real.sin θ=Real.sqrt (1-(u 0)^2) := Real.sin_arccos _
+  have hx : 0≤1-(u 0)^2 := by nlinarith [sq_nonneg (u 1)]
+  have hs2 := Real.sq_sqrt hx
+  have hsn := Real.sqrt_nonneg (1-(u 0)^2)
+  by_cases hy : 0≤u 1
+  · refine ⟨θ,hc.symm,?_⟩
+    rw [hs]
+    nlinarith
+  · refine ⟨-θ,by rw [Real.cos_neg,hc],?_⟩
+    rw [Real.sin_neg,hs]
+    have hy' : u 1≤0 := le_of_not_ge hy
+    nlinarith
+
+/-- Rounding on the universal cover, then reduction modulo n. -/
+theorem nearest_regular_angle (n : ℕ) (hn : 0<n) (θ : ℝ) :
+    ∃ i : Fin n, Real.cos (θ-2*Real.pi*(i.val:ℝ)/n) ≥ Real.cos (Real.pi/n) := by
+  let j : ℤ := ⌊θ*(n:ℝ)/(2*Real.pi)+1/2⌋
+  have hnR : 0<(n:ℝ) := by exact_mod_cast hn
+  have hπ := Real.pi_pos
+  have hjlo := Int.floor_le (θ*(n:ℝ)/(2*Real.pi)+1/2)
+  have hjhi := Int.lt_floor_add_one (θ*(n:ℝ)/(2*Real.pi)+1/2)
+  change (j:ℝ)≤θ*(n:ℝ)/(2*Real.pi)+1/2 at hjlo
+  change θ*(n:ℝ)/(2*Real.pi)+1/2<(j:ℝ)+1 at hjhi
+  have hδ : |θ-2*Real.pi*(j:ℝ)/n|≤Real.pi/n := by
+    apply abs_le.mpr
+    constructor
+    · apply (le_div_iff₀ hnR).mpr
+      have h := (le_div_iff₀ (by positivity : 0<2*Real.pi)).mp
+        (show (j:ℝ)-1/2≤θ*(n:ℝ)/(2*Real.pi) by linarith)
+      field_simp
+      nlinarith
+    · apply (le_div_iff₀ hnR).mpr
+      have h := (div_lt_iff₀ (by positivity : 0<2*Real.pi)).mp
+        (show θ*(n:ℝ)/(2*Real.pi)<(j:ℝ)+1/2 by linarith)
+      field_simp
+      nlinarith
+  let r : ℤ := j % (n:ℤ)
+  have hr0 : 0≤r := Int.emod_nonneg _ (by exact_mod_cast (Nat.ne_of_gt hn))
+  have hrn : r<(n:ℤ) := Int.emod_lt_of_pos _ (by exact_mod_cast hn)
+  let i : Fin n := ⟨r.toNat,by omega⟩
+  have hir : (i.val:ℤ)=r := by dsimp [i]; omega
+  have hj : j=(i.val:ℤ)+(n:ℤ)*(j/(n:ℤ)) := by
+    rw [hir]
+    exact (Int.emod_add_ediv j (n:ℤ)).symm
+  have hjR : (j:ℝ)=(i.val:ℝ)+(n:ℝ)*((j/(n:ℤ):ℤ):ℝ) := by exact_mod_cast hj
+  have he : θ-2*Real.pi*(i.val:ℝ)/n =
+      (θ-2*Real.pi*(j:ℝ)/n)+((j/(n:ℤ):ℤ):ℝ)*(2*Real.pi) := by
+    rw [hjR]
+    field_simp <;> ring
+  refine ⟨i,?_⟩
+  rw [he,Real.cos_add_int_mul_two_pi]
+  have hc := Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (show Real.pi/(n:ℝ)≤Real.pi by
+    apply (div_le_iff₀ hnR).mpr
+    have hn1 : 1≤(n:ℝ) := by exact_mod_cast hn
+    nlinarith) hδ
+  rwa [Real.cos_abs] at hc
+
+theorem regularVertex_support (n : ℕ) (hn : 0<n) (u : Plane) (hu : ‖u‖=1) :
+    ∃ i : Fin n, Real.cos (Real.pi/n)≤⟪u,regularVertex n i⟫_ℝ := by
+  obtain ⟨θ,hc,hs⟩ := unit_plane_polar u hu
+  obtain ⟨i,hi⟩ := nearest_regular_angle n hn θ
+  refine ⟨i,?_⟩
+  rw [PiLp.inner_apply,Fin.sum_univ_two]
+  simp [regularVertex,point2,PiLp.toLp_apply,Real.inner_apply,hc,hs]
+  rw [Real.cos_sub] at hi
+  linarith
+
+/-- The nearest-point inequality gives disk containment directly. -/
+theorem closedBall_subset_of_unit_support {K : Set Plane} (hK : Convex ℝ K)
+    (hc : IsCompact K) (hne : K.Nonempty) (r : ℝ)
+    (hs : ∀ u : Plane, ‖u‖=1 → ∃ y ∈ K, r≤⟪u,y⟫_ℝ) :
+    Metric.closedBall (0:Plane) r⊆K := by
+  intro x hx
+  by_contra hnot
+  obtain ⟨p,hp,hmin⟩ := exists_norm_eq_iInf_of_complete_convex hne hc.isComplete hK x
+  have hproj := (norm_eq_iInf_iff_real_inner_le_zero hK hp).mp hmin
+  have hd : x-p≠0 := sub_ne_zero.mpr (fun he => hnot (he.symm ▸ hp))
+  have hn : 0<‖x-p‖ := norm_pos_iff.mpr hd
+  let u : Plane := ‖x-p‖⁻¹ • (x-p)
+  have hu : ‖u‖=1 := by
+    dsimp [u]
+    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr hn.le),inv_mul_cancel₀ hn.ne']
+  obtain ⟨y,hy,hyu⟩ := hs u hu
+  have hpy := hproj y hy
+  have hpy' : ⟪x-p,y⟫_ℝ≤⟪x-p,p⟫_ℝ := by
+    rw [inner_sub_right] at hpy
+    linarith
+  have hup : ⟪u,y⟫_ℝ≤⟪u,p⟫_ℝ := by
+    dsimp [u]
+    rw [real_inner_smul_left,real_inner_smul_left]
+    exact mul_le_mul_of_nonneg_left hpy' (inv_nonneg.mpr hn.le)
+  have hux : ⟪u,p⟫_ℝ<⟪u,x⟫_ℝ := by
+    have hh : ⟪u,x-p⟫_ℝ>0 := by
+      dsimp [u]
+      rw [real_inner_smul_left,real_inner_self_eq_norm_sq]
+      positivity
+    rw [inner_sub_right] at hh
+    linarith
+  have hbound := real_inner_le_norm u x
+  rw [hu,one_mul] at hbound
+  have hx' := Metric.mem_closedBall.mp hx
+  rw [dist_zero_right] at hx'
+  linarith
+
+theorem regularHull_contains_inner_disk (n : ℕ) (hn : 5≤n) :
+    Metric.closedBall (0:Plane) (Real.sqrt (13/20))⊆regularHull n := by
+  have hn0 : 0<n := by omega
+  have hcos : Real.sqrt (13/20)≤Real.cos (Real.pi/n) := by
+    have hnR : (5:ℝ)≤n := by exact_mod_cast hn
+    have hπ := Real.pi_pos
+    have harg : Real.pi/(n:ℝ)≤Real.pi/5 := by
+      apply (div_le_div_iff₀ (by positivity : 0<(n:ℝ)) (by norm_num : (0:ℝ)<5)).mpr
+      nlinarith
+    have hm := Real.cos_le_cos_of_nonneg_of_le_pi (by positivity : 0≤Real.pi/(n:ℝ))
+      (by linarith : Real.pi/5≤Real.pi) harg
+    rw [Real.cos_pi_div_five] at hm
+    have h5 := Real.sq_sqrt (by norm_num : (0:ℝ)≤5)
+    have h5n := Real.sqrt_nonneg 5
+    have h5lt : (11/5:ℝ)<Real.sqrt 5 := by nlinarith
+    have hr := Real.sq_sqrt (by norm_num : (0:ℝ)≤13/20)
+    have hrn := Real.sqrt_nonneg (13/20)
+    have hb : Real.sqrt (13/20)≤(1+Real.sqrt 5)/4 := by nlinarith
+    exact hb.trans hm
+  apply closedBall_subset_of_unit_support (convex_convexHull ℝ _)
+    ((Set.finite_range (regularVertex n)).isCompact_convexHull ℝ)
+  · exact ⟨regularVertex n ⟨0,hn0⟩,subset_convexHull ℝ _ (mem_range_self _)⟩
+  · intro u hu
+    obtain ⟨i,hi⟩ := regularVertex_support n hn0 u hu
+    exact ⟨regularVertex n i,subset_convexHull ℝ _ (mem_range_self _),hcos.trans hi⟩
+
+theorem regularHull_volume_gt_two (n : ℕ) (hn : 5≤n) :
+    ENNReal.ofReal 2 < volume (regularHull n) := by
+  have h := measure_mono (regularHull_contains_inner_disk n hn)
+  rw [EuclideanSpace.volume_closedBall_fin_two] at h
+  have hr : ENNReal.ofReal (Real.sqrt (13/20)) ^ 2 * ENNReal.ofReal Real.pi =
+      ENNReal.ofReal (13/20*Real.pi) := by
+    rw [pow_two,← ENNReal.ofReal_mul (Real.sqrt_nonneg _),← sq,
+      Real.sq_sqrt (by norm_num),← ENNReal.ofReal_mul (by norm_num : (0:ℝ)≤13/20)]
+  rw [hr] at h
+  apply lt_of_lt_of_le _ h
+  exact (ENNReal.ofReal_lt_ofReal_iff (by positivity : 0<(13/20:ℝ)*Real.pi)).mpr
+    (by linarith [Real.pi_gt_d2])
+
+/-- All geometric inputs now belong to the actual dissection, not an
+additional hull-volume premise. -/
+theorem regular_dissection_no_opposite_actual {k n : ℕ}
+    (hn : 5≤n) (P : Fin k → Set Plane) (g : Fin k → Plane ≃ᵢ Plane) (s : ℝ)
+    (hs : 0<s)
+    (hp : ∀ i, ∃ T : Finset (Fin 3 → Plane), P i = ⋃ t ∈ T, convexHull ℝ (range t))
+    (hA : (⋃ i, P i) = regularHull n) (hB : (⋃ i, g i '' P i) = rectangle s s)
+    (hdA : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))))
+    (hdB : Pairwise (fun i j => Disjoint (interior (g i '' P i)) (interior (g j '' P j)))) :
+    ∀ i, ¬ (point2 0 0 ∈ g i '' P i ∧ point2 s s ∈ g i '' P i) ∧
+    ¬ (point2 s 0 ∈ g i '' P i ∧ point2 0 s ∈ g i '' P i) :=
+  regular_dissection_no_opposite P g s hs (regularHull_volume_gt_two n hn) hp hA hB hdA hdB
+
+#print axioms unit_plane_polar
+#print axioms nearest_regular_angle
+#print axioms regularVertex_support
+#print axioms closedBall_subset_of_unit_support
+#print axioms regularHull_contains_inner_disk
+#print axioms regularHull_volume_gt_two
+#print axioms regular_dissection_no_opposite_actual
+
 #print axioms finite_convex_union_null
 #print axioms triangle_union_null
 #print axioms isometry_volume_preserving
