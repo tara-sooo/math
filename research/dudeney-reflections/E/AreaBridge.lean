@@ -249,6 +249,106 @@ theorem four_of_exclusion (S : Set ℕ) (h4 : 4 ∈ S)
   by_contra! h
   exact hsmall n (by omega) hn
 
+/-! Round 8 geometry: actual disk containment and square-corner packing.
+The fan volume premise remains separate. -/
+noncomputable def point2 (x y : ℝ) : Plane := WithLp.toLp 2 ![x,y]
+
+noncomputable def regularVertex (n : ℕ) (i : Fin n) : Plane :=
+  point2 (Real.cos (2*Real.pi*(i : ℝ)/n)) (Real.sin (2*Real.pi*(i : ℝ)/n))
+
+noncomputable def regularHull (n : ℕ) : Set Plane :=
+  convexHull ℝ (range (regularVertex n))
+
+theorem regularVertex_norm (n : ℕ) (i : Fin n) :
+    ‖regularVertex n i‖ = 1 := by
+  have h : ‖regularVertex n i‖ ^ 2 = 1 := by
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+    simpa [regularVertex, point2, PiLp.toLp_apply] using
+      Real.cos_sq_add_sin_sq (2*Real.pi*(i : ℝ)/n)
+  nlinarith [norm_nonneg (regularVertex n i)]
+
+theorem regularHull_in_unit_disk (n : ℕ) :
+    regularHull n ⊆ Metric.closedBall (0 : Plane) 1 := by
+  apply convexHull_min _ (convex_closedBall _ _)
+  rintro x ⟨i,rfl⟩
+  exact Metric.mem_closedBall.mpr (by rw [dist_zero_right,regularVertex_norm])
+
+theorem regularHull_dist_le (n : ℕ) {x y : Plane}
+    (hx : x ∈ regularHull n) (hy : y ∈ regularHull n) :
+    dist x y ≤ 2 := by
+  have h1 := Metric.mem_closedBall.mp (regularHull_in_unit_disk n hx)
+  have h2 := Metric.mem_closedBall.mp (regularHull_in_unit_disk n hy)
+  have h3 := dist_triangle x 0 y
+  rw [dist_comm (0 : Plane) y] at h3
+  linarith
+
+/-- Finite-triangle piece regularity plus connected interior excludes
+empty or lower-dimensional pieces. No dummy face may be counted. -/
+theorem connected_interior_nonempty {E : Type*} [TopologicalSpace E]
+    (P : Set E) (h : IsConnected (interior P)) : P.Nonempty :=
+  h.nonempty.mono interior_subset
+
+theorem opposite_main_dist_sq (s : ℝ) :
+    dist (point2 0 0) (point2 s s) ^ 2 = 2*s^2 := by
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
+  simp [point2, PiLp.toLp_apply, Real.dist_eq, sq_abs]
+  ring
+
+theorem opposite_other_dist_sq (s : ℝ) :
+    dist (point2 s 0) (point2 0 s) ^ 2 = 2*s^2 := by
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
+  simp [point2, PiLp.toLp_apply, Real.dist_eq, sq_abs]
+  ring
+
+/-- Actual isometric image of any subset of the regular hull excludes
+opposite square corners, assuming equal-area square side squared > 2. -/
+theorem image_no_opposite {n : ℕ} (P : Set Plane) (g : Plane ≃ᵢ Plane)
+    (hP : P ⊆ regularHull n) (s : ℝ) (hs : 2<s*s) :
+    ¬ (point2 0 0 ∈ g '' P ∧ point2 s s ∈ g '' P) ∧
+    ¬ (point2 s 0 ∈ g '' P ∧ point2 0 s ∈ g '' P) := by
+  have hdiam : ∀ x ∈ g '' P, ∀ y ∈ g '' P, dist x y ≤ 2 := by
+    intro x hx y hy
+    obtain ⟨u,hu,rfl⟩ := hx
+    obtain ⟨v,hv,rfl⟩ := hy
+    rw [g.dist_eq]
+    exact regularHull_dist_le n (hP hu) (hP hv)
+  constructor
+  · rintro ⟨hx,hy⟩
+    have hd := hdiam _ hx _ hy
+    have hp := mul_nonneg (sub_nonneg.mpr hd)
+      (show 0≤2+dist (point2 0 0) (point2 s s) by positivity)
+    have hsq := opposite_main_dist_sq s
+    nlinarith
+  · rintro ⟨hx,hy⟩
+    have hd := hdiam _ hx _ hy
+    have hp := mul_nonneg (sub_nonneg.mpr hd)
+      (show 0≤2+dist (point2 s 0) (point2 0 s) by positivity)
+    have hsq := opposite_other_dist_sq s
+    nlinarith
+
+/-- Actual cover/measure interface for G4: the only missing area
+premise is the area of the regular hull itself (not piece volumes). -/
+theorem regular_dissection_no_opposite {k n : ℕ}
+    (P : Fin k → Set Plane) (g : Fin k → Plane ≃ᵢ Plane) (s : ℝ)
+    (hs : 0<s) (hvol : ENNReal.ofReal 2 < volume (regularHull n))
+    (hp : ∀ i, ∃ T : Finset (Fin 3 → Plane), P i = ⋃ t ∈ T, convexHull ℝ (range t))
+    (hA : (⋃ i, P i) = regularHull n) (hB : (⋃ i, g i '' P i) = rectangle s s)
+    (hdA : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))))
+    (hdB : Pairwise (fun i j => Disjoint (interior (g i '' P i)) (interior (g j '' P j)))) :
+    ∀ i, ¬ (point2 0 0 ∈ g i '' P i ∧ point2 s s ∈ g i '' P i) ∧
+    ¬ (point2 s 0 ∈ g i '' P i ∧ point2 0 s ∈ g i '' P i) := by
+  have ha := polygonal_dissection_volume (regularHull n) (rectangle s s) P g hp hA hB hdA hdB
+  rw [ha, square_volume s hs.le] at hvol
+  have hs' : 2<s*s := by
+    by_contra! hle
+    exact (not_lt_of_ge (ENNReal.ofReal_le_ofReal hle)) hvol
+  intro i
+  apply image_no_opposite (P i) (g i) _ s hs'
+  intro x hx
+  rw [← hA]
+  exact mem_iUnion.mpr ⟨i,hx⟩
+
+
 #print axioms finite_convex_union_null
 #print axioms triangle_union_null
 #print axioms isometry_volume_preserving
@@ -264,4 +364,12 @@ theorem four_of_exclusion (S : Set ℕ) (h4 : 4 ∈ S)
 #print axioms normalized_packing_from_area
 #print axioms nat_minimum_of_witness
 #print axioms four_of_exclusion
+#print axioms regularVertex_norm
+#print axioms regularHull_in_unit_disk
+#print axioms regularHull_dist_le
+#print axioms connected_interior_nonempty
+#print axioms opposite_main_dist_sq
+#print axioms opposite_other_dist_sq
+#print axioms image_no_opposite
+#print axioms regular_dissection_no_opposite
 end DudeneyReflections.E.Round5

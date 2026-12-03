@@ -1,0 +1,166 @@
+import Mathlib
+
+/-! Round 8: incidence-level geometry interface. Edges are actual material
+corner occurrences, not just pairs of physical vertices; parallel occurrences
+are retained. The input local angle/degree and piece turning laws are explicit.
+-/
+namespace DudeneyReflections.E.Round8
+open Set
+open scoped BigOperators Sym2
+
+theorem fiber_sum {V E G : Type*} [Fintype V] [Fintype E]
+    [AddCommMonoid G] [DecidableEq V] (f : E → V) (w : E → G) :
+    (∑ v, ∑ e ∈ Finset.univ with f e=v, w e) = ∑ e, w e :=
+  Finset.sum_fiberwise Finset.univ f w
+
+/-- One component: sum actual true-corner defect weights, scaled by 2n,
+over the two placements. The local angle sums are the sole premise. -/
+theorem incidence_angle_balance {P S E : Type*}
+    [Fintype P] [Fintype S] [Fintype E] [DecidableEq P] [DecidableEq S]
+    (src : E → P) (dst : E → S) (w : E → ℝ) (n : ℕ)
+    (p t : P → ℕ) (q s : S → ℕ)
+    (hp : ∀ v, (∑ e ∈ Finset.univ with src e=v, w e) =
+      (n : ℝ)*(2*p v)+4*t v)
+    (hs : ∀ v, (∑ e ∈ Finset.univ with dst e=v, w e) =
+      (n : ℝ)*(2*q v)+(n : ℝ)*s v) :
+    4*(∑ v, t v)+n*(2*(∑ v, p v))=n*(2*(∑ v, q v)+(∑ v, s v)) := by
+  have hP := fiber_sum src w
+  have hS := fiber_sum dst w
+  simp_rw [hp,Finset.sum_add_distrib,← Finset.mul_sum] at hP
+  simp_rw [hs,Finset.sum_add_distrib,← Finset.mul_sum] at hS
+  have he : (4:ℝ)*(∑ v, (t v : ℝ))+(n:ℝ)*(2*(∑ v,(p v:ℝ))) =
+      (n:ℝ)*(2*(∑ v,(q v:ℝ))+(∑ v,(s v:ℝ))) := by
+    linear_combination hP-hS
+  exact_mod_cast he
+
+/-- Use the simple graph obtained by forgetting parallel edges ONLY to
+prove connectivity's edge lower bound. The original occurrences are
+retained in all incidence sums and the cycle rank. -/
+def cornerGraph {P S E : Type*} (src : E → P) (dst : E → S) :
+    SimpleGraph (P ⊕ S) :=
+  SimpleGraph.fromEdgeSet (Set.range fun e : E => s(Sum.inl (src e),Sum.inr (dst e)))
+
+theorem corner_graph_rank {P S E : Type*} [Fintype P] [Fintype S] [Fintype E]
+    (src : E → P) (dst : E → S) (hconn : (cornerGraph src dst).Connected) :
+    Fintype.card P+Fintype.card S ≤ Fintype.card E+1 := by
+  classical
+  let G := cornerGraph src dst
+  letI : Fintype G.edgeSet := Fintype.ofFinite _
+  have hsub : G.edgeSet ⊆ Set.range (fun e : E =>
+      s(Sum.inl (src e),Sum.inr (dst e))) := by
+    change (cornerGraph src dst).edgeSet ⊆ _
+    rw [cornerGraph, SimpleGraph.edgeSet_fromEdgeSet]
+    exact sdiff_subset
+  have hx : ∀ e : G.edgeSet, ∃ i : E,
+      s(Sum.inl (src i),Sum.inr (dst i))=e.1 := fun e => hsub e.2
+  choose f hf using hx
+  have hinj : Function.Injective f := by
+    intro x y he
+    apply Subtype.ext
+    rw [← hf x, ← hf y, he]
+  have hcard := Fintype.card_le_of_injective f hinj
+  have hr := hconn.card_vert_le_card_edgeSet_add_one
+  rw [Nat.card_eq_fintype_card, Fintype.card_sum, Nat.card_eq_fintype_card] at hr
+  omega
+
+/-- Degree sums and the local degree identities imply the component Euler
+resource identity. beta is now computed from actual corner occurrences
+and actual physical vertices, not supplied as an arbitrary count. -/
+theorem incidence_cycle_identity {P S E : Type*}
+    [Fintype P] [Fintype S] [Fintype E] [DecidableEq P] [DecidableEq S]
+    (src : E → P) (dst : E → S)
+    (p t bp fp : P → ℕ) (q s bs fs : S → ℕ)
+    (hp : ∀ v, (Finset.univ.filter fun e => src e=v).card+t v+bp v+fp v=p v+2)
+    (hs : ∀ v, (Finset.univ.filter fun e => dst e=v).card+s v+bs v+fs v=q v+2)
+    (hconn : (cornerGraph src dst).Connected) :
+    let beta := Fintype.card E+1-(Fintype.card P+Fintype.card S)
+    2*beta+(∑ v,t v)+(∑ v,s v)+(∑ v,bp v)+(∑ v,bs v)+(∑ v,fp v)+(∑ v,fs v)
+      =(∑ v,p v)+(∑ v,q v)+2 := by
+  have hP := Finset.sum_congr rfl (fun v (_ : v ∈ Finset.univ) => hp v)
+  have hS := Finset.sum_congr rfl (fun v (_ : v ∈ Finset.univ) => hs v)
+  have hDP : (∑ v : P, (Finset.univ.filter fun e => src e=v).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum src (fun _ => (1:ℕ))
+  have hDS : (∑ v : S, (Finset.univ.filter fun e => dst e=v).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum dst (fun _ => (1:ℕ))
+  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul] at hP hS
+  rw [hDP] at hP
+  rw [hDS] at hS
+  have hconn' := corner_graph_rank src dst hconn
+  dsimp
+  omega
+
+/-- Corner-free component with no degree-one/zero vertex has positive
+cycle rank. Parallel edges are included in each degree. -/
+theorem corner_free_cycle {P S E : Type*}
+    [Fintype P] [Fintype S] [Fintype E] [DecidableEq P] [DecidableEq S]
+    (src : E → P) (dst : E → S)
+    (hp : ∀ v, 2≤(Finset.univ.filter fun e => src e=v).card)
+    (hs : ∀ v, 2≤(Finset.univ.filter fun e => dst e=v).card) :
+    1≤Fintype.card E+1-(Fintype.card P+Fintype.card S) := by
+  have hP := Finset.sum_le_sum (s := Finset.univ) (fun v (_ : v ∈ Finset.univ) => hp v)
+  have hS := Finset.sum_le_sum (s := Finset.univ) (fun v (_ : v ∈ Finset.univ) => hs v)
+  have hDP : (∑ v : P, (Finset.univ.filter fun e => src e=v).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum src (fun _ => (1:ℕ))
+  have hDS : (∑ v : S, (Finset.univ.filter fun e => dst e=v).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum dst (fun _ => (1:ℕ))
+  rw [hDP] at hP
+  rw [hDS] at hS
+  simp only [Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul] at hP hS
+  omega
+
+/-- Alternative to planar Euler for the resource sum. Each piece's signed
+turning angle sum is 2 in units of pi; the local defect sum is resource
+plus the exterior turn of the target, also 2. Only the simple-polygon
+turning theorem is needed in addition to local geometry. -/
+theorem resource_from_turns {V E K : Type*}
+    [Fintype V] [Fintype E] [Fintype K] [DecidableEq V] [DecidableEq K]
+    (atVertex : E → V) (owner : E → K) (w : E → ℝ) (r : V → ℕ)
+    (d : V → ℝ)
+    (hv : ∀ v, (∑ e ∈ Finset.univ with atVertex e=v, w e)=(r v:ℝ)+d v)
+    (hk : ∀ j, (∑ e ∈ Finset.univ with owner e=j, w e)=2)
+    (hd : ∑ v,d v=2) :
+    (∑ v,r v)=2*(Fintype.card K-1) := by
+  have hV := fiber_sum atVertex w
+  have hK := fiber_sum owner w
+  simp_rw [hv,Finset.sum_add_distrib,hd] at hV
+  simp_rw [hk,Finset.sum_const,Finset.card_univ,nsmul_eq_mul] at hK
+  have he : (∑ v,(r v:ℝ))+2=2*(Fintype.card K:ℝ) := by
+    linear_combination hV-hK
+  have hn : (∑ v,r v)+2=2*Fintype.card K := by exact_mod_cast he
+  omega
+
+/-- Arc packing via incidence double counting. Each actual closed arc
+has at most two target corners; each unsplit corner is counted once,
+each split one twice. Arc extraction/owner continuity is separate. -/
+theorem arc_incidence_packing {J C E : Type*} [Fintype J] [Fintype C] [Fintype E]
+    [DecidableEq J] [DecidableEq C]
+    (arc : E → J) (corner : E → C) (split : C → ℕ)
+    (hcard : Fintype.card C=4)
+    (ha : ∀ j, (Finset.univ.filter fun e => arc e=j).card≤2)
+    (hc : ∀ c, (Finset.univ.filter fun e => corner e=c).card=1+split c) :
+    4+(∑ c,split c)≤2*Fintype.card J := by
+  have hA := Finset.sum_le_sum (s := Finset.univ) (fun j (_ : j ∈ Finset.univ) => ha j)
+  have hC := Finset.sum_congr rfl (fun c (_ : c ∈ Finset.univ) => hc c)
+  have hDA : (∑ j : J, (Finset.univ.filter fun e => arc e=j).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum arc (fun _ => (1:ℕ))
+  have hDC : (∑ c : C, (Finset.univ.filter fun e => corner e=c).card)=Fintype.card E := by
+    simpa only [Finset.sum_const, Nat.nsmul_eq_mul, mul_one, Finset.card_univ] using
+      fiber_sum corner (fun _ => (1:ℕ))
+  rw [hDA] at hA
+  rw [hDC] at hC
+  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul,hcard] at hA hC
+  omega
+
+#print axioms fiber_sum
+#print axioms incidence_angle_balance
+#print axioms corner_graph_rank
+#print axioms incidence_cycle_identity
+#print axioms corner_free_cycle
+#print axioms resource_from_turns
+#print axioms arc_incidence_packing
+end DudeneyReflections.E.Round8
