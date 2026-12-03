@@ -725,7 +725,8 @@ theorem minimal_one_connected {V E : Type*} [DecidableEq V] [Fintype E]
   have hn : z≠0 := by
     intro h
     have he := congrFun h e0
-    simp [z,Relation.ReflTransGen.refl] at he
+    have hr : DualReach tail head (fun _ => True) (tail e0) (tail e0) := Relation.ReflTransGen.refl
+    simp [z,hr] at he
   have heq := (hmin z hz).resolve_left hn
   have hr (e : E) : DualReach tail head (fun _ => True) (tail e0) (tail e) := by
     have h := congrFun heq e
@@ -773,13 +774,13 @@ theorem even_one_degree {V E : Type*} [DecidableEq V] [Fintype E]
 
 theorem positive_degree {V E : Type*} [DecidableEq V] [Fintype E]
     (tail head : E → V) (v : V) (h : ∃ e,tail e=v ∨ head e=v) :
-    0<incidenceDegree tail head v := by
+    0 < incidenceDegree tail head v := by
   obtain ⟨e,he|he⟩ := h
-  · have hh : 0<(Finset.univ.filter fun a => tail a=v).card :=
+  · have hh : 0 < (Finset.univ.filter fun a => tail a=v).card :=
       Finset.card_pos.mpr ⟨e,by simp [he]⟩
     unfold incidenceDegree
     omega
-  · have hh : 0<(Finset.univ.filter fun a => head a=v).card :=
+  · have hh : 0 < (Finset.univ.filter fun a => head a=v).card :=
       Finset.card_pos.mpr ⟨e,by simp [he]⟩
     unfold incidenceDegree
     omega
@@ -830,7 +831,7 @@ theorem minimal_one_degree_two {V E : Type*} [DecidableEq V] [Fintype V] [Fintyp
   have hh := incidence_handshake tail head
   intro v
   by_contra hn
-  have hlt : 2<incidenceDegree tail head v := by have h := hl v; omega
+  have hlt : 2 < incidenceDegree tail head v := by have h := hl v; omega
   have hsum : (∑ _ : V, (2:ℕ)) < ∑ w,incidenceDegree tail head w :=
     Finset.sum_lt_sum (fun w _ => hl w) ⟨v,Finset.mem_univ _,hlt⟩
   simp only [Finset.sum_const,Finset.card_univ,Nat.nsmul_eq_mul] at hsum
@@ -1007,7 +1008,7 @@ theorem reach_map {V W E H : Type*}
 
 /-- Canonical active vertex type: never count vertices not incident to
 a retained edge. This is an actual subtype, not a new graph model. -/
-def ActiveVertex {V E : Type*} (tail head : E → V) :=
+abbrev ActiveVertex {V E : Type*} (tail head : E → V) :=
   {v : V // ∃ e,tail e=v ∨ head e=v}
 
 def activeTail {V E : Type*} (tail head : E → V) (e : E) : ActiveVertex tail head :=
@@ -1026,9 +1027,9 @@ theorem boundary_one_iff {F E K : Type*} [DecidableEq K]
     (l r : E → F) (label : F → K) (i : K) (e : E) :
     boundary l r (ownerBit label i) e=1 ↔
       (label (l e)=i ∧ label (r e)≠i) ∨ (label (r e)=i ∧ label (l e)≠i) := by
+  have hm : -(1:Bit)=1 := by decide
   unfold boundary ownerBit
-  by_cases h1 : label (l e)=i <;> by_cases h2 : label (r e)=i <;>
-    simp [h1,h2,show -(1:Bit)=1 by decide]
+  by_cases h1 : label (l e)=i <;> by_cases h2 : label (r e)=i <;> simp_all
 
 /-- Derive the cut Euler equation directly from the full mesh data
 and the target exterior cycle. Each bounded owner's support is

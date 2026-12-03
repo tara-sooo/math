@@ -64,9 +64,11 @@ theorem comp_fiber_src {P E I G : Type*} [Fintype E] [DecidableEq P] [DecidableE
       ∑ e ∈ Finset.univ.filter (fun e => src e=v.1),w e := by
   classical
   rw [Finset.sum_filter,Finset.sum_filter]
-  simpa only [compSrc,Subtype.mk.injEq,Subtype.coe_eta] using
-    restricted_fiber_sum src v.1 (fun e => cp (src e)=i) w
-      (fun e he => by rw [he]; exact v.2)
+  have heq (e : {e // cp (src e)=i}) : compSrc src cp i e=v ↔ src e.1=v.1 :=
+    ⟨fun h => congrArg Subtype.val h,fun h => Subtype.ext h⟩
+  simp_rw [heq]
+  exact restricted_fiber_sum src v.1 (fun e => cp (src e)=i) w
+    (fun e he => by rw [he]; exact v.2)
 
 theorem comp_fiber_dst {P S E I G : Type*} [Fintype E] [DecidableEq S] [DecidableEq I]
     [AddCommMonoid G] (src : E → P) (dst : E → S) (cp : P → I) (cs : S → I)
@@ -76,9 +78,11 @@ theorem comp_fiber_dst {P S E I G : Type*} [Fintype E] [DecidableEq S] [Decidabl
       ∑ e ∈ Finset.univ.filter (fun e => dst e=v.1),w e := by
   classical
   rw [Finset.sum_filter,Finset.sum_filter]
-  simpa only [compDst,Subtype.mk.injEq,Subtype.coe_eta] using
-    restricted_fiber_sum dst v.1 (fun e => cp (src e)=i) w
-      (fun e he => by rw [h e,he]; exact v.2)
+  have heq (e : {e // cp (src e)=i}) : compDst src dst cp cs h i e=v ↔ dst e.1=v.1 :=
+    ⟨fun h' => congrArg Subtype.val h',fun h' => Subtype.ext h'⟩
+  simp_rw [heq]
+  exact restricted_fiber_sum dst v.1 (fun e => cp (src e)=i) w
+    (fun e he => by rw [h e,he]; exact v.2)
 
 /-- Counts on one actual component of the true-corner graph. All
 parallel corner occurrences count in the fibers and in beta. -/
@@ -142,11 +146,11 @@ theorem component_incidence {P S E I : Type*}
   by_contra hn
   have hP0 (v : P') : t v.1=0 := by
     have hv : t v.1≤∑ a : P',t a.1 :=
-      Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
+      Finset.single_le_sum (f := fun a : P' => t a.1) (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
     omega
   have hS0 (v : S') : s v.1=0 := by
     have hv : s v.1≤∑ a : S',s a.1 :=
-      Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
+      Finset.single_le_sum (f := fun a : S' => s a.1) (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
     omega
   have hb := corner_free_cycle a b (fun v => by rw [hcP]; exact hnP v.1 (hP0 v))
     (fun v => by rw [hcS]; exact hnS v.1 (hS0 v))
