@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/dudeney-reflections-lts]
     paths:
-      - 'research/dudeney-reflections/lts/**'
+      - 'research/dudeney-reflections/lts/**/*.lean'
       - '.github/workflows/a110312-lts-check.yml'
   workflow_dispatch:
 permissions:
@@ -38,18 +38,22 @@ jobs:
           export LTS_ROOT="$PWD/research/dudeney-reflections/lts"
           export CHECK_ROOT="$RUNNER_TEMP/ltscheck"
           export E_AREA="$PWD/research/dudeney-reflections/E/AreaBridge.lean"
-          mkdir -p "$CHECK_ROOT/OMAStatements" "$CHECK_ROOT/OMAReductions"
+          mkdir -p "$CHECK_ROOT/OMAStatements" "$CHECK_ROOT/OMAReductions" "$CHECK_ROOT/PolygonDissection"
+          curl -fsSL https://raw.githubusercontent.com/kanicoro0/triangle-square-dissection/32094203b7074c781eac1f485156bd4259f18b98/PolygonDissection/ProblemStatement.lean -o "$CHECK_ROOT/PolygonDissection/ProblemStatement.lean"
+          test "$(git hash-object "$CHECK_ROOT/PolygonDissection/ProblemStatement.lean")" = 1b422e5151432df08d805fe2d006e2cc4f3b3008
           test "$(git hash-object "$LTS_ROOT/OMAStatements/S_oeis_a110312.lean")" = fd8ceb94a227d1754a7b32fb0cf3db4f4f58b13e
           cp "$LTS_ROOT/OMAStatements/S_oeis_a110312.lean" "$CHECK_ROOT/OMAStatements/"
           cp "$LTS_ROOT/reductions/oeis-a110312.R1.lean" "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
           cp "$LTS_ROOT/proofs/oeis-a110312.R1.H2.lean" "$CHECK_ROOT/H2.lean"
           cp "$LTS_ROOT/H1-Bridge.lean" "$CHECK_ROOT/H1Bridge.lean"
+          cp "$LTS_ROOT/H1-Transport.lean" "$CHECK_ROOT/H1Transport.lean"
           cp "$LTS_ROOT/H1-FourPiece.lean" "$CHECK_ROOT/H1FourPiece.lean"
           cp "$E_AREA" "$CHECK_ROOT/DudeneyAreaBridge.lean"
           printf '\n#print axioms OMA.R_oeis_a110312_R1.main\n' >> "$CHECK_ROOT/OMAReductions/R_oeis_a110312_R1.lean"
           printf '\n#print axioms OMA.solution\n' >> "$CHECK_ROOT/H2.lean"
           printf '\n#print axioms A110312Triangle.piece_basic\n#print axioms A110312Triangle.dissects_volume\n#print axioms A110312Triangle.triangle_of_bounds\n' >> "$CHECK_ROOT/H1Bridge.lean"
           printf '\n#print axioms A110312Four.segment_split\n#print axioms A110312Four.diagonal_flip\n#print axioms A110312Four.source_cover\n#print axioms A110312Four.rearrangement_identities\n#print axioms A110312Four.target_fan_grouping\n' >> "$CHECK_ROOT/H1FourPiece.lean"
+          printf '\n#print axioms A110312Transport.transport_dissection\n#print axioms A110312Transport.transport_area\n#print axioms A110312Transport.exclude_small\n' >> "$CHECK_ROOT/H1Transport.lean"
           lake env bash -c '
             set -euo pipefail
             export LEAN_PATH="$CHECK_ROOT:${LEAN_PATH:-}"
@@ -60,7 +64,15 @@ jobs:
             failed=0
             lean H2.lean 2>&1 | tee H2.log || failed=1
             if lean -o DudeneyAreaBridge.olean DudeneyAreaBridge.lean 2>&1 | tee area.log; then
-              lean H1Bridge.lean 2>&1 | tee H1Bridge.log || failed=1
+              if lean -o H1Bridge.olean H1Bridge.lean 2>&1 | tee H1Bridge.log; then
+                if lean -o PolygonDissection/ProblemStatement.olean PolygonDissection/ProblemStatement.lean 2>&1 | tee external-statement.log; then
+                  lean H1Transport.lean 2>&1 | tee H1Transport.log || failed=1
+                else
+                  failed=1
+                fi
+              else
+                failed=1
+              fi
             else
               failed=1
             fi
@@ -76,6 +88,7 @@ jobs:
           root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ltscheck"
           wanted = {"reduction.log": ["OMA.R_oeis_a110312_R1.main"],
                     "H2.log": ["OMA.solution"],
+                    "H1Transport.log": ["A110312Transport.transport_dissection", "A110312Transport.transport_area", "A110312Transport.exclude_small"],
                     "H1FourPiece.log": ["A110312Four.segment_split", "A110312Four.diagonal_flip", "A110312Four.source_cover", "A110312Four.rearrangement_identities", "A110312Four.target_fan_grouping"],
                     "H1Bridge.log": ["A110312Triangle.piece_basic", "A110312Triangle.dissects_volume", "A110312Triangle.triangle_of_bounds"]}
           allowed = {"propext", "Classical.choice", "Quot.sound"}
