@@ -148,7 +148,7 @@ def main():
         'nonconforming T junction':[rect(0,0,2,4),rect(2,0,4,1),rect(2,1,4,4,True)],
         'four-way junction':[rect(0,0,2,2),rect(2,0,4,2),rect(0,2,2,4),rect(2,2,4,4)],
         'interior reflex L':[rect(0,0,2,4)+rect(2,0,4,2),rect(2,2,4,4,True)],
-        'strip with degenerate input and empty piece':[rect(0,0,1,4)+[[pt(0,0),pt(1,1),pt(2,2)]],rect(1,0,4,4),[]],
+        'strip with degenerate input and empty piece':[rect(0,0,1,4)+[[pt(0,0),pt(Q(1,2),1),pt(1,2)]],rect(1,0,4,4),[]],
         'hole (must reject)':[rect(0,0,4,1)+rect(0,3,4,4)+rect(0,1,1,3)+rect(3,1,4,3),rect(1,1,3,3)],
         'disconnected owner (must reject)':[rect(0,0,2,2)+rect(2,2,4,4),rect(0,2,2,4),rect(2,0,4,2)]}
     for name,z in cases.items():
