@@ -1,11 +1,12 @@
 import Mathlib
 import GeometricCells
+import FiniteParity
 
 /-! Adapted from F/ClosedStarConnectivity.lean at a5abf6b600b13fe953f15ae9bfe846c5259a7f2a
 (blob 265d356f23723089c7fad64a883e3dcfcfa62822).
 The local-star reachability premise is separate from global dual connectivity.
 No Euler, material Jordan boundary, or generic path theorem is assumed. -/
-namespace DudeneyReflections.A.Round11
+namespace DudeneyReflections.A.Round11.Star
 open Set
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
@@ -54,19 +55,12 @@ theorem closed_star_reachable {X F : Type*} [TopologicalSpace X] [Fintype F]
   · exact hzb (mem_iUnion.mpr ⟨⟨i,hs,hr⟩,hi⟩)
 
 
-/-- Actual shared-edge adjacency, with a closed segment for each edge.
-Same definitions of left/right faces (including exterior) as E's dual graph. -/
-def dualStep {F E : Type*} (l r : E → F) (a b : F) : Prop :=
-  ∃ e, (l e = a ∧ r e = b) ∨ (r e = a ∧ l e = b)
+open DudeneyReflections.E.Round9
 
 def pointStep {F E : Type*} (cell : F → Set Plane) (l r : E → F)
     (seg : E → Set Plane) (x : Plane) (a b : F) : Prop :=
   x ∈ cell a ∧ x ∈ cell b ∧
     ∃ e, x ∈ seg e ∧ ((l e = a ∧ r e = b) ∨ (r e = a ∧ l e = b))
-
-def selectedStep {F E : Type*} (l r : E → F) (sel : F → Prop)
-    (a b : F) : Prop :=
-  sel a ∧ sel b ∧ dualStep l r a b
 
 /-- A connected region meeting a closed conforming mesh induces connected
 selected faces. Here the genuinely local geometric invariant is connectivity
@@ -81,16 +75,21 @@ theorem selected_dual_connected {F E : Type*} [Fintype F]
     (hstar : ∀ x ∈ U, ∀ a b, x ∈ cell a → x ∈ cell b →
       Relation.ReflTransGen (pointStep cell l r seg x) a b)
     (seed : F) (hseed : sel seed) :
-    ∀ f, sel f → Relation.ReflTransGen (selectedStep l r sel) seed f := by
-  apply closed_star_reachable U cell (Relation.ReflTransGen (selectedStep l r sel))
+    ∀ f, sel f → DualReach l r (fun e => sel (l e) ∧ sel (r e)) seed f := by
+  apply closed_star_reachable U cell (DualReach l r (fun e => sel (l e) ∧ sel (r e)))
     sel (fun _ => Relation.ReflTransGen.refl) (fun _ _ _ h1 h2 => h1.trans h2)
     hclosed hconn hcover hsel hhit _ seed hseed
   intro x hx a b ha hb
   have hp := hstar x hx a b ha hb
-  exact hp.mono (fun _ _ h =>
-    ⟨hsel x hx _ h.1, hsel x hx _ h.2.1, by
-      obtain ⟨e, _, he⟩ := h.2.2
-      exact ⟨e, he⟩⟩)
+  induction hp with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ he ih =>
+    obtain ⟨ha',hb',e,_,he'⟩ := he
+    have hsa := hsel x hx _ ha'
+    have hsb := hsel x hx _ hb'
+    rcases he' with ⟨hl,hr⟩ | ⟨hr,hl⟩
+    · exact ih.tail ⟨e,by rw [hl,hr]; exact ⟨hsa,hsb⟩,Or.inl ⟨hl,hr⟩⟩
+    · exact ih.tail ⟨e,by rw [hl,hr]; exact ⟨hsb,hsa⟩,Or.inr ⟨hl,hr⟩⟩
 
 /-- All closed faces, with the exterior represented by none.
 Only the local star connectivity is a geometric premise. The membership
@@ -112,7 +111,7 @@ theorem owner_dual_connected {F E I : Type*} [Fintype F]
       Relation.ReflTransGen (pointStep cell l r seg x) a b)
     (seed : F) (hseed : label seed = i) :
     ∀ f : F, label f = i →
-      Relation.ReflTransGen (selectedStep l r (fun o => o.map label = some i))
+      DualReach l r (fun e => (l e).map label = some i ∧ (r e).map label = some i)
         (some seed) (some f) := by
   have hs := selected_dual_connected (interior (P i)) cell l r seg
     (fun o => o.map label = some i) hclosed hconn
@@ -164,7 +163,7 @@ theorem complement_dual_connected {F E I : Type*} [Fintype F]
     (hstar : ∀ x : Plane, ∀ a b, x ∈ cell a → x ∈ cell b →
       Relation.ReflTransGen (pointStep cell l r seg x) a b) :
     ∀ f : Option F, f.map label ≠ some i →
-      Relation.ReflTransGen (selectedStep l r (fun o => o.map label ≠ some i)) none f := by
+      DualReach l r (fun e => (l e).map label ≠ some i ∧ (r e).map label ≠ some i) none f := by
   apply selected_dual_connected (P i)ᶜ cell l r seg
     (fun o => o.map label ≠ some i) hclosed hconn
     (by rw [hcover]; exact subset_univ _) _ _ _ none (by simp)
@@ -198,4 +197,4 @@ theorem complement_dual_connected {F E I : Type*} [Fintype F]
 #print axioms selected_dual_connected
 #print axioms owner_dual_connected
 #print axioms complement_dual_connected
-end DudeneyReflections.A.Round11
+end DudeneyReflections.A.Round11.Star
