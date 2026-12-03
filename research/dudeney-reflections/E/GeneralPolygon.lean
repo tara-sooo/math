@@ -24,7 +24,7 @@ theorem orbit_charge_transport {I X Q G : Type*} [Fintype I] [DecidableEq Q] [Ad
 square corners. All other local angular charges are multiples of pi. -/
 theorem charge_dvd (n t s : ℕ) (h : 2*n ∣ 4*t+n*s) : n ∣ 4*t := by
   have h' : n ∣ 4*t+n*s := dvd_trans (by exact dvd_mul_left n 2) h
-  exact (Nat.dvd_add_iff_left (dvd_mul_right n s)).mp h'
+  exact (Nat.dvd_add_iff_left (dvd_mul_right n s)).mpr h'
 
 theorem charge_coprime (n t s : ℕ) (hn : Nat.Coprime n 4)
     (h : 2*n ∣ 4*t+n*s) : n ∣ t :=
@@ -59,7 +59,7 @@ theorem small_orbit_order (n t s : ℕ) (hn : 5 ≤ n)
     n = 6 ∨ n = 8 ∨ n = 12 ∨ n = 16 := by
   have hd := charge_dvd n t s h
   have hn' : n ≤ 16 := (Nat.le_of_dvd (by omega : 0 < 4*t) hd).trans (by omega)
-  interval_cases t <;> interval_cases n <;> norm_num at hd ⊢
+  interval_cases n <;> omega
 
 /-- Strict area bound for circumradius R regular n-gon from its
 standard fan area formula. n is real here, so the inequality is reusable. -/
@@ -135,6 +135,55 @@ theorem common_center_cover {J X : Type*} [MetricSpace X]
   rw [← hfix j,(g j).dist_eq]
   exact hsource x ha
 
+/-- The exceptional order 6, 12 or 16 restricts the positive corner count. -/
+theorem six_or_twelve_small_charge (n t s : ℕ) (hn : n = 6 ∨ n = 12)
+    (ht : 0 < t) (hb : t ≤ 4) (h : 2*n ∣ 4*t+n*s) : t = 3 := by
+  have hd := charge_dvd n t s h
+  rcases hn with rfl | rfl <;> omega
+
+theorem sixteen_small_charge (t s : ℕ) (ht : 0 < t) (hb : t ≤ 4)
+    (h : 32 ∣ 4*t+16*s) : t = 4 ∧ ¬ 2 ∣ s := by
+  have hd : 16 ∣ 4*t := charge_dvd 16 t s (by simpa using h)
+  omega
+
+theorem eight_small_charge (t s : ℕ) (ht : 0 < t) (hb : t ≤ 4)
+    (h : 16 ∣ 4*t+8*s) :
+    (t = 2 ∧ ¬ 2 ∣ s) ∨ (t = 4 ∧ 2 ∣ s) := by
+  have hd : 8 ∣ 4*t := charge_dvd 8 t s (by simpa using h)
+  omega
+
+/-- If corner averages and uniform-area second moments agree, these
+scalar formulas contradict area > 2R² when the fan cosine is nonnegative.
+m=1 for an invariant squared distance to a line; m=2 for a point.
+The moment identities themselves are supplied by geometry. -/
+theorem moment_pair_obstruction (R A c m p q : ℝ)
+    (hA : 2*R^2 < A) (hc : 0 ≤ c) (hm : 0 < m)
+    (hv : p+m*R^2/2 = q+m*A/4)
+    (hi : p+m*(2+c)*R^2/12 = q+m*A/12) : False := by
+  have he : m*(2*A-(4-c)*R^2)=0 := by
+    linear_combination 12*hi - 12*hv
+  have he' : 2*A-(4-c)*R^2=0 :=
+    (mul_eq_zero.mp he).resolve_left hm.ne'
+  nlinarith [mul_nonneg hc (sq_nonneg R)]
+
+/-- A centered circumradius-one equilateral triangle cannot have the same
+radial support and second moment as an equal-area square. a = square
+circumradius, c = displacement of square center, h = sqrt 3. -/
+theorem triangle_radial_gap (h a c : ℝ) (hh : h^2=3) (hupper : h<7/4)
+    (ha : 0≤a) (hc : 0≤c) (ha2 : a^2=3*h/8) (hc2 : c^2=(2-h)/8) :
+    a+c<1 := by
+  by_contra! hbad
+  have hs : 0≤(a+c-1)*(a+c+1) :=
+    mul_nonneg (by linarith) (by linarith)
+  have hp : 3-h ≤ 8*a*c := by nlinarith
+  have hpos : 0≤8*a*c+(3-h) := by nlinarith [mul_nonneg ha hc]
+  have hp' := mul_nonneg (sub_nonneg.mpr hp) hpos
+  have hhprod : 64*a^2*c^2=6*h-9 := by
+    rw [ha2,hc2]
+    nlinarith
+  nlinarith
+
+
 #print axioms orbit_charge_transport
 #print axioms charge_dvd
 #print axioms charge_coprime
@@ -145,4 +194,9 @@ theorem common_center_cover {J X : Type*} [MetricSpace X]
 #print axioms disk_separation
 #print axioms dissection_packing
 #print axioms common_center_cover
+#print axioms six_or_twelve_small_charge
+#print axioms sixteen_small_charge
+#print axioms eight_small_charge
+#print axioms moment_pair_obstruction
+#print axioms triangle_radial_gap
 end DudeneyReflections.E.Round6
