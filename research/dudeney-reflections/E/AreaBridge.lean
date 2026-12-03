@@ -150,6 +150,63 @@ theorem disjoint_interiors_of_null_inter {P Q : Set E}
   exact (lt_irrefl (0 : ℝ≥0∞)) hp
 
 
+/-- Remove null cells from a finite closed cover of a regular closed
+finite-volume target, preserving exact coverage. Useful both for
+degenerate input triangles and convex intersection refinement. -/
+theorem closed_cover_remove_null {I : Type*} [Fintype I]
+    (K : Set E) (P : I → Set E) (keep : I → Prop)
+    (hP : ∀ i, IsClosed (P i)) (hcover : (⋃ i, P i)=K)
+    (hK : closure (interior K)=K) (hfin : volume K≠∞)
+    (hnull : ∀ i, ¬keep i → volume (P i)=0) :
+    (⋃ i : {i // keep i}, P i.1)=K := by
+  classical
+  let U := ⋃ i : {i // keep i}, P i.1
+  let D := ⋃ i : {i // ¬keep i}, P i.1
+  have hU : IsClosed U := isClosed_iUnion_of_finite (fun i => hP i.1)
+  have hsub : U⊆K := by
+    intro x hx
+    obtain ⟨i,hi⟩ := mem_iUnion.mp hx
+    rw [← hcover]
+    exact mem_iUnion.mpr ⟨i.1,hi⟩
+  have hUD : K⊆U∪D := by
+    intro x hx
+    rw [← hcover] at hx
+    obtain ⟨i,hi⟩ := mem_iUnion.mp hx
+    by_cases h : keep i
+    · exact Or.inl (mem_iUnion.mpr ⟨⟨i,h⟩,hi⟩)
+    · exact Or.inr (mem_iUnion.mpr ⟨⟨i,h⟩,hi⟩)
+  have hD : volume D=0 := measure_iUnion_null (fun i => hnull i.1 i.2)
+  have he : volume U=volume K := by
+    apply le_antisymm (measure_mono hsub)
+    calc
+      volume K ≤ volume (U∪D) := measure_mono hUD
+      _ ≤ volume U+volume D := measure_union_le _ _
+      _ = volume U := by rw [hD,add_zero]
+  exact closed_subset_eq_of_volume_eq hK hU hsub hfin he
+
+/-- Convex cells with empty interior are null even if their affine
+dimension is less than the ambient dimension. -/
+theorem convex_empty_interior_null (C : Set E) (hc : Convex ℝ C)
+    (h : ¬(interior C).Nonempty) : volume C=0 := by
+  have hi : interior C=∅ := Set.not_nonempty_iff_eq_empty.mp h
+  have hsub : C⊆frontier C := by
+    intro x hx
+    refine ⟨subset_closure hx,?_⟩
+    rw [hi]
+    exact Set.notMem_empty x
+  exact measure_mono_null hsub (hc.addHaar_frontier volume)
+
+/-- Exact coverage by nondegenerate convex refinement cells. The
+polygonal nature and finite construction of cells are separate. -/
+theorem convex_cover_remove_empty_interior {I : Type*} [Fintype I]
+    (K : Set E) (P : I → Set E) (hP : ∀ i, IsClosed (P i))
+    (hc : ∀ i, Convex ℝ (P i)) (hcover : (⋃ i,P i)=K)
+    (hK : closure (interior K)=K) (hfin : volume K≠∞) :
+    (⋃ i : {i // (interior (P i)).Nonempty}, P i.1)=K :=
+  closed_cover_remove_null K P (fun i => (interior (P i)).Nonempty)
+    hP hcover hK hfin (fun i hi => convex_empty_interior_null (P i) (hc i) hi)
+
+
 end Measure
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
@@ -398,4 +455,7 @@ theorem triangle_union_frontier_subset (T : Finset (Fin 3 → Plane)) :
 #print axioms regular_dissection_no_opposite
 #print axioms triangle_union_closed
 #print axioms triangle_union_frontier_subset
+#print axioms closed_cover_remove_null
+#print axioms convex_empty_interior_null
+#print axioms convex_cover_remove_empty_interior
 end DudeneyReflections.E.Round5
