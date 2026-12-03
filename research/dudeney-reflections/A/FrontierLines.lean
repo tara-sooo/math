@@ -187,6 +187,30 @@ theorem triangle_union_frontier_lines {J : Type*} [Fintype J]
   rw [he] at hh
   exact hh
 
+
+/-- Direct bridge from the finite-triangle material definition to the
+verified E10 finite sign arrangement. No frontier-line hypothesis is
+left in this statement. The finite cells are not yet an edge mesh. -/
+theorem triangle_arrangement_owner_cover {J : Type*} [Fintype J]
+    (K : Set Plane) (P : J → Set Plane) (T : J → Finset (Fin 3 → Plane))
+    (hP : ∀ j, P j = ⋃ t ∈ T j, convexHull ℝ (range t))
+    (hreg : ∀ j, closure (interior (P j)) = P j)
+    (hc : IsCompact K) (hK : Convex ℝ K) (hkreg : closure (interior K) = K)
+    (hcover : (⋃ j, P j) = K)
+    (hdis : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j)))) :
+    ∃ (I : Type) (_ : Fintype I) (L : I → Plane →L[ℝ] ℝ) (a : I → ℝ),
+      (∀ i, Function.Surjective (L i)) ∧
+      ∃ label : {s : I → Bool //
+          (interior (DudeneyReflections.E.Round10.signCell K L a s)).Nonempty} → J,
+        ∀ j, (⋃ s : {s : {s : I → Bool //
+          (interior (DudeneyReflections.E.Round10.signCell K L a s)).Nonempty} //
+          label s = j}, DudeneyReflections.E.Round10.signCell K L a s.1.1) = P j := by
+  obtain ⟨I,hI,L,a,hL,hline⟩ := triangle_union_frontier_lines P T hP hreg
+  exact ⟨I,hI,L,a,hL,
+    @DudeneyReflections.E.Round10.sign_arrangement_owner_cover I J hI
+      K P L a hc hK hkreg hL hreg hcover hdis hline⟩
+
+#print axioms triangle_arrangement_owner_cover
 #print axioms real_functional_surjective
 #print axioms hull_in_level
 #print axioms hull_exposed_vertices
