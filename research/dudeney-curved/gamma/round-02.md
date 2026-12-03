@@ -199,7 +199,7 @@ In the eigenaxes of h3, h3's displacement has u=v=δ0/4>0. Rotation order 3 and 
 Same-sign noncrystallographic example:
   h2(z)=exp(-4πi/5) z,
   h3(z)=exp(4πi/5) z + δ0/4.
-Both rotations have order 5, distinct centers, hence N=C by G6a; ε(0)=δ0/4<δ0. Thus these too are excluded for every pose. The two examples illustrate actual dense groups not covered by the earlier fixed-point, invariant-line, translations or discrete-group exclusions. The mixed example suffices for the stronger claim about passing corner-image tests.
+Both rotations have order 5, distinct centers, hence N=C by G6a; ε(0)=δ0/4<δ0. Thus these too are excluded for every pose. The assigned images of v2,v3 have angles -2π/15,+2π/15 before the added displacement. Their distances from v1 are at most 2R sin(π/15)+δ0/4<a/2: indeed R<7/6, π<22/7, and δ0<1/15, the last following by rationalizing δ0 and the positive difference of squares in §4 (√3>17/10 and both positive rationalizing denominators exceed 1). Therefore 2R sin(π/15)+δ0/4 < 22/45+1/60 < 3/5 < a/2. All three corner images lie in the interior of the square centered at v1. Both examples thus pass corner-image inclusion and distance constraints in at least one pose. They illustrate actual dense groups not covered by the earlier fixed-point, invariant-line, translations or discrete-group exclusions.
 
 ### 4.2 Additional elementary corner-distance bound
 
