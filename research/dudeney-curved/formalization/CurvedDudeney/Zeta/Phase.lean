@@ -101,4 +101,142 @@ theorem PhaseEquations.rational {M : Model} {P : Pairing M}
   | refl => exact ha
   | tail _ edge ih => exact step _ _ edge ih
 
+
+/-- A lifted angle relation modulo 2π, in units of π. The sign remains
+an explicit integer so that endpoint parity is not lost in composition. -/
+def RayRelation (delta : ℝ) (eta : ℤ) (x y : ℝ) : Prop :=
+  ∃ n k : ℤ, y = (eta : ℝ) * x + (n : ℝ) * delta + 2 * (k : ℝ)
+
+theorem RayRelation.trans {delta : ℝ} {eta eta' : ℤ} {x y z : ℝ}
+    (h : RayRelation delta eta x y) (h' : RayRelation delta eta' y z) :
+    RayRelation delta (eta' * eta) x z := by
+  obtain ⟨n,k,hy⟩ := h
+  obtain ⟨n',k',hz⟩ := h'
+  refine ⟨eta' * n + n', eta' * k + k', ?_⟩
+  rw [hz, hy]
+  push_cast
+  ring
+
+theorem RayRelation.refl (delta x : ℝ) : RayRelation delta 1 x x :=
+  ⟨0,0,by simp⟩
+
+theorem RayRelation.symm_one {delta x y : ℝ}
+    (h : RayRelation delta 1 x y) : RayRelation delta 1 y x := by
+  obtain ⟨n,k,h⟩ := h
+  refine ⟨-n,-k,?_⟩
+  push_cast at h ⊢
+  linarith
+
+/-- Ray data on actual slots, after the two placement chart changes.
+The equations refer to the actual congruence and overlap involutions. -/
+structure RaySteps {D : Three} {G : RetainedDiagram D} (O : Overlap G) where
+  delta : ℝ
+  ray : Occurrence G → Bool → ℝ
+  sign : Fin 3 → ℤ
+  signUnit : ∀ i, sign i = 1 ∨ sign i = -1
+  congruence : ∀ e b,
+    RayRelation delta (sign (G.owner e.2)) (ray e b) (ray (congruent e) b)
+  overlap : ∀ e b, O.twin e ≠ e →
+    RayRelation delta 1 (ray e b) (ray (O.twin e) (if O.flip e then !b else b))
+
+def RaySteps.pathSign {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (A : RaySteps O) (P : EdgePath O) : ℕ → ℤ
+  | 0 => 1
+  | j+1 => (if j % 2 = 0 then A.sign (G.owner (P.edge j).2) else 1) *
+      A.pathSign P j
+
+theorem RaySteps.pathSign_unit {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (A : RaySteps O) (P : EdgePath O) (j : ℕ) :
+    A.pathSign P j = 1 ∨ A.pathSign P j = -1 := by
+  induction j with
+  | zero => exact Or.inl rfl
+  | succ j ih =>
+    by_cases h : j % 2 = 0
+    · rw [pathSign, if_pos h]
+      rcases A.signUnit (G.owner (P.edge j).2) with ha | ha <;>
+        rcases ih with hi | hi <;> simp [ha, hi]
+    · simpa only [pathSign, if_neg h, one_mul] using ih
+
+/-- Compose the chart relations along the actual alternating path, using
+its slot transport and not a freely chosen pairing equation. -/
+theorem RaySteps.path_relation {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (A : RaySteps O) (P : EdgePath O) (b : Bool) (j : ℕ) (hj : j ≤ P.length) :
+    RayRelation A.delta (A.pathSign P j) (A.ray (P.edge 0) b)
+      (A.ray (P.edge j) (P.bit j b)) := by
+  induction j with
+  | zero =>
+    rw [P.initialBit]
+    exact RayRelation.refl _ _
+  | succ j ih =>
+    have hj' : j < P.length := by omega
+    have hstep := P.step j hj'
+    have hbit := P.bitStep j b hj'
+    have hprev := ih (by omega)
+    by_cases he : j % 2 = 0
+    · rw [if_pos he] at hstep hbit
+      rw [hstep, hbit, pathSign, if_pos he]
+      exact hprev.trans (A.congruence (P.edge j) (P.bit j b))
+    · rw [if_neg he] at hstep hbit
+      rw [hstep, hbit, pathSign, if_neg he]
+      have hnon := P.interiorNotLeaf j (by omega) hj'
+      exact hprev.trans (A.overlap (P.edge j) (P.bit j b) hnon)
+
+/-- The leaf phases are attached to W's actual oriented slots. The
+same-placement parity certificates are separate geometric inputs. -/
+structure ActualLeafPhases {D : Three} {models : List Model} (W : FiniteWitness D models) where
+  steps : RaySteps W.overlap
+  phase : ℕ → ℝ
+  offset : Fin W.model.leaves.length → ℚ
+  leaf : ∀ i b, RayRelation steps.delta 1
+    (phase (leafAt W.model i).group + (offset i : ℝ) + (if b then 1 else 0))
+    (steps.ray (W.edgeOf i) (if W.encodeFlip i then !b else b))
+  halfOffset : ∀ i, (leafAt W.model i).group = 0 →
+    (leafAt W.model (W.pairing.mate i)).group = 0 →
+    (leafAt W.model i).row = (leafAt W.model (W.pairing.mate i)).row →
+    offset (W.pairing.mate i) = offset i
+  reverseSame : ∀ i, (leafAt W.model i).group = (leafAt W.model (W.pairing.mate i)).group →
+    W.pairing.reverseEnds i = true → steps.pathSign (W.path i) (W.path i).length = 1
+  forwardSame : ∀ i, (leafAt W.model i).group = (leafAt W.model (W.pairing.mate i)).group →
+    W.pairing.reverseEnds i = false → steps.pathSign (W.path i) (W.path i).length = -1
+
+theorem ActualLeafPhases.relation {D : Three} {models : List Model} {W : FiniteWitness D models}
+    (A : ActualLeafPhases W) (i : Fin W.model.leaves.length) :
+    RayRelation A.steps.delta (A.steps.pathSign (W.path i) (W.path i).length)
+      (A.phase (leafAt W.model i).group + (A.offset i : ℝ))
+      (A.phase (leafAt W.model (W.pairing.mate i)).group +
+        (A.offset (W.pairing.mate i) : ℝ) + (endpointShift W.pairing i : ℝ)) := by
+  let b : Bool := if W.encodeFlip i then !false else false
+  have hp := A.steps.path_relation (W.path i) b (W.path i).length le_rfl
+  rw [W.pathStart, W.pathFinish] at hp
+  have hslots := W.pathSlots i false
+  change (W.path i).bit (W.path i).length b = _ at hslots
+  rw [hslots] at hp
+  have hstart := A.leaf i false
+  have hfinish := A.leaf (W.pairing.mate i)
+    (if W.pairing.reverseEnds i then !false else false)
+  have hr := (hstart.trans hp).trans hfinish.symm_one
+  cases hz : W.pairing.reverseEnds i <;>
+    simpa [endpointShift, hz] using hr
+
+noncomputable def ActualLeafPhases.equations {D : Three} {models : List Model}
+    {W : FiniteWitness D models} (A : ActualLeafPhases W) :
+    PhaseEquations W.pairing where
+  phase := A.phase
+  offset := A.offset
+  delta := A.steps.delta
+  eta i := A.steps.pathSign (W.path i) (W.path i).length
+  n i := Classical.choose (A.relation i)
+  k i := Classical.choose (Classical.choose_spec (A.relation i))
+  signs i := A.steps.pathSign_unit (W.path i) (W.path i).length
+  equation i := Classical.choose_spec (Classical.choose_spec (A.relation i))
+  halfOffset := A.halfOffset
+  reverseSame := A.reverseSame
+  forwardSame := A.forwardSame
+
+theorem ActualLeafPhases.rational {D : Three} {models : List Model}
+    {W : FiniteWitness D models} (A : ActualLeafPhases W) (hE : Events W.pairing) :
+    RationalPhase A.steps.delta ∧
+      ∀ a : ℕ, a < W.model.groups → RationalPhase (A.phase a) :=
+  A.equations.rational W.admissible.1 hE
+
 end CurvedDudeney.Zeta
