@@ -1,5 +1,11 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.actual_owner_cutpoints
+#print axioms CurvedDudeney.Delta.finite_intrinsic_boundary_all
+#print axioms CurvedDudeney.Delta.whole_match_orderIso
+#print axioms CurvedDudeney.Delta.firstExit_whole_match
+#print axioms CurvedDudeney.Delta.firstExit_whole_match_reversed
+
 #print axioms CurvedDudeney.Delta.finite_jordan_partition
 #print axioms CurvedDudeney.Delta.finite_intrinsic_boundary
 #print axioms CurvedDudeney.Delta.ordinary_match_off_saturation

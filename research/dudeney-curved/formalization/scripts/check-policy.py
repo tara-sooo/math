@@ -40,6 +40,7 @@ if len(sys.argv)>1:
     expected += ["CurvedDudeney.Delta.finite_arc_partition","CurvedDudeney.Delta.firstExit_sync"]
     expected += ["CurvedDudeney.Delta.taggedSites","CurvedDudeney.Delta.taggedSites_real_iff","CurvedDudeney.Delta.taggedSites_virtual_iff","CurvedDudeney.Delta.taggedSites_link"]
     expected += ["CurvedDudeney.Delta.finite_jordan_partition","CurvedDudeney.Delta.finite_intrinsic_boundary","CurvedDudeney.Delta.ordinary_match_off_saturation"]
+    expected += ["CurvedDudeney.Delta.actual_owner_cutpoints","CurvedDudeney.Delta.finite_intrinsic_boundary_all","CurvedDudeney.Delta.whole_match_orderIso","CurvedDudeney.Delta.firstExit_whole_match","CurvedDudeney.Delta.firstExit_whole_match_reversed"]
     if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
         raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}
