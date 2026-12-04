@@ -14,6 +14,10 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Zeta.projection_contradiction_diagram
 #print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
 #print axioms CurvedDudeney.Eta.upper
+#print axioms CurvedDudeney.Eta.triple_contact_finite
+#print axioms CurvedDudeney.Eta.jordan_dissection_volume
+#print axioms CurvedDudeney.Eta.squareSideRigidity
+#print axioms CurvedDudeney.Eta.smallScaleRigidity
 #print axioms CurvedDudeney.sharedCheckerSound
 #print axioms CurvedDudeney.mem_actualOwners
 #print axioms CurvedDudeney.GeneratorPlan.mem
