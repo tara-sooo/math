@@ -159,6 +159,7 @@ theorem residual_misses_closed_unmarked {D : Three} {I : Incidence D}
   intro hr
   obtain ⟨q,hq,hpath⟩ := (S.residualExact p).mp hr
   have hmem : q ∈ U ↔ p ∈ U := by
+    clear hp hr
     induction hpath with
     | refl => rfl
     | tail _ hstep ih => exact ih.trans (closed hstep)
