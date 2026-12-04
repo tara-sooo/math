@@ -75,10 +75,9 @@ theorem fastProfiles_split (triangle : Bool) :
             (4-Delta.sideCost a)).map (fun xs => a::xs)
         else []) := by cases triangle <;> rfl
   rw [h,List.filter_flatMap,List.filterMap_flatMap]
-  apply List.flatMap_congr
-  intro a _
-  unfold profilesStarting
-  split <;> simp_all
+  apply congrArg (fun f : SideWord → List Delta.Profile => (Delta.sideOptions triangle).flatMap f)
+  funext a
+  by_cases ha : Delta.sideCost a ≤ 4 <;> simp [profilesStarting,ha]
 
 /-- A proof of all models for the faster profile superset entails the
 exact shared finite claim. It does not assume the external profile count. -/
