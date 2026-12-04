@@ -125,7 +125,7 @@ theorem realCyclotomic_totallyReal (x : ℝ) (hx : x ∈ realCyclotomic) :
   let τ : E ≃ₐ[ℚ] E := c.restrictNormal E
   have hσ : (σ a : ℂ) = z := by
     exact (φ.restrictNormal_commutes E a).trans hφ
-  have hτ (y : E) : (τ y : ℂ) = star (y : ℂ) :=
+  have hτ (y : E) : (τ y : ℂ) = (starRingEnd ℂ) (y : ℂ) :=
     c.restrictNormal_commutes E y
   have hfix : τ a = a := by
     apply Subtype.ext
