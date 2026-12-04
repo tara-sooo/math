@@ -1,0 +1,36 @@
+{
+  "scope": "Independent C2 field terminal and five-leaf tree cut-angle checks; historical upstream replay separate",
+  "results": [
+    {
+      "profile": "D3C1",
+      "fieldKeys": 48,
+      "residueContradictions": 48
+    },
+    {
+      "profile": "D3B3",
+      "keys": 24,
+      "W_orders": 24,
+      "ordered": 6168,
+      "positive": 0,
+      "exactArchivedKeys": true
+    },
+    {
+      "profile": "E1A6",
+      "keys": 16,
+      "W_orders": 16,
+      "ordered": 3664,
+      "positive": 0,
+      "exactArchivedKeys": true
+    },
+    {
+      "profile": "E1B3",
+      "keys": 12,
+      "W_orders": 12,
+      "ordered": 724,
+      "positive": 0,
+      "exactArchivedKeys": true
+    }
+  ],
+  "source_commit": "080f1662596b49721af24e5598d76ef892c0c95a",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab"
+}
