@@ -159,4 +159,114 @@ theorem projection_contradiction (K : Subfield ℝ) (B : ℝ)
   have hp : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
   linarith
 
+/-- A normalized affine coordinate representation. The determinant constraint
+is kept separate so reflections are treated explicitly. -/
+structure AffineK (K : Subfield ℝ) where
+  a : K
+  b : K
+  c : K
+  d : K
+  tx : ℝ
+  ty : ℝ
+
+def AffineK.lin {K : Subfield ℝ} (A : AffineK K) (v : Point) : Point :=
+  ((A.a : ℝ) * v.1 + (A.b : ℝ) * v.2,
+   (A.c : ℝ) * v.1 + (A.d : ℝ) * v.2)
+
+def AffineK.apply {K : Subfield ℝ} (A : AffineK K) (v : Point) : Point :=
+  ((A.lin v).1 + A.tx, (A.lin v).2 + A.ty)
+
+def AffineK.determinant {K : Subfield ℝ} (A : AffineK K) : ℝ :=
+  (A.a : ℝ) * (A.d : ℝ) - (A.b : ℝ) * (A.c : ℝ)
+
+def AffineK.potential {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] K)
+    (v : Point) : ℝ :=
+  det (projectedPoint l (A.tx,A.ty)) (A.lin (projectedPoint l v))
+
+theorem affine_det {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] K)
+    (v w : Point) :
+    projectedDet l (A.apply v) (A.apply w) =
+      A.determinant * projectedDet l v w + A.potential l w - A.potential l v := by
+  simp only [projectedDet, projectedPoint, det, AffineK.apply, AffineK.lin,
+    AffineK.potential, AffineK.determinant, project_add, project_mul]
+  ring
+
+/-- Closedness here is equality of endpoint multisets; simplicity is irrelevant. -/
+def CycleClosed (es : List DirectedEdge) : Prop :=
+  (es.map Prod.fst).Perm (es.map Prod.snd)
+
+theorem affine_sum {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] K)
+    (es : List DirectedEdge) :
+    edgeSum l (es.map fun e => (A.apply e.1,A.apply e.2)) =
+      A.determinant * edgeSum l es +
+        (es.map fun e => A.potential l e.2).sum -
+        (es.map fun e => A.potential l e.1).sum := by
+  induction es with
+  | nil => simp [edgeSum]
+  | cons e es ih =>
+    simp only [edgeSum, List.map_cons, List.sum_cons] at ih ⊢
+    rw [affine_det, ih]
+    ring
+
+theorem cyclic_affine_sum {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] K)
+    (es : List DirectedEdge) (hc : CycleClosed es) :
+    edgeSum l (es.map fun e => (A.apply e.1,A.apply e.2)) =
+      A.determinant * edgeSum l es := by
+  have hp := (hc.map (A.potential l)).sum_eq
+  simp only [List.map_map, Function.comp_def] at hp
+  rw [affine_sum, ← hp]
+  ring
+
+theorem reversed_edge_sum {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
+    (es : List DirectedEdge) :
+    edgeSum l (es.map fun e => (e.2,e.1)) = -edgeSum l es := by
+  induction es with
+  | nil => simp [edgeSum]
+  | cons e es ih =>
+    simp only [edgeSum, List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih]
+    simp only [projectedDet, projectedPoint, det]
+    ring
+
+/-- Positive boundary orientation is restored after a reflection by swapping
+the endpoints of each edge occurrence. The order of the list is immaterial. -/
+def AffineK.transport {K : Subfield ℝ} (A : AffineK K) (es : List DirectedEdge) :
+    List DirectedEdge := by
+  classical
+  let fs := es.map fun e => (A.apply e.1,A.apply e.2)
+  exact if A.determinant = 1 then fs else fs.map fun e => (e.2,e.1)
+
+theorem transport_preserves {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] K)
+    (es : List DirectedEdge) (hc : CycleClosed es)
+    (hd : A.determinant = 1 ∨ A.determinant = -1) :
+    edgeSum l (A.transport es) = edgeSum l es := by
+  classical
+  rcases hd with hd | hd
+  · simp [AffineK.transport, hd, cyclic_affine_sum A l es hc]
+  · have hn : A.determinant ≠ 1 := by rw [hd]; norm_num
+    simp [AffineK.transport, hn, reversed_edge_sum, cyclic_affine_sum A l es hc, hd]
+
+@[simp] theorem edgeSum_append {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
+    (es fs : List DirectedEdge) : edgeSum l (es ++ fs) = edgeSum l es + edgeSum l fs := by
+  simp [edgeSum]
+
+def joinCycles (es : Fin 3 → List DirectedEdge) : List DirectedEdge :=
+  es 0 ++ es 1 ++ es 2
+
+/-- Three closed retained cycles, normalized actual affine transports and
+raw incidence rewrite certificates suffice for the field contradiction.
+This theorem does not mention pairings, events or embedding. -/
+theorem projection_contradiction_cycles (K : Subfield ℝ) (B : ℝ)
+    (hB : B ∉ K) (hs : Real.sqrt 3 ∈ K)
+    (es : Fin 3 → List DirectedEdge) (A : Fin 3 → AffineK K)
+    (hc : ∀ i, CycleClosed (es i))
+    (hd : ∀ i, (A i).determinant = 1 ∨ (A i).determinant = -1)
+    (hsource : EdgeRewrite K (joinCycles es) (triangleEdges B))
+    (htarget : EdgeRewrite K (joinCycles fun i => (A i).transport (es i)) squareEdges) :
+    False := by
+  apply projection_contradiction K B hB hs _ _ hsource htarget
+  intro l
+  simp only [joinCycles, edgeSum_append,
+    transport_preserves (A _) l (es _) (hc _) (hd _)]
+
 end CurvedDudeney.Zeta
