@@ -1011,6 +1011,166 @@ theorem eventsCheck_sound (M : Model) (P : Pairing M) (ps : List (PairCode M))
         (groupEdges_sound M P ps hm) 0 M.groups g hg'
     exact (reach_symm (GroupEdge P) (groupEdge_symm M P) (hreach a ha)).trans (hreach b hb)
 
+/-- Actual paired endpoint slots represented by an undirected list of edges. -/
+def endpointPair (M : Model) (p : PairCode M) (bit : Bool) : ℕ × ℕ :=
+  ((leafAt M p.1).slot bit,
+    (leafAt M p.2.1).slot (if p.2.2 then !bit else bit))
+
+def siteEdges (M : Model) (ps : List (PairCode M)) : List (ℕ × ℕ) :=
+  ps.flatMap (fun p => [endpointPair M p false,endpointPair M p true])
+
+theorem siteEdges_cover (M : Model) (P : Pairing M) (ps : List (PairCode M))
+    (henc : Encodes M P ps) (i : Fin M.leaves.length) (bit : Bool) :
+    ((leafAt M i).slot bit,P.partnerSite i bit) ∈ siteEdges M ps ∨
+    (P.partnerSite i bit,(leafAt M i).slot bit) ∈ siteEdges M ps := by
+  obtain ⟨p,hp,hi⟩ := henc.2 i
+  obtain ⟨hm,hr⟩ := henc.1 p hp
+  rcases hi with hi | hi
+  · left
+    apply List.mem_flatMap.mpr
+    refine ⟨p,hp,?_⟩
+    cases bit <;> simp [endpointPair,← hi,Pairing.partnerSite,hm,hr]
+  · have hm' : P.mate p.2.1 = p.1 := by rw [← hm,P.involution]
+    have hr' : P.reverseEnds p.2.1 = p.2.2 := by rw [← hm,P.symmetricBits,hr]
+    right
+    apply List.mem_flatMap.mpr
+    refine ⟨p,hp,?_⟩
+    cases h : p.2.2 <;> cases bit <;>
+      simp [endpointPair,← hi,Pairing.partnerSite,hm',hr',h]
+
+/-- A simple union labeling. Its outputs are checked, rather than trusting
+the implementation of union-find or its representative choices. -/
+def labelAt (labels : List ℕ) (v : ℕ) : ℕ := labels[v]!
+
+def mergeLabels (labels : List ℕ) (a b : ℕ) : List ℕ :=
+  labels.map (fun x => if x = labelAt labels b then labelAt labels a else x)
+
+def labelsFor (n : ℕ) (es : List (ℕ × ℕ)) : List ℕ :=
+  es.foldl (fun labels e => mergeLabels labels e.1 e.2) (List.range n)
+
+def labelsPreserve (labels : List ℕ) (es : List (ℕ × ℕ)) : Bool :=
+  es.all (fun e => labelAt labels e.1 == labelAt labels e.2)
+
+theorem labelsPreserve_siteLink (M : Model) (P : Pairing M) (ps : List (PairCode M))
+    (henc : Encodes M P ps) (labels : List ℕ)
+    (h : labelsPreserve labels (siteEdges M ps) = true) :
+    ∀ v w, SiteLink P v w → labelAt labels v = labelAt labels w := by
+  intro v w hlink
+  obtain ⟨i,bit,hv,hw⟩ := hlink
+  rw [← hv,← hw]
+  rcases siteEdges_cover M P ps henc i bit with he | he
+  · exact beq_iff_eq.mp (List.all_eq_true.mp h _ he)
+  · exact (beq_iff_eq.mp (List.all_eq_true.mp h _ he)).symm
+
+theorem reach_preserves (R : ℕ → ℕ → Prop) (f : ℕ → ℕ)
+    (h : ∀ a b, R a b → f a = f b) {a b : ℕ}
+    (hab : Relation.ReflTransGen R a b) : f a = f b := by
+  induction hab with
+  | refl => rfl
+  | tail _ hs ih => exact ih.trans (h _ _ hs)
+
+def siteTouched (M : Model) (v : ℕ) : Bool :=
+  M.leaves.any (fun e => e.start == v || e.finish == v)
+
+theorem siteTouched_iff (M : Model) (v : ℕ) :
+    siteTouched M v = true ↔ touched M v := by
+  simp [siteTouched,touched,List.any_eq_true,Bool.or_eq_true]
+
+def touchedSites (M : Model) (B : List (Fin M.degrees.length)) :
+    Finset (Fin M.degrees.length) :=
+  B.toFinset.filter (fun i => siteTouched M i.val = true)
+
+def blockLabelCount (M : Model) (B : List (Fin M.degrees.length))
+    (labels : List ℕ) : ℕ :=
+  ((touchedSites M B).image (fun i => labelAt labels i.val)).card
+
+/-- A separating label is constant along every actual link. Thus the
+number of distinct labels in a touched block is no greater than its palette
+bound; the label map need not compute exact connected components. -/
+theorem blockLabelCount_le (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B)
+    (labels : List ℕ)
+    (hpres : ∀ v w, SiteLink P v w → labelAt labels v = labelAt labels w) :
+    (blockLabelCount M B labels : ℤ) ≤ blockRank M B := by
+  classical
+  obtain ⟨pal,hpal,hconn⟩ := ha.2.2.2.2.2
+  let S := touchedSites M B
+  let R := blockRank M B
+  have hs (i : Fin M.degrees.length) (hi : i ∈ S) :
+      touched M i.val ∧ C.blockAt i.val = (C.block a).val := by
+    have hm := Finset.mem_filter.mp hi
+    have hb : i ∈ B := List.mem_toFinset.mp hm.1
+    have hl := (hB i).mp hb
+    exact ⟨(siteTouched_iff M i.val).mp hm.2,by
+      simp [Cover.blockAt,i.isLt,hl.2]⟩
+  have hpalbound (i : Fin M.degrees.length) (hi : i ∈ S) :
+      (pal i.val : ℤ) < R := by
+    have h := hpal i.val (hs i hi).1
+    rw [(hs i hi).2] at h
+    simpa only [R,fiber_rank M C a B hB] using h
+  have hfactor (i j : Fin M.degrees.length) (hi : i ∈ S) (hj : j ∈ S)
+      (h : pal i.val = pal j.val) : labelAt labels i.val = labelAt labels j.val := by
+    have he := (hs i hi).2.trans (hs j hj).2.symm
+    exact reach_preserves (SiteLink P) (labelAt labels) hpres
+      ((hconn i.val j.val (hs i hi).1 (hs j hj).1 he).mp h)
+  let f (v : ℕ) : ℕ :=
+    if h : ∃ i ∈ S, pal i.val = v then labelAt labels (Classical.choose h).val else 0
+  have hf (i : Fin M.degrees.length) (hi : i ∈ S) :
+      f (pal i.val) = labelAt labels i.val := by
+    have h : ∃ j ∈ S, pal j.val = pal i.val := ⟨i,hi,rfl⟩
+    unfold f
+    rw [dif_pos h]
+    exact hfactor (Classical.choose h) i (Classical.choose_spec h).1 hi
+      (Classical.choose_spec h).2
+  have hsubset : S.image (fun i => labelAt labels i.val) ⊆
+      (Finset.range R.toNat).image f := by
+    intro x hx
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hx
+    apply Finset.mem_image.mpr
+    refine ⟨pal i.val,Finset.mem_range.mpr ?_,hf i hi⟩
+    have hp := hpalbound i hi
+    omega
+  have hcard : (S.image (fun i => labelAt labels i.val)).card ≤ R.toNat := by
+    have h := (Finset.card_le_card hsubset).trans
+      (Finset.card_image_le (s := Finset.range R.toNat) (f := f))
+    simpa only [Finset.card_range] using h
+  have hR : 0 ≤ R := by
+    have he := (ha.2.1 _ ⟨a,rfl⟩).2.1
+    dsimp [R]
+    rw [fiber_rank M C a B hB]
+    unfold Cover.h
+    omega
+  change (↑(S.image (fun i => labelAt labels i.val)).card : ℤ) ≤ R
+  omega
+
+def paletteReject (M : Model) (blocks : List (List (Fin M.degrees.length)))
+    (ps : List (PairCode M)) : Bool :=
+  let es := siteEdges M ps
+  let labels := labelsFor M.degrees.length es
+  labelsPreserve labels es &&
+    blocks.any (fun B => decide (blockRank M B < (blockLabelCount M B labels : ℤ)))
+
+/-- Rejection at a complete matching is sound even if the labeling is
+provided by an untrusted implementation, since all links are rechecked. -/
+theorem paletteReject_sound (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (blocks : List (List (Fin M.degrees.length)))
+    (hfib : ∀ B ∈ blocks, ∃ a, IsFiber (List.finRange M.degrees.length) C.block a B)
+    (ps : List (PairCode M)) (henc : Encodes M P ps)
+    (h : paletteReject M blocks ps = true) : False := by
+  let es := siteEdges M ps
+  let labels := labelsFor M.degrees.length es
+  change (labelsPreserve labels es && blocks.any
+    (fun B => decide (blockRank M B < (blockLabelCount M B labels : ℤ)))) = true at h
+  obtain ⟨hpres,hbad⟩ := Bool.and_eq_true.mp h
+  obtain ⟨B,hB,hlt⟩ := List.any_eq_true.mp hbad
+  obtain ⟨a,hf⟩ := hfib B hB
+  have hle := blockLabelCount_le M C P ha a B hf labels
+    (labelsPreserve_siteLink M P ps henc labels hpres)
+  exact (not_lt_of_ge hle) (of_decide_eq_true hlt)
+
+#print axioms paletteReject_sound
 #print axioms eventsCheck_sound
 #print axioms pairCheck_sound
 #print axioms allowedPair_of_admissible
