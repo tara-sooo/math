@@ -1,5 +1,10 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.taggedSites
+#print axioms CurvedDudeney.Delta.taggedSites_real_iff
+#print axioms CurvedDudeney.Delta.taggedSites_virtual_iff
+#print axioms CurvedDudeney.Delta.taggedSites_link
+
 #print axioms CurvedDudeney.Delta.finite_arc_partition
 #print axioms CurvedDudeney.Delta.firstExit_sync
 

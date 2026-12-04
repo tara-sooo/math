@@ -111,3 +111,22 @@ Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc; new implementation imported
 - Common finite radius and finite residual/selected endpoint cutpoint set; actual interval ordering/partition still open. Projection contract review: FiniteBoundary allows extra ordinary internal straight subdivisions, but FlatAllowed requires a genuine pass or exterior row and TaggedRewrite.twin cancels only singleton tags. For a multi-tag bundle with a locked tag the theorem locked_bundle_survives proves it cannot disappear. Need enforce minimal raw refinement (remove ordinary twin subdivisions before tagging) or allow whole paired bundles with certified reverse raw tags; no unilateral contract change. This is a proof-interface obstruction, not a counterexample dissection.
 
 - RoundTwoPartition: exact finite cuts of a parametrized arc via consecutive parameter intervals (closed cover, disjoint interiors, no marks inside), affine subarc construction, synchronization of first exits under actual monotone reparametrized isometry. The actual Jordan frontier decomposition and proof that each selected maximal carrier is an entire partition member, full matching and stabilizer closure are still open. Pending CI.
+
+- RoundTwoTags: finite quotient construction of actual/virtual corner-slot tags. Real points are identified by actual coordinate equality; virtual slots only by actual slotLink path, with coordinate and artificial-status readouts and surjectivity. This does not build the complete diagram or determine the geometric status of each slot. Pending CI.
+
+### Round-two integration proposal: certified twin bundles
+
+Keep the existing raw subdivision per placement, including ordinary matched cuts. Minimal refinement alone cannot be an implicit premise of the exact provider signature: the universally quantified B and P admit arbitrary extra subdivisions. Instead extend the common rewrite with a whole-bundle cancellation (or explicitly strengthen the contract to require minimal refinement and prove that it exists). Recommended bundle rule:
+
+```lean
+-- In the future shared TaggedProjection API; not a definition change here.
+-- A : RawProjectionData P c
+BundleAllowed (a b : List (RawToken B c)) (v w : Zeta.Point) : Prop :=
+  a ≠ [] ∧ a.Nodup ∧ b.Nodup ∧ List.Disjoint a b ∧
+  A.IsTaggedPath a v w ∧ A.IsTaggedPath b w v ∧
+  b = a.reverse.map (rawTokenMate A) ∧
+  (∀ t ∈ a, t.2 < (A.path t.1).length ∧ B.twin c t.1 ≠ t.1)
+-- Replace the two edges ⟨a,(v,w)⟩, ⟨b,(w,v)⟩ by [] in context.
+```
+
+For a complete raw chain the reverse-index involution proves the token-level opposite orientation. After erasing tags, the new rule is exactly Zeta.EdgeRewrite.twin, so its determinant cancellation is unconditional in K; it does not require any ordinary straight direction to lie in K. Distinct raw tags and complete reverse matching, not equality of endpoint coordinates alone, authorize cancellation. For a pass, split the retained carrier only at the genuine owner-change triple (KDirection from h); keep any ordinary internal subdivision as a bundle. For the exterior, merge the ordered complete side chain using the outer-side K directions. A remaining obligation is to prove that selected-carrier endpoints where the opposite owner changes are actual genuine passes, and that all internal runs partition into these reverse bundles. The bundle rule neither establishes these facts nor allows splitting at arbitrary non-K directions. No common mathematical type has been edited on this branch. The proposed rule is independent of Events, FiniteClaim and CertifiedCoverage.
