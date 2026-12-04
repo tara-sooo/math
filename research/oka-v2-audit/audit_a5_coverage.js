@@ -148,5 +148,5 @@ function audit(part,archive){
  ck(found.size===expected.size&&[...expected.keys()].every(k=>found.has(k)),"missing survivor orbit");
  return {scope:"Independent partial groups and complete signed orbit census under finite-model premises; geometry-to-model and terminal field gauges separate",partialGroups:groups.tested,passingGroups:groups.passing.length,fullMatchings:groups.mass,groupOrbits:reps.length,unsignedVisited:visited,unsignedOrbits:unsigned,signedOrbits:signed,weakSurvivors:weak,strongSurvivors:strong,kinds,archiveOrbits:expected.size,exactKeySetEquality:true,canonicalKeys:[...found].sort()}
 }
-if(typeof module!=="undefined")module.exports=audit;
+if(typeof module!=="undefined")module.exports=Object.assign(audit,{viable,E,all,ck});
 if(typeof require!=="undefined"&&require.main===module){const fs=require("fs");console.log(JSON.stringify(audit(...process.argv.slice(2).map(p=>JSON.parse(fs.readFileSync(p,"utf8")))),null,2))}
