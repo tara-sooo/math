@@ -1,6 +1,11 @@
 import CurvedDudeney
 import CurvedDudeney.Alpha.Incidence
-import CurvedDudeney.Alpha.Angles
+import CurvedDudeney.Alpha.GermMatch
+
+#print axioms CurvedDudeney.Alpha.sameGerm_of_local_subset
+#print axioms CurvedDudeney.Alpha.sameGerm_of_local_boundary
+#print axioms CurvedDudeney.Alpha.interior_boundary_other_owner
+#print axioms CurvedDudeney.Alpha.actualMarks_isolated
 
 #print axioms CurvedDudeney.Alpha.exitAngle_exists
 #print axioms CurvedDudeney.Alpha.localSector_of_exits

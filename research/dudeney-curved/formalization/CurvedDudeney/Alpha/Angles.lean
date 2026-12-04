@@ -156,7 +156,7 @@ private theorem motion_coord_diff (g : Plane ≃ᵢ Plane) (x p : Plane) (j : Fi
 transforms by the determinant of the actual rigid motion. -/
 theorem motion_exitDet (g : Plane ≃ᵢ Plane) (x p q : Plane) :
     exitDet (g x) (g p) (g q) = motionDet g * exitDet x p q := by
-  unfold exitDet motionDet
+  unfold motionDet exitDet
   rw [motion_coord_diff g x p 0,motion_coord_diff g x p 1,
     motion_coord_diff g x q 0,motion_coord_diff g x q 1]
   ring
