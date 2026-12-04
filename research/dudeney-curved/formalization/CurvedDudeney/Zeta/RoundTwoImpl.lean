@@ -557,17 +557,19 @@ theorem physicalPhase_motion (f : Plane ≃ᵢ Plane) (v : Plane) (hv : v ≠ 0)
   rw [hb,hd,hx,hy,hy'] at h1
   apply fullTurn_of_trig
   · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
+    rw [h0]
     rcases motionHand_unit f with h | h
-    · simp [h,add_mul,Real.cos_add] at h0 ⊢
-      nlinarith only [h0]
-    · simp [h,add_mul,Real.cos_add,Real.cos_neg,Real.sin_neg] at h0 ⊢
-      nlinarith only [h0]
+    · simp [h,add_mul,Real.cos_add]
+      <;> ring
+    · simp [h,add_mul,Real.cos_add,Real.cos_neg,Real.sin_neg]
+      <;> ring
   · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
+    rw [h1]
     rcases motionHand_unit f with h | h
-    · simp [h,add_mul,Real.sin_add] at h1 ⊢
-      nlinarith only [h1]
-    · simp [h,add_mul,Real.sin_add,Real.cos_neg,Real.sin_neg] at h1 ⊢
-      nlinarith only [h1]
+    · simp [h,add_mul,Real.sin_add]
+      <;> ring
+    · simp [h,add_mul,Real.sin_add,Real.cos_neg,Real.sin_neg]
+      <;> ring
 
 /-- Actual source-to-target congruence has its physical phase equation. -/
 theorem slotPhase_congruence {D : Three} {G : RetainedDiagram D}
@@ -830,18 +832,18 @@ theorem rational_add {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
     RationalPhase (x+y) := by
   obtain ⟨q,hq⟩ := hx
   obtain ⟨r,hr⟩ := hy
-  exact ⟨q+r,by rw [hq,hr]; push_cast⟩
+  exact ⟨q+r,by rw [hq,hr]; push_cast; rfl⟩
 
 theorem rational_sub {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
     RationalPhase (x-y) := by
   obtain ⟨q,hq⟩ := hx
   obtain ⟨r,hr⟩ := hy
-  exact ⟨q-r,by rw [hq,hr]; push_cast⟩
+  exact ⟨q-r,by rw [hq,hr]; push_cast; rfl⟩
 
 theorem rational_int_mul (n : ℤ) {x : ℝ} (hx : RationalPhase x) :
     RationalPhase ((n : ℝ)*x) := by
   obtain ⟨q,hq⟩ := hx
-  exact ⟨(n : ℚ)*q,by rw [hq]; push_cast⟩
+  exact ⟨(n : ℚ)*q,by rw [hq]; push_cast; rfl⟩
 
 /-- The order refers to actual piece indices, not relabelled isometries. -/
 structure MixedMotions (D : Three) where
@@ -1220,7 +1222,7 @@ theorem exterior_phase {c : Placement} {r : ℕ} {v w : Plane}
     apply phase_of_components _ hne (1/2) ((w-v) 1)
     · norm_num [h]
       rw [show (1/2 : ℝ)*Real.pi = Real.pi/2 by ring, Real.cos_pi_div_two]
-      ring
+      simp
     · norm_num
       rw [show (1/2 : ℝ)*Real.pi = Real.pi/2 by ring, Real.sin_pi_div_two]
       ring
