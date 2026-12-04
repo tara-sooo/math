@@ -1,0 +1,18 @@
+{
+  "scope": "complete F1D5 finite tree contour cover, exact length vectors; local triangle area proof separate",
+  "stats": {
+    "match": 10395,
+    "consistent": 2133,
+    "positiveOrFree": 1035,
+    "keys": 16
+  },
+  "patterns": {
+    "bbadada": 2,
+    "babdada": 6,
+    "babadad": 6,
+    "abbadad": 2
+  },
+  "exactKeys": true,
+  "source_commit": "ac4de2ad96e26ea59020f36f5c2ff40656d3ae2d",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab"
+}
