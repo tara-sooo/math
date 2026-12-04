@@ -132,24 +132,24 @@ theorem outer_arc_one_owner {D : Three} {c : Placement} {A : Set Plane}
 points as exterior junctions. The two intervening connected outer arcs
 cannot carry three different corner owners. -/
 theorem sourceTriples_le_one (D : Three) (T : TwoCuts triangle (D.placed .source)) :
-    (actualTripleFinset T).card ≤ 1 := by
+    (actualTripleFinset (D := D) (c := .source) T).card ≤ 1 := by
   by_contra hn
-  have hc := actualTripleFinset_card_le_two T
-  have hc' : (actualTripleFinset T).card = 2 := by omega
-  have hsub : actualTripleFinset T ⊆ secondEndpoints T := by
-    rw [actualTripleFinset_eq T]
+  have hc := actualTripleFinset_card_le_two (D := D) (c := .source) T
+  have hc' : (actualTripleFinset (D := D) (c := .source) T).card = 2 := by omega
+  have hsub : actualTripleFinset (D := D) (c := .source) T ⊆ secondEndpoints T := by
+    rw [actualTripleFinset_eq (D := D) (c := .source) T]
     exact Finset.filter_subset _ _
-  have he : actualTripleFinset T = secondEndpoints T :=
+  have he : actualTripleFinset (D := D) (c := .source) T = secondEndpoints T :=
     Finset.eq_of_subset_of_card_le hsub (by rw [hc',secondEndpoints_card])
-  have hF : outerSecondEndpoints T = ∅ := by
+  have hF : outerSecondEndpoints (D := D) (c := .source) T = ∅ := by
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro x hx
     have hx' : x ∈ secondEndpoints T ∧ x ∈ frontier triangle := by
       simpa only [outerSecondEndpoints,Finset.mem_filter] using hx
-    have htr := (actualTripleFinset_exact T x).mp (he.ge hx'.1)
+    have htr := (actualTripleFinset_exact (D := D) (c := .source) T x).mp (he.ge hx'.1)
     exact hx'.2.2 htr.1
-  have hJ : actualJunctionFinset T = firstEndpoints T := by
-    rw [actualJunctionFinset_eq T,hF,Finset.union_empty]
+  have hJ : actualJunctionFinset (D := D) (c := .source) T = firstEndpoints T := by
+    rw [actualJunctionFinset_eq (D := D) (c := .source) T,hF,Finset.union_empty]
   let p := T.first.cut.arc.start
   let q := T.first.cut.arc.finish
   have hC := (jordanPieceTopology _ (outerRegion_jordan D .source)).2.2.2.2
@@ -164,7 +164,7 @@ theorem sourceTriples_le_one (D : Three) (T : TwoCuts triangle (D.placed .source
   have hnot (S : Set Plane) (hS : S ⊆ ({p,q} : Set Plane)ᶜ) (x : Plane) (hx : x ∈ S) :
       ¬ ExteriorJunction D .source x := by
     intro hj
-    have hmem := (actualJunctionFinset_exact T x).mpr hj
+    have hmem := (actualJunctionFinset_exact (D := D) (c := .source) T x).mpr hj
     rw [hJ] at hmem
     exact hS hx (by simpa only [firstEndpoints,Finset.mem_insert,Finset.mem_singleton,
       mem_insert_iff,mem_singleton_iff] using hmem)
@@ -177,7 +177,7 @@ theorem sourceTriples_le_one (D : Three) (T : TwoCuts triangle (D.placed .source
       have hm : triangleCorner k ∈ firstEndpoints T := by
         simpa only [firstEndpoints,Finset.mem_insert,Finset.mem_singleton,
           mem_insert_iff,mem_singleton_iff] using h
-      exact triangleCorner_not_junction D k ((actualJunctionFinset_exact T _).mp (hJ.ge hm))
+      exact triangleCorner_not_junction D k ((actualJunctionFinset_exact (D := D) (c := .source) T _).mp (hJ.ge hm))
     rcases hcov.ge hz with ha | hb
     · exact Or.inl ⟨ha,hne⟩
     · exact Or.inr ⟨hb,hne⟩
@@ -202,20 +202,20 @@ def actualIncidence (D : Three)
   source := S
   target := T
   marks c i := match c with
-    | .source => actualMarkFinset S i
-    | .target => actualMarkFinset T i
+    | .source => actualMarkFinset (D := D) (c := .source) S i
+    | .target => actualMarkFinset (D := D) (c := .target) T i
   portCount c := match c with
-    | .source => actualPortCount S
-    | .target => actualPortCount T
+    | .source => actualPortCount (D := D) (c := .source) S
+    | .target => actualPortCount (D := D) (c := .target) T
   interiorTriples c := match c with
-    | .source => (actualTripleFinset S).card
-    | .target => (actualTripleFinset T).card
+    | .source => (actualTripleFinset (D := D) (c := .source) S).card
+    | .target => (actualTripleFinset (D := D) (c := .target) T).card
   budget c := by
     cases c
-    · exact actualIncidence_budget S
-    · exact actualIncidence_budget T
+    · exact actualIncidence_budget (D := D) (c := .source) S
+    · exact actualIncidence_budget (D := D) (c := .target) T
   sourceTriples := sourceTriples_le_one D S
-  targetTriples := actualTripleFinset_card_le_two T
+  targetTriples := actualTripleFinset_card_le_two (D := D) (c := .target) T
 
 theorem actualIncidence_cutExtraction : CutExtraction := by
   intro D
@@ -233,36 +233,36 @@ def actualIncidenceGeometry_of_sectors (D : Three)
       ∃ ρ : ℝ, 0 < ρ ∧ ∀ r : ℝ, 0 < r → r < ρ → Nonempty (SectorFamily D c x r)) :
     IncidenceGeometry (actualIncidence D S T) where
   junctions c := match c with
-    | .source => actualJunctionFinset S
-    | .target => actualJunctionFinset T
+    | .source => actualJunctionFinset (D := D) (c := .source) S
+    | .target => actualJunctionFinset (D := D) (c := .target) T
   triples c := match c with
-    | .source => actualTripleFinset S
-    | .target => actualTripleFinset T
+    | .source => actualTripleFinset (D := D) (c := .source) S
+    | .target => actualTripleFinset (D := D) (c := .target) T
   junctionExact c x := by
     cases c
-    · exact actualJunctionFinset_exact S x
-    · exact actualJunctionFinset_exact T x
+    · exact actualJunctionFinset_exact (D := D) (c := .source) S x
+    · exact actualJunctionFinset_exact (D := D) (c := .target) T x
   tripleExact c x := by
     cases c
-    · exact actualTripleFinset_exact S x
-    · exact actualTripleFinset_exact T x
+    · exact actualTripleFinset_exact (D := D) (c := .source) S x
+    · exact actualTripleFinset_exact (D := D) (c := .target) T x
   portExact c := by cases c <;> rfl
   tripleCountExact c := by cases c <;> rfl
   markedBoundary c i := by
     cases c
-    · exact actualMarkFinset_boundary S i
-    · exact actualMarkFinset_boundary T i
+    · exact actualMarkFinset_boundary (D := D) (c := .source) S i
+    · exact actualMarkFinset_boundary (D := D) (c := .target) T i
   markExact c p := by
     cases c
-    · exact actualMarkFinset_exact S p
-    · exact actualMarkFinset_exact T p
+    · exact actualMarkFinset_exact (D := D) (c := .source) S p
+    · exact actualMarkFinset_exact (D := D) (c := .target) T p
   actualBoundary := Alpha.actualBoundary
   allPlacedBoundary := Alpha.allPlacedBoundary
   localUnique := localUnique_of_markExact (by
     intro c p
     cases c
-    · exact actualMarkFinset_exact S p
-    · exact actualMarkFinset_exact T p)
+    · exact actualMarkFinset_exact (D := D) (c := .source) S p
+    · exact actualMarkFinset_exact (D := D) (c := .target) T p)
   sectors := sectors
 
 #print axioms sourceTriples_le_one
