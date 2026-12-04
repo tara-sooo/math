@@ -1,7 +1,10 @@
 import CurvedDudeney
 import CurvedDudeney.Alpha.Extraction
-import CurvedDudeney.Alpha.Local
+import CurvedDudeney.Alpha.Contacts
 
+#print axioms CurvedDudeney.Alpha.ordinary_boundary_agreement
+#print axioms CurvedDudeney.Alpha.finite_exteriorJunctions
+#print axioms CurvedDudeney.Alpha.finite_interiorTriples
 #print axioms CurvedDudeney.Alpha.firstExit_exists
 #print axioms CurvedDudeney.Alpha.motionFirstExit
 #print axioms CurvedDudeney.Alpha.localUnique_of_markExact
