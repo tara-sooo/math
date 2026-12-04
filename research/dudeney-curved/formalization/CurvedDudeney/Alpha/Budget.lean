@@ -142,9 +142,11 @@ theorem outer_owner_count {D : Three} {c : Placement}
     simpa only [Finset.card_map,Finset.card_filter,Fin.sum_univ_three,A,B,C] using he
   obtain ⟨hF,hS⟩ := twoCuts_intersections T
   have hfirst : x ∈ firstEndpoints T ↔ (A ∨ B) ∧ C := by
-    rw [← first_cut_frontier_iff T hx,← hF] <;> rfl
+    rw [← first_cut_frontier_iff T hx,← hF]
+    rfl
   have hsecond : x ∈ secondEndpoints T ↔ A ∧ B := by
-    rw [← second_cut_frontier_iff T hx,← hS] <;> rfl
+    rw [← second_cut_frontier_iff T hx,← hS]
+    rfl
   have hsome : A ∨ B ∨ C := by
     have hX : x ∈ outerRegion c :=
       (outerClosed D c).closure_eq.le (frontier_subset_closure hx)
@@ -270,10 +272,12 @@ theorem actualPortCount_eq {D : Three} {c : Placement}
       1 + (if x ∈ E then 1 else 0) + (if x ∈ secondEndpoints T then 1 else 0) at hc
     by_cases hmem : x ∈ F
     · have hmem' := hF.mp hmem
-      simp only [if_pos hmem', if_pos hmem] at hc ⊢
+      rw [if_pos hmem'] at hc
+      rw [if_pos hmem]
       omega
     · have hmem' : x ∉ secondEndpoints T := fun h => hmem (hF.mpr h)
-      simp only [if_neg hmem', if_neg hmem] at hc ⊢
+      rw [if_neg hmem'] at hc
+      rw [if_neg hmem]
       omega
   have hE : J.filter (fun x => x ∈ E) = E := by
     ext x
