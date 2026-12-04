@@ -97,13 +97,14 @@ theorem disk_of_piece {A : Set Plane} (h : IsJordanPiece A) : IsJordanDisk A := 
 two lifts of the same map on the connected real line. -/
 theorem no_circle_exp_section (s : C(Circle, ℝ))
     (hs : ∀ z : Circle, Circle.exp (s z) = z) : False := by
-  have hEq : (fun t : ℝ => s (Circle.exp t)) = (fun t : ℝ => s 1 + t) := by
-    apply Circle.isCoveringMap_exp.eq_of_comp_eq
-      (s.continuous.comp Circle.exp.continuous) (by fun_prop) _ 0
-    · funext t
-      change Circle.exp (s (Circle.exp t)) = Circle.exp (s 1 + t)
-      rw [hs, Circle.exp_add, hs, one_mul]
-    · simp
+  have hcomp : Circle.exp ∘ (fun t : ℝ => s (Circle.exp t)) =
+      Circle.exp ∘ (fun t : ℝ => s 1 + t) := by
+    funext t
+    change Circle.exp (s (Circle.exp t)) = Circle.exp (s 1 + t)
+    rw [hs, Circle.exp_add, hs, one_mul]
+  have hEq : (fun t : ℝ => s (Circle.exp t)) = (fun t : ℝ => s 1 + t) :=
+    Circle.isCoveringMap_exp.eq_of_comp_eq
+      (s.continuous.comp Circle.exp.continuous) (by fun_prop) hcomp 0 (by simp)
   have hh := congrFun hEq (2 * Real.pi)
   simp only [Circle.exp_two_pi] at hh
   linarith [Real.pi_pos]
@@ -243,7 +244,7 @@ private theorem range_eq_disk_of_boundary_fixed (f : ↥unitDisk → Plane)
   have hgc : Continuous g :=
     hf.comp (continuous_subtype_val.subtype_mk _)
   haveI : ConnectedSpace ↥unitBall := isConnected_iff_connectedSpace.mp
-    ((convex_ball (0 : Plane) 1).isConnected ⟨0, by simp [unitBall]⟩)
+    ((convex_ball (0 : Plane) 1).isConnected ⟨0, by simp⟩)
   have hconn : IsConnected (range g) := isConnected_range hgc
   have hsub : range g ⊆ unitSphereᶜ := by
     rintro z ⟨x, rfl⟩ hz
@@ -253,7 +254,8 @@ private theorem range_eq_disk_of_boundary_fixed (f : ↥unitDisk → Plane)
     have he : g x = (x : Plane) := congrArg Subtype.val h
     exact unitBall_compl x.property (he ▸ hz)
   have hzero : (0 : Plane) ∈ range g := by
-    obtain ⟨x, hx⟩ := hcover (by simp [unitBall])
+    have hz : (0 : Plane) ∈ unitBall := by simp [unitBall]
+    obtain ⟨x, hx⟩ := hcover hz
     have hb : (x : Plane) ∈ unitBall := by
       have hx' : (x : Plane) ∈ unitSphere ∪ unitBall := hsplit.le x.property
       rcases hx' with hs | hb
@@ -263,8 +265,8 @@ private theorem range_eq_disk_of_boundary_fixed (f : ↥unitDisk → Plane)
       · exact hb
     exact ⟨⟨x, hb⟩, hx⟩
   have hinside : range g ⊆ unitBall := by
-    rw [← unitBall_component]
-    exact hconn.isPreconnected.subset_connectedComponentIn hzero hsub
+    exact (hconn.isPreconnected.subset_connectedComponentIn hzero hsub).trans
+      unitBall_component.le
   refine subset_antisymm ?_ ?_
   · rintro z ⟨x, rfl⟩
     rcases hsplit.le x.property with hs | hb
@@ -282,7 +284,7 @@ theorem piece_of_disk {A : Set Plane} (h : IsJordanDisk A) : IsJordanPiece A := 
   have hgc : Continuous g := hf.comp (continuous_subtype_val.subtype_mk _)
   have hgi : Function.Injective g := by
     intro x y he
-    exact Subtype.ext (congrArg Subtype.val (hi he))
+    exact Subtype.ext (congrArg (fun z : ↥unitDisk => (z : Plane)) (hi he))
   obtain ⟨H, hH, _⟩ := sphere_extension hgc hgi
   let F : ↥unitDisk → Plane := H.symm ∘ f
   have hFfix (x : ↥unitDisk) (hx : (x : Plane) ∈ unitSphere) : F x = x := by
