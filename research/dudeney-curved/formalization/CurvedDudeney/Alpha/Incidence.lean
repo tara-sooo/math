@@ -39,15 +39,17 @@ private theorem triangle_not_interior_side (p : Plane) (hp : p 1 = Real.sqrt 3 *
   simp [f,PiLp.add_apply,PiLp.smul_apply,hp] at hneg
   linarith
 
-theorem triangleCorner_frontier (D : Three) (i : Fin 3) :
+theorem triangleCorner_frontier_general (i : Fin 3) :
     triangleCorner i ∈ frontier triangle := by
-  have hc : IsClosed triangle := outerClosed D .source
-  rw [hc.frontier_eq]
-  refine ⟨triangleCorner_mem i,?_⟩
+  refine ⟨subset_closure (triangleCorner_mem i),?_⟩
   fin_cases i
   · exact triangle_not_interior_bottom _ (by simp [triangleCorner])
   · exact triangle_not_interior_bottom _ (by simp [triangleCorner])
   · exact triangle_not_interior_side _ (by simp [triangleCorner])
+
+theorem triangleCorner_frontier (_D : Three) (i : Fin 3) :
+    triangleCorner i ∈ frontier triangle :=
+  triangleCorner_frontier_general i
 
 /-- Since there are exactly three pieces, each original corner has just
 one owner, and the three owners are all different. -/

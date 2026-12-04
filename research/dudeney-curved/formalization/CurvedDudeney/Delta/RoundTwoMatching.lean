@@ -1,50 +1,15 @@
 import CurvedDudeney.Delta.RoundTwoBoundary
-import CurvedDudeney.Alpha.Small
+import CurvedDudeney.Alpha.Incidence
 
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
 open Set
 
-/-- Each source vertex is on the actual outer boundary. The explicit
-vertical perturbation excludes an interior ball even at the apex. -/
+/-- Reuse the verified geometric vertex lemma, independently of a dissection. -/
 theorem triangleCorner_frontier (i : Fin 3) :
-    Alpha.triangleCorner i ∈ frontier triangle := by
-  refine ⟨subset_closure (Alpha.triangleCorner_mem i),?_⟩
-  intro hi
-  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hi)
-  let t : ℝ := if i = 2 then r/2 else -(r/2)
-  let y := Schoenflies.Plane.mk (Alpha.triangleCorner i 0) (Alpha.triangleCorner i 1+t)
-  have hd : dist y (Alpha.triangleCorner i) ^ 2 = t^2 := by
-    rw [dist_eq_norm,EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_two]
-    simp only [y,PiLp.sub_apply,Schoenflies.Plane.mk_zero,Schoenflies.Plane.mk_one]
-    ring
-  have ht : t^2 = (r/2)^2 := by
-    unfold t
-    split_ifs <;> ring
-  have hb : y ∈ Metric.ball (Alpha.triangleCorner i) r := by
-    change dist y (Alpha.triangleCorner i) < r
-    by_contra h
-    have hge := le_of_not_gt h
-    have hmul := mul_nonneg (sub_nonneg.mpr hge)
-      (show 0 ≤ dist y (Alpha.triangleCorner i) + r from add_nonneg dist_nonneg hr.le)
-    nlinarith only [hd,ht,hmul, sq_pos_of_pos hr]
-  have hy := hball hb
-  change 0 ≤ y 1 ∧ y 1 ≤ Real.sqrt 3 * y 0 ∧
-    y 1 ≤ Real.sqrt 3 * (2-y 0) at hy
-  fin_cases i
-  · have h := hy.1
-    change 0 ≤ (Alpha.triangleCorner 0) 1 + t at h
-    norm_num [Alpha.triangleCorner,t] at h
-    linarith
-  · have h := hy.1
-    change 0 ≤ (Alpha.triangleCorner 1) 1 + t at h
-    norm_num [Alpha.triangleCorner,t] at h
-    linarith
-  · have h := hy.2.1
-    change (Alpha.triangleCorner 2) 1 + t ≤ Real.sqrt 3 * (Alpha.triangleCorner 2) 0 at h
-    norm_num [Alpha.triangleCorner,t] at h
-    linarith
+    Alpha.triangleCorner i ∈ frontier triangle :=
+  Alpha.triangleCorner_frontier_general i
 
 /-- The diameter exclusion in the audited source forces one triangle
 corner per owner, using exact coverage and finiteness of the owner set. -/
