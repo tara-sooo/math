@@ -89,13 +89,13 @@ theorem finite_intervals_at_mark {σ : Type*} (lo hi : σ → ℝ)
     have hi₂ := i.property.2
     have hj₁ := j.property.1
     have hj₂ := j.property.2
-    by_cases hi : hi i.val = x <;> by_cases hj : hi j.val = x
+    by_cases hei : hi i.val = x <;> by_cases hej : hi j.val = x
     · rcases hsep i.val j.val hn with hs | hs <;>
         linarith [hproper i.val,hproper j.val]
-    · simp [f,hi,hj] at h
-    · simp [f,hi,hj] at h
-    · have hi' := lt_of_le_of_ne hi₂ (Ne.symm hi)
-      have hj' := lt_of_le_of_ne hj₂ (Ne.symm hj)
+    · simp [f,hei,hej] at h
+    · simp [f,hei,hej] at h
+    · have hi' := lt_of_le_of_ne hi₂ (Ne.symm hei)
+      have hj' := lt_of_le_of_ne hj₂ (Ne.symm hej)
       rcases hsep i.val j.val hn with hs | hs <;> linarith
   change Finite W
   exact Finite.of_injective f hf
