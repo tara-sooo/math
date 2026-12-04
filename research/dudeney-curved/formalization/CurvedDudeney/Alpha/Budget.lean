@@ -266,10 +266,15 @@ theorem actualPortCount_eq {D : Three} {c : Placement}
     have hc := outer_owner_count T h.1
     have hF : x ∈ F ↔ x ∈ secondEndpoints T := by
       simp [F,outerSecondEndpoints,h.1]
-    rw [← hF] at hc
     change (actualOwners D c x).card =
-      1 + (if x ∈ E then 1 else 0) + (if x ∈ F then 1 else 0) at hc
-    omega
+      1 + (if x ∈ E then 1 else 0) + (if x ∈ secondEndpoints T then 1 else 0) at hc
+    by_cases hmem : x ∈ F
+    · have hmem' := hF.mp hmem
+      simp only [if_pos hmem', if_pos hmem] at hc ⊢
+      omega
+    · have hmem' : x ∉ secondEndpoints T := fun h => hmem (hF.mpr h)
+      simp only [if_neg hmem', if_neg hmem] at hc ⊢
+      omega
   have hE : J.filter (fun x => x ∈ E) = E := by
     ext x
     rw [Finset.mem_filter,hJ,Finset.mem_union]
@@ -299,7 +304,7 @@ theorem actualIncidence_budget {D : Three} {c : Placement}
       (outerClosed D c).frontier_eq]
     exact ⟨fun h => ⟨h.1,h.2.2⟩,
       fun h => ⟨h.1,secondEndpoints_subset T h.1,h.2⟩⟩
-  have hsum := Finset.card_filter_add_card_filter_not (secondEndpoints T)
+  have hsum := Finset.card_filter_add_card_filter_not (s := secondEndpoints T)
     (fun x => x ∈ interior (outerRegion c))
   rw [← actualTripleFinset_eq T,← hpart,secondEndpoints_card] at hsum
   rw [actualPortCount_eq]
