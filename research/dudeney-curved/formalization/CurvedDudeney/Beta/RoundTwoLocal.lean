@@ -310,4 +310,29 @@ theorem skeleton_of_finite_keys_outer {D : Three} {I : Incidence D}
     (fun _ _ _ h => ordinary_straightGerm J (ordinary_symm h))
     (fun _ _ _ h => ordinary_straightReach_iff J h) houter
 
+/-- A selected occurrence necessarily has a nondegenerate straight germ,
+including a point in the middle of a selected interval. -/
+theorem selected_hasStraightGerm {D : Three} {I : Incidence D} {F : Skeleton I}
+    {p : IntrinsicPoint D} (hp : Selected F p) : StraightGerm p := by
+  obtain ⟨a,ha,ho,hp⟩ := hp
+  have hs := F.straight a ha
+  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment _ _ _
+  obtain ⟨y,hy,hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
+    by_cases he : p.point = a.arc.start
+    · exact ⟨a.arc.finish,(by rw [he]; exact Alpha.arc_start_ne_finish a.arc),arcEnd_mem a.arc true⟩
+    · exact ⟨a.arc.start,he,arcEnd_mem a.arc false⟩
+  apply (straightGerm_iff_segment p).mpr
+  refine ⟨y,hy,?_⟩
+  rw [← ho]
+  exact (hc.segment_subset hp hyA).trans a.boundary
+
+/-- The current outerCovered field requires more than coverage of outer
+edges: it forces a straight germ even at a point-only exterior contact.
+This conditional obstruction isolates the additional obligation. -/
+theorem outerCovered_requiresStraightGerm {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : SkeletonCertificate F) (c : Placement)
+    (p : IntrinsicPoint D) (hp : physical c p ∈ frontier (outerRegion c)) :
+    StraightGerm p :=
+  selected_hasStraightGerm (S.outerCovered c p hp)
+
 end CurvedDudeney.Beta
