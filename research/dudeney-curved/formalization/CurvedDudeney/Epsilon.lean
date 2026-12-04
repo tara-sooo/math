@@ -558,6 +558,158 @@ theorem partitionLists_complete {α β : Type} [DecidableEq α] [DecidableEq β]
         · obtain ⟨A,hA,hxA⟩ := hcov x ((hrem x).mpr ⟨hx,he⟩)
           exact ⟨A,by simp [hA],hxA⟩
 
+/-- Finite sets for charge/excess: repetitions in an input representation
+cannot alter the mathematical block. -/
+def blockCharge (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
+  ∑ i ∈ B.toFinset, M.charges[i.val]!
+
+def blockExcess (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
+  ∑ i ∈ B.toFinset, (M.degrees.get i : ℤ) - 2
+
+def blockRank (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
+  2 + blockExcess M B / 2
+
+def blockHas {n : ℕ} (B : List (Fin n)) (v : ℕ) : Bool :=
+  B.any (fun i => i.val == v)
+
+def blockBetween (M : Model) (A B : List (Fin M.degrees.length)) : ℕ :=
+  (M.leaves.filter (fun e =>
+    (blockHas A e.start && blockHas B e.finish) ||
+    (blockHas A e.finish && blockHas B e.start))).length
+
+theorem fiber_finset (M : Model) (C : Cover M) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B) :
+    B.toFinset = Finset.univ.filter (fun i => C.block i = C.block a) := by
+  ext i
+  simp [hB i]
+
+theorem fiber_charge (M : Model) (C : Cover M) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B) :
+    blockCharge M B = C.charge (C.block a).val := by
+  classical
+  unfold blockCharge Cover.charge
+  rw [fiber_finset M C a B hB, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Fin.ext_iff]
+
+theorem fiber_excess (M : Model) (C : Cover M) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B) :
+    blockExcess M B = C.excess (C.block a).val := by
+  classical
+  unfold blockExcess Cover.excess
+  rw [fiber_finset M C a B hB, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Fin.ext_iff]
+
+theorem fiber_has (M : Model) (C : Cover M) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B)
+    (v : ℕ) (hv : v < M.degrees.length) :
+    blockHas B v = true ↔ C.blockAt v = (C.block a).val := by
+  let i : Fin M.degrees.length := ⟨v,hv⟩
+  have hm : blockHas B v = true ↔ i ∈ B := by
+    simp only [blockHas,List.any_eq_true,beq_iff_eq]
+    constructor
+    · rintro ⟨j,hj,h⟩
+      have hji : j = i := Fin.ext h
+      exact hji ▸ hj
+    · intro hi
+      exact ⟨i,hi,rfl⟩
+  rw [hm,hB i]
+  simp [Cover.blockAt,hv,i,Fin.ext_iff]
+
+theorem bool_eq_of_true_iff (x y : Bool) (h : x = true ↔ y = true) : x = y := by
+  cases x <;> cases y <;> simp_all
+
+theorem filter_eq_on {α : Type} (xs : List α) (p q : α → Bool)
+    (h : ∀ x ∈ xs, p x = q x) : xs.filter p = xs.filter q := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih =>
+    have ha := h a (by simp)
+    have hr := ih (fun x hx => h x (by simp [hx]))
+    rw [List.filter_cons,List.filter_cons,ha,hr]
+
+theorem fiber_between (M : Model) (C : Cover M) (wf : M.WellFormed)
+    (a b : Fin M.degrees.length) (A B : List (Fin M.degrees.length))
+    (hA : IsFiber (List.finRange M.degrees.length) C.block a A)
+    (hB : IsFiber (List.finRange M.degrees.length) C.block b B) :
+    blockBetween M A B = C.betweenCount (C.block a).val (C.block b).val := by
+  unfold blockBetween Cover.betweenCount
+  congr 1
+  apply filter_eq_on
+  intro e he
+  have hv := wf.2.2.2 e he
+  have h (c : Fin M.degrees.length) (D : List (Fin M.degrees.length))
+      (hD : IsFiber (List.finRange M.degrees.length) C.block c D)
+      (v : ℕ) (hval : v < M.degrees.length) :
+      blockHas D v = (C.blockAt v == (C.block c).val) := by
+    apply bool_eq_of_true_iff
+    simpa only [beq_iff_eq] using fiber_has M C c D hD v hval
+  rw [h a A hA e.start hv.1,h a A hA e.finish hv.2.1,
+      h b B hB e.start hv.1,h b B hB e.finish hv.2.1]
+  rw [Bool.and_comm (C.blockAt e.finish == (C.block a).val)]
+
+def blockGood (M : Model) (B : List (Fin M.degrees.length)) : Bool :=
+  decide (blockCharge M B = 0 ∧ -2 ≤ blockExcess M B ∧
+    blockExcess M B % 2 = 0 ∧ blockBetween M B B % 2 = 0)
+
+def blocksCompatible (M : Model) (A B : List (Fin M.degrees.length)) : Bool :=
+  decide (blockBetween M A B % 2 = 0)
+
+theorem blockGood_of_admissible (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B) :
+    blockGood M B = true := by
+  have ho : C.occupied (C.block a).val := ⟨a,rfl⟩
+  obtain ⟨hc,he,hp⟩ := ha.2.1 _ ho
+  have hb := ha.2.2.1 _ _ ho ho
+  unfold blockGood
+  apply decide_eq_true
+  rw [fiber_charge M C a B hB,fiber_excess M C a B hB,
+    fiber_between M C ha.1 a a B B hB hB]
+  exact ⟨hc,he,hp,hb⟩
+
+theorem blocksCompatible_of_admissible (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (a b : Fin M.degrees.length)
+    (A B : List (Fin M.degrees.length))
+    (hA : IsFiber (List.finRange M.degrees.length) C.block a A)
+    (hB : IsFiber (List.finRange M.degrees.length) C.block b B) :
+    blocksCompatible M A B = true := by
+  unfold blocksCompatible
+  apply decide_eq_true
+  rw [fiber_between M C ha.1 a b A B hA hB]
+  exact ha.2.2.1 _ _ ⟨a,rfl⟩ ⟨b,rfl⟩
+
+def modelPartitions (M : Model) : List (List (List (Fin M.degrees.length))) :=
+  partitionLists (blockGood M) (blocksCompatible M) M.degrees.length
+    (List.finRange M.degrees.length) []
+
+/-- Every shared admissible cover has a partition in the pruned search.
+Fiber equality is the precise connection between arbitrary cover labels and
+the unlabeled partition; no geometric site identification is performed. -/
+theorem modelPartitions_complete (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) :
+    ∃ ps ∈ modelPartitions M,
+      (∀ B ∈ ps, ∃ a, IsFiber (List.finRange M.degrees.length) C.block a B) ∧
+      (∀ a : Fin M.degrees.length, ∃ B ∈ ps, a ∈ B) := by
+  obtain ⟨ps,hps,hf,hcov⟩ := partitionLists_complete
+    (List.finRange M.degrees.length) C.block (blockGood M) (blocksCompatible M)
+    (fun a _ B hB => blockGood_of_admissible M C P ha a B hB)
+    (fun a _ b _ _ A B hA hB => blocksCompatible_of_admissible M C P ha a b A B hA hB)
+    M.degrees.length (List.finRange M.degrees.length) []
+    (by simp) (by simp) (by simp) (by simp)
+  exact ⟨ps,hps,fun B hB => by
+    obtain ⟨a,_,h⟩ := hf B hB
+    exact ⟨a,h⟩,fun a => hcov a (by simp)⟩
+
+#print axioms modelPartitions_complete
 #print axioms partitionLists_complete
 #print axioms checkSupport_sound
 #print axioms checkDual_sound
