@@ -159,7 +159,7 @@ theorem no_three_common_points (P : Fin 3 → Set Plane)
         have hui' : u < 1 := lt_of_le_of_ne hu.2 hn
         have h1 := spoke_interior (H k) (hH k) (y l) (hnorm k l) hu hui'
         have h2 := spoke_mem (H i) (hH i) (y j) (hnorm i j) ht
-        exact Set.disjoint_left.mp (hdis hik.symm) h1 (he ▸ h2)
+        exact Set.disjoint_left.mp (hdis (fun he => hik he.symm)) h1 (he ▸ h2)
       have hz1 : z = y j := by rw [← htz, hti]; simp [spoke]
       have hz2 : z = y l := by rw [← huz, hui]; simp [spoke]
       exact ⟨Or.inr hz1, Or.inr hz2⟩
@@ -177,7 +177,7 @@ theorem triple_contact_finite (P : Fin 3 → Set Plane)
   · obtain ⟨a,ha⟩ := hS
     by_cases hB : (S \ {a}).Nonempty
     · obtain ⟨b,hb⟩ := hB
-      have hab : a ≠ b := fun he => hb.2 (by simpa [he])
+      have hab : a ≠ b := fun he => hb.2 (by simp [he])
       apply (Set.finite_singleton a |>.insert b).subset
       intro z hz
       by_contra hn
