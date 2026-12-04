@@ -564,7 +564,7 @@ def blockCharge (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
   ∑ i ∈ B.toFinset, M.charges[i.val]!
 
 def blockExcess (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
-  ∑ i ∈ B.toFinset, (M.degrees.get i : ℤ) - 2
+  ∑ i ∈ B.toFinset, ((M.degrees.get i : ℤ) - 2)
 
 def blockRank (M : Model) (B : List (Fin M.degrees.length)) : ℤ :=
   2 + blockExcess M B / 2
