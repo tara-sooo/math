@@ -6,10 +6,11 @@ on:
       - research/dudeney-curved-formalization-*
     paths:
       - research/dudeney-curved/formalization/**
+      - '!research/dudeney-curved/formalization/docs/EPSILON.md'
       - .github/workflows/dudeney-curved-formalization.yml
   workflow_dispatch:
 concurrency:
-  group: curved-dudeney-staged-${{ github.ref }}
+  group: curved-dudeney-staged-v2-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -102,7 +103,7 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         include:
           - id: bench

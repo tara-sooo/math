@@ -78,16 +78,41 @@ theorem allowedCached_of_allowed (M : Model) (bs : List (SearchBlock M))
   refine ⟨rev,by cases rev <;> simp,?_⟩
   simp [h]
 
-/-- Sort the initial leaf list by the number of compatible alternatives.
-The subsequent pairing recursion still enumerates both bits. -/
+/-- Structural insertion sort, so reduction never needs a well-founded
+recursion proof. Only the ordering of the search changes. -/
+def pivotInsert {α : Type} (score : α → ℕ) (a : α) : List α → List α
+  | [] => [a]
+  | b :: bs =>
+    if score a ≤ score b then a :: b :: bs else b :: pivotInsert score a bs
+
+theorem pivotInsert_perm {α : Type} (score : α → ℕ) (a : α) (xs : List α) :
+    (pivotInsert score a xs).Perm (a :: xs) := by
+  induction xs with
+  | nil => exact List.Perm.refl _
+  | cons b bs ih =>
+    unfold pivotInsert
+    split
+    · exact List.Perm.refl _
+    · exact (List.Perm.cons b ih).trans (List.Perm.swap a b bs)
+
+def pivotSort {α : Type} (score : α → ℕ) : List α → List α
+  | [] => []
+  | a :: xs => pivotInsert score a (pivotSort score xs)
+
+theorem pivotSort_perm {α : Type} (score : α → ℕ) (xs : List α) :
+    (pivotSort score xs).Perm xs := by
+  induction xs with
+  | nil => exact List.Perm.nil
+  | cons a xs ih =>
+    exact (pivotInsert_perm score a (pivotSort score xs)).trans (List.Perm.cons a ih)
+
 def pivotOrder (M : Model) (masks : List ℕ) : List (Fin M.leaves.length) :=
-  (List.finRange M.leaves.length).mergeSort (fun a b =>
-    ((List.range (2*M.leaves.length)).countP (masks[a.val]!.testBit ·)) ≤
-    ((List.range (2*M.leaves.length)).countP (masks[b.val]!.testBit ·)))
+  pivotSort (fun a => (List.range (2*M.leaves.length)).countP (masks[a.val]!.testBit ·))
+    (List.finRange M.leaves.length)
 
 theorem pivotOrder_perm (M : Model) (masks : List ℕ) :
     (pivotOrder M masks).Perm (List.finRange M.leaves.length) :=
-  List.mergeSort_perm _ _
+  pivotSort_perm _ _
 
 theorem pivotOrder_mem (M : Model) (masks : List ℕ) (i : Fin M.leaves.length) :
     i ∈ pivotOrder M masks := (pivotOrder_perm M masks).mem_iff.mpr (by simp)
