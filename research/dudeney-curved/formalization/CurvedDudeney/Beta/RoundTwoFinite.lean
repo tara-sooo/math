@@ -464,4 +464,76 @@ theorem MaterialIntervalInput.partitionDisjoint_of_order {D : Three} {v e : ℕ}
   · exact (not_lt_of_ge (ht.2.trans h)) hs.1
 
 
+
+/-- An arbitrary actual subarc in an arc chart occupies a closed parameter
+interval, irrespective of the chosen orientation of its own parameter. -/
+theorem arc_interval_of_containment (a b : Arc) (hsub : b.carrier ⊆ a.carrier) :
+    ∃ l r : ArcParameter, l < r ∧ b.carrier = a.point '' Set.Icc l r := by
+  let g := parameterMap a b.point hsub
+  obtain ⟨l,r,hlr,hrange⟩ := parameter_range_interval g
+    (parameterMap_continuous a b.point hsub b.continuous)
+    (parameterMap_injective a b.point hsub b.injective)
+  refine ⟨l,r,hlr,?_⟩
+  change Set.range b.point = a.point '' Set.Icc l r
+  rw [← hrange,← Set.range_comp]
+  congr 1
+  funext t
+  exact (parameterMap_actual a b.point hsub t).symm
+
+/-- In any one actual compact boundary chart the distinct maximal straight
+carriers of length at least delta form a finite family. Positive overlap
+uniqueness proves the interval separation; it is not a premise. -/
+theorem finite_long_maximal_in_chart {D : Three} {σ : Type*}
+    (a : IntrinsicArc D) (A : σ → IntrinsicArc D)
+    (hmax : ∀ i, MaximalStraight (A i))
+    (howner : ∀ i, (A i).owner = a.owner)
+    (hcontain : ∀ i, (A i).arc.carrier ⊆ a.arc.carrier)
+    (hkey : ∀ i j, (A i).arc.carrier = (A j).arc.carrier → i = j)
+    (δ : ℝ) (hδ : 0 < δ)
+    (hsize : ∀ i, δ ≤ dist (A i).arc.start (A i).arc.finish) :
+    (Set.univ : Set σ).Finite := by
+  classical
+  have hinterval (i : σ) : ∃ l r : ArcParameter, l < r ∧
+      (A i).arc.carrier = a.arc.point '' Set.Icc l r :=
+    arc_interval_of_containment a.arc (A i).arc (hcontain i)
+  choose lo hi hproper heq using hinterval
+  have hsep (i j : σ) (hne : i ≠ j) : hi i ≤ lo j ∨ hi j ≤ lo i := by
+    by_contra! hn
+    let s := max (lo i) (lo j)
+    let t := min (hi i) (hi j)
+    have hst : s < t := lt_min
+      (max_lt_iff.mpr ⟨hproper i,hn.1⟩)
+      (max_lt_iff.mpr ⟨hn.2,hproper j⟩)
+    have hsi : s ∈ Set.Icc (lo i) (hi i) :=
+      ⟨le_max_left _ _,hst.le.trans (min_le_left _ _)⟩
+    have hsj : s ∈ Set.Icc (lo j) (hi j) :=
+      ⟨le_max_right _ _,hst.le.trans (min_le_right _ _)⟩
+    have hti : t ∈ Set.Icc (lo i) (hi i) :=
+      ⟨(le_max_left _ _).trans hst.le,min_le_left _ _⟩
+    have htj : t ∈ Set.Icc (lo j) (hi j) :=
+      ⟨(le_max_right _ _).trans hst.le,min_le_right _ _⟩
+    have hsi' : a.arc.point s ∈ (A i).arc.carrier := by
+      rw [heq i]; exact ⟨s,hsi,rfl⟩
+    have hti' : a.arc.point t ∈ (A i).arc.carrier := by
+      rw [heq i]; exact ⟨t,hti,rfl⟩
+    have hsj' : a.arc.point s ∈ (A j).arc.carrier := by
+      rw [heq j]; exact ⟨s,hsj,rfl⟩
+    have htj' : a.arc.point t ∈ (A j).arc.carrier := by
+      rw [heq j]; exact ⟨t,htj,rfl⟩
+    have hm := maximalStraight_same_of_overlap (hmax i) (hmax j)
+      ((howner i).trans (howner j).symm) (a.arc.point s) (a.arc.point t)
+      (a.arc.injective.ne hst.ne) hsi' hti' hsj' htj'
+    exact hne (hkey i j hm.2)
+  apply (finite_large_interval_images a.arc lo hi hsep δ hδ).subset
+  intro i _
+  have hs : (A i).arc.start ∈ (A i).arc.carrier := arcEnd_mem (A i).arc false
+  have ht : (A i).arc.finish ∈ (A i).arc.carrier := arcEnd_mem (A i).arc true
+  rw [heq i] at hs ht
+  obtain ⟨s,hs,hse⟩ := hs
+  obtain ⟨t,ht,hte⟩ := ht
+  refine ⟨s,t,hs.1,hs.2,ht.1,ht.2,?_⟩
+  rw [hse,hte]
+  exact hsize i
+
+
 end CurvedDudeney.Beta
