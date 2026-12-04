@@ -309,13 +309,13 @@ theorem ChartParameters.rational_angles (C : ChartParameters)
   · push_cast
     rw [← ht, ← hs]
     rcases C.epsilonUnit with he | he
-    · simp [ChartParameters.s, he]; ring
-    · simp [ChartParameters.s, he]; ring
+    · simp [ChartParameters.s, he]
+    · simp [ChartParameters.s, he]
   · push_cast
     rw [← ht, ← hs, ← hd]
     rcases C.epsilonUnit with he | he
-    · simp [ChartParameters.s, ChartParameters.delta, he]; ring
-    · simp [ChartParameters.s, ChartParameters.delta, he]; ring
+    · simp [ChartParameters.s, ChartParameters.delta, he]
+    · simp [ChartParameters.s, ChartParameters.delta, he]
   · push_cast
     rw [← ht, ← hs]
     rcases C.epsilonUnit with he | he
