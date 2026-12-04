@@ -1,5 +1,6 @@
 import CurvedDudeney.Delta
 import CurvedDudeney.Epsilon
+import CurvedDudeney.Zeta.Projection
 
 set_option autoImplicit false
 noncomputable section
