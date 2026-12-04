@@ -1,5 +1,6 @@
 import CurvedDudeney.Contracts
 import CurvedDudeney.RawFinite
+import CurvedDudeney.Epsilon.GeneratedSamples
 
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
@@ -1325,6 +1326,19 @@ theorem checkerSound (data : List (Model × CertificateTable)) :
   subst M
   exact checkModel_sound d.1 d.2 (List.all_eq_true.mp h d hd) C P ha hm
 
+def sampleData : List (Model × CertificateTable) :=
+  [(model273, cert273)]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem sample273_checked : checkModels sampleData = true := by decide
+
+theorem sample273_finiteClaim : FiniteClaim (sampleData.map Prod.fst) Admissible :=
+  checkerSound sampleData sample273_checked
+
+#print axioms sample273_checked
+#print axioms sample273_finiteClaim
 #print axioms checkerSound
 #print axioms checkModel_sound
 #print axioms memoReject_sound
