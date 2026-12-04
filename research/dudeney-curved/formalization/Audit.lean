@@ -2,6 +2,13 @@ import CurvedDudeney
 import CurvedDudeney.Gamma.RoundTwoImpl
 import CurvedDudeney.Gamma.ExchangeR2
 import CurvedDudeney.Gamma.TerminalR2
+import CurvedDudeney.Gamma.RootTimesR2
+
+#print axioms CurvedDudeney.Gamma.hitTimes_complete
+#print axioms CurvedDudeney.Gamma.rootVisitTimes_of_phaseDense
+#print axioms CurvedDudeney.Gamma.actual_first_return_words
+#print axioms CurvedDudeney.Gamma.branchParameterOfExchange_order
+#print axioms CurvedDudeney.Gamma.branchParameterOfExchange_actual
 
 #print axioms CurvedDudeney.Gamma.arc_no_three_arms
 #print axioms CurvedDudeney.Gamma.arc_two_arms_not_endpoint
