@@ -187,13 +187,20 @@ theorem actual_first_return_words {D : Three} {I : Incidence D} {F : Skeleton I}
   have hn : N ≤ T.time n := T.initialLe.trans (T.strictTime.monotone (Nat.zero_le n))
   obtain ⟨es,hl,hw⟩ := hN (T.time n) hn (T.time (n+1)-T.time n)
   have hs : T.time n < T.time (n+1) := T.strictTime (Nat.lt_succ_self n)
-  have he : T.time (n+1)=T.time n+es.length := by omega
+  have he : T.time (n+1)=T.time n+es.length := by
+    calc
+      T.time (n+1) = T.time n + (T.time (n+1)-T.time n) :=
+        (Nat.add_sub_of_le hs.le).symm
+      _ = T.time n + es.length := congrArg (fun k : ℕ => T.time n+k) hl.symm
   refine ⟨es,he,hw,?_,?_⟩
   · apply actual_return_length_even R (T.time n) es.length
     rw [← he,(T.hits (n+1)).1,(T.hits n).1]
-  · have hm := actual_word_transport C.toRecurrentCore (T.time n) es hw
-    rw [← he] at hm
-    exact hm
+  · calc
+      (R.visit (T.time (n+1))).atPoint.point =
+          (R.visit (T.time n+es.length)).atPoint.point :=
+        congrArg (fun k : ℕ => (R.visit k).atPoint.point) he
+      _ = wordMap C.graph es (R.visit (T.time n)).atPoint.point :=
+        actual_word_transport C.toRecurrentCore (T.time n) es hw
 
 /-! Parameter equivalences follow from the actual isometric image
 equality. No new branch order premise is required for this field. -/

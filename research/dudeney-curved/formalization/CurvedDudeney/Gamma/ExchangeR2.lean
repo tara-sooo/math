@@ -155,7 +155,8 @@ theorem arc_contains_segment_of_line (a : Arc) (o d : Plane) (hd : d ≠ 0)
     segment ℝ a.start a.finish ⊆ a.carrier := by
   obtain ⟨j,hj⟩ := exists_nonzero_coordinate d hd
   let g : ArcParam → ℝ := fun t => a.point t j
-  have hc : Continuous (fun p : Plane => p j) := PiLp.continuous_apply j
+  have hc : Continuous (fun p : Plane => p j) :=
+    PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) j
   have hg : Continuous g := hc.comp a.continuous
   have hs : a.start ∈ a.carrier := ⟨_,rfl⟩
   have ht : a.finish ∈ a.carrier := ⟨_,rfl⟩
@@ -184,7 +185,8 @@ theorem arc_contains_segment_of_line (a : Arc) (o d : Plane) (hd : d ≠ 0)
   obtain ⟨t,htj⟩ := hmem
   have hm : a.point t ∈ a.carrier := ⟨t,rfl⟩
   have he := line_coordinate_injective o d j hj (hline hm) hp htj
-  exact he ▸ hm
+  change p ∈ a.carrier
+  exact ⟨t,he⟩
 
 def straightArc (x y : Plane) (hne : x ≠ y) : Arc where
   point := fun t => (1-(t:ℝ)) • x+(t:ℝ) • y
