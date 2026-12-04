@@ -35,13 +35,15 @@ theorem placed_disjoint (D : Three) (c : Placement) {i j : Fin 3} (h : i ≠ j) 
 theorem placed_frontier_subset (D : Three) (c : Placement) (i : Fin 3) :
     frontier (D.placed c i) ⊆ D.placed c i := by
   rw [frontier, (placed_closed D c i).closure_eq]
-  exact diff_subset
+  exact sdiff_subset
 
 theorem placed_frontier_image (D : Three) (c : Placement) (i : Fin 3) :
     placementMotion D c i '' frontier (D.pieces i) =
       frontier (D.placed c i) := by
   cases c with
-  | source => simp [placementMotion,Dissection.placed]
+  | source =>
+    change (id : Plane → Plane) '' frontier (D.pieces i) = frontier (D.pieces i)
+    exact Set.image_id _
   | target => exact (D.motion i).toHomeomorph.image_frontier _
 
 theorem placed_frontier_iff (D : Three) (c : Placement) (i : Fin 3) (x : Plane) :
@@ -126,7 +128,7 @@ theorem ordinary_local_frontier {D : Three} {I : Incidence D}
     split_ifs
     · exact isOpen_univ
     · exact (placed_closed D c i).isOpen_compl
-  have hU := isOpen_interior.inter hV
+  have hU : IsOpen U := isOpen_interior.inter hV
   have hxU : x ∈ U := by
     refine ⟨hxint,mem_iInter.mpr ?_⟩
     intro i
@@ -210,7 +212,7 @@ theorem short_segment (U : Set Plane) (hU : IsOpen U) (x y : Plane)
 theorem isometry_segment (g : Plane ≃ᵢ Plane) (x y : Plane) :
     g '' segment ℝ x y = segment ℝ (g x) (g y) := by
   let a := g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap
-  exact image_segment a x y
+  exact image_segment ℝ a x y
 
 /-- Straight one-sided germs are preserved by the actual ordinary seam
 map. The proof uses a short segment in the common open neighbourhood. -/
@@ -232,7 +234,11 @@ theorem ordinary_straightGerm {D : Three} {I : Incidence D}
 
 theorem arcPhysical_image {D : Three} (a : IntrinsicArc D) (c : Placement) :
     arcPhysical c a = placementMotion D c a.owner '' a.arc.carrier := by
-  cases c <;> simp [arcPhysical,placementMotion]
+  cases c with
+  | source =>
+    change a.arc.carrier = (id : Plane → Plane) '' a.arc.carrier
+    exact (Set.image_id _).symm
+  | target => rfl
 
 /-- Selection is invariant under an ordinary link: a short segment of
 the selected carrier is transported into the other boundary, maximally
@@ -242,7 +248,7 @@ theorem ordinary_straightReach {D : Three} {I : Incidence D}
     (h : Ordinary I c p q) (a : IntrinsicArc D) (ha : StraightReach I a)
     (ho : a.owner = p.owner) (hp : p.point ∈ a.arc.carrier) :
     ∃ b : IntrinsicArc D, StraightReach I b ∧ b.owner = q.owner ∧ q.point ∈ b.arc.carrier := by
-  have hc : Convex ℝ a.arc.carrier := by rw [ha.1.1]; exact convex_segment _ _ _
+  have hc : Convex ℝ a.arc.carrier := by rw [ha.1.1]; exact convex_segment ℝ a.arc.start a.arc.finish
   obtain ⟨y,hy,hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
     by_cases he : p.point = a.arc.start
     · exact ⟨a.arc.finish,(by rw [he]; exact Alpha.arc_start_ne_finish a.arc),arcEnd_mem a.arc true⟩
@@ -316,7 +322,7 @@ theorem selected_hasStraightGerm {D : Three} {I : Incidence D} {F : Skeleton I}
     {p : IntrinsicPoint D} (hp : Selected F p) : StraightGerm p := by
   obtain ⟨a,ha,ho,hp⟩ := hp
   have hs := F.straight a ha
-  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment _ _ _
+  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment ℝ a.arc.start a.arc.finish
   obtain ⟨y,hy,hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
     by_cases he : p.point = a.arc.start
     · exact ⟨a.arc.finish,(by rw [he]; exact Alpha.arc_start_ne_finish a.arc),arcEnd_mem a.arc true⟩
@@ -361,7 +367,9 @@ theorem ordinary_branch_owner {D : Three} {I : Incidence D}
       placementMotion D c q.owner (ordinaryTransport D c p.owner q.owner r.point)
     rw [howner,ordinaryTransport_actual]
   have he : s = z := J.localUnique c r s z hrs.2.2.1 hrs.1 hz hrs.2.1 hphys
-  exact congrArg IntrinsicPoint.owner he
+  have ho' := congrArg (fun w : IntrinsicPoint D => w.owner) he
+  change s.owner = q.owner at ho'
+  exact ho'
 
 theorem phaseCore_forward_ordinary {D : Three} {I : Incidence D}
     {F : Skeleton I} (J : IncidenceGeometry I) (R : SimpleRay F)
