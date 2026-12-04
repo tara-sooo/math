@@ -112,3 +112,118 @@ Its full verification status is recorded by
 https://github.com/tara-sooo/math/actions/runs/47284093564 .
 No local Lean installation was available. The dedicated CI is the actual
 Lean/kernel verification, not a substitute mathematical assumption.
+
+
+# Round two — implementation checkpoint (2026-12-04)
+
+Base: `952f0374fccf760e4f55b4827eb86d8782cd85cc`. Branch:
+`research/dudeney-curved-formalization-r2-beta`. Shared mathematical
+contracts, audited Statement and dependency pins are unchanged.
+
+## New modules and actual dependency boundaries
+
+* **RoundTwoImpl.lean**: finite marked intrinsic occurrences; exact list
+  seed and residual reachability in both placements, including point-only
+  contacts; owner/carrier keys; finite representative selection;
+  `skeleton_of_finite_straightKeys` with explicit geometric premises.
+  `actual_phaseCore_nonempty` supplies compact actual frontiers from the
+  verified Alpha topology theorem.
+* **RoundTwoOrder.lean**: compact arc chart, actual parameter recovery,
+  monotonicity of continuous injective interval maps, ordered attachments
+  and actual matching comparisons from MaterialCertificate.
+  `gapAdjacent_actual` uses the endpoint involution and injective arc
+  endpoints. The match sign has not been identified with the determinant
+  and coherent positive boundary orders.
+* **RoundTwoStraight.lean**: canonical straight arc, straight germ iff
+  nondegenerate segment in the actual boundary, compact preimage of a
+  nonconstant affine line, connected component interval, maximal segment
+  extension, marked straight germ belongs to a reachable maximal carrier.
+* **RoundTwoLocal.lean**: local equality of ordinary frontiers using
+  IncidenceGeometry and regular closedness; actual isometry transport of
+  short segments; ordinary straight-germ and reachable-selection
+  invariance. `skeleton_of_finite_keys_outer` still takes finiteness of
+  selected owner/carrier keys and exterior coverage as explicit inputs.
+* **RoundTwoFinite.lean**: separated points in compact spaces, large
+  disjoint parameter intervals, finite exceptional intervals at a finite
+  mark set, eventual avoidance of finite states/points by an injective ray.
+  The actual gap family and actual circle charts still must be constructed.
+* **RoundTwoCircuits.lean**: actual endpoint match involution from
+  MaterialCertificate.endpointMatch; forward/reverse transport of flags;
+  closed alternating flag walks and endpoint-fixing affine holonomy;
+  conditional active-triple parity arithmetic and rank conclusion;
+  conditional conflict of existing charge fields with the intended
+  mark-cut material arcs.
+
+All these modules are implementation candidates until their dedicated CI
+compiles and audits them. The final two requested construction theorems
+`Beta.certifiedSkeleton : CertifiedSkeletonConstruction` and
+`Beta.certifiedCore : CertifiedCoreConstruction` are **not supplied**.
+
+## Contract review (proposed changes only)
+
+1. **CoreGeometry.gapChargeActual**. R2 §4 charges an internal gap to the
+   two-sided cut at its ordinary partner: the original mark belongs to
+   the OTHER colour. It does not charge the gap's own interior point in
+   its own used colour. Current field requires precisely the latter, and
+   gapChargeMarked requires that occurrence to be marked. The intended
+   material arcs are cut at all original marks, and internal gaps are
+   interior to material arcs. In those circumstances the current fields
+   contradict one another (`localCharge_conflict`,
+   `coreGeometry_conflict_at_mark_cuts`, the latter using positive gap
+   count). This is a conditional obstruction for the intended
+   construction, not a proof of inconsistency of CoreGeometry alone.
+   Proposed review: the charge colour is
+   `(G.color f.1).other`; the charged owner and point are those of
+   `flagIntrinsic G (C.matchMate f)`. Require agreement with the
+   occurrence reached by matching the other gap flag, actual ordinary
+   transport in the used colour, the two-sided cut property, and markedness
+   in the other colour. Retain injectivity on internal representatives.
+2. **SkeletonCertificate.outerCovered**. The statement requires EVERY
+   intrinsic occurrence on the exterior frontier to lie in a selected
+   straight interval. R2 §2 proves coverage of exterior EDGES, not
+   necessarily a point-only occurrence of the middle owner at an exterior
+   triple. The current condition implies a straight germ at each such
+   occurrence (`outerCovered_requiresStraightGerm`). A middle owner may
+   meet the exterior solely at the junction without a straight germ.
+   Prove that these occurrences are excluded for this particular
+   dissection, or revise the condition by common review to coverage of
+   actual exterior edge germs (and leave unselected marked point-only
+   occurrences in the residual seed). No unconditional counterexample to
+   Three is claimed.
+3. **matchingSignActual**. Actual order comparison by itself determines a
+   sign but does not prove the simultaneous coherent positive boundary
+   orders and negative determinant law. The local sector family must be
+   related to global intrinsic orders; this Alpha/R2 §2.3 bridge remains
+   necessary. No circularity of material arcs is used.
+
+## Remaining geometric construction
+
+* For the skeleton: actual circle charts and disjointness of maximal
+  straight-interval interiors; marked carriers and their neighbours are
+  finite; full ordinary overlap preserves length for unmarked carriers.
+  Apply the R1 finite-size-fiber reduction to the actual carrier keys,
+  and settle exterior coverage as above.
+* For the core: actual ordinary forward/backward invariance with fixed
+  branch, nonexceptional gaps transport as whole gaps, diameter
+  preservation and exclusion of cycles by the actual local stabilizer;
+  finite gap family, eventual support membership, proper nondegenerate
+  nonlinear components; actual minimal material arcs and partitions,
+  connectedness, dense visits, and ray steps. No MaterialCertificate is
+  obtained from an arbitrary ray yet.
+* Construct gap adjacency and finite circuit labels/departure from those
+  actual ordered partitions; establish coherent boundary orientation and
+  determinant signs; charge injection, degree and port equations,
+  active/full triple incidence counts, exclusion of all-switch circuits
+  and of the four-gap case using actual signed rotation holonomy. The
+  numerical rank implications do not establish these premises.
+
+## CI
+
+The new modules are imported by the default CurvedDudeney library
+through RoundTwoCircuits. The dedicated workflow explicitly builds that
+module. Audit.lean and check-policy.py also require named audit outputs,
+in addition to the existing all-first-party transitive kernel scan.
+Initial run 47350594690 failed at a dependent induction in
+residual_noStraight_of_local; the source was revised to clear the residual
+membership hypothesis before induction. Final run status must be checked
+at the exact branch head; no successful final build is asserted here.
