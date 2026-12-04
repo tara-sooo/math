@@ -153,7 +153,7 @@ More generally §5 only needs a subfield K containing sqrt(3), the actual motion
 
 ## 10. Integer duals: general cut structure of the compressed certificates
 
-Analyze R3 check.cpp and gen.py at their fixed blobs, and epsilon's actual branch at 3e90326cfb7d16c49490e8de6f574481084d7e52: RoundTwoHints.lean, CertifiedHints.lean, CoverDual.lean, build-r2-hints.mjs. They use paired signed row columns, not actual arc lengths of W. The 297 hints (50/117/130 for 7/8/9 rows) were parsed from the actual Lean file; sorted T/S row coefficient multisets, absolute internal coefficient multiset (independent zero-demand row sign flips) and negative-demand flag give 35 classes (8/14/13 respectively; see HINT-ANALYSIS.md for exact counts). This is only a symmetry description of dual coefficients, not a proven cover of all model witnesses by 35 cases; arbitrary row permutations are not geometric symmetries.
+Analyze R3 check.cpp and gen.py at their fixed blobs, and epsilon's actual branch at 3e90326cfb7d16c49490e8de6f574481084d7e52: RoundTwoHints.lean, CertifiedHints.lean, CoverDual.lean, build-r2-hints.mjs. They use paired signed row columns, not actual arc lengths of W. The 297 hints (50/117/130 for 7/8/9 rows) were parsed from the actual Lean file; sorted T/S row coefficient multisets, absolute internal coefficient multiset (independent zero-demand row sign flips) and negative-demand flag give 35 classes (8/15/12 respectively; see HINT-ANALYSIS.md for exact counts). This is only a symmetry description of dual coefficients, not a proven cover of all model witnesses by 35 cases; arbitrary row permutations are not geometric symmetries.
 
 There is a simple general theorem behind all these hints, with no Farkas lemma required.
 
