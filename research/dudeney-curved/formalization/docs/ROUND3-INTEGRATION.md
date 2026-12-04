@@ -8,3 +8,5 @@
 - 最終採用の固定SHAは専用CI成功を確認後に記録する。現時点では新規型・証明のコンパイル候補。第3版の成功と第4版の成功を区別する。
 
 - bffa49d88d37b2e25f703b3f77bf87790cc75f05: [CI 47410137217](https://github.com/tara-sooo/math/actions/runs/47410137217/job/145311126614) failed at required compile step. ArcGeometry built; remaining ArcProjection errors at 157,169,273,290 (tactic sequencing and non-definitional equality of source owner-filtered chord lists). The subsequent patch unfolds retainedCycle directly and fixes tactic sequencing without changing any theorem statement. Full audit was skipped; this is not the verified release.
+
+- aab3727cae4b140220c6708efc6dda1260212a56: [CI 47413261221](https://github.com/tara-sooo/math/actions/runs/47413261221/job/145322143847) failed only on two unnecessarySeqFocus linter errors in ArcProjection.lean (170 and 263). Prior four elaboration errors no longer reported. ArcGeometry built again; subsequent modules and full audit not yet reached. Replace redundant sequencing with explicit goal handling; retain all theorem statements and lint settings.

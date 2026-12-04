@@ -167,7 +167,8 @@ theorem exterior_chord_direction (K : Subfield ℝ) (hs : Real.sqrt 3 ∈ K)
     fin_cases j
     · exact ⟨UnitSquareSide,1,0,by simp [exteriorEdges,triangleEdges],by simp [exteriorEdges,triangleEdges]⟩
     · refine ⟨UnitSquareSide/2,-1,s,?_,?_⟩ <;> (simp [exteriorEdges,triangleEdges,s]; ring)
-    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> simp [exteriorEdges,triangleEdges,s] <;> ring
+    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> simp [exteriorEdges,triangleEdges,s]
+      all_goals ring
   | target =>
     change Fin 4 at j
     fin_cases j
@@ -260,7 +261,7 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
   let A := directionAffine K G h i
   have hd : A.determinant = motionDet (D.motion i) := by
     simp [A,directionAffine,AffineK.determinant,affineOfMotion,CurvedDudeney.motionDet,unitVec]
-    <;> ring
+    ring
   have hm (e : Fin G.edgeCount) (b : Bool) (he : G.owner e = i) :
       A.apply (normalizedPoint (G.placedVertex .source e b)) =
         normalizedPoint (G.placedVertex .target e b) := by
