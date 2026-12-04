@@ -187,4 +187,118 @@ theorem eventContradiction_of_bridges (models : List Model)
   obtain ⟨K, hK, ⟨A⟩⟩ := projectionBridge D I F W hF Q hd hgroups
   exact projection_contradiction_diagram K W.diagram hK A
 
+
+theorem realCyclotomic_obstruction : FieldObstruction realCyclotomic :=
+  ⟨unitSquareSide_not_mem_realCyclotomic, sqrt_three_mem_realCyclotomic⟩
+
+/-- The four linear coefficients are obtained from the actual isometries,
+using just the motion half of DirectionControl. -/
+def directionAffine (K : Subfield ℝ) {D : Three} (G : RetainedDiagram D)
+    (h : DirectionControl K G) (i : Fin 3) : AffineK K :=
+  affineOfMotion K (D.motion i) (fun j k => h.1 i (unitVec k) (by
+    intro a
+    by_cases ha : a = k
+    · simp [unitVec, ha]
+    · simp [unitVec, ha]) j)
+
+/-- Handoff to Delta: the only further inputs are the two raw-incidence
+rewrite certificates, with genuine flat removals over K. -/
+theorem projection_contradiction_of_directionControl (K : Subfield ℝ)
+    {D : Three} (G : RetainedDiagram D) (hK : FieldObstruction K)
+    (h : DirectionControl K G) (forward : Fin 3 → Bool)
+    (hsource : EdgeRewrite K (joinCycles (retainedCycle G forward))
+      (triangleEdges UnitSquareSide))
+    (htarget : EdgeRewrite K (joinCycles fun i =>
+      (directionAffine K G h i).transport (retainedCycle G forward i)) squareEdges) : False :=
+  projection_contradiction_cycles K UnitSquareSide hK.1 hK.2
+    (retainedCycle G forward) (directionAffine K G h)
+    (retainedCycle_closed G forward)
+    (fun i => affineOfMotion_detSign K (D.motion i) _)
+    hsource htarget
+
+/-- Actual linear columns and actual pass carriers have these rational-angle
+representations once the geometric phase-to-direction bridge is supplied. -/
+structure RationalDirectionData {D : Three} (G : RetainedDiagram D) where
+  motionPhase : Fin 3 → ℚ
+  reflection : Fin 3 → Bool
+  firstColumn : ∀ i,
+    (D.motion i (unitVec 0) - D.motion i 0) 0 =
+      Real.cos ((motionPhase i : ℝ) * Real.pi) ∧
+    (D.motion i (unitVec 0) - D.motion i 0) 1 =
+      Real.sin ((motionPhase i : ℝ) * Real.pi)
+  secondColumn : ∀ i,
+    (D.motion i (unitVec 1) - D.motion i 0) 0 =
+      (if reflection i then 1 else -1) * Real.sin ((motionPhase i : ℝ) * Real.pi) ∧
+    (D.motion i (unitVec 1) - D.motion i 0) 1 =
+      (if reflection i then -1 else 1) * Real.cos ((motionPhase i : ℝ) * Real.pi)
+  pass : ∀ c p, p ∈ G.passCarrier c →
+    ∃ (q : ℚ) (t : ℝ),
+      (p.2 - p.1) 0 = t * Real.cos ((q : ℝ) * Real.pi) ∧
+      (p.2 - p.1) 1 = t * Real.sin ((q : ℝ) * Real.pi)
+
+theorem RationalDirectionData.control {D : Three} {G : RetainedDiagram D}
+    (A : RationalDirectionData G) : DirectionControl realCyclotomic G := by
+  constructor
+  · intro i v hv j
+    let L := (D.motion i).toRealLinearIsometryEquiv
+    have hL : L v = v 0 • L (unitVec 0) + v 1 • L (unitVec 1) := calc
+      L v = L (v 0 • unitVec 0 + v 1 • unitVec 1) := congrArg L (plane_decompose v)
+      _ = _ := by rw [map_add, map_smul, map_smul]
+    have h := congrArg (fun w : Plane => w j) hL
+    simp [L, IsometryEquiv.toRealLinearIsometryEquiv_apply] at h
+    have hc := cos_rat_pi_mem (A.motionPhase i)
+    have hs := sin_rat_pi_mem (A.motionPhase i)
+    have hsign (b : Bool) : (if b then (1 : ℝ) else -1) ∈ realCyclotomic := by
+      cases b <;> simp
+    have hsign' (b : Bool) : (if b then (-1 : ℝ) else 1) ∈ realCyclotomic := by
+      cases b <;> simp
+    fin_cases j
+    · simp only [PiLp.sub_apply] at ⊢
+      rw [h, (A.firstColumn i).1, (A.secondColumn i).1]
+      exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) hc)
+        (realCyclotomic.mul_mem (hv 1) (realCyclotomic.mul_mem (hsign _) hs))
+    · simp only [PiLp.sub_apply] at ⊢
+      rw [h, (A.firstColumn i).2, (A.secondColumn i).2]
+      exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) hs)
+        (realCyclotomic.mul_mem (hv 1) (realCyclotomic.mul_mem (hsign' _) hc))
+  · intro c p hp
+    obtain ⟨q,t,hx,hy⟩ := A.pass c p hp
+    let w : Plane := Real.cos ((q : ℝ) * Real.pi) • unitVec 0 +
+      Real.sin ((q : ℝ) * Real.pi) • unitVec 1
+    have wx : w 0 = Real.cos ((q : ℝ) * Real.pi) := by simp [w, unitVec]
+    have wy : w 1 = Real.sin ((q : ℝ) * Real.pi) := by simp [w, unitVec]
+    refine ⟨t,w,?_,?_,?_⟩
+    · ext j
+      fin_cases j
+      · simpa [wx] using hx
+      · simpa [wy] using hy
+    · intro h
+      have hx' : w 0 = 0 := by rw [h]; rfl
+      have hy' : w 1 = 0 := by rw [h]; rfl
+      rw [wx] at hx'
+      rw [wy] at hy'
+      nlinarith [Real.sin_sq_add_cos_sq ((q : ℝ) * Real.pi)]
+    · intro j
+      fin_cases j
+      · rw [wx]; exact cos_rat_pi_mem q
+      · rw [wy]; exact sin_rat_pi_mem q
+
+/-- The event implication with the actual-path adapter and the remaining
+phase-to-direction/raw-incidence proof obligations explicitly supplied. -/
+theorem eventContradiction_of_actual (models : List Model)
+    (phaseData : ∀ (D : Three) (I : Incidence D) (F : Skeleton I)
+      (W : FiniteWitness D models), FiniteResidual F → Events W.pairing →
+        Nonempty (ActualLeafPhases W))
+    (projectionData : ∀ (D : Three) (I : Incidence D) (F : Skeleton I)
+      (W : FiniteWitness D models), FiniteResidual F →
+        ∀ A : ActualLeafPhases W, RationalPhase A.steps.delta →
+          (∀ a : ℕ, a < W.model.groups → RationalPhase (A.phase a)) →
+          Nonempty (ActualProjection realCyclotomic W.diagram)) :
+    EventContradiction models := by
+  intro D I F W hF hE
+  obtain ⟨A⟩ := phaseData D I F W hF hE
+  obtain ⟨hd,hg⟩ := A.rational hE
+  obtain ⟨P⟩ := projectionData D I F W hF A hd hg
+  exact projection_contradiction_diagram realCyclotomic W.diagram realCyclotomic_obstruction P
+
 end CurvedDudeney.Zeta
