@@ -1,5 +1,5 @@
 import CurvedDudeney.Epsilon.FastCheck
-import CurvedDudeney.Epsilon.RoundTwoProfileData
+import CurvedDudeney.Epsilon.RoundTwoProfileLiterals
 
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
