@@ -334,7 +334,7 @@ theorem signed_rotation_step {A : Type*} [AddCommGroup A]
     (eps rev : Bool) (theta acc : A) :
     signAct (signFlip eps rev) (theta + signAct rev acc) =
       signAct (signFlip eps rev) theta + signAct eps acc := by
-  cases eps <;> cases rev <;> simp [signAct, signFlip, neg_add]
+  cases eps <;> cases rev <;> simp [signAct, signFlip] <;> ac_rfl
 
 /-- Reversing a link reverses traversal and inverts its isometry, leaving
 the signed contribution unchanged. -/
