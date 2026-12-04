@@ -4,7 +4,7 @@ import CurvedDudeney.Alpha.Small
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
-open Set unitInterval
+open Set
 
 /-- Each source vertex is on the actual outer boundary. The explicit
 vertical perturbation excludes an interior ball even at the apex. -/
@@ -109,25 +109,25 @@ theorem finite_intrinsic_boundary_all {D : Three} {I : Incidence D} {F : Skeleto
 closed unit interval. -/
 def arcExtension (a : Arc) (t : ℝ) : Plane := by
   classical
-  exact if h : t ∈ I then a.point ⟨t,h⟩ else 0
+  exact if h : t ∈ unitInterval.I then a.point ⟨t,h⟩ else 0
 
-theorem arcExtension_eq (a : Arc) (t : ℝ) (h : t ∈ I) :
+theorem arcExtension_eq (a : Arc) (t : ℝ) (h : t ∈ unitInterval.I) :
     arcExtension a t = a.point ⟨t,h⟩ := dif_pos h
 
-theorem arcExtension_continuousOn (a : Arc) : ContinuousOn (arcExtension a) I := by
+theorem arcExtension_continuousOn (a : Arc) : ContinuousOn (arcExtension a) unitInterval.I := by
   rw [continuousOn_iff_continuous_restrict]
-  have h : Set.restrict I (arcExtension a) = a.point := by
+  have h : Set.restrict unitInterval.I (arcExtension a) = a.point := by
     funext t
     exact arcExtension_eq a t.val t.property
   rw [h]
   exact a.continuous
 
-theorem arcExtension_injOn (a : Arc) : InjOn (arcExtension a) I := by
+theorem arcExtension_injOn (a : Arc) : InjOn (arcExtension a) unitInterval.I := by
   intro x hx y hy he
   rw [arcExtension_eq a x hx,arcExtension_eq a y hy] at he
   exact congrArg Subtype.val (a.injective he)
 
-theorem arcExtension_image (a : Arc) : arcExtension a '' I = a.carrier := by
+theorem arcExtension_image (a : Arc) : arcExtension a '' unitInterval.I = a.carrier := by
   ext x
   constructor
   · rintro ⟨t,ht,rfl⟩

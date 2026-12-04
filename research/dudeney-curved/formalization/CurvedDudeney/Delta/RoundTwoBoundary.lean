@@ -6,7 +6,7 @@ import Schoenflies.ArcMonotone
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
-open Set unitInterval
+open Set
 
 /-- Convert an actual upstream simple arc without altering its carrier. -/
 theorem arc_from_upstream {A : Set Plane} {p q : Plane}
@@ -94,10 +94,10 @@ theorem finite_jordan_partition {C : Set Plane} (hC : IsJordanCurve C)
     rcases hx with hx | hx
     · rw [← ha] at hx
       obtain ⟨i,hi⟩ := hca x hx
-      exact ⟨E (.inl i),by rw [Equiv.symm_apply_apply]; exact hi⟩
+      exact ⟨E (.inl i),by change (family (E.symm (E (.inl i)))).carrier ∋ x; rw [Equiv.symm_apply_apply]; exact hi⟩
     · rw [← hb] at hx
       obtain ⟨j,hj⟩ := hcb x hx
-      exact ⟨E (.inr j),by rw [Equiv.symm_apply_apply]; exact hj⟩
+      exact ⟨E (.inr j),by change (family (E.symm (E (.inr j)))).carrier ∋ x; rw [Equiv.symm_apply_apply]; exact hj⟩
   · intro i j hij
     exact hd _ _ (fun h => hij (E.symm.injective h))
 
