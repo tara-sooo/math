@@ -71,7 +71,7 @@ theorem pathRay_step {D : Three} {G : RetainedDiagram D} {O : Overlap G}
     cases c
     · simpa [congruent, Placement.other] using slotRay_congruence (G := G) e (P.bit j b)
     · have ht := slotRay_congruence (G := G) e (P.bit j b)
-      simpa [congruent, Placement.other, ht]
+      simp [congruent, Placement.other, ht]
   · rw [P.step j hj, P.bitStep j b hj, if_neg he, if_neg he, if_neg he]
     exact slotRay_overlap O (P.edge j) (P.bit j b)
       (P.interiorNotLeaf j (by omega) hj)
