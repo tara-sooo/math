@@ -158,6 +158,6 @@ theorem actualTripleFinset_card_le_two {D : Three} {c : Placement}
     simpa only [Finset.mem_insert,Finset.mem_singleton] using
       interiorTriple_mem_second_endpoints T ((actualTripleFinset_exact T x).mp hx)
   have hcard := Finset.card_le_card h
-  exact hcard.trans (by simp [Finset.card_insert_le])
+  exact hcard.trans Finset.card_le_two
 
 end CurvedDudeney.Alpha

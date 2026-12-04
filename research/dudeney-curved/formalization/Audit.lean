@@ -1,6 +1,8 @@
 import CurvedDudeney
-import CurvedDudeney.Alpha.Marks
+import CurvedDudeney.Alpha.Germs
 
+#print axioms CurvedDudeney.Alpha.boundaryGerms_exists
+#print axioms CurvedDudeney.Alpha.boundaryGerms_firstExits
 #print axioms CurvedDudeney.Alpha.actualTwoCuts
 #print axioms CurvedDudeney.Alpha.actualMarkFinset_exact
 #print axioms CurvedDudeney.Alpha.actualTripleFinset_card_le_two

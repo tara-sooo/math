@@ -97,7 +97,7 @@ private theorem boundary_cover {ι : Type*} {X : Set Plane}
   rw [(hP i).frontier_eq]
   exact ⟨hi, fun h => hx.2 (interior_mono (piece_subset_of_cover hcov i) h)⟩
 
-private theorem curve_infinite {C : Set Plane} (h : IsJordanCurve C) : C.Infinite := by
+theorem curve_infinite {C : Set Plane} (h : IsJordanCurve C) : C.Infinite := by
   obtain ⟨f, hf, he⟩ := jordanCurve_iff_upstream.mp h
   have hinf : (f '' Ico (0 : ℝ) 1).Infinite :=
     (infinite_image_iff hf.injOn).mpr (Ico_infinite zero_lt_one)
@@ -387,5 +387,8 @@ theorem twoCuts_of_partition {X : Set Plane} {P : Fin 3 → Set Plane}
       · exact False.elim (hn j ⟨hL,hj⟩)
       · exact False.elim (hn k ⟨hL,hk⟩)
     exact twoCuts_of_labelled_split hP hd (swapSplit S) j k i hkj.symm hij.symm hki hright hleft
+
+#print axioms firstSplit_of_partition
+#print axioms twoCuts_of_partition
 
 end CurvedDudeney.Alpha

@@ -307,4 +307,7 @@ boundaries, with no differentiability or polygonality premise. -/
 theorem diskEquivalence : JordanDiskEquivalence :=
   fun _ => ⟨piece_of_disk, disk_of_piece⟩
 
+#print axioms diskEquivalence
+#print axioms ball_subset_range_of_boundary_fixed
+
 end CurvedDudeney.Alpha
