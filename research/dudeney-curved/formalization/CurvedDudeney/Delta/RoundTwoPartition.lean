@@ -240,7 +240,7 @@ theorem finite_arc_partition (a : Arc) (marks : Set Plane) (h : marks.Finite) :
     intro x hx hm
     obtain ⟨t,ht₁,ht₂,ht⟩ := (subArc_open_iff a (u i) (v i) _ x).1 hx
     have hmem : t.val ∈ s := (Set.Finite.mem_toFinset _).2
-      (Or.inr ⟨t,rfl,ht ▸ hm⟩)
+      (Or.inr ⟨t,rfl,by rw [ht]; exact hm⟩)
     exact (hg i).2.2.2 t.val hmem ⟨ht₁,ht₂⟩
 
 /-- First exits agree for any actual monotone reparametrization of a

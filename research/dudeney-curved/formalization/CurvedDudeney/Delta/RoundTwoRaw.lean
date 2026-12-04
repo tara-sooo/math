@@ -75,7 +75,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
 termination_by xs.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | (have hh := List.length_erase_of_mem hb; dsimp [ys]; omega)
+  all_goals first | omega | exact Nat.lt_succ_of_le List.length_erase_le
 
 section ActualRaw
 variable {D : Three} {I : Incidence D} {F : Skeleton I}

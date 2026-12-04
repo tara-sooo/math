@@ -182,7 +182,7 @@ theorem other_owner_of_interior_boundary (D : Three) (c : Placement)
     rw [← placed_cover D c] at hyout
     obtain ⟨j,hyj⟩ := mem_iUnion.mp hyout
     by_cases hj : j = i
-    · rwa [← hj]
+    · simpa only [hj] using hyj
     · have hno := mem_iInter.mp hy.2 j
       rw [if_neg hj] at hno
       exact (hno hyj).elim

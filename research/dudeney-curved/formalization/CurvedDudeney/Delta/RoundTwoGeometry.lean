@@ -81,9 +81,20 @@ private theorem score_of_exchange (x y : ℝ)
   have hd : ¬ ((x = 2 ∨ x = 8) ∧ (x = 4 ∨ x = 10)) := by
     rintro ⟨h₁,h₂⟩
     rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂ <;> linarith
-  unfold angleScore
-  rw [← hn, ← hp]
-  split_ifs <;> first | decide | exact (hd ⟨by assumption, by assumption⟩).elim
+  by_cases hxp : x = 2 ∨ x = 8
+  · have hxn : ¬ (x = 4 ∨ x = 10) := fun h => hd ⟨hxp,h⟩
+    have hyn := hp.mp hxp
+    have hyp : ¬ (y = 2 ∨ y = 8) := fun h => hxn (hn.mpr h)
+    unfold angleScore
+    rw [if_pos hxp, if_neg hyp, if_pos hyn] <;> decide
+  · by_cases hxn : x = 4 ∨ x = 10
+    · have hyp := hn.mp hxn
+      unfold angleScore
+      rw [if_neg hxp, if_pos hxn, if_pos hyp] <;> decide
+    · have hyp : ¬ (y = 2 ∨ y = 8) := fun h => hxn (hn.mpr h)
+      have hyn : ¬ (y = 4 ∨ y = 10) := fun h => hxp (hp.mpr h)
+      unfold angleScore
+      rw [if_neg hxp, if_neg hxn, if_neg hyp, if_neg hyn] <;> decide
 
 theorem angleScore_pair_six (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 6) : angleScore x + angleScore y = 0 := by
@@ -103,7 +114,7 @@ theorem angleScore_pair_six (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
       · left; linarith
       · exfalso; linarith
 
-theorem angleScore_pair_twelve (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
+theorem angleScore_pair_twelve (x y : ℝ) (_hx : 0 < x) (_hy : 0 < y)
     (h : x + y = 12) : angleScore x + angleScore y = 0 := by
   apply score_of_exchange
   · constructor
