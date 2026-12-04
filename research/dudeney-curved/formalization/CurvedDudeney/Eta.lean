@@ -1156,7 +1156,7 @@ theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
   have hpre : IsPreconnected ray := by
     have hh : Convex ℝ (Ici (1 : ℝ)) := convex_Ici _
     exact hh.isPreconnected.image _ (by fun_prop)
-  have hxray : x ∈ ray := ⟨1, (show (1 : ℝ) ∈ Ici 1 by exact le_rfl), by apply plane_ext <;> simp <;> ring⟩
+  have hxray : x ∈ ray := ⟨1, (show (1 : ℝ) ∈ Ici 1 by change (1 : ℝ) ≤ 1; norm_num), by apply plane_ext <;> simp <;> ring⟩
   have hsub : ray ⊆ (frontier S)ᶜ := fun _ hy hf => hray hy (hfr hf)
   have hrc := hpre.subset_connectedComponentIn hxray hsub
   intro hbounded
