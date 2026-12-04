@@ -160,4 +160,8 @@ theorem actualTripleFinset_card_le_two {D : Three} {c : Placement}
   have hcard := Finset.card_le_card h
   exact hcard.trans Finset.card_le_two
 
+#print axioms actualTwoCuts
+#print axioms actualMarkFinset_exact
+#print axioms actualTripleFinset_card_le_two
+
 end CurvedDudeney.Alpha

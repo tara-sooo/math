@@ -307,4 +307,8 @@ theorem actualIncidence_budget {D : Three} {c : Placement}
   rw [actualPortCount_eq]
   omega
 
+#print axioms outer_owner_count
+#print axioms actualIncidence_budget
+#print axioms interiorTriple_iff_secondEndpoint
+
 end CurvedDudeney.Alpha

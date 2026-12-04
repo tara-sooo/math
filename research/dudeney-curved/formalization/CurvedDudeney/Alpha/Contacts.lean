@@ -205,4 +205,8 @@ theorem finite_interiorTriples {D : Three} {c : Placement}
   intro x hx
   simpa only [mem_insert_iff,mem_singleton_iff] using interiorTriple_mem_second_endpoints T hx
 
+#print axioms ordinary_boundary_agreement
+#print axioms finite_exteriorJunctions
+#print axioms finite_interiorTriples
+
 end CurvedDudeney.Alpha

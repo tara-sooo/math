@@ -265,4 +265,8 @@ def actualIncidenceGeometry_of_sectors (D : Three)
     · exact actualMarkFinset_exact T p)
   sectors := sectors
 
+#print axioms sourceTriples_le_one
+#print axioms actualIncidence_cutExtraction
+#print axioms actualIncidenceGeometry_of_sectors
+
 end CurvedDudeney.Alpha

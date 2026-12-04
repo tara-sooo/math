@@ -100,4 +100,7 @@ theorem boundaryGerms_firstExits {D : Three} {c : Placement} {x : Plane} {i : Fi
   have hx : E.point = x := G.meet.le hm
   exact firstExit_ne_start E (hx.trans G.incomingStart.symm)
 
+#print axioms boundaryGerms_exists
+#print axioms boundaryGerms_firstExits
+
 end CurvedDudeney.Alpha

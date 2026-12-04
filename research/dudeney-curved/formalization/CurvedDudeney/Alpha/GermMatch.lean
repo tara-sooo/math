@@ -19,7 +19,9 @@ theorem arcPrefix_local (a : Arc) (t : ↥I) (ht : 0 < t) :
   have hnot : a.start ∉ B := by
     rintro ⟨s,hs,he⟩
     have he' : s = 0 := a.injective he
-    exact (not_le_of_gt ht) (he' ▸ hs.1)
+    have h := hs.1
+    rw [he'] at h
+    exact (not_le_of_gt ht) h
   obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.mp hBc.isOpen_compl a.start hnot
   refine ⟨δ,hδ,?_⟩
   rintro y ⟨⟨s,rfl⟩,hy⟩
@@ -182,7 +184,7 @@ theorem arcPrefix_extend_closed (a : Arc) (t : ↥I) (ht : 0 < t)
   have hcov : arcPrefix a t ⊆ {a.start} ∪ B := by
     rintro y ⟨s,hs,rfl⟩
     by_cases he : s = 0
-    · exact Or.inl (by rw [he]; rfl)
+    · exact Or.inl (show a.point s = a.start from congrArg a.point he)
     · exact Or.inr (hU ⟨s,⟨lt_of_le_of_ne hs.1 (Ne.symm he),hs.2⟩,rfl⟩)
   have hstart : a.start ∈ B := by
     by_contra hn
@@ -313,5 +315,13 @@ theorem allOwners_localSectors (D : Three) (c : Placement) (x : Plane)
     obtain ⟨E,F,hne⟩ := hE i r hr (hsmall.trans_le (hj i (Finset.mem_univ i)))
     exact localSector_of_exits (G i) E F hne
   exact ⟨fun i => Classical.choice (hS i)⟩
+
+#print axioms sameGerm_of_local_subset
+#print axioms sameGerm_of_local_boundary
+#print axioms interior_boundary_other_owner
+#print axioms actualMarks_isolated
+#print axioms actualGerm_neighbor
+#print axioms actualGerm_partner
+#print axioms allOwners_localSectors
 
 end CurvedDudeney.Alpha

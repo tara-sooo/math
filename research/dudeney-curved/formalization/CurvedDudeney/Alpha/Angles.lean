@@ -215,4 +215,11 @@ theorem firstExit_sameGerm {a b : Arc} {x : Plane} {r ρ : ℝ}
   · rw [ht'] at he
     exact he
 
+#print axioms exitAngle_exists
+#print axioms localSector_of_exits
+#print axioms motionDet_sign
+#print axioms motion_exitDet
+#print axioms motion_reversed_exitDet
+#print axioms firstExit_sameGerm
+
 end CurvedDudeney.Alpha
