@@ -115,7 +115,8 @@ theorem ordinaryTransport_unique (D : Three) (c : Placement) (i j : Fin 3)
     (g : Plane ≃ᵢ Plane)
     (h : ∀ x, placementMotion D c j (g x) = placementMotion D c i x) :
     g = ordinaryTransport D c i j := by
-  ext x
+  apply IsometryEquiv.ext
+  intro x
   apply (placementMotion D c j).injective
   rw [h, ordinaryTransport_actual]
 
