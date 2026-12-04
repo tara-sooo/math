@@ -1,4 +1,8 @@
 import CurvedDudeney
+import CurvedDudeney.Alpha.RoundTwoImpl
+
+#print axioms CurvedDudeney.Alpha.arbitrary_crosscut_regions
+#print axioms CurvedDudeney.Alpha.split_of_crosscut
 
 #print axioms CurvedDudeney.Alpha.straighten_arc
 #print axioms CurvedDudeney.Alpha.jordanPiece_image

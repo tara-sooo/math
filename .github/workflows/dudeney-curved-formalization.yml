@@ -37,5 +37,8 @@ jobs:
         run: lake env lean CurvedDudeney/Statement.lean
       - name: Compile first-party contracts and raw kernel tests
         run: lake build +CurvedDudeney.Alpha +CurvedDudeney.Gamma +CurvedDudeney.Zeta +CurvedDudeney.Eta +CurvedDudeney.RoundTwo
+      - name: Compile Alpha round two
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-alpha'
+        run: lake build +CurvedDudeney.Alpha.RoundTwoImpl
       - name: Build and audit
         run: bash scripts/check.sh
