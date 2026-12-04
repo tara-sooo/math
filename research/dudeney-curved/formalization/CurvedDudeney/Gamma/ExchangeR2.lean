@@ -155,9 +155,8 @@ theorem arc_contains_segment_of_line (a : Arc) (o d : Plane) (hd : d ≠ 0)
     segment ℝ a.start a.finish ⊆ a.carrier := by
   obtain ⟨j,hj⟩ := exists_nonzero_coordinate d hd
   let g : ArcParam → ℝ := fun t => a.point t j
-  have hg : Continuous g := by
-    unfold g
-    fun_prop
+  have hc : Continuous (fun p : Plane => p j) := PiLp.continuous_apply j
+  have hg : Continuous g := hc.comp a.continuous
   have hs : a.start ∈ a.carrier := ⟨_,rfl⟩
   have ht : a.finish ∈ a.carrier := ⟨_,rfl⟩
   let z : ArcParam := ⟨0,by constructor <;> norm_num⟩

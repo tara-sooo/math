@@ -59,6 +59,8 @@ theorem hitTimes_ge_index (P : ℕ → Prop) (H : ∀ n, ∃ j, n ≤ j ∧ P j)
   | zero => exact Nat.zero_le _
   | succ n ih =>
     have h := hitTimes_strict P H N (Nat.lt_succ_self n)
+    change hitTimes P H N n < hitTimes P H N (n+1) at h
+    change n+1 ≤ hitTimes P H N (n+1)
     omega
 
 theorem hitTimes_complete (P : ℕ → Prop) (H : ∀ n, ∃ j, n ≤ j ∧ P j)
@@ -72,12 +74,10 @@ theorem hitTimes_complete (P : ℕ → Prop) (H : ∀ n, ∃ j, n ≤ j ∧ P j)
   refine ⟨k,le_antisymm ?_ hk⟩
   cases he : k with
   | zero =>
-    rw [he]
     exact leastHit_min P H N j hj hp
   | succ n =>
     have hn : n < k := by rw [he]; omega
     have hprev : hitTimes P H N n < j := lt_of_not_ge (hm n hn)
-    rw [he]
     exact leastHit_min P H (hitTimes P H N n+1) j (by omega) hp
 
 /-- The root predicate retains owner, next color, and the actual carrier,
@@ -174,7 +174,7 @@ is no claim yet that the words take only two distinct values. -/
 theorem actual_first_return_words {D : Three} {I : Incidence D} {F : Skeleton I}
     {R : SimpleRay F} (C : Beta.CertifiedCore R) (v : Fin C.graph.vertexCount)
     (c : Placement) (H : RootPhaseDense C v c) :
-    ∃ N (T : RootVisitTimes C v c N), ∀ n, ∃ es : List (OrientedEdge C.graph),
+    ∃ (N : ℕ) (T : RootVisitTimes C v c N), ∀ n, ∃ es : List (OrientedEdge C.graph),
       T.time (n+1) = T.time n + es.length ∧
       ActualWord C.toRecurrentCore (T.time n) es ∧
       es.length % 2 = 0 ∧
@@ -236,12 +236,13 @@ def branchParameterOfExchange (E : Exchange) (b : Bool) : ArcParameter ≃ ArcPa
 
 theorem branchParameterOfExchange_order (E : Exchange) (b : Bool) :
     StrictMono (branchParameterOfExchange E b) ∨ StrictAnti (branchParameterOfExchange E b) :=
-  (arcTransportParameter_continuous _ _ _ _).strictMono_of_inj_boundedOrder'
-    (arcTransportParameter_injective _ _ _ _)
+  (arcTransportParameter_continuous (E.domain b) (E.range b) (E.branchMap b)
+    (E.imageEq b)).strictMono_of_inj_boundedOrder'
+    (arcTransportParameter_injective (E.domain b) (E.range b) (E.branchMap b) (E.imageEq b))
 
 theorem branchParameterOfExchange_actual (E : Exchange) (b : Bool) (t : ArcParameter) :
     E.branchMap b ((E.domain b).point t) =
       (E.range b).point (branchParameterOfExchange E b t) :=
-  (arcTransportParameter_actual _ _ _ _ t).symm
+  (arcTransportParameter_actual (E.domain b) (E.range b) (E.branchMap b) (E.imageEq b) t).symm
 
 end CurvedDudeney.Gamma
