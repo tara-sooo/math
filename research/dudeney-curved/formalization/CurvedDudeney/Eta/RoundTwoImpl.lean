@@ -174,7 +174,9 @@ theorem leftHalf_triangle (p : Plane) :
     have hle := mul_le_mul_of_nonneg_left (show p 0 ≤ 2-p 0 by linarith) h_pos.le
     exact ⟨⟨hy,hd,hd.trans hle⟩,hx⟩
   · rintro ⟨⟨hy,hd,_⟩,hx⟩
-    have hx0 : 0 ≤ p 0 := nonneg_of_mul_nonneg_right (hy.trans hd) h_pos
+    have hx0 : 0 ≤ p 0 := by
+      by_contra! hn
+      exact (not_lt_of_ge (hy.trans hd)) (mul_neg_of_pos_of_neg h_pos hn)
     have hle := mul_le_mul_of_nonneg_left hx h_pos.le
     exact ⟨⟨hx0,hx,hy,by linarith⟩,hd⟩
 
