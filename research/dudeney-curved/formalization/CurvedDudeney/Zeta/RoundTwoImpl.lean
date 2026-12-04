@@ -1570,11 +1570,11 @@ theorem passLeafLink_of_fixedPass {D : Three} {I : Incidence D} {F : Skeleton I}
   have hfix := hfixed c e (by rw [hv,hw]; exact h)
   obtain ⟨i,hi⟩ := (W.witness.allLeaves (c,e)).mp hfix
   refine ⟨i,congrArg Prod.fst hi,?_⟩
-  cases hb : W.witness.encodeFlip i
+  cases W.witness.encodeFlip i
   · refine ⟨1,?_⟩
-    simp [leafRay,slotRay,hb,hi,hv,hw]
+    simp [slotRay,hi,hv,hw]
   · refine ⟨-1,?_⟩
-    simp [leafRay,slotRay,hb,hi,hv,hw,neg_sub]
+    simp [slotRay,hi,hv,hw,neg_sub]
 
 /-- Rationality propagates along a genuine congruence step in either
 direction; the arbitrary length of the edge does not enter. -/
