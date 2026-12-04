@@ -38,6 +38,18 @@ See [round-02-paper-audit.md](round-02-paper-audit.md) for independent arguments
 
 Paper-route reviewed: 29/52 (C3 12, direct 17 including one-flat D1xD6). Remaining 23 routes include A5 (terminal predicates only), C2 six, F1xD5, E1xC1, 12 other one-flat and 2 other two-flat profiles. "Paper-route reviewed" is a mathematical review outcome, not Lean certification. No decisive gap found in these reviewed routes; full theorem still not certified. This supersedes the earlier initial-state review counts below. The whole historical corpus is pinned, but not every older report has been line-by-line audited.
 
+## Round 3: difficult routes
+
+See [round-03-hard-routes.md](round-03-hard-routes.md) for the geometric bridges and reproducible checks. Seven further paper routes reviewed: D1xA4, D3xA6 (C2 lens), D1xA3, D2xB2, D2xA5 (all two-flat), and D2xE2, D2xE4 (one-flat). Cumulative paper-route review 36/52; formal certification 0/52. The new computations matched all relevant archived key sets and terminal conditions, with the physical implications reviewed separately.
+
+- C2: [relaxed keys](c2-relaxed-result.json), [tree fixtures](c2-fixtures-result.json), [continuous interval leaves](c2-lens-result.json).
+- A5: [full orbit census](a5-coverage-result.json), [B2/A5 phase charts](two-flat-phase-result.json).
+- B2: [both mode key sets](b2-coverage-result.json).
+- A3: [both mode key sets and affine width checks](a3-width-result.json).
+- E2/E4: [all 624 keys and terminal predicates](e24-result.json).
+
+The Python checkers accept the pinned report-28 supplement ZIP path (see their command-line entry points). The JS checkers accept the relevant archived input data files; their input formats and source/result commit pins are documented in the round-03 note and code. No author executable was run in this round. The previous A5 terminal-only status is superseded.
+
 ## Evidence levels
 
 - **Enumerated**: all finite records generated independently under the specified finite-model premises, exact key-set comparison.
@@ -64,11 +76,9 @@ C3 forest: under the true inventory (6 leaves, 2 trivalent vertices), the compon
 
 ## Next tasks
 
-1. Review report 27 Theorems 1 and 3, the topology-to-slot map, full-side path and ribbon incidence, physical chart normalizations and all exceptional coincidences. Independently regenerate the 52-type inventory rather than treating prior conversational claims as verified.
-2. C3 physical field phase derivation and normalization, compare fixed chart to actual placement. Verify all conditional hypotheses of F00/F01.
-3. Regenerate D2xA5 partial-group pruning, signed symmetry orbits and full 868-key list; audit physical entrance and cyclic branch.
-4. C2 six charts, with special emphasis on the continuous lens containment certificates and full W orders.
-5. Direct 18 charts, one-flat 13 charts and other two-flat cases; review every pruning and terminal dependency.
-6. Final cross-audit at a fixed version. If feasible, formalize shared lemmas/checkers separately in Lean; do not equate an executable pass with kernel proof.
+1. Remaining C2 profiles: D3xB3, D3xC1, E1xA6, E1xB3.
+2. Remaining direct-flat-free profiles: F1xD5, E1xC1.
+3. Remaining one-flat profiles: D1xD7, D2xD5, D2xD11, D2xD12, D2xE1, D2xE3, D3xD10, E1xD10, F1xA5, F1xB2.
+4. Final cross-audit of every dependency, including the cited no-reflection theorem, at a fixed version. Formalization and kernel checking are separate future tasks.
 
 See ledger.json for 52 individual rows. No changes to main, existing Dudeney research branches, or existing Lean workflows.
