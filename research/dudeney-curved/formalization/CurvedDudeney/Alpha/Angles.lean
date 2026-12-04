@@ -83,8 +83,8 @@ theorem localSector_of_exits {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
     (E : FirstExit G.incoming r) (F : FirstExit G.outgoing r)
     (hne : E.point ≠ F.point) :
     Nonempty (LocalSector D c x i r) := by
-  have he : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
-  have hf : dist F.point x = r := by rw [← G.outgoingStart]; exact F.distance
+  have he : dist E.point x = r := (congrArg (dist E.point) G.incomingStart.symm).trans E.distance
+  have hf : dist F.point x = r := (congrArg (dist F.point) G.outgoingStart.symm).trans F.distance
   obtain ⟨θ,hθ,hθ',hc,hs⟩ := exitAngle_exists E.radius_pos hf he hne.symm
   exact ⟨⟨G,E,F,θ,hθ,hθ',hc,hs⟩⟩
 
@@ -156,7 +156,7 @@ private theorem motion_coord_diff (g : Plane ≃ᵢ Plane) (x p : Plane) (j : Fi
 transforms by the determinant of the actual rigid motion. -/
 theorem motion_exitDet (g : Plane ≃ᵢ Plane) (x p q : Plane) :
     exitDet (g x) (g p) (g q) = motionDet g * exitDet x p q := by
-  unfold motionDet exitDet
+  simp only [motionDet,exitDet]
   rw [motion_coord_diff g x p 0,motion_coord_diff g x p 1,
     motion_coord_diff g x q 0,motion_coord_diff g x q 1]
   ring
