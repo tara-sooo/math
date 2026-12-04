@@ -37,7 +37,7 @@ theorem slotRay_overlap {D : Three} {G : RetainedDiagram D} (O : Overlap G)
     slotRay (O.twin e) (if O.flip e then !b else b) = slotRay e b := by
   unfold slotRay
   rw [O.coords e (!b) h, O.coords e b h]
-  cases hflip : O.flip e <;> cases b <;> simp [hflip]
+  cases O.flip e <;> cases b <;> simp
 
 theorem motion_sub {D : Three} (i : Fin 3) (v w : Plane) :
     (D.motion i).toRealLinearIsometryEquiv (v-w) = D.motion i v - D.motion i w := by
@@ -70,9 +70,8 @@ theorem pathRay_step {D : Three} {G : RetainedDiagram D} {O : Overlap G}
     rcases h : P.edge j with ⟨c,e⟩
     cases c
     · simpa [congruent, Placement.other] using slotRay_congruence (G := G) e (P.bit j b)
-    · simp only [congruent, Placement.other, Prod.mk.1, Prod.mk.2]
-      have ht := slotRay_congruence (G := G) e (P.bit j b)
-      rw [ht, LinearIsometryEquiv.symm_apply_apply]
+    · have ht := slotRay_congruence (G := G) e (P.bit j b)
+      simpa [congruent, Placement.other, ht]
   · rw [P.step j hj, P.bitStep j b hj, if_neg he, if_neg he, if_neg he]
     exact slotRay_overlap O (P.edge j) (P.bit j b)
       (P.interiorNotLeaf j (by omega) hj)
@@ -197,42 +196,42 @@ theorem exterior_direction {c : Placement} {r : ℕ} {v w : Plane}
       · change u 1 ∈ K
         rwa [u1]
   cases c
-  · rcases hv.2 with ⟨hr,hv⟩ | ⟨hr,hv⟩ | ⟨hr,hv⟩
+  · rcases hv.2 with ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩
     · subst r
       have hw' : w 1 = 0 := by simpa using hw.2
       exact hdir 1 0 (by simp [K]) (by simp [K]) (Or.inl one_ne_zero)
-        ((w-v) 0) (by ring) (by simp [hv,hw'])
+        ((w-v) 0) (by ring) (by simp [hvr,hw'])
     · subst r
       have hw' : w 1 = Real.sqrt 3 * (2 - w 0) := by simpa using hw.2
       apply hdir 1 (-Real.sqrt 3) (by simp [K]) (K.neg_mem sqrt_three_mem_realCyclotomic)
         (Or.inl one_ne_zero) ((w-v) 0)
       · ring
       · simp only [PiLp.sub_apply]
-        nlinarith only [hv,hw']
+        nlinarith only [hvr,hw']
     · subst r
       have hw' : w 1 = Real.sqrt 3 * w 0 := by simpa using hw.2
       apply hdir 1 (Real.sqrt 3) (by simp [K]) sqrt_three_mem_realCyclotomic
         (Or.inl one_ne_zero) ((w-v) 0)
       · ring
       · simp only [PiLp.sub_apply]
-        nlinarith only [hv,hw']
-  · rcases hv.2 with ⟨hr,hv⟩ | ⟨hr,hv⟩ | ⟨hr,hv⟩ | ⟨hr,hv⟩
+        nlinarith only [hvr,hw']
+  · rcases hv.2 with ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩
     · subst r
       have hw' : w 1 = 0 := by simpa using hw.2
       exact hdir 1 0 (by simp [K]) (by simp [K]) (Or.inl one_ne_zero)
-        ((w-v) 0) (by ring) (by simp [hv,hw'])
+        ((w-v) 0) (by ring) (by simp [hvr,hw'])
     · subst r
       have hw' : w 0 = equalAreaSide := by simpa using hw.2
       exact hdir 0 1 (by simp [K]) (by simp [K]) (Or.inr one_ne_zero)
-        ((w-v) 1) (by simp [hv,hw']) (by ring)
+        ((w-v) 1) (by simp [hvr,hw']) (by ring)
     · subst r
       have hw' : w 1 = equalAreaSide := by simpa using hw.2
       exact hdir 1 0 (by simp [K]) (by simp [K]) (Or.inl one_ne_zero)
-        ((w-v) 0) (by ring) (by simp [hv,hw'])
+        ((w-v) 0) (by ring) (by simp [hvr,hw'])
     · subst r
       have hw' : w 0 = 0 := by simpa using hw.2
       exact hdir 0 1 (by simp [K]) (by simp [K]) (Or.inr one_ne_zero)
-        ((w-v) 1) (by simp [hv,hw']) (by ring)
+        ((w-v) 1) (by simp [hvr,hw']) (by ring)
 
 
 /-- The actual model generator determines the grouping from the physical
@@ -358,8 +357,10 @@ theorem GeneratorPlan.rowGroup {M : Model} (P : GeneratorPlan M)
   have h : leafAt M i ∈ M.leaves := List.get_mem _ _
   have hp := runDerivation_groups P.derivation (by omega)
     (planBase_groups P.sourceInput P.targetInput P.ft P.fs)
-  rw [P.modelEq] at h
-  exact hp _ h
+  have hm : ∀ e ∈ M.leaves, RowGroup e := by
+    rw [P.modelEq]
+    exact hp
+  exact hm _ h
 
 theorem leaf_group_source {D : Three} {I : Incidence D} {F : Skeleton I}
     (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length)
@@ -611,7 +612,7 @@ theorem motion_mem_of_rational (f : Plane ≃ᵢ Plane)
       rw [hd]
       exact realCyclotomic.mul_mem hsign hcos
   have hlin := linearPart_components f v j
-  have he : linearPart f v j = (f v - f 0) j := rfl
+  have he : linearPart f v j = (f v - f 0) j := by simp [linearPart]
   rw [← he,hlin]
   exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) (h0 j))
     (realCyclotomic.mul_mem (hv 1) (h1 j))
