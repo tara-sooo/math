@@ -96,6 +96,7 @@ theorem PhaseEquations.rational {M : Model} {P : Pairing M}
   refine ⟨hd, ?_⟩
   intro a ha'
   have path := hconn (leafAt M j).group a haBound ha'
+  clear ha'
   induction path with
   | refl => exact ha
   | tail _ edge ih => exact step _ _ edge ih

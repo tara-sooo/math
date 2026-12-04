@@ -27,7 +27,7 @@ theorem quartic_irreducible : Irreducible quartic := by
       norm_num [p, coeff_sub, coeff_X_pow]
   have hirr : Irreducible p := he.irreducible hJ hm.isPrimitive (by omega)
   have hmap := (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast hm.isPrimitive).mp hirr
-  simpa [p, quartic] using hmap
+  simpa [p, quartic, Polynomial.C_ofNat] using hmap
 
 theorem equalAreaSide_pow_four : equalAreaSide ^ 4 = 3 := by
   have h : (Real.sqrt (Real.sqrt 3)) ^ 2 = Real.sqrt 3 :=
@@ -60,7 +60,8 @@ theorem equalAreaSide_not_totallyReal : ¬ TotallyRealElement equalAreaSide := b
       Complex.I ^ 4 = (Complex.I ^ 2) ^ 2 := by ring
       _ = 1 := by rw [Complex.I_sq]; norm_num
   have hz : z ^ 4 = 3 := by
-    rw [z, mul_pow, hi, mul_one]
+    dsimp only [z]
+    rw [mul_pow, hi, mul_one]
     exact_mod_cast equalAreaSide_pow_four
   have hr : aeval z (minpoly ℚ equalAreaSide) = 0 := by
     rw [← quartic_minpoly]

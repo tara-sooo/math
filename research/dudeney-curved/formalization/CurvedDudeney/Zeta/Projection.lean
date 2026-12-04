@@ -152,7 +152,7 @@ theorem projection_contradiction (K : Subfield ℝ) (B : ℝ)
   have hheight : project l (Real.sqrt 3 * B / 2) = Real.sqrt 3 / 2 := by
     calc
       project l (Real.sqrt 3 * B / 2) =
-          project l ((s : ℝ) * (B / 2)) := by change project l (_ * B / 2) = project l (_ * (B / 2)); congr 1; ring
+          project l ((s : ℝ) * (B / 2)) := by congr 1; ring
       _ = _ := by rw [project_mul, hhalf]; change Real.sqrt 3 * (1/2) = _; ring
   have he := (edgeRewrite_sound l hsource).symm.trans
     ((hcongr l).trans (edgeRewrite_sound l htarget))
