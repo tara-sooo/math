@@ -5,6 +5,13 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Alpha.smallExclusion
 #print axioms CurvedDudeney.Alpha.jordanPieceTopology
 #print axioms CurvedDudeney.Beta.exclude_three_certified
+#print axioms CurvedDudeney.Beta.skeletonFromList
+#print axioms CurvedDudeney.Beta.skeleton_of_finite_straightKeys
+#print axioms CurvedDudeney.Beta.actual_phaseCore_nonempty
+#print axioms CurvedDudeney.Beta.orderedAttachment_of_material
+#print axioms CurvedDudeney.Beta.material_order_fields
+#print axioms CurvedDudeney.Beta.gapAdjacent_actual
+#print axioms CurvedDudeney.Beta.localCharge_conflict
 #print axioms CurvedDudeney.Gamma.actual_word_transport
 #print axioms CurvedDudeney.Delta.generatedModels_complete
 #print axioms CurvedDudeney.Delta.rank_visible_of_projection
