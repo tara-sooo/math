@@ -131,8 +131,13 @@ def actualSlotBit (e : ActualLeaf W) (b : Bool) : Bool :=
 theorem actualPath_slots (e : ActualLeaf W) (b : Bool) :
     (actualPath W e).bit (actualPath W e).length (actualSlotBit W e b) =
       actualSlotBit W (actualMate W e) (if actualReverse W e then !b else b) := by
-  simpa only [actualPath, actualSlotBit, actualMate, actualReverse,
-    Equiv.symm_apply_apply] using W.pathSlots ((leafEquiv W).symm e) b
+  unfold actualPath actualSlotBit actualMate actualReverse
+  rw [Equiv.symm_apply_apply]
+  have h := W.pathSlots ((leafEquiv W).symm e) b
+  cases h₁ : W.encodeFlip ((leafEquiv W).symm e) <;>
+    cases h₂ : W.encodeFlip (W.pairing.mate ((leafEquiv W).symm e)) <;>
+    cases h₃ : W.pairing.reverseEnds ((leafEquiv W).symm e) <;>
+    cases b <;> simp_all
 
 def ActualHalf : Prop :=
   ∃ e : ActualLeaf W, actualGroup W e = 0 ∧

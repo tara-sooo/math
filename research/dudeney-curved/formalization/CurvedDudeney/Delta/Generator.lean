@@ -60,7 +60,9 @@ theorem sideOptions_complete (triangle : Bool) (s : SideWord)
   | true =>
     cases xs with
     | nil => exact False.elim (hne rfl rfl)
-    | cons a xs => simp [hbudget]
+    | cons a xs =>
+      simp
+      exact hbudget
 
 theorem wordOptions_complete (triangle : Bool) (w : List SideWord)
     (hlen : w.length = (if triangle then 3 else 4))
@@ -177,7 +179,9 @@ def joinProfiles (t s : PartialModel) : PartialModel :=
       { e with start := off + e.start, finish := off + e.finish }) }
 
 def addOrdinary (p : PartialModel) (triangle : Bool) : PartialModel :=
-  { p with degrees := p.degrees ++ [2], charges := p.charges ++ [0],
+  { p with
+    degrees := p.degrees ++ [2]
+    charges := p.charges ++ [0]
     placements := p.placements ++ [triangle] }
 
 /-- The fresh name is exactly the next unused ID. All old suitable names,
