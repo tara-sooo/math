@@ -1,5 +1,5 @@
 import CurvedDudeney.Delta.Transport
-import CurvedDudeney.Delta.Alternating
+import CurvedDudeney.Delta.Pairing
 import CurvedDudeney.Delta.GenerationProof
 import CurvedDudeney.Delta.GeneratorDiagnostics
 import CurvedDudeney.Delta.Trace

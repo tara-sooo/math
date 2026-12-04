@@ -18,7 +18,10 @@ original proposition, not an asserted theorem. No common source modified.
   first fixed overlap after a congruence is selected using the least stopping
   time. Reversal gives the involution on actual leaves and excludes a self
   return. The shared EdgePath is constructed with the same two-bit path.
-  Endpoint-bit symmetry for the induced Pairing still needs a proof.
+  Pairing lifts the same walk to the slot involutions, proves complementary bits,
+  inverse transport and symmetric endpoint bits, and constructs the shared
+  Pairing with the exact pathFinish/pathSlots equations for any given leaf
+  bijection and orientation encoding. Geometry must still supply that bijection.
 * Trace: local kernel argument using the three-corner and double-contact
   conditions; the cardinality bound from an injective Boolean encoding.
   These lemmas do not yet construct the actual global trace encoding.

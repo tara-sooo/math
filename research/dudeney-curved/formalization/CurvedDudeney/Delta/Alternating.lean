@@ -220,7 +220,7 @@ theorem leafPartner_involutive {X : Type} [Fintype X] (C I : X → X)
   let p := firstStop C I hC hI x.val x.property
   let y := leafPartner C I hC hI x
   let q := firstStop C I hC hI y.val y.property
-  have hr : FirstStop C I y.val := p.reverse hC hI x.property
+  let hr : FirstStop C I y.val := p.reverse hC hI x.property
   have hlen : q.length = p.length := q.length_unique hr
   apply Subtype.ext
   change alternatingWalk C I y.val q.length = x.val
