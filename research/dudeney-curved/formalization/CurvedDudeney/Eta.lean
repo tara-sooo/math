@@ -1090,8 +1090,8 @@ theorem normalized_convex (i : Fin 4) : Convex ℝ (normalizedPiece i) := by
   rw [src_affine _ _ _ _ huv]
   exact (convex_iff_add_mem.mp (source_convex i)) hp hz hu hv huv
 
-/-- The only topology interface needed from Alpha: a compact convex plane
-region with nonempty ambient interior is a Jordan piece. -/
+/-- Topology interface for a compact convex plane region with nonempty ambient
+interior; the proof below discharges it independently of Alpha. -/
 def ConvexJordanBridge : Prop :=
   ∀ S : Set Plane, Convex ℝ S → IsCompact S → (interior S).Nonempty → IsJordanPiece S
 
@@ -1121,6 +1121,7 @@ theorem convex_frontier_jordan {S : Set Plane} (hc : Convex ℝ S)
       exact x.property
     obtain ⟨z,hz,hF⟩ := hx
     have he : F.symm (x : Plane) = z := by rw [← hF, F.symm_apply_apply]
+    change F.symm (x : Plane) ∈ frontier S
     rwa [he]
   · intro hp
     have hFp : F p ∈ Metric.sphere (0 : Plane) (1 : ℝ) := by
@@ -1136,7 +1137,7 @@ theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
     ¬ Bornology.IsBounded (connectedComponentIn (frontier S)ᶜ x) := by
   have hfr : frontier S ⊆ S := by
     rw [frontier, hclosed.closure_eq]
-    exact diff_subset
+    exact sdiff_subset
   let ray : Set Plane := (fun t : ℝ => a+t • (x-a)) '' Set.Ici 1
   have hray : ray ⊆ Sᶜ := by
     rintro y ⟨t,ht,rfl⟩
@@ -1155,7 +1156,7 @@ theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
   have hpre : IsPreconnected ray := by
     have hh : Convex ℝ (Ici (1 : ℝ)) := convex_Ici _
     exact hh.isPreconnected.image _ (by fun_prop)
-  have hxray : x ∈ ray := ⟨1, le_rfl, by apply plane_ext <;> simp <;> ring⟩
+  have hxray : x ∈ ray := ⟨1, (show (1 : ℝ) ∈ Ici 1 by exact le_rfl), by apply plane_ext <;> simp <;> ring⟩
   have hsub : ray ⊆ (frontier S)ᶜ := fun _ hy hf => hray hy (hfr hf)
   have hrc := hpre.subset_connectedComponentIn hxray hsub
   intro hbounded
@@ -1224,7 +1225,7 @@ theorem convexJordan : ConvexJordanBridge := by
   intro S hc hk hne
   refine ⟨frontier S, convex_frontier_jordan hc hk hne, ?_⟩
   rw [convex_jordanInside_eq hc hk hne, frontier, hk.isClosed.closure_eq]
-  exact (Set.diff_union_of_subset interior_subset).symm
+  exact (Set.sdiff_union_of_subset interior_subset).symm
 
 /-- The audited upper bound, without any external proof parameters. -/
 theorem upper : UpperBound := upper_of_convexJordan convexJordan
