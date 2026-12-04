@@ -1,6 +1,7 @@
 import CurvedDudeney.Delta.Transport
 import CurvedDudeney.Delta.Generator
 import CurvedDudeney.Delta.Trace
+import CurvedDudeney.Delta.Visibility
 
 namespace CurvedDudeney.Delta
 

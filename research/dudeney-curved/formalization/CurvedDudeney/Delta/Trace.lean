@@ -64,10 +64,10 @@ theorem trace_local_kernel {Corner Site : Type} (S : TraceSiteSystem Corner Site
     (a b : Corner) (hs : S.site b = S.site a) : value a = value b := by
   by_contra hc
   rcases contrast_hasFixed S value preserve a b hs hc with hf | ht
-  · rcases contrast_hasFixed S value preserve b a hs.symm hc.symm with hf' | ht'
+  · rcases contrast_hasFixed S value preserve b a hs.symm (fun he => hc he.symm) with hf' | ht'
     · exact hc (fixedValue a b false false hs hf hf')
     · exact hc (fixedValue a b false true hs hf ht')
-  · rcases contrast_hasFixed S value preserve b a hs.symm hc.symm with hf' | ht'
+  · rcases contrast_hasFixed S value preserve b a hs.symm (fun he => hc he.symm) with hf' | ht'
     · exact hc (fixedValue a b true false hs ht hf')
     · exact hc (fixedValue a b true true hs ht ht')
 

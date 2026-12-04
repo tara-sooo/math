@@ -17,6 +17,10 @@ original proposition, not an asserted theorem. No common source modified.
 * Trace: local kernel argument using the three-corner and double-contact
   conditions; the cardinality bound from an injective Boolean encoding.
   These lemmas do not yet construct the actual global trace encoding.
+* Visibility: propagation of zero-rank from actual source leaves around each
+  intrinsic cycle and to target slots. The theorem takes an explicit general
+  Zeta projection proof and an explicit all-tree direction derivation; the
+  latter and the graph/geometry zero-rank equivalences remain Delta obligations.
 * Generator: finite list recursion for words, port profiles, owner assignments,
   pass counts, separate/joined runs, reusable/fresh endpoints, pass patterns,
   distinct chords and flag filters. Shared Model/Leaf and SideWord are used.
