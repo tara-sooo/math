@@ -1,5 +1,23 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Zeta.normalized_chord_direction
+#print axioms CurvedDudeney.Zeta.endpointChain_collinear
+#print axioms CurvedDudeney.Zeta.cancel_atom_twins
+#print axioms CurvedDudeney.Zeta.raw_to_retained
+#print axioms CurvedDudeney.Zeta.raw_to_exterior
+#print axioms CurvedDudeney.Zeta.chordSum_congruent
+#print axioms CurvedDudeney.Zeta.outerSum_contradiction
+#print axioms CurvedDudeney.Zeta.projection_contradiction_arcs
+#print axioms CurvedDudeney.Zeta.ArcPhase.same_group_pathHand
+#print axioms CurvedDudeney.Zeta.ArcPhase.chartLeafData
+#print axioms CurvedDudeney.Zeta.ArcPhase.PhysicalArcPhaseCertificate.direction
+#print axioms CurvedDudeney.certifiedEventArcs_of_physical
+#print axioms CurvedDudeney.certifiedEventArcs_of_geometry
+#print axioms CurvedDudeney.exclude_three_v5
+#print axioms CurvedDudeney.assemble_v5
+#print axioms CurvedDudeney.assemble_arbitrary_v5
+#print axioms CurvedDudeney.assemble_v5_with_rigidity
+
 #print axioms CurvedDudeney.certifiedPhysicalPhase_of_geometry
 #print axioms CurvedDudeney.PhysicalPhaseCertificate.direction
 #print axioms CurvedDudeney.certifiedEvent_from_physical
