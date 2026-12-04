@@ -33,6 +33,9 @@ original proposition, not an asserted theorem. No common source modified.
   than the canonical 294-model reference; no count or checker equivalence claimed.
   Local membership lemmas for word alphabets, accepted owner labelings,
   existing/fresh endpoints, individual run patterns and run recursion are supplied.
+  GenerationProof also proves full finite-plan membership via independent
+  EndpointChoice, RunPattern, RunChoice, RunDerivation and RunLayout predicates.
+  GeneratorDiagnostics evaluates counts for comparison, not as a theorem.
   The generator is not yet the integrated epsilon checker input.
 
 ## Required strengthening proposals (do not replace the shared types unilaterally)
