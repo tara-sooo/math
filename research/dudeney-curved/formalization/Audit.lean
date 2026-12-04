@@ -1,6 +1,8 @@
 import CurvedDudeney
 import CurvedDudeney.Alpha.RoundTwoImpl
 
+#print axioms CurvedDudeney.Alpha.diskEquivalence
+#print axioms CurvedDudeney.Alpha.ball_subset_range_of_boundary_fixed
 #print axioms CurvedDudeney.Alpha.arbitrary_crosscut_regions
 #print axioms CurvedDudeney.Alpha.split_of_crosscut
 

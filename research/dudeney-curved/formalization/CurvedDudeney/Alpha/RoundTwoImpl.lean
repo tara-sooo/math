@@ -1,4 +1,5 @@
 import CurvedDudeney.Alpha
+import CurvedDudeney.Alpha.Disk
 import CurvedDudeney.IncidenceGeometry
 
 set_option autoImplicit false
