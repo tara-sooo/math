@@ -32,6 +32,12 @@ python3 audit_a5_terminal.py
 
 Both programs check the input MD5. Run without Python -O (assertions enabled). Results saved as c3-result.json and a5-terminal-result.json. Source and result were committed and exact remote readback was checked. Both computations actually ran in an isolated Python execution environment; CLI wrappers were adapted for that environment, and the A5 shared URL/MD5 import was substituted by identical values.
 
+## Round 2: physical entrance and route review
+
+See [round-02-paper-audit.md](round-02-paper-audit.md) for independent arguments for the general reduction, C3 physical entrance/terminal links, and 17 direct profiles. Run `node audit_type_inventory.js` for independent skeleton multigraph generation, owner-slot orbits, symbolic angle cells and integer-grid cross-check, and true-component resource allocations. The [result](type-inventory-result.json) records 11 skeletons, exact 5/44 named chart matches, 52 exact pairs (36/13/3 flats), 540 resource allocations (72 rank>=2, 24 cyclic Y, disjoint), and chart checks. Source/result were executed and remotely read back.
+
+Paper-route reviewed: 29/52 (C3 12, direct 17 including one-flat D1xD6). Remaining 23 routes include A5 (terminal predicates only), C2 six, F1xD5, E1xC1, 12 other one-flat and 2 other two-flat profiles. "Paper-route reviewed" is a mathematical review outcome, not Lean certification. No decisive gap found in these reviewed routes; full theorem still not certified. This supersedes the earlier initial-state review counts below. The whole historical corpus is pinned, but not every older report has been line-by-line audited.
+
 ## Evidence levels
 
 - **Enumerated**: all finite records generated independently under the specified finite-model premises, exact key-set comparison.
