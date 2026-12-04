@@ -187,8 +187,10 @@ theorem gapAdjacent_actual {D : Three} {G : MaterialGraph D}
         (f.1,f.2.1) ≠ ((C.gapMate f).1,(C.gapMate f).2.1)) := by
   refine ⟨(C.gapPoint f).symm,(C.gapVertex f).symm,Or.inr ?_⟩
   intro h
-  have h1 : f.1 = (C.gapMate f).1 := congrArg Prod.fst h
-  have h2 : f.2.1 = (C.gapMate f).2.1 := congrArg Prod.snd h
+  have h1 := congrArg (fun k : Fin G.edgeCount × Bool => k.1) h
+  have h2 := congrArg (fun k : Fin G.edgeCount × Bool => k.2) h
+  change f.1 = (C.gapMate f).1 at h1
+  change f.2.1 = (C.gapMate f).2.1 at h2
   have h3 : f.2.2 = (C.gapMate f).2.2 := by
     apply arcEnd_injective (G.attachment f.1 f.2.1)
     have hp := C.gapPoint f
