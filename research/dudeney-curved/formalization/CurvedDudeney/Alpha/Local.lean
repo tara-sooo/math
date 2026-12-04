@@ -46,7 +46,8 @@ theorem actualBoundary {D : Three} (c : Placement) (p : IntrinsicPoint D) :
   rw [mem_actualOwners]
   cases c
   · exact p.onBoundary
-  · change D.motion p.owner p.point ∈ frontier (D.motion p.owner '' D.pieces p.owner)
+  · change (D.motion p.owner).toHomeomorph p.point ∈
+      frontier ((D.motion p.owner).toHomeomorph '' D.pieces p.owner)
     rw [← (D.motion p.owner).toHomeomorph.image_frontier]
     exact mem_image_of_mem _ p.onBoundary
 
@@ -56,7 +57,7 @@ theorem allPlacedBoundary {D : Three} (c : Placement) (x : Plane) (i : Fin 3)
   rw [mem_actualOwners] at h
   cases c
   · exact ⟨⟨i,x,h⟩,rfl,rfl⟩
-  · change x ∈ frontier (D.motion i '' D.pieces i) at h
+  · change x ∈ frontier ((D.motion i).toHomeomorph '' D.pieces i) at h
     rw [← (D.motion i).toHomeomorph.image_frontier] at h
     obtain ⟨y,hy,hxy⟩ := h
     exact ⟨⟨i,y,hy⟩,rfl,hxy⟩
@@ -78,7 +79,7 @@ theorem physical_same_owner_injective {D : Three} {p q : IntrinsicPoint D}
 /-- A finite closed cover cannot leave a point with a unique owner
 on an interior boundary. -/
 theorem unique_owner_interior {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
-    (hx : x ∈ interior (outerRegion c)) (hi : x ∈ D.placed c i)
+    (hx : x ∈ interior (outerRegion c)) (_hi : x ∈ D.placed c i)
     (hn : ∀ j, j ≠ i → x ∉ D.placed c j) :
     x ∈ interior (D.placed c i) := by
   let U : Set Plane := interior (outerRegion c) ∩
@@ -134,20 +135,20 @@ theorem actualMark_of_three_owners {D : Three} {c : Placement} {x : Plane}
 
 /-- Local uniqueness is derived from actual mark membership and the
 three physical owner labels. It is not an extra topological assumption. -/
-theorem localUnique_of_markExact {D : Three} {I : Incidence D}
+theorem localUnique_of_markExact {D : Three} {J : Incidence D}
     (markExact : ∀ c (p : IntrinsicPoint D),
-      p.point ∈ I.marks c p.owner ↔ ActualMark D c (physical c p))
+      p.point ∈ J.marks c p.owner ↔ ActualMark D c (physical c p))
     (c : Placement) (p q r : IntrinsicPoint D)
-    (hm : p.point ∉ I.marks c p.owner)
+    (hm : p.point ∉ J.marks c p.owner)
     (hpq : p.owner ≠ q.owner) (hpr : p.owner ≠ r.owner)
     (heq : physical c p = physical c q) (her : physical c p = physical c r) :
     q = r := by
   by_cases hqr : q.owner = r.owner
   · exact physical_same_owner_injective c hqr (heq.symm.trans her)
   · have hq : q.owner ∈ actualOwners D c (physical c p) :=
-      heq.symm ▸ actualBoundary c q
+      by rw [heq]; exact actualBoundary c q
     have hr : r.owner ∈ actualOwners D c (physical c p) :=
-      her.symm ▸ actualBoundary c r
+      by rw [her]; exact actualBoundary c r
     exact False.elim (hm ((markExact c p).mpr
       (actualMark_of_three_owners
         (three_owners_card (actualBoundary c p) hq hr hpq hpr hqr))))
