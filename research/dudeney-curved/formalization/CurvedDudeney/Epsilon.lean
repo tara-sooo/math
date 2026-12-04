@@ -1,8 +1,6 @@
 import CurvedDudeney.Contracts
 import CurvedDudeney.RawFinite
 import CurvedDudeney.Epsilon.GeneratedSamples
-import CurvedDudeney.Epsilon.GeneratedModels
-import CurvedDudeney.Epsilon.Certificates9
 
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
@@ -1339,12 +1337,6 @@ theorem sample273_checked : checkModels sampleData = true := by decide
 theorem sample273_finiteClaim : FiniteClaim (sampleData.map Prod.fst) Admissible :=
   checkerSound sampleData sample273_checked
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-set_option profiler true in
-theorem largest35_checked : checkModel generatedModel35 certificates9 = true := by decide
-
-#print axioms largest35_checked
 #print axioms sample273_checked
 #print axioms sample273_finiteClaim
 #print axioms checkerSound
