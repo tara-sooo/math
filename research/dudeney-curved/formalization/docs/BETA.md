@@ -227,3 +227,139 @@ Initial run 47350594690 failed at a dependent induction in
 residual_noStraight_of_local; the source was revised to clear the residual
 membership hypothesis before induction. Final run status must be checked
 at the exact branch head; no successful final build is asserted here.
+
+
+# Continuation — compilation repair and actual interval constructions (2026-12-05 JST)
+
+The shared Statement, CoreCertificates, IncidenceGeometry and
+RecurrentContracts remain fixed. The three contract issues from the
+previous checkpoint are deferred to integration as directed.
+
+## Build diagnostics and scope of new results
+
+Run 47354037392/job 145113686642 reproduced the projection rewrite failure
+in gapAdjacent_actual. The first attempt at explicit equality types
+failed because congrArg inferred the whole flag as its product domain.
+The repair at 719aa1501cb01caea8e65c3252f365a2efa764cf explicitly types
+both projections as functions on Fin G.edgeCount × Bool and changes the
+resulting equalities before rewriting.
+
+Run 47365643848/job 145154567732 **built RoundTwoImpl and RoundTwoOrder**,
+including the new parameter_range_interval, attachment_interval_from_graph
+and endpointMatch_from_graph. It then failed in RoundTwoStraight on
+explicit scalar arguments to AffineMap.lineMap_injective /
+lineMap_mem_segment, missing nondegeneracy proof arguments, and the
+unnecessary sequence-focus lint. The repairs at 47d90e4bc49fe4eb3803baa1ae98dcedba64513a
+and a76e60c0845ab53e1b503dd4aeab367e2dd55684 address these diagnostics
+and the same signatures in Local. Later exact-head build status must
+be obtained from Actions; passing individual modules is not a final
+transitive axiom audit.
+
+Additional source implementations:
+* `maximal_segment_contains_extensions` and `maximalStraight_same_of_overlap`:
+  maximal carriers containing two common distinct points are equal on
+  the same actual owner. `finite_long_maximal_in_chart` then derives
+  finiteness of positive-length carrier families contained in a single
+  actual compact arc chart, proving interval separation from maximality.
+  The global circle-chart reduction and equal-length transport across
+  ordinary whole overlaps remain.
+* `ordinary_branch_owner`, `phaseCore_forward_ordinary`,
+  `phaseCore_backward_ordinary`, `phaseCore_ordinary_iff`: use actual
+  local seam equality and IncidenceGeometry.localUnique to discharge the
+  fixed-destination hypotheses of the previously proved tail lemmas.
+* `intervalSubarc`, `intrinsicInterval`: increasing affine parameter
+  restriction, exact closed/open carrier, same actual owner.
+  `IntervalGap`, `intervalGap_exists`, `intervalGap_unique`: genuine
+  bounded gaps of a compact real support. Finitely many meet a finite
+  exceptional set; each positive endpoint-distance fibre is finite
+  (ordinary isometries preserve that distance).
+  `intervalGap_finite_of_transport` still requires the actual gap advance
+  and eventual hit of exceptional gaps. A global six-phase/circle chart
+  construction and local recurrence/stabilizer argument are not proved.
+* `MaterialIntervalInput.toMaterialGraph` constructs material graph and
+  actual isometries from the prescribed intrinsic intervals, distinct
+  owners and exact image equalities. Coordinate cover and order give
+  the exact physical twoPartitions and partitionDisjoint.
+  The data must still be constructed from the ray support, not assumed
+  to exist. The attachment interval and endpointMatch fields themselves
+  now follow from any MaterialGraph.
+* `endpointCircuitsOfUniqueGaps`: from the unique neighbour in the
+  actual colour-sensitive gap relation, constructs gap and match
+  involutions, representatives, finite alternating circuit labels and
+  departure bits. `departure_of_involutions` uses the two-step walk
+  parity and the common-future quotient, not an orientability premise.
+  The uniqueness of adjacent flags from the actual ordered partitions
+  remains to be proved.
+
+Except for the two modules explicitly observed to build, the above
+are implementation candidates until a corresponding CI run succeeds.
+All new declarations remain in the mandatory build and all-first-party
+kernel audit; the named checks also require the new construction results.
+A branch-scoped actions/cache restore/save pair caches only the pinned
+Schoenflies dependency build (hashes of lean-toolchain and manifest,
+official action v4.3.0 pinned to 0057852bfaa89a56745cba8c7296529d2fc39830).
+No first-party object is restored, and none of the existing checks is
+removed or made optional.
+
+## Exact minimal integration interfaces (proposed, not applied)
+
+1. For skeleton outer coverage, replace the current unconditional
+   exterior-occurrence requirement with the following germ-qualified
+   requirement (the exterior point antecedent follows from the carrier
+   membership):
+   ```lean
+   outerCovered : ∀ c (p : IntrinsicPoint D),
+     (∃ a : IntrinsicArc D, a.owner = p.owner ∧ a.arc.IsStraight ∧
+       p.point ∈ a.arc.carrier ∧
+       Beta.arcPhysical c a ⊆ frontier (outerRegion c)) →
+     Beta.Selected F p
+   ```
+   For the present construction the independent remaining inputs are
+   `(straightKeys I).Finite` and reachability of every such exterior
+   germ in that finite family. Point-only marked contacts must still
+   enter the residual seed when unselected.
+
+2. For an internal gap representative f, write m for matchMate and
+   g for gapMate. The corrected charge must equal the opposite colour
+   and the intrinsic occurrence of m f (equivalently m (g f)).
+   In the shared layer introduce flagOccurrence from attachmentPoint
+   and the trivial endpoint-carrier membership proof; no shared import
+   of Beta/RoundTwoOrder is needed. A proposed replacement field is:
+   ```lean
+   gapChargeActual : ∀ f ∈ C.circuits.gapRepresentative,
+     C.graph.color f.1 = C.graph.color (C.circuits.gapMate f).1 →
+     let u := C.circuits.matchMate f
+     let v := C.circuits.matchMate (C.circuits.gapMate f)
+     (gapCharge f).1 = (C.graph.color f.1).other ∧
+     (gapCharge f).2 = flagOccurrence C.graph u ∧
+     flagOccurrence C.graph u = flagOccurrence C.graph v ∧
+     Beta.flagVertex C.graph u ≠ Beta.flagVertex C.graph v ∧
+     Ordinary I (C.graph.color f.1)
+       (flagOccurrence C.graph f) (gapCharge f).2
+   ```
+   The markedness and injectivity fields retain their current form with
+   this new charge. The separate actual geometric duties are that the
+   two matched flags belong to adjacent material vertices of the same
+   component, that their common occurrence is marked in the other colour
+   by minimality, and that distinct internal representatives cannot
+   charge one marked two-sided occurrence.
+
+3. Given the actual order maps `O` and matching signs `sgn` constructed
+   by material_order_fields, the remaining orientation input can be
+   stated exactly as
+   ```lean
+   ∃ positiveOrder : Fin G.vertexCount → Bool,
+     ∀ e, (if sgn e then (1 : ℝ) else -1) =
+       -(motionDet (G.transport e)) *
+       (if positiveOrder (G.endpoint e false) then 1 else -1) *
+       (if positiveOrder (G.endpoint e true) then 1 else -1)
+   ```
+   It needs a coherent positive Jordan boundary traversal from the
+   actual local sectors; it is not supplied by monotonicity alone.
+   The existing matchingSignActual equality can remain when that bridge
+   is supplied. This premise concerns the very same G, O and sgn.
+
+Neither certifiedSkeleton nor certifiedCore is supplied at this stage.
+In particular the actual all-switch/one-gap local stabilizer argument,
+global finite gap reduction and rank-two exclusion of four internal
+gaps remain open.
