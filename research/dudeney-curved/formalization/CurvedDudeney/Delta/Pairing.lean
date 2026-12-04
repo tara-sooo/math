@@ -28,7 +28,7 @@ theorem slotI_involutive {D : Three} {G : RetainedDiagram D}
   · change (if O.flip (O.twin e) then !(if O.flip e then !b else b)
       else if O.flip e then !b else b) = b
     rw [O.bitSymmetric]
-    cases h : O.flip e <;> cases b <;> simp [h]
+    cases O.flip e <;> cases b <;> rfl
 
 /-- The lifted slot path projects to precisely the edge path used by
 the first-stop construction; both initial bits use that path. -/
@@ -64,16 +64,6 @@ theorem pathBit_complement {D : Three} {G : RetainedDiagram D}
     · split
       · rw [ih]
       · exact ih
-
-theorem occurrencePath_length_partner {D : Three} {G : RetainedDiagram D}
-    (O : Overlap G) (x : FixedOf O.twin) :
-    (occurrencePath O (occurrencePartner O x)).length = (occurrencePath O x).length := by
-  let p := firstStop congruent O.twin congruent_involutive O.involution x.val x.property
-  let y := occurrencePartner O x
-  let q := firstStop congruent O.twin congruent_involutive O.involution y.val y.property
-  let r : FirstStop congruent O.twin y.val :=
-    p.reverse congruent_involutive O.involution x.property
-  exact q.length_unique r
 
 theorem occurrencePath_bit_reverse {D : Three} {G : RetainedDiagram D}
     (O : Overlap G) (x : FixedOf O.twin) (b : Bool) :
@@ -183,6 +173,6 @@ theorem pairingFromDiagram_pathSlots (i : Fin M.leaves.length) (b : Bool) :
       ((occurrencePath O (e i)).bit (occurrencePath O (e i)).length (slotEncode (flip i) b)) =
     slotEncode (transportBit O e flip i false) b at h
   have hh := congrArg (slotEncode (flip (mateIndex O e i))) h
-  simpa only [slotEncode_self] using hh
+  simpa only [slotEncode_self, pairingFromDiagram] using hh
 
 end CurvedDudeney.Delta

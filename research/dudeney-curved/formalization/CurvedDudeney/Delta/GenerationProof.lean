@@ -20,7 +20,9 @@ theorem EndpointChoice.mem {p : PartialModel} {triangle : Bool}
     (i, q) ∈ endpointOptions p triangle passes := by
   cases h with
   | reuse i hi side degree notPass =>
-    exact endpointOptions_existing p triangle passes i hi (by simp [side, degree, notPass])
+    exact endpointOptions_existing p triangle passes i hi (by
+      simp [side]
+      exact ⟨by simpa using degree, by simpa using notPass⟩)
   | fresh => exact endpointOptions_fresh p triangle passes
 
 /-- The complete normalized one/two-pass inventories from R3 §3.2.

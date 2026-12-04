@@ -296,4 +296,14 @@ theorem occurrencePath_finish {D : Three} {G : RetainedDiagram D}
     (O : Overlap G) (x : FixedOf O.twin) :
     (occurrencePath O x).edge (occurrencePath O x).length = (occurrencePartner O x).val := rfl
 
+theorem occurrencePath_length_partner {D : Three} {G : RetainedDiagram D}
+    (O : Overlap G) (x : FixedOf O.twin) :
+    (occurrencePath O (occurrencePartner O x)).length = (occurrencePath O x).length := by
+  let p := firstStop congruent O.twin congruent_involutive O.involution x.val x.property
+  let y := occurrencePartner O x
+  let q := firstStop congruent O.twin congruent_involutive O.involution y.val y.property
+  let r : FirstStop congruent O.twin y.val :=
+    p.reverse congruent_involutive O.involution x.property
+  exact q.length_unique r
+
 end CurvedDudeney.Delta
