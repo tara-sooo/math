@@ -19,7 +19,7 @@ def weightSearch {α : Type} (w : α → ℤ) :
     List α → ℤ → ℤ → ℤ → List (List α)
   | [], _, _, t => if t = 0 then [[]] else []
   | a :: xs, low, high, t =>
-    if t < low || high < t then [] else
+    if t < low ∨ high < t then [] else
       let l := low - min (w a) 0
       let u := high - max (w a) 0
       weightSearch w xs l u t ++
@@ -48,7 +48,7 @@ theorem weightSearch_complete {α : Type} (w : α → ℤ) (xs : List α)
   | nil => simp [weightSearch,subsetWeight]
   | cons a xs ih =>
     have hb := subsetWeight_bounds w (a :: xs) p
-    have hn : ¬ (subsetWeight w ((a :: xs).filter p) < lowerWeight w (a :: xs) ||
+    have hn : ¬ (subsetWeight w ((a :: xs).filter p) < lowerWeight w (a :: xs) ∨
       upperWeight w (a :: xs) < subsetWeight w ((a :: xs).filter p)) := by
       omega
     have hl : lowerWeight w (a :: xs) - min (w a) 0 = lowerWeight w xs := by
@@ -120,9 +120,33 @@ structure SearchBlock (M : Model) where
   sites : List (Fin M.degrees.length)
   mask : ℕ
   rank : ℤ
+  mask_eq : mask = maskOf sites
+  rank_eq : rank = blockRank M sites
 
 def packBlock (M : Model) (B : List (Fin M.degrees.length)) : SearchBlock M :=
-  ⟨B,maskOf B,blockRank M B⟩
+  ⟨B,maskOf B,blockRank M B,rfl,rfl⟩
+
+theorem maskHas_eq (M : Model) (B : SearchBlock M) (v : ℕ) :
+    B.mask.testBit v = blockHas B.sites v := by
+  apply bool_eq_of_true_iff
+  rw [B.mask_eq,maskOf_bit]
+  simp [blockHas,List.any_eq_true]
+
+def betweenFast (M : Model) (A B : SearchBlock M) : ℕ :=
+  (M.leaves.filter (fun e =>
+    (A.mask.testBit e.start && B.mask.testBit e.finish) ||
+    (A.mask.testBit e.finish && B.mask.testBit e.start))).length
+
+theorem betweenFast_eq (M : Model) (A B : SearchBlock M) :
+    betweenFast M A B = blockBetween M A.sites B.sites := by
+  simp [betweenFast,blockBetween,maskHas_eq]
+
+def compatibleFast (M : Model) (A B : SearchBlock M) : Bool :=
+  decide (betweenFast M A B % 2 = 0)
+
+theorem compatibleFast_eq (M : Model) (A B : SearchBlock M) :
+    compatibleFast M A B = blocksCompatible M A.sites B.sites := by
+  simp [compatibleFast,blocksCompatible,betweenFast_eq]
 
 def chargeAt (M : Model) (i : Fin M.degrees.length) : ℤ := M.charges[i.val]!
 
@@ -146,9 +170,7 @@ theorem fiber_in_catalog (M : Model) (C : Cover M) (P : Pairing M)
     intro i
     simp [B,p]
   have haB : a ∈ B := (hf a).mpr ⟨by simp [all],rfl⟩
-  have hn : B.Nodup := by
-    dsimp [B,all]
-    exact (by simp : (List.finRange M.degrees.length).Nodup).filter _
+  have hn : B.Nodup := (List.nodup_finRange _).filter _
   have hw : subsetWeight (chargeAt M) B = 0 := by
     rw [sumList_finset _ _ hn]
     change blockCharge M B = 0
@@ -178,7 +200,7 @@ def coverScan (M : Model) (finish : List (SearchBlock M) → Bool) :
     let remaining := maskOf (a :: xs)
     pool.all fun B =>
       if B.mask.testBit a.val && (B.mask &&& remaining == B.mask) &&
-          prev.all (fun A => blocksCompatible M B.sites A.sites) then
+          prev.all (fun A => compatibleFast M B A) then
         let rest := xs.filter (fun i => !B.mask.testBit i.val)
         coverScan M finish fuel rest (B :: prev)
           (pool.filter (fun A => A.mask &&& B.mask == 0))
@@ -266,10 +288,11 @@ theorem coverScan_sound (M : Model) (C : Cover M) (P : Pairing M)
       have hbit : B.mask.testBit a.val = true := maskOf_mem S a haS
       have hsubset : B.mask &&& maskOf (a :: xs) = B.mask :=
         maskOf_subset S (a :: xs) hsub
-      have hcross : prev.all (fun A => blocksCompatible M B.sites A.sites) = true := by
+      have hcross : prev.all (fun A => compatibleFast M B A) = true := by
         apply List.all_eq_true.mpr
         intro A hA
         obtain ⟨b,_,hfb⟩ := hprev A hA
+        rw [compatibleFast_eq]
         exact blocksCompatible_of_admissible M C P ha a b S A.sites hf hfb
       let rem := xs.filter (fun i => !B.mask.testBit i.val)
       let pool' := pool.filter (fun A => A.mask &&& B.mask == 0)
@@ -322,7 +345,7 @@ theorem coverScan_sound (M : Model) (C : Cover M) (P : Pairing M)
         exact hne (hji.symm.trans ((hS j).mp hjs))
       have hnext := List.all_eq_true.mp hcheck B hB
       change (if B.mask.testBit a.val && (B.mask &&& maskOf (a :: xs) == B.mask) &&
-          prev.all (fun A => blocksCompatible M B.sites A.sites) then
+          prev.all (fun A => compatibleFast M B A) then
         coverScan M finish fuel rem (B :: prev) pool' else true) = true at hnext
       simp only [hbit,hsubset,beq_self_eq_true,hcross,Bool.and_self,if_true] at hnext
       exact ih rem (B :: prev) pool' hl hcl hp hcv hpl hnext

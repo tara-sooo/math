@@ -3,13 +3,44 @@ import CurvedDudeney.Epsilon.FastCover
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
 
+def fastAllowedPair (M : Model) (bs : List (SearchBlock M))
+    (i j : Fin M.leaves.length) (rev : Bool) : Bool :=
+  [false,true].all (fun bit =>
+    let v := (leafAt M i).slot bit
+    let w := (leafAt M j).slot (if rev then !bit else bit)
+    bs.any (fun B => B.mask.testBit v && B.mask.testBit w &&
+      decide (B.rank ≠ 1 ∨ v ≠ w)))
+
+theorem fastAllowedPair_eq (M : Model) (bs : List (SearchBlock M))
+    (i j : Fin M.leaves.length) (rev : Bool) :
+    fastAllowedPair M bs i j rev = allowedPair M (bs.map SearchBlock.sites) i j rev := by
+  simp [fastAllowedPair,allowedPair,List.any_map,maskHas_eq,SearchBlock.rank_eq]
+
+def fastPartitionPositive (M : Model) (bs : List (SearchBlock M)) : Bool :=
+  bs.any (fun B => decide (1 < B.rank) && touchesBlock M B.sites)
+
+theorem fastPartitionPositive_eq (M : Model) (bs : List (SearchBlock M)) :
+    fastPartitionPositive M bs = partitionPositive M (bs.map SearchBlock.sites) := by
+  simp [fastPartitionPositive,partitionPositive,List.any_map,SearchBlock.rank_eq]
+
+def fastPaletteReject (M : Model) (bs : List (SearchBlock M))
+    (ps : List (PairCode M)) : Bool :=
+  let es := siteEdges M ps
+  let labels := labelsFor M.degrees.length es
+  labelsPreserve labels es &&
+    bs.any (fun B => decide (B.rank < (blockLabelCount M B.sites labels : ℤ)))
+
+theorem fastPaletteReject_eq (M : Model) (bs : List (SearchBlock M)) (ps : List (PairCode M)) :
+    fastPaletteReject M bs ps = paletteReject M (bs.map SearchBlock.sites) ps := by
+  simp [fastPaletteReject,paletteReject,List.any_map,SearchBlock.rank_eq]
+
 /-- Store the allowed bits for each leaf pair. All actual pairings
 remain admitted; cache entries are computed from the original test. -/
-def optionMask (M : Model) (bs : List (List (Fin M.degrees.length)))
+def optionMask (M : Model) (bs : List (SearchBlock M))
     (i : Fin M.leaves.length) : ℕ :=
   ((List.finRange M.leaves.length).flatMap (fun j =>
     [false,true].filterMap (fun rev =>
-      if allowedPair M bs i j rev then
+      if fastAllowedPair M bs i j rev then
         some (2*j.val + rev.toNat) else none))).foldr
     (fun k s => (2 ^ k) ||| s) 0
 
@@ -22,7 +53,7 @@ theorem codeMask_bit (xs : List ℕ) (k : ℕ) (h : k ∈ xs) :
     · simp [Nat.testBit_or,Nat.testBit_two_pow]
     · simp [Nat.testBit_or,ih h]
 
-def optionMasks (M : Model) (bs : List (List (Fin M.degrees.length))) :
+def optionMasks (M : Model) (bs : List (SearchBlock M)) :
     List ℕ :=
   List.ofFn (optionMask M bs)
 
@@ -30,9 +61,9 @@ def allowedCached (M : Model) (masks : List ℕ)
     (i j : Fin M.leaves.length) (rev : Bool) : Bool :=
   masks[i.val]!.testBit (2*j.val+rev.toNat)
 
-theorem allowedCached_of_allowed (M : Model) (bs : List (List (Fin M.degrees.length)))
+theorem allowedCached_of_allowed (M : Model) (bs : List (SearchBlock M))
     (i j : Fin M.leaves.length) (rev : Bool)
-    (h : allowedPair M bs i j rev = true) :
+    (h : fastAllowedPair M bs i j rev = true) :
     allowedCached M (optionMasks M bs) i j rev = true := by
   have hi : i.val < (optionMasks M bs).length := by simp [optionMasks]
   unfold allowedCached
@@ -62,11 +93,10 @@ theorem pivotOrder_mem (M : Model) (masks : List ℕ) (i : Fin M.leaves.length) 
 
 def finishCover (M : Model) (wf : M.WellFormed)
     (blocks : List (SearchBlock M)) : Bool :=
-  let bs := blocks.map SearchBlock.sites
-  let masks := optionMasks M bs
-  !partitionPositive M bs ||
+  let masks := optionMasks M blocks
+  !fastPartitionPositive M blocks ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => paletteReject M bs ps || compactReject M wf (hintsFor M) ps)
+      (fun ps => fastPaletteReject M blocks ps || compactReject M wf (hintsFor M) ps)
       M.leaves.length (pivotOrder M masks) []
 
 theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
@@ -76,7 +106,7 @@ theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
     (hcov : ∀ i, ∃ B ∈ blocks, i ∈ B.sites)
     (h : finishCover M ha.1 blocks = true) : Events P := by
   let bs := blocks.map SearchBlock.sites
-  let masks := optionMasks M bs
+  let masks := optionMasks M blocks
   have hf : ∀ B ∈ bs, ∃ a, IsFiber (List.finRange M.degrees.length) C.block a B := by
     intro B hB
     obtain ⟨A,hA,rfl⟩ := List.mem_map.mp hB
@@ -85,22 +115,26 @@ theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
     intro i
     obtain ⟨B,hB,hi⟩ := hcov i
     exact ⟨B.sites,List.mem_map.mpr ⟨B,hB,rfl⟩,hi⟩
-  have hp := partitionPositive_of_admissible M C P ha bs hf hc
-  change (!partitionPositive M bs ||
+  have hp : fastPartitionPositive M blocks = true := by
+    rw [fastPartitionPositive_eq]
+    exact partitionPositive_of_admissible M C P ha bs hf hc
+  change (!fastPartitionPositive M blocks ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => paletteReject M bs ps || compactReject M ha.1 (hintsFor M) ps)
+      (fun ps => fastPaletteReject M blocks ps || compactReject M ha.1 (hintsFor M) ps)
       M.leaves.length (pivotOrder M masks) []) = true at h
   simp only [hp,Bool.not_true,Bool.false_or] at h
   apply pairCheck_sound M P (allowedCached M masks) (eventsCheck M)
-    (fun ps => paletteReject M bs ps || compactReject M ha.1 (hintsFor M) ps)
+    (fun ps => fastPaletteReject M blocks ps || compactReject M ha.1 (hintsFor M) ps)
     (Events P)
-    (fun i => allowedCached_of_allowed M bs i (P.mate i) (P.reverseEnds i)
-      (allowedPair_of_admissible M C P ha bs hf hc i))
+    (fun i => allowedCached_of_allowed M blocks i (P.mate i) (P.reverseEnds i) (by
+      rw [fastAllowedPair_eq]
+      exact allowedPair_of_admissible M C P ha bs hf hc i))
     (fun ps hmatch he => eventsCheck_sound M P ps hmatch he)
     (fun ps henc hf' => by
       simp only [Bool.or_eq_true] at hf'
       rcases hf' with hbad | hdual
-      · exact False.elim (paletteReject_sound M C P ha bs hf ps henc hbad)
+      · rw [fastPaletteReject_eq] at hbad
+        exact False.elim (paletteReject_sound M C P ha bs hf ps henc hbad)
       · exact False.elim (compactReject_sound M P ha.1 (hintsFor M) ps henc hdual hm))
     M.leaves.length (pivotOrder M masks) []
     (by rw [(pivotOrder_perm M masks).length_eq]; simp)
