@@ -104,7 +104,7 @@ theorem ownerCandidates_complete (triangle : Bool) (sites : List Delta.ExteriorS
     cases hs : sites with
     | nil =>
       have he : owners = [] := List.length_eq_zero_iff.mp (by simpa [hs] using hl)
-      simp [prev,hs,he,List.getElem!_nil]
+      simp [prev,hs,he]
     | cons a rest =>
       have hb : sites.length-1 < owners.length := by
         rw [hl,hs]
