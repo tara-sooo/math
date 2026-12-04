@@ -256,11 +256,11 @@
   },
   "proposedEdges": [
     [
-      "R-D1A4.direct.terminal",
+      "R-D1A4.local.cover",
       "F01.imp"
     ],
     [
-      "R-D3A6.direct.terminal",
+      "R-D3A6.local.cover",
       "F01.imp"
     ]
   ],
