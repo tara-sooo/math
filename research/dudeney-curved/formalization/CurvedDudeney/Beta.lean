@@ -105,7 +105,8 @@ theorem walk_repeat {σ : Type*} (f : σ → σ) (s : σ) {i j : ℕ}
   induction k with
   | zero => simpa using h
   | succ k ih =>
-    simpa only [Nat.add_succ, walk] using congrArg f ih
+    change f (walk f s (i + k)) = f (walk f s (j + k))
+    exact congrArg f ih
 
 theorem finite_range_of_repeat {σ : Type*} (f : σ → σ) (s : σ)
     {i j : ℕ} (hlt : i < j) (h : walk f s i = walk f s j) :
@@ -241,8 +242,7 @@ theorem infiniteRay_of_orbits {D : Three} {I : Incidence D} {F : Skeleton I}
   have hmove (n : ℕ) : E.advance (walk E.advance s n) ≠ walk E.advance s n := by
     intro he
     exact Nat.succ_ne_self n (inj he)
-  refine ⟨{ visit := walk E.advance s, injective := inj, step := ?_,
-    flip := ?_, inResidual := ?_ }⟩
+  refine ⟨⟨walk E.advance s, inj, ?_, ?_, ?_⟩⟩
   · intro n
     exact E.step _ (hmove n)
   · intro n
@@ -289,7 +289,7 @@ theorem attachment_physical {D : Three} (G : MaterialGraph D) (e : Fin G.edgeCou
     simpa [physical, attachmentPoint, hc] using ht.symm
   | target =>
     simp only [hc] at ht
-    simp [physical, attachmentPoint, hc, ht]
+    simp [physical, attachmentPoint, ht]
 
 theorem attachment_ordinary {D : Three} {I : Incidence D}
     (G : MaterialGraph D) (e : Fin G.edgeCount) (x : Plane)
