@@ -1,0 +1,11 @@
+{
+  "scope": "C2 lens full reduced-tree fixture enumeration and affine metric/angle transfer; star cut flags and strict point-set terminal; physical W and tree entrance required",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab",
+  "keys": 72,
+  "transferred": 192,
+  "wrong_T": 72,
+  "flat": 96,
+  "star": 72,
+  "source_commit": "9290108b0b65454bd60ea42e55f5d66ba08a76d4",
+  "execution": "isolated Python 3; shared independent C3 and C2 helper imports inlined"
+}
