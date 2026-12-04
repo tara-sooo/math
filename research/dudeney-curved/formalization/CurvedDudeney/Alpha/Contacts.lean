@@ -201,7 +201,7 @@ theorem finite_exteriorJunctions {D : Three} {c : Placement}
 theorem finite_interiorTriples {D : Three} {c : Placement}
     (T : TwoCuts (outerRegion c) (D.placed c)) :
     {x | InteriorTriple D c x}.Finite := by
-  refine ((Set.finite_singleton _).insert _).subset ?_
+  refine ((Set.finite_singleton T.second.cut.arc.finish).insert T.second.cut.arc.start).subset ?_
   intro x hx
   simpa only [mem_insert_iff,mem_singleton_iff] using interiorTriple_mem_second_endpoints T hx
 
