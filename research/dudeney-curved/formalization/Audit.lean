@@ -19,6 +19,14 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Beta.ordinary_straightGerm
 #print axioms CurvedDudeney.Beta.ordinary_straightReach_iff
 #print axioms CurvedDudeney.Beta.skeleton_of_finite_keys_outer
+#print axioms CurvedDudeney.Beta.finite_large_interval_images
+#print axioms CurvedDudeney.Beta.finite_exceptional_intervals
+#print axioms CurvedDudeney.Beta.ray_eventually_avoids_points
+#print axioms CurvedDudeney.Beta.actualMatchMate_involution
+#print axioms CurvedDudeney.Beta.actualMatchMate_transport
+#print axioms CurvedDudeney.Beta.flag_periodic_holonomy
+#print axioms CurvedDudeney.Beta.active_triple_count
+#print axioms CurvedDudeney.Beta.rank_from_active_triples
 #print axioms CurvedDudeney.Gamma.actual_word_transport
 #print axioms CurvedDudeney.Delta.generatedModels_complete
 #print axioms CurvedDudeney.Delta.rank_visible_of_projection
