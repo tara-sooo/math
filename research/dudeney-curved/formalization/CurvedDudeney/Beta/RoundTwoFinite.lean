@@ -18,7 +18,8 @@ theorem finite_of_separated_points {X σ : Type*} [MetricSpace X]
   have hnear (i : σ) : ∃ x ∈ T, dist (f i) x < δ/2 := by
     have h := hcov (hf i)
     simp only [mem_iUnion,Metric.mem_ball] at h
-    exact h
+    obtain ⟨x,hx,hd⟩ := h
+    exact ⟨x,hx,hd⟩
   let g : σ → T := fun i => ⟨Classical.choose (hnear i),(Classical.choose_spec (hnear i)).1⟩
   have hd (i : σ) : dist (f i) (g i).val < δ/2 :=
     (Classical.choose_spec (hnear i)).2
@@ -44,7 +45,7 @@ theorem finite_large_interval_images {σ : Type*} (a : Arc)
       δ ≤ dist (a.point s) (a.point t)}.Finite := by
   let W := {i | ∃ s t : ArcParameter, lo i ≤ s ∧ s ≤ hi i ∧ lo i ≤ t ∧ t ≤ hi i ∧
       δ ≤ dist (a.point s) (a.point t)}
-  obtain ⟨ε,hε,hUC⟩ := Metric.uniformContinuous_iff.mp a.continuous.uniformContinuous δ hδ
+  obtain ⟨ε,hε,hUC⟩ := Metric.uniformContinuous_iff.mp (CompactSpace.uniformContinuous_of_continuous a.continuous) δ hδ
   have hwidth (i : W) : ε ≤ (hi i.val : ℝ) - (lo i.val : ℝ) := by
     obtain ⟨s,t,hsl,hsh,htl,hth,hd⟩ := i.property
     by_contra! hn
@@ -121,7 +122,7 @@ theorem eventually_avoid_finite {σ : Type*} (f : ℕ → σ)
   refine ⟨N,?_⟩
   intro n hn h
   have hm : n ∈ ht.toFinset := ht.mem_toFinset.mpr h
-  have hle : n ≤ ht.toFinset.sup id := Finset.le_sup hm
+  have hle : n ≤ ht.toFinset.sup id := Finset.le_sup (f := id) hm
   dsimp [N] at hn
   omega
 
@@ -164,7 +165,9 @@ theorem intervalParameter_strictMono (l r : ArcParameter) (h : l < r) :
   intro s t hst
   change (l : ℝ) + (s : ℝ) * ((r : ℝ) - (l : ℝ)) <
     (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ))
-  exact add_lt_add_left (mul_lt_mul_of_pos_right hst (sub_pos.mpr h)) _
+  have hst' : (s : ℝ) < (t : ℝ) := hst
+  have hd : 0 < (r : ℝ) - (l : ℝ) := sub_pos.mpr h
+  exact add_lt_add_left (mul_lt_mul_of_pos_right hst' hd) _
 
 theorem intervalParameter_continuous (l r : ArcParameter) (h : l < r) :
     Continuous (intervalParameter l r h) := by
@@ -402,7 +405,7 @@ def MaterialIntervalInput.toMaterialGraph {D : Three} {v e : ℕ}
     (A.arc (A.endpoint k false)).owner (A.arc (A.endpoint k true)).owner
   actualTransport := by
     intro k p
-    cases hc : A.color k <;> simp [hc,ordinaryTransport,placementMotion]
+    cases A.color k <;> simp [ordinaryTransport,placementMotion]
   distinctOwners := A.distinctOwners
   wholeMatch := by
     intro k
