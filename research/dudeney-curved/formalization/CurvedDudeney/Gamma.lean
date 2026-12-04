@@ -59,7 +59,9 @@ theorem compact_image_eq_of_subset {X : Type*} [MetricSpace X]
   have hnear : ∀ n : ℕ, ∃ y ∈ t, dist (u n) y < δ / 2 := by
     intro n
     have hm := hcov (hu n)
-    simpa only [Set.mem_iUnion, Metric.mem_ball] using hm
+    simp only [Set.mem_iUnion, Metric.mem_ball] at hm
+    obtain ⟨y, hy, hdy⟩ := hm
+    exact ⟨y, hy, hdy⟩
   choose c hc hd using hnear
   letI : Finite t := ht
   obtain ⟨i, j, hij, heq⟩ :=
@@ -78,7 +80,7 @@ theorem compact_image_eq_of_subset {X : Type*} [MetricSpace X]
 /-- R2 §5: two degree-three vertices of a connected reduced multigraph.
 The input counts loops twice in the degree, and bridges once. -/
 theorem reduced_two_vertex_counts (l r k : ℕ)
-    (hl : 2*l+k=3) (hr : 2*r+k=3) (hk : 0 < k) :
+    (hl : 2*l+k=3) (hr : 2*r+k=3) (_hk : 0 < k) :
     (l=0 ∧ r=0 ∧ k=3) ∨ (l=1 ∧ r=1 ∧ k=1) := by
   omega
 
@@ -301,6 +303,153 @@ theorem perpendicular_parameters (h a x t : ℝ)
   have hab : 2 < a*h := (div_lt_iff₀ hh).mp ha
   refine ⟨(lt_div_iff₀ hh).mpr ?_, (div_lt_iff₀ hh).mpr ?_,
     (lt_div_iff₀ hh).mpr ?_, (div_lt_iff₀ hh).mpr ?_⟩ <;> linarith
+
+/-- R2 §5(b): nested congruent compact sets coincide. -/
+theorem nested_congruent_eq {X : Type*} [MetricSpace X]
+    (P Q : Set X) (hQ : IsCompact Q) (f : X → X) (hf : Isometry f)
+    (himage : f '' Q = P) (hsub : P ⊆ Q) : P = Q := by
+  rw [← himage]
+  apply compact_image_eq_of_subset Q hQ f hf
+  rw [himage]
+  exact hsub
+
+/-- Two distinct isometric bisections of a compact ordered arc cannot
+have nested prefixes P ⊊ Q and reverse-nested suffixes T ⊆ S.
+The order and prefix/suffix identities are supplied by the actual arc
+parametrization; no length functional is involved. -/
+theorem nested_bisection_eq {X : Type*} [MetricSpace X]
+    (P Q S T : Set X) (hQ : IsCompact Q)
+    (A B : X → X) (hA : Isometry A) (hB : Isometry B)
+    (hPQ : P ⊆ Q) (hTS : T ⊆ S)
+    (hAT : A '' Q = T) (hBP : B '' S = P) : P = Q := by
+  have hs : (B ∘ A) '' Q ⊆ P := by
+    rw [← Set.image_image, hAT, ← hBP]
+    exact Set.image_mono hTS
+  have he := compact_image_eq_of_subset Q hQ (B ∘ A) (hB.comp hA)
+    (hs.trans hPQ)
+  rw [he] at hs
+  exact Subset.antisymm hPQ hs
+
+/-- R2 §5: unique fixed point of a nontranslation rotation-shaped
+affine map in actual Euclidean coordinates. -/
+theorem rotation_coordinates_unique_fixed (A : Plane → Plane)
+    (a b tx ty : ℝ) (hn : (1-a)^2+b^2 ≠ 0)
+    (hA : ∀ x, A x 0 = a*x 0-b*x 1+tx ∧ A x 1 = b*x 0+a*x 1+ty) :
+    ∃ o : Plane, A o = o ∧ ∀ x, A x = x → x = o := by
+  let k := (1-a)^2+b^2
+  have hk : k ≠ 0 := hn
+  let x := ((1-a)*tx-b*ty)/k
+  let y := (b*tx+(1-a)*ty)/k
+  let o : Plane := WithLp.toLp 2 ![x,y]
+  have h0 : o 0 = x := rfl
+  have h1 : o 1 = y := rfl
+  have hx : (1-a)*x+b*y=tx := by
+    dsimp only [x,y]
+    field_simp [hk] <;> dsimp only [k] <;> ring
+  have hy : -b*x+(1-a)*y=ty := by
+    dsimp only [x,y]
+    field_simp [hk] <;> dsimp only [k] <;> ring
+  refine ⟨o, ?_, ?_⟩
+  · ext i
+    fin_cases i
+    · change A o 0 = o 0
+      rw [(hA o).1,h0,h1]
+      linarith
+    · change A o 1 = o 1
+      rw [(hA o).2,h0,h1]
+      linarith
+  · intro z hz
+    have hz0 := congrArg (fun w : Plane => w 0) hz
+    have hz1 := congrArg (fun w : Plane => w 1) hz
+    change A z 0 = z 0 at hz0
+    change A z 1 = z 1 at hz1
+    rw [(hA z).1] at hz0
+    rw [(hA z).2] at hz1
+    have ex : (1-a)*(z 0-x)+b*(z 1-y)=0 := by
+      nlinarith only [hz0,hx]
+    have ey : -b*(z 0-x)+(1-a)*(z 1-y)=0 := by
+      nlinarith only [hz1,hy]
+    have px : k*(z 0-x)=0 := by
+      calc
+        k*(z 0-x) = (1-a)*((1-a)*(z 0-x)+b*(z 1-y)) -
+            b*(-b*(z 0-x)+(1-a)*(z 1-y)) := by dsimp only [k]; ring
+        _ = 0 := by rw [ex,ey]; ring
+    have py : k*(z 1-y)=0 := by
+      calc
+        k*(z 1-y) = b*((1-a)*(z 0-x)+b*(z 1-y)) +
+            (1-a)*(-b*(z 0-x)+(1-a)*(z 1-y)) := by dsimp only [k]; ring
+        _ = 0 := by rw [ex,ey]; ring
+    ext i
+    fin_cases i
+    · exact (sub_eq_zero.mp ((mul_eq_zero.mp px).resolve_left hk)).trans h0.symm
+    · exact (sub_eq_zero.mp ((mul_eq_zero.mp py).resolve_left hk)).trans h1.symm
+
+/-- The terminal angle component containing the three triangle corners
+has rank zero and exactly three leaves and one trivalent vertex. -/
+theorem triangle_component_tree_counts (l d3 b : ℤ)
+    (_hleaf : 3 ≤ l) (_htri : d3 ≤ 1) (_hcycle : 0 ≤ b)
+    (_h : l = 2-2*b+d3) :
+    l=3 ∧ d3=1 ∧ b=0 := by
+  omega
+
+/-- Equality case of the cone/diameter inequality in R2 §7. -/
+theorem triangle_cone_diameter_equality (r t d : ℝ)
+    (_hd : 0 < d) (hr : 0 < r) (hrt : r ≤ d)
+    (ht : 0 < t) (htt : t ≤ d)
+    (h : d*d ≤ r*r+t*t-r*t) : r=d ∧ t=d := by
+  have hgap := mul_nonneg (sub_nonneg.mpr hrt) (sub_nonneg.mpr htt)
+  constructor
+  · by_contra hne
+    have hstrict := mul_pos hr (sub_pos.mpr (lt_of_le_of_ne hrt hne))
+    have hweak := mul_nonneg ht.le (sub_nonneg.mpr htt)
+    nlinarith only [h,hgap,hstrict,hweak]
+  · by_contra hne
+    have hstrict := mul_pos ht (sub_pos.mpr (lt_of_le_of_ne htt hne))
+    have hweak := mul_nonneg hr.le (sub_nonneg.mpr hrt)
+    nlinarith only [h,hgap,hstrict,hweak]
+
+/-- Interior of one regular closed piece misses the other whole piece. -/
+theorem interior_disjoint_of_regular_closed {P Q : Set Plane}
+    (hQ : closure (interior Q) = Q)
+    (h : Disjoint (interior P) (interior Q)) : Disjoint (interior P) Q := by
+  have hs : interior Q ⊆ (interior P)ᶜ := by
+    intro x hx
+    exact fun hp => (Set.disjoint_left.mp h) hp hx
+  have hc := closure_minimal hs isOpen_interior.isClosed_compl
+  rw [hQ] at hc
+  exact Set.disjoint_left.mpr (fun _ hp hq => hc hq hp)
+
+/-- The interior of the actual second cut never intersects the first
+cut. This is a consequence of the original nested Split records, not
+a planar graph realizability assumption. -/
+theorem actual_two_cut_interiors_disjoint (topology : JordanPieceTopology)
+    {P : Set Plane} {pieces : Fin 3 → Set Plane} (C : TwoCuts P pieces) :
+    Disjoint C.first.cut.arc.carrier
+      (C.second.cut.arc.carrier \ {C.second.cut.arc.start,C.second.cut.arc.finish}) := by
+  apply Set.disjoint_left.mpr
+  intro x hx hy
+  have hm : x ∈ C.first.left ∩ C.first.right := by
+    rw [C.first.meet]
+    exact hx
+  have hi := C.second.cut.inside hy
+  cases h : C.splitLeft
+  · have hr : x ∈ interior C.first.right := by simpa [h] using hi
+    exact (Set.disjoint_left.mp (interior_disjoint_of_regular_closed
+      (topology _ C.first.leftJordan).2.2.2.1 C.first.disjointInterior.symm)) hr hm.1
+  · have hl : x ∈ interior C.first.left := by simpa [h] using hi
+    exact (Set.disjoint_left.mp (interior_disjoint_of_regular_closed
+      (topology _ C.first.rightJordan).2.2.2.1 C.first.disjointInterior)) hl hm.2
+
+/-- Supporting lines of the two inward normals actually meet at the
+parameters computed in perpendicular_parameters. -/
+theorem perpendicular_coordinate_meeting (h x t : ℝ)
+    (hh : 0 < h) (hsq : h*h=3) :
+    x = t/2 + ((2*x-t)/h)*(h/2) ∧
+    (2*t-x)/h = h*t/2 - ((2*x-t)/h)/2 := by
+  constructor
+  · field_simp [ne_of_gt hh] <;> ring
+  · field_simp [ne_of_gt hh]
+    nlinarith only [congrArg (fun z : ℝ => z*t) hsq]
 
 theorem infinite (ray : InfiniteRay) (rank : Beta.RankReduction)
     (circle : Circularity) (terminal : Terminal) : InfiniteCase := by
