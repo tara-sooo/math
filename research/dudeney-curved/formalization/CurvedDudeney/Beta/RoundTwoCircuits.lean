@@ -44,7 +44,9 @@ theorem matchFlag_actual {D : Three} {G : MaterialGraph D}
     simp only [matchFlagMap,hs,Bool.false_eq_true,if_false]
     exact C.matchActual f hs
   | true =>
-    have hm : (C.matchMate f).2.1 = false := by rw [C.matchSide,hs]
+    have hm : (C.matchMate f).2.1 = false := by
+      rw [C.matchSide,hs]
+      rfl
     have h := C.matchActual (C.matchMate f) hm
     rw [C.matchEdge,C.matchInvolution] at h
     have he := congrArg (fun x => (G.transport f.1).symm x) h
@@ -208,8 +210,8 @@ theorem graphMatchMate_free {D : Three} (G : MaterialGraph D) (f : EndpointFlag 
     graphMatchMate G f ≠ f := by
   intro h
   have he := congrArg (fun z : EndpointFlag G => z.2.1) h
-  change !f.2.1 = f.2.1 at he
-  cases hf : f.2.1 <;> simp [hf] at he
+  change (!f.2.1) = f.2.1 at he
+  cases hf : f.2.1 <;> simp_all
 
 theorem walk_add_steps {σ : Type*} (f : σ → σ) (s : σ) (m n : ℕ) :
     walk f (walk f s m) n = walk f s (m+n) := by
@@ -419,7 +421,9 @@ def endpointCircuitsOfUniqueGaps {D : Three} (G : MaterialGraph D)
       departureMatch := hd.2 }
   · intro f
     change f ∈ rep ↔ gap f ∉ rep
-    simp only [rep,Finset.mem_filter,Finset.mem_univ,true_and,hg]
+    simp only [rep,Finset.mem_filter,Finset.mem_univ,true_and]
+    have hgg : gap (gap f) = f := hg f
+    rw [hgg]
     have hn : index f ≠ index (gap f) := fun he => hf f (index.injective he).symm
     exact ⟨fun h => not_lt_of_ge h.le,fun h => lt_of_le_of_ne (le_of_not_gt h) hn⟩
   · have hs : Function.Surjective (Quotient.mk S) := fun q =>
