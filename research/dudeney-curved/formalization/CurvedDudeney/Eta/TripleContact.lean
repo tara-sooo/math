@@ -127,7 +127,7 @@ theorem no_three_common_points (P : Fin 3 → Set Plane)
   refine ⟨fun i j => spoke_arc (H i) (y j) (hnorm i j), ?_, hy, ?_, ?_⟩
   · intro i j he
     by_contra hn
-    exact Set.disjoint_left.mp (hd hn) (hxi i) (he ▸ hxi i)
+    exact Set.disjoint_left.mp (hd hn) (hxi i) (he.symm ▸ hxi j)
   · intro i j he
     exact hyn i j (he ▸ hxi i)
   · intro i j k l hne z hz
@@ -172,6 +172,7 @@ theorem triple_contact_finite (P : Fin 3 → Set Plane)
     (⋂ i, P i).Finite := by
   classical
   let S := ⋂ i, P i
+  change S.Finite
   by_cases hS : S.Nonempty
   · obtain ⟨a,ha⟩ := hS
     by_cases hB : (S \ {a}).Nonempty
