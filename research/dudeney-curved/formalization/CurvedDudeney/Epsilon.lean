@@ -110,13 +110,20 @@ theorem dualSound : DualSound := by
       exact P.noFixed i (Fin.ext h.symm)
     have hj : ∃ j : Fin M.leaves.length, 0 < term j := by
       rcases lt_or_gt_of_ne hne with h | h
-      · exact ⟨i, by simpa [term, h] using mul_pos (hL.1 i) hp⟩
+      · refine ⟨i, ?_⟩
+        change 0 < (if i.val < (P.mate i).val then L i * coefficient M P wf y i else 0)
+        rw [if_pos h]
+        exact mul_pos (hL.1 i) hp
       · have hh : (P.mate i).val < (P.mate (P.mate i)).val := by
           simpa only [P.involution] using h
         have hp' : 0 < coefficient M P wf y (P.mate i) := by
           rw [coefficient_mate]
           exact hp
-        exact ⟨P.mate i, by simpa [term, hh] using mul_pos (hL.1 (P.mate i)) hp'⟩
+        refine ⟨P.mate i, ?_⟩
+        change 0 < (if (P.mate i).val < (P.mate (P.mate i)).val then
+          L (P.mate i) * coefficient M P wf y (P.mate i) else 0)
+        rw [if_pos hh]
+        exact mul_pos (hL.1 (P.mate i)) hp'
     obtain ⟨j, hj⟩ := hj
     have hs : term j ≤ ∑ i : Fin M.leaves.length, term i :=
       Finset.single_le_sum (fun i _ => ht i) (Finset.mem_univ j)
@@ -314,6 +321,12 @@ theorem pairLists_complete (M : Model) (P : Pairing M)
         have hir : i ∈ rest := by simpa [hia] using hi
         obtain ⟨q, hq, hqi⟩ := hcov i ((hrem i).mpr ⟨hir,hia,hib⟩)
         exact ⟨q, by simp [hq], hqi⟩
+
+#print axioms dualSound
+#print axioms demandReject_sound
+#print axioms coverVectors_complete
+#print axioms pairLists_complete
+#print axioms finiteClaim_of_certificates
 
 end
 end CurvedDudeney.Epsilon
