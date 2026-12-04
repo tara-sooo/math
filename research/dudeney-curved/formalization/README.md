@@ -18,7 +18,7 @@ Statement.lean / Geometry.lean / Dynamics.lean / Finite.lean / Contracts.lean �
 依存: Statement → Geometry → Dynamics → Finite → Contracts。役割実装は共通型をimportし、他担当の証明なしに自身の定理を明示引数付きで構築する。α→β→γ（無限枝）、α/β→δ→ε→ζ（有限枝）。ζの場・射影補題はδの正rank可視性にも使用、循環を避けるためEventsを前提にしない一般K方向補題を先行提供。ηは独立。最終組立は Contracts.assemble / assemble_arbitrary に実際の各証明を渡す。
 
 ## インターフェース変更の基準
-実配置の集合と isometry から離れた任意の witness を選択してはならない。Incidence.marks, Skeleton.residual, MaterialGraph, RetainedDiagram は現時点で carrier・タグ等を共有するデータ骨格であり、有限性・最大性・閉包・実対応・最小分割等の仕様は担当が証明フィールド又は述語として強化する。特に Beta.RankReduction の存在結論だけから Gamma を証明することは不可。Gamma.Deliverable の任意Propは仮の接続箇所であり最終の依存型に置換する。Delta.Coverage も同じ実図式からの pairing を保持する dependent witness に拡張する。具体的な責任範囲は docs/ROLES.md。
+実配置の集合と isometry から離れた任意の witness を選択してはならない。Incidence.marks, Skeleton.residual, MaterialGraph, RetainedDiagram は現時点で carrier・タグ等を共有するデータ骨格であり、有限性・最大性・閉包・実対応・最小分割等の仕様は担当が証明フィールド又は述語として強化する。Beta.RankReduction は RecurrentCore の実ray・連結・rank・二色被覆・dense visits を保持する。Gamma.infinite はこの型から円弧性と終端矛盾を接続する。Delta.Coverage は FiniteWitness の同一 model/cover/pairing/diagram を保持し、Zeta.finite が有限検査と代数矛盾を接続する。実局所分割・path lift・方向符号・raw determinant 等の証明フィールドは引き続き強化が必要。具体的な責任範囲は docs/ROLES.md。
 
 ## 統合手順
 1. 固定基盤をcheckoutし担当ファイル単独と lake build を成功させる。

@@ -95,6 +95,96 @@ structure RetainedDiagram (D : Three) where
   siteCount : Placement → ℕ
   site : (c : Placement) → Fin edgeCount → Bool → Fin (siteCount c)
   genuinePass : Placement → Finset Plane
+  passCarrier : Placement → List (Plane × Plane)
+  /-- Physical coordinates of the intrinsic edge endpoints in both placements. -/
+  placedVertex : Placement → Fin edgeCount → Bool → Plane
+  coordinates : ∀ e b,
+    placedVertex .source e b = vertex (endpoint e b) ∧
+    placedVertex .target e b = D.motion (owner e) (vertex (endpoint e b))
+  /-- Site coordinates need not be injective (virtual tags). -/
+  sitePoint : (c : Placement) → Fin (siteCount c) → Plane
+  siteCoordinates : ∀ c e b, sitePoint c (site c e b) = placedVertex c e b
+
+def Cover.blockAt {M : Model} (C : Cover M) (n : ℕ) : ℕ :=
+  if h : n < M.degrees.length then (C.block ⟨n,h⟩).val else M.degrees.length
+
+def Cover.excess {M : Model} (C : Cover M) (b : ℕ) : ℤ :=
+  ∑ i : Fin M.degrees.length,
+    if (C.block i).val = b then ((M.degrees.get i : ℤ) - 2) else 0
+
+def Cover.charge {M : Model} (C : Cover M) (b : ℕ) : ℤ :=
+  ∑ i : Fin M.degrees.length,
+    if (C.block i).val = b then M.charges[i.val]! else 0
+
+def Cover.occupied {M : Model} (C : Cover M) (b : ℕ) : Prop :=
+  ∃ i, (C.block i).val = b
+
+def Cover.h {M : Model} (C : Cover M) (b : ℕ) : ℤ := 2 + C.excess b / 2
+
+def touched (M : Model) (v : ℕ) : Prop :=
+  ∃ e ∈ M.leaves, e.start = v ∨ e.finish = v
+
+def Leaf.slot (e : Leaf) (b : Bool) : ℕ := if b then e.finish else e.start
+
+def Pairing.partnerSite {M : Model} (P : Pairing M)
+    (i : Fin M.leaves.length) (b : Bool) : ℕ :=
+  (leafAt M (P.mate i)).slot (if P.reverseEnds i then !b else b)
+
+def SiteLink {M : Model} (P : Pairing M) (x y : ℕ) : Prop :=
+  ∃ i b, (leafAt M i).slot b = x ∧ P.partnerSite i b = y
+
+def Cover.betweenCount {M : Model} (C : Cover M) (a b : ℕ) : ℕ :=
+  (M.leaves.filter (fun e =>
+    (C.blockAt e.start == a && C.blockAt e.finish == b) ||
+    (C.blockAt e.start == b && C.blockAt e.finish == a))).length
+
+/-- Exact finite cover/palette contract from R3 §5. Palette values
+are local to each occupied block and classify touched-site components. -/
+def Admissible (M : Model) (C : Cover M) (P : Pairing M) : Prop :=
+  M.WellFormed ∧
+  (∀ b, C.occupied b → C.charge b = 0 ∧ -2 ≤ C.excess b ∧ C.excess b % 2 = 0) ∧
+  (∀ a b, C.occupied a → C.occupied b → C.betweenCount a b % 2 = 0) ∧
+  (∃ v, touched M v ∧ 1 < C.h (C.blockAt v)) ∧
+  (∀ i bit, C.blockAt ((leafAt M i).slot bit) = C.blockAt (P.partnerSite i bit) ∧
+    (C.h (C.blockAt ((leafAt M i).slot bit)) = 1 →
+      (leafAt M i).slot bit ≠ P.partnerSite i bit)) ∧
+  ∃ palette : ℕ → ℕ,
+    (∀ v, touched M v → (palette v : ℤ) < C.h (C.blockAt v)) ∧
+    ∀ v w, touched M v → touched M w → C.blockAt v = C.blockAt w →
+      (palette v = palette w ↔ Relation.ReflTransGen (SiteLink P) v w)
+
+/-- Metric rejection includes strictly positive demand coefficients at zero demand. -/
+def DualDemand {M : Model} (y : Fin M.rows → ℤ) : ℝ :=
+  ∑ r : Fin M.rows, (y r : ℝ) * demand r.val
+
+def DualCertificate {M : Model} (P : Pairing M) (y : Fin M.rows → ℤ) : Prop :=
+  DualValid P y ∧ (DualDemand y < 0 ∨
+    DualDemand y = 0 ∧ ∃ (i : Fin M.leaves.length) (a b : Fin M.rows),
+      (leafAt M i).row = a.val ∧ (leafAt M (P.mate i)).row = b.val ∧
+      0 < (leafAt M i).sign * y a + (leafAt M (P.mate i)).sign * y b)
+
+def DualSound : Prop :=
+  ∀ (M : Model) (P : Pairing M) (y : Fin M.rows → ℤ),
+    M.WellFormed → DualCertificate P y → ¬ PositiveMetric P
+
+/-- Every leaf maps to a retained intrinsic edge in one physical placement.
+Full alternating path recovery and sign conventions are proof obligations. -/
+structure FiniteWitness (D : Three) (models : List Model) where
+  diagram : RetainedDiagram D
+  model : Model
+  listed : model ∈ models
+  cover : Cover model
+  pairing : Pairing model
+  admissible : Admissible model cover pairing
+  metric : PositiveMetric pairing
+  edgeOf : Fin model.leaves.length → Placement × Fin diagram.edgeCount
+  edgeOfInjective : Function.Injective edgeOf
+  equalLength : ∀ i,
+    dist (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 false)
+      (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 true) =
+    dist (diagram.placedVertex (edgeOf (pairing.mate i)).1 (edgeOf (pairing.mate i)).2 false)
+      (diagram.placedVertex (edgeOf (pairing.mate i)).1 (edgeOf (pairing.mate i)).2 true)
+
 
 /-- Explicit abstract finite implication; generator, cover constraints and
 actual-diagram extraction are separate inputs until Delta proves them. -/

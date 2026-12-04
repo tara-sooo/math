@@ -29,7 +29,7 @@ for p in root.rglob('*.lean'):
     if bad: raise SystemExit(f'{p}: forbidden tokens {bad}')
 manifest = json.loads((root/'lake-manifest.json').read_text())
 for p in manifest['packages']:
-    loc = root / '.lake/packages' / p['name']
+    loc = root / '.lake/packages' / p['name'].strip('«»')
     actual = subprocess.check_output(['git','-C',str(loc),'rev-parse','HEAD'], text=True).strip()
     if actual != p['rev']: raise SystemExit(f"{p['name']}: {actual} != {p['rev']}")
 if len(sys.argv)>1:

@@ -2,9 +2,7 @@ import CurvedDudeney.Contracts
 
 namespace CurvedDudeney.Epsilon
 
-def CheckerSound (models : List Model)
-    (admissible : (M : Model) → Cover M → Pairing M → Prop)
-    (check : Bool) : Prop :=
-  check = true → FiniteClaim models admissible
+def CheckerSound (models : List Model) (check : Bool) : Prop :=
+  check = true → FiniteClaim models Admissible
 
 end CurvedDudeney.Epsilon
