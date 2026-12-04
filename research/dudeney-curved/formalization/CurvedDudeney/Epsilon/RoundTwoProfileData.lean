@@ -110,7 +110,8 @@ theorem fastProfiles_true_eq : fastProfiles true = r2TriangleProfiles := by
     r2TriangleChunk7_eq,
     r2TriangleChunk8_eq,
     r2TriangleChunk9_eq,
-    r2TriangleChunk10_eq,r2TriangleProfiles] <;> rfl
+    r2TriangleChunk10_eq,r2TriangleProfiles]
+  rfl
 
 def r2Square0 : Delta.Profile := ⟨[⟨0,3,3⟩,⟨0,3,4⟩,⟨1,6,4⟩,⟨0,3,5⟩,⟨0,3,6⟩,⟨1,6,6⟩],2⟩
 
@@ -708,7 +709,8 @@ theorem fastProfiles_false_eq : fastProfiles false = r2SquareProfiles := by
     r2SquareChunk19_eq,
     r2SquareChunk20_eq,
     r2SquareChunk21_eq,
-    r2SquareChunk22_eq,r2SquareProfiles] <;> rfl
+    r2SquareChunk22_eq,r2SquareProfiles]
+  rfl
 
 #print axioms fastProfiles_true_eq
 #print axioms fastProfiles_false_eq

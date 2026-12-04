@@ -296,7 +296,8 @@ theorem hint_mask_sound (M : Model) (S : List (ColumnType M)) (h : DualHint)
       have ha : S.any (fun c => decide (0 < evalColumn M (rawY M h.2.2.2) c)) = true :=
         List.any_eq_true.mpr ⟨c,hm,hp⟩
       simpa [ha,hn] using hd
-  simp [checkSupport,ht,hnn,hdem]
+  simp only [checkSupport,Bool.and_eq_true]
+  exact ⟨⟨ht,hnn⟩,hdem⟩
 
 theorem pairSupport_signed (M : Model) (P : Pairing M) (wf : M.WellFormed)
     (ps : List (PairCode M)) (he : Encodes M P ps) (c : ColumnType M)

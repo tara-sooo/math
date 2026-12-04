@@ -7,6 +7,8 @@ namespace CurvedDudeney.Epsilon
 theorem checked_append {α : Type} (f : α → Bool) (xs : List α) (n : ℕ)
     (h₁ : (xs.take n).all f = true) (h₂ : (xs.drop n).all f = true) :
     xs.all f = true := by
-  rw [← List.take_append_drop n xs, List.all_append, h₁, h₂] <;> rfl
+  calc
+    xs.all f = (xs.take n ++ xs.drop n).all f := congrArg (fun ys => ys.all f) (List.take_append_drop n xs).symm
+    _ = true := by rw [List.all_append,h₁,h₂]; rfl
 
 end CurvedDudeney.Epsilon

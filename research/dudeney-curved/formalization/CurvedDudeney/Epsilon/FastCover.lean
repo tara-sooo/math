@@ -63,7 +63,7 @@ theorem weightSearch_complete {α : Type} (w : α → ℤ) (xs : List α)
       simpa [List.filter_cons,h] using ih
     | true =>
       right
-      refine ⟨xs.filter p,?_,by simp [List.filter_cons,h]⟩
+      refine ⟨xs.filter p,?_,by simp [h]⟩
       simpa [List.filter_cons,h,subsetWeight] using ih
 
 theorem sumList_finset {α : Type} [DecidableEq α] (w : α → ℤ)
@@ -109,6 +109,7 @@ theorem maskOf_subset {n : ℕ} (xs ys : List (Fin n))
     obtain ⟨i,hi,hk⟩ := (maskOf_bit xs k).mp hbit
     have hy := (maskOf_bit ys k).mpr ⟨i,h i hi,hk⟩
     rw [hy]
+    rfl
 
 theorem maskOf_mem {n : ℕ} (xs : List (Fin n)) (i : Fin n) (hi : i ∈ xs) :
     (maskOf xs).testBit i.val = true :=
@@ -186,7 +187,9 @@ theorem fiber_in_catalog (M : Model) (C : Cover M) (P : Pairing M)
   refine ⟨B,List.mem_filter.mpr ⟨hsearch,?_⟩,rfl⟩
   cases hB : B with
   | nil => rw [hB] at haB; simp at haB
-  | cons b bs => simp [hgood,hB]
+  | cons b bs =>
+    simp only [List.isEmpty_cons,Bool.not_false,Bool.true_and]
+    exact hB ▸ hgood
 
 /-- Stream all partitions. The catalog is progressively restricted to the
 remaining sites; parity against already chosen blocks is checked before
@@ -299,11 +302,18 @@ theorem coverScan_sound (M : Model) (C : Cover M) (P : Pairing M)
       have hrem (i : Fin M.degrees.length) :
           i ∈ rem ↔ i ∈ a :: xs ∧ C.block i ≠ C.block a := by
         have hb : B.mask.testBit i.val = true ↔ i ∈ S := mask_mem_iff S i
-        simp only [rem,List.mem_filter,Bool.not_eq_true,List.mem_cons]
-        have he : B.mask.testBit i.val = false ↔ C.block i ≠ C.block a := by
-          rw [← hS i]
-          cases h : B.mask.testBit i.val <;> simp_all
-        rw [he]
+        have he : (!B.mask.testBit i.val) = true ↔ C.block i ≠ C.block a := by
+          have hh : B.mask.testBit i.val = true ↔ C.block i = C.block a := hb.trans (hS i)
+          constructor
+          · intro hn heq
+            have ht := hh.mpr heq
+            rw [ht] at hn
+            contradiction
+          · intro hn
+            cases ht : B.mask.testBit i.val with
+            | false => rfl
+            | true => exact (hn (hh.mp ht)).elim
+        simp only [rem,List.mem_filter,List.mem_cons,he]
         constructor
         · rintro ⟨hi,hn⟩
           exact ⟨Or.inr hi,hn⟩
