@@ -238,4 +238,134 @@ theorem localCharge_conflict {D : Three} {I : Incidence D} {F : Skeleton I}
   rw [hcolor,howner,hpoint] at hm
   exact hcut _ _ _ hopen hm
 
+
+/-- Endpoints of the common parameter interval. -/
+def parameterZero : ArcParameter := ⟨0,by constructor <;> norm_num⟩
+
+def parameterOne : ArcParameter := ⟨1,by constructor <;> norm_num⟩
+
+theorem parameterZero_le (t : ArcParameter) : parameterZero ≤ t := t.property.1
+
+theorem parameter_le_one (t : ArcParameter) : t ≤ parameterOne := t.property.2
+
+theorem parameterZero_lt_one : parameterZero < parameterOne := by
+  change (0 : ℝ) < 1
+  norm_num
+
+/-- The image of an injective continuous coordinate on a compact interval
+is precisely the interval between its endpoint values. -/
+theorem parameter_range_interval (f : ArcParameter → ArcParameter)
+    (hc : Continuous f) (hi : Function.Injective f) :
+    ∃ l r : ArcParameter, l < r ∧ Set.range f = Set.Icc l r := by
+  letI : PreconnectedSpace ArcParameter :=
+    Subtype.preconnectedSpace (isPreconnected_Icc : IsPreconnected (Set.Icc (0 : ℝ) 1))
+  have hfill (s t x : ArcParameter) (hx : f s ≤ x ∧ x ≤ f t) : x ∈ Set.range f := by
+    have hr : (x : ℝ) ∈ Set.range (fun y : ArcParameter => (f y : ℝ)) :=
+      intermediate_value_univ s t (continuous_subtype_val.comp hc) hx
+    obtain ⟨y,hy⟩ := hr
+    exact ⟨y,Subtype.ext hy⟩
+  rcases parameter_order f hc hi with hm | hm
+  · refine ⟨f parameterZero,f parameterOne,hm parameterZero_lt_one,?_⟩
+    ext x
+    constructor
+    · rintro ⟨t,rfl⟩
+      exact ⟨hm.monotone (parameterZero_le t),hm.monotone (parameter_le_one t)⟩
+    · exact hfill parameterZero parameterOne x
+  · refine ⟨f parameterOne,f parameterZero,hm parameterZero_lt_one,?_⟩
+    ext x
+    constructor
+    · rintro ⟨t,rfl⟩
+      exact ⟨hm.antitone (parameter_le_one t),hm.antitone (parameterZero_le t)⟩
+    · exact hfill parameterOne parameterZero x
+
+/-- Attachment interval data follow from actual carrier containment alone;
+the interval field of MaterialCertificate is not an extra input. -/
+theorem attachment_interval_from_graph {D : Three} (G : MaterialGraph D)
+    (e : Fin G.edgeCount) (b : Bool) :
+    ∃ l r : ArcParameter, l < r ∧
+      (G.attachment e b).carrier =
+      (G.arc (G.endpoint e b)).arc.point '' {t | l ≤ t ∧ t ≤ r} := by
+  let a := (G.arc (G.endpoint e b)).arc
+  let f := (G.attachment e b).point
+  let h : Set.range f ⊆ a.carrier := G.attachmentContained e b
+  let g := parameterMap a f h
+  obtain ⟨l,r,hlr,hrange⟩ := parameter_range_interval g
+    (parameterMap_continuous a f h (G.attachment e b).continuous)
+    (parameterMap_injective a f h (G.attachment e b).injective)
+  refine ⟨l,r,hlr,?_⟩
+  change Set.range f = a.point '' Set.Icc l r
+  rw [← hrange,← Set.range_comp]
+  congr 1
+  funext t
+  exact (parameterMap_actual a f h t).symm
+
+theorem matchedParameter_surjective {D : Three} (G : MaterialGraph D)
+    (e : Fin G.edgeCount) : Function.Surjective (matchedParameter G e) := by
+  intro u
+  have hu : (G.attachment e true).point u ∈ (G.attachment e true).carrier := ⟨u,rfl⟩
+  rw [← G.wholeMatch e] at hu
+  obtain ⟨x,⟨t,rfl⟩,ht⟩ := hu
+  exact ⟨t,(G.attachment e true).injective ((matchedParameter_actual G e t).trans ht)⟩
+
+/-- Monotone surjections of a unit interval necessarily preserve its two
+endpoints; antitone ones swap them. -/
+theorem parameter_endpoints_of_surjective (f : ArcParameter → ArcParameter)
+    (hs : Function.Surjective f) (ho : StrictMono f ∨ StrictAnti f) :
+    (f parameterZero = parameterZero ∧ f parameterOne = parameterOne) ∨
+    (f parameterZero = parameterOne ∧ f parameterOne = parameterZero) := by
+  obtain ⟨s,hs0⟩ := hs parameterZero
+  obtain ⟨t,ht1⟩ := hs parameterOne
+  rcases ho with hm | hm
+  · left
+    constructor
+    · apply le_antisymm _ (parameterZero_le _)
+      rw [← hs0]
+      exact hm.monotone (parameterZero_le s)
+    · apply le_antisymm (parameter_le_one _) _
+      rw [← ht1]
+      exact hm.monotone (parameter_le_one t)
+  · right
+    constructor
+    · apply le_antisymm (parameter_le_one _) _
+      rw [← ht1]
+      exact hm.antitone (parameterZero_le t)
+    · apply le_antisymm _ (parameterZero_le _)
+      rw [← hs0]
+      exact hm.antitone (parameter_le_one s)
+
+/-- Endpoint matching is forced by wholeMatch and the actual isometry,
+without a MaterialCertificate or a boundary-orientation axiom. -/
+theorem endpointMatch_from_graph {D : Three} (G : MaterialGraph D)
+    (e : Fin G.edgeCount) :
+    ∃ flip : Bool, ∀ b,
+      G.transport e (arcEnd (G.attachment e false) b) =
+        arcEnd (G.attachment e true) (if flip then !b else b) := by
+  let f := matchedParameter G e
+  have ho := parameter_order f (matchedParameter_continuous G e)
+    (matchedParameter_injective G e)
+  rcases parameter_endpoints_of_surjective f (matchedParameter_surjective G e) ho with h | h
+  · refine ⟨false,?_⟩
+    intro b
+    cases b
+    · have he := (matchedParameter_actual G e parameterZero).symm
+      change _ = (G.attachment e true).point (f parameterZero) at he
+      rw [h.1] at he
+      exact he
+    · have he := (matchedParameter_actual G e parameterOne).symm
+      change _ = (G.attachment e true).point (f parameterOne) at he
+      rw [h.2] at he
+      exact he
+  · refine ⟨true,?_⟩
+    intro b
+    cases b
+    · have he := (matchedParameter_actual G e parameterZero).symm
+      change _ = (G.attachment e true).point (f parameterZero) at he
+      rw [h.1] at he
+      exact he
+    · have he := (matchedParameter_actual G e parameterOne).symm
+      change _ = (G.attachment e true).point (f parameterOne) at he
+      rw [h.2] at he
+      exact he
+
+
 end CurvedDudeney.Beta
