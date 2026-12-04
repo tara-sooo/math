@@ -10,6 +10,9 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Delta.rank_visible_of_projection
 #print axioms CurvedDudeney.Epsilon.checkerSound
 #print axioms CurvedDudeney.Epsilon.sample273_finiteClaim
+#print axioms CurvedDudeney.Zeta.pathRay_step
+#print axioms CurvedDudeney.Zeta.physicalPhase_direction
+#print axioms CurvedDudeney.Zeta.exterior_direction
 #print axioms CurvedDudeney.Zeta.realCyclotomic_obstruction
 #print axioms CurvedDudeney.Zeta.projection_contradiction_diagram
 #print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
