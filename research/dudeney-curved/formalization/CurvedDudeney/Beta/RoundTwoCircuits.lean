@@ -44,7 +44,7 @@ theorem matchFlag_actual {D : Three} {G : MaterialGraph D}
     simp only [matchFlagMap,hs,Bool.false_eq_true,if_false]
     exact C.matchActual f hs
   | true =>
-    have hm : (C.matchMate f).2.1 = false := by rw [C.matchSide,hs]; rfl
+    have hm : (C.matchMate f).2.1 = false := by rw [C.matchSide,hs]
     have h := C.matchActual (C.matchMate f) hm
     rw [C.matchEdge,C.matchInvolution] at h
     have he := congrArg (fun x => (G.transport f.1).symm x) h
@@ -364,15 +364,17 @@ def alternatingCircuitSetoid {σ : Type*} (g m : σ → σ)
     (hg : Function.Involutive g) (hm : Function.Involutive m) : Setoid σ where
   r := Relation.ReflTransGen (fun x y => y = g x ∨ y = m x)
   iseqv := by
-    refine ⟨fun _ => Relation.ReflTransGen.refl,?_,fun _ _ h h' => h.trans h'⟩
-    intro x y h
-    induction h with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ he ih =>
-      apply (Relation.ReflTransGen.single ?_).trans ih
-      rcases he with he | he
-      · exact Or.inl ((congrArg g he).trans (hg _)).symm
-      · exact Or.inr ((congrArg m he).trans (hm _)).symm
+    refine ⟨fun _ => Relation.ReflTransGen.refl,?_,?_⟩
+    · intro x y h
+      induction h with
+      | refl => exact Relation.ReflTransGen.refl
+      | tail _ he ih =>
+        apply (Relation.ReflTransGen.single ?_).trans ih
+        rcases he with he | he
+        · exact Or.inl ((congrArg g he).trans (hg _)).symm
+        · exact Or.inr ((congrArg m he).trans (hm _)).symm
+    · intro x y z h h'
+      exact h.trans h'
 
 /-- Given just the unique actual adjacent flags, construct every circuit
 field, including representatives and departure bits. No rank or angular
