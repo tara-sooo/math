@@ -97,7 +97,7 @@ private theorem upstreamJordan_of_modelEmbedding
     simp only [G, dif_pos ht]
   refine ⟨G, ⟨?_, ?_, ?_⟩, ?_⟩
   · rw [continuousOn_iff_continuous_restrict]
-    have he : I.restrict G = (fun t : ↥I => f ⟨g t, gm t t.property⟩) := by
+    have he : Set.restrict I G = (fun t : ↥I => f ⟨g t, gm t t.property⟩) := by
       funext t
       exact hG t t.property
     rw [he]
