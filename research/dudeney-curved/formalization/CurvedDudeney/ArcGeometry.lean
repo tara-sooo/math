@@ -75,15 +75,19 @@ structure ArcDiagramProvenance {D : Three} {I : Incidence D}
   angleRange : ∀ e, 0 < angle e ∧ angle e < 2 * Real.pi
   /-- The selected actual sector matches both adjacent actual carrier
   germs. The same angle is used in both placements, including pi. -/
+  sectorsAt : ∀ c s, SectorFamily D c (G.sitePoint c s) radius
   actualAngle : ∀ c e,
-    ∃ S : SectorFamily D c (G.placedVertex c e true) radius,
-      ∃ j, j.val = G.owner e ∧ (S.sector j).angle = angle e ∧
-        (if forward c (G.owner e) then
-          PlacedArcGerm c (B.arc (arcID e)) true (S.sector j).germs.incoming ∧
-          PlacedArcGerm c (B.arc (arcID (G.next e))) false (S.sector j).germs.outgoing
-        else
-          PlacedArcGerm c (B.arc (arcID e)) true (S.sector j).germs.outgoing ∧
-          PlacedArcGerm c (B.arc (arcID (G.next e))) false (S.sector j).germs.incoming)
+    let S := sectorsAt c (G.site c e true)
+    ∃ j, j.val = G.owner e ∧ (S.sector j).angle = angle e ∧
+      (if forward c (G.owner e) then
+        PlacedArcGerm c (B.arc (arcID e)) true (S.sector j).germs.incoming ∧
+        PlacedArcGerm c (B.arc (arcID (G.next e))) false (S.sector j).germs.outgoing
+      else
+        PlacedArcGerm c (B.arc (arcID e)) true (S.sector j).germs.outgoing ∧
+        PlacedArcGerm c (B.arc (arcID (G.next e))) false (S.sector j).germs.incoming)
+  omittedAngle : ∀ c s (j : {i : Fin 3 // i ∈ actualOwners D c (G.sitePoint c s)}),
+    (¬ ∃ e, G.owner e = j.val ∧ G.site c e true = s) →
+    ((sectorsAt c s).sector j).angle = Real.pi
   /-- Positive traversal under the actual motion, including reflection. -/
   motionForward : ∀ i, (forward .source i = forward .target i) ↔
     motionDet (D.motion i) = 1
@@ -173,6 +177,35 @@ structure RawAtomOrder {D : Three} {I : Incidence D} {F : Skeleton I}
     ChordLine ((exteriorEdges c).get j).1 ((exteriorEdges c).get j).2
       (if b then (rawAtomEdge B P.forward c i).2 else (rawAtomEdge B P.forward c i).1)
 
+/-- Multiplicity is counted by actual corner edge ID, NOT by the
+simple adjacency relation used for connectivity. -/
+def arcDegree {D : Three} (G : RetainedDiagram D)
+    (c : Placement) (s : Fin (G.siteCount c)) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun e : Fin G.edgeCount => G.site c e true = s)).card
+
+def arcWedgeUnits (c : Placement) (x : Plane) : ℤ := by
+  classical
+  exact if x ∈ interior (outerRegion c) then 12
+    else if OuterCorner c x then (if c = .source then 2 else 3) else 6
+
+def arcCharge {D : Three} (G : RetainedDiagram D)
+    (c : Placement) (s : Fin (G.siteCount c)) : ℤ :=
+  (if c = .source then 1 else -1) *
+    (arcWedgeUnits c (G.sitePoint c s) - 6 * ((actualOwners D c (G.sitePoint c s)).card : ℤ))
+
+/-- Full component rank E - V + 1, with all unnamed sites and all
+parallel corner occurrences retained. Connectedness implies E+1≥V;
+the graph proof supplies the tree characterization. -/
+def arcComponentRank {D : Three} (G : RetainedDiagram D) (x : DiagramSite G) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun e : Fin G.edgeCount =>
+    Relation.ReflTransGen (cornerLink G) x ⟨.source,G.site .source e true⟩)).card + 1 -
+      ((Finset.univ.filter (fun s : Fin (G.siteCount .source) =>
+        Relation.ReflTransGen (cornerLink G) x ⟨.source,s⟩)).card +
+       (Finset.univ.filter (fun s : Fin (G.siteCount .target) =>
+        Relation.ReflTransGen (cornerLink G) x ⟨.target,s⟩)).card)
+
 /-- Actual arc witness: the old generator plan, named sites, run rows and
 same physical corner-graph cover remain mandatory. -/
 structure CertifiedFiniteWitnessArcs {D : Three} {I : Incidence D} (F : Skeleton I) where
@@ -233,6 +266,15 @@ structure CertifiedFiniteWitnessArcs {D : Three} {I : Incidence D} (F : Skeleton
       (⟨c,s⟩ : DiagramSite witness.diagram) = ⟨d,t⟩
   namesInRange : ∀ c s n, witness.namedSite c s = some n → n < witness.model.degrees.length
   allNames : ∀ n, n < witness.model.degrees.length → ∃ c s, witness.namedSite c s = some n
+  namedDegree : ∀ c s n, witness.namedSite c s = some n →
+    witness.model.degrees[n]! = arcDegree witness.diagram c s
+  namedCharge : ∀ c s n, witness.namedSite c s = some n →
+    witness.model.charges[n]! = arcCharge witness.diagram c s
+  unnamedDegreeCharge : ∀ c s, witness.namedSite c s = none →
+    arcDegree witness.diagram c s = 2 ∧ arcCharge witness.diagram c s = 0
+  namedRank : ∀ c s n, witness.namedSite c s = some n →
+    witness.cover.h (witness.cover.blockAt n) =
+      (arcComponentRank witness.diagram ⟨c,s⟩ : ℤ) + 1
   coverActual : ∀ c d s t n m,
     witness.namedSite c s = some n → witness.namedSite d t = some m →
     (witness.cover.blockAt n = witness.cover.blockAt m ↔

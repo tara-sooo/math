@@ -1,5 +1,13 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.leafFreeArcOrbit_closedSlot
+#print axioms CurvedDudeney.Delta.arc_walk_component
+#print axioms CurvedDudeney.Delta.arcComponentRank_eq
+#print axioms CurvedDudeney.Delta.residualArc_leafFree
+#print axioms CurvedDudeney.Delta.arc_zeroAlongEdge_of_leafTrees
+#print axioms CurvedDudeney.Delta.allSelected_of_allTreeArcs
+#print axioms CurvedDudeney.Delta.rank_visible_arcs
+
 #print axioms CurvedDudeney.Zeta.normalized_chord_direction
 #print axioms CurvedDudeney.Zeta.endpointChain_collinear
 #print axioms CurvedDudeney.Zeta.cancel_atom_twins

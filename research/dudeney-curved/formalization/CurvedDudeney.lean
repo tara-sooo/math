@@ -32,3 +32,4 @@ import CurvedDudeney.Alpha.Incidence
 import CurvedDudeney.Delta.RoundTwoMatching
 
 import CurvedDudeney.RoundFour
+import CurvedDudeney.ArcVisibility
