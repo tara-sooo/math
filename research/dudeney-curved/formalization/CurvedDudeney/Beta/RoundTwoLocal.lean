@@ -196,13 +196,13 @@ theorem short_segment (U : Set Plane) (hU : IsOpen U) (x y : Plane)
     rw [← segment_eq_Icc ht.le,image_segment]
     simp [L]
   refine ⟨L t,?_,?_⟩
-  · have hi : Function.Injective L := AffineMap.lineMap_injective hxy
+  · have hi : Function.Injective L := AffineMap.lineMap_injective ℝ hxy
     intro he
     have hz : (0 : ℝ) = t := hi ((by simp [L] : L 0 = x).trans he)
     exact (ne_of_gt ht) hz.symm
   · rw [← hseg]
     rintro z ⟨s,hs,rfl⟩
-    refine ⟨lineMap_mem_segment x y ⟨hs.1,hs.2.trans ht1⟩,?_⟩
+    refine ⟨lineMap_mem_segment ℝ x y ⟨hs.1,hs.2.trans ht1⟩,?_⟩
     apply hball
     rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_nonneg hs.1]
     exact hs.2.trans_lt htδ
@@ -262,7 +262,7 @@ theorem ordinary_straightReach {D : Three} {I : Incidence D}
     exact hm v hvB (hsmall hv).2
   let d : IntrinsicArc D := ⟨q.owner,segmentArc q.point (g z) hqz,
     by rw [segmentArc_carrier]; exact hqs⟩
-  obtain ⟨b,hb,hbo,hdb⟩ := maximalStraight_extension d (segmentArc_straight _ _ _)
+  obtain ⟨b,hb,hbo,hdb⟩ := maximalStraight_extension d (segmentArc_straight q.point (g z) hqz)
   have hbq : b.owner = q.owner := hbo
   have hbp : q.point ∈ b.arc.carrier := by
     apply hdb
