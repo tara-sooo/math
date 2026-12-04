@@ -86,15 +86,18 @@ private theorem score_of_exchange (x y : ℝ)
     have hyn := hp.mp hxp
     have hyp : ¬ (y = 2 ∨ y = 8) := fun h => hxn (hn.mpr h)
     unfold angleScore
-    rw [if_pos hxp, if_neg hyp, if_pos hyn] <;> decide
+    rw [if_pos hxp, if_neg hyp, if_pos hyn]
+    decide
   · by_cases hxn : x = 4 ∨ x = 10
     · have hyp := hn.mp hxn
       unfold angleScore
-      rw [if_neg hxp, if_pos hxn, if_pos hyp] <;> decide
+      rw [if_neg hxp, if_pos hxn, if_pos hyp]
+      decide
     · have hyp : ¬ (y = 2 ∨ y = 8) := fun h => hxn (hn.mpr h)
       have hyn : ¬ (y = 4 ∨ y = 10) := fun h => hxp (hp.mpr h)
       unfold angleScore
-      rw [if_neg hxp, if_neg hxn, if_neg hyp, if_neg hyn] <;> decide
+      rw [if_neg hxp, if_neg hxn, if_neg hyp, if_neg hyn]
+      decide
 
 theorem angleScore_pair_six (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 6) : angleScore x + angleScore y = 0 := by

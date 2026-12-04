@@ -21,62 +21,73 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
     TaggedRewrite K fa ta (xs.map (taggedToken edge))
       ((xs.filter fun a => decide (twin a = a)).map (taggedToken edge)) := by
   classical
-  cases xs with
-  | nil => exact .refl _
-  | cons a xs =>
-    have ha : a ∉ xs := (List.nodup_cons.mp nodup).1
-    have hn : xs.Nodup := (List.nodup_cons.mp nodup).2
-    by_cases he : twin a = a
-    · have hc : ∀ b ∈ xs, twin b ∈ xs := by
-        intro b hb
-        have h := closed b (by simp [hb])
-        rcases List.mem_cons.mp h with h | h
-        · have hba : b = a := inv.injective (h.trans he.symm)
-          exact False.elim (ha (hba ▸ hb))
-        · exact h
-      have ih := cancel_involution (K := K) (fa := fa) (ta := ta) twin inv edge opposite valid xs hn hc
-      have h := taggedRewrite_context ih [taggedToken edge a] []
-      simpa [he] using h
-    · have hb : twin a ∈ xs := by
-        have h := closed a (by simp)
-        exact (List.mem_cons.mp h).resolve_left he
-      let ys := xs.erase (twin a)
-      have hyn : ys.Nodup := List.erase_sublist.nodup hn
-      have hyc : ∀ b ∈ ys, twin b ∈ ys := by
-        intro b hb'
-        obtain ⟨hbt,hbx⟩ := hn.mem_erase_iff.mp hb'
-        have h := closed b (by simp [hbx])
-        have hba : twin b ≠ a := by
-          intro h'
-          have : b = twin a := inv.injective (h'.trans (inv a).symm)
-          exact hbt this
-        have hbb : twin b ≠ twin a := fun h' => ha (inv.injective h' ▸ hbx)
-        exact hn.mem_erase_iff.mpr ⟨hbb,(List.mem_cons.mp h).resolve_left hba⟩
-      have ih := cancel_involution (K := K) (fa := fa) (ta := ta) twin inv edge opposite valid ys hyn hyc
-      have perm : xs.Perm (twin a :: ys) := List.perm_cons_erase hb
-      have hperm : (a :: xs).Perm (a :: twin a :: ys) := perm.cons a
-      apply TaggedRewrite.trans (.perm (hperm.map (taggedToken edge)))
-      have hc : TaggedRewrite K fa ta
-          ((a :: twin a :: ys).map (taggedToken edge))
-          (ys.map (taggedToken edge)) := by
-        have h := TaggedRewrite.twin (K := K) (flatAllowed := fa) (twinAllowed := ta)
-          [] (ys.map (taggedToken edge)) a (twin a) (edge a).1 (edge a).2 (valid a he)
-        simpa only [List.nil_append, List.map_cons, taggedToken, opposite a he,
-          Prod.mk.eta] using h
-      apply TaggedRewrite.trans hc
-      apply TaggedRewrite.trans ih
-      have hbnot : twin (twin a) ≠ twin a := by rw [inv]; exact Ne.symm he
-      have hp := perm.filter (fun t => decide (twin t = t))
-      have hp' : (xs.filter fun t => decide (twin t = t)).Perm
-          (ys.filter fun t => decide (twin t = t)) := by
-        simpa [hbnot] using hp
-      apply TaggedRewrite.perm
-      simpa [he] using hp'.symm.map (taggedToken edge)
-termination_by xs.length
-decreasing_by
-  all_goals simp_wf
-  all_goals first | omega | exact Nat.lt_succ_of_le List.length_erase_le
-
+  suffices H : ∀ n (ys : List R), ys.length ≤ n → ys.Nodup →
+      (∀ a ∈ ys, twin a ∈ ys) →
+      TaggedRewrite K fa ta (ys.map (taggedToken edge))
+        ((ys.filter fun a => decide (twin a = a)).map (taggedToken edge)) by
+    exact H xs.length xs le_rfl nodup closed
+  intro n
+  induction n with
+  | zero =>
+    intro xs hlen _ _
+    have he : xs = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hlen)
+    subst xs
+    exact .refl _
+  | succ n ih =>
+    intro xs hlen nodup closed
+    cases xs with
+    | nil => exact .refl _
+    | cons a xs =>
+      have ha : a ∉ xs := (List.nodup_cons.mp nodup).1
+      have hn : xs.Nodup := (List.nodup_cons.mp nodup).2
+      by_cases he : twin a = a
+      · have hc : ∀ b ∈ xs, twin b ∈ xs := by
+          intro b hb
+          have h := closed b (by simp [hb])
+          rcases List.mem_cons.mp h with h | h
+          · have hba : b = a := inv.injective (h.trans he.symm)
+            exact False.elim (ha (hba ▸ hb))
+          · exact h
+        have ih' := ih xs (by simpa using hlen) hn hc
+        have h := taggedRewrite_context ih' [taggedToken edge a] []
+        simpa [he] using h
+      · have hb : twin a ∈ xs := by
+          have h := closed a (by simp)
+          exact (List.mem_cons.mp h).resolve_left he
+        let ys := xs.erase (twin a)
+        have hyn : ys.Nodup := List.erase_sublist.nodup hn
+        have hyc : ∀ b ∈ ys, twin b ∈ ys := by
+          intro b hb'
+          obtain ⟨hbt,hbx⟩ := hn.mem_erase_iff.mp hb'
+          have h := closed b (by simp [hbx])
+          have hba : twin b ≠ a := by
+            intro h'
+            have : b = twin a := inv.injective (h'.trans (inv a).symm)
+            exact hbt this
+          have hbb : twin b ≠ twin a := fun h' => ha (inv.injective h' ▸ hbx)
+          exact hn.mem_erase_iff.mpr ⟨hbb,(List.mem_cons.mp h).resolve_left hba⟩
+        have hylen : ys.length ≤ n := (List.length_erase_le (a := twin a) (l := xs)).trans (by simpa using hlen)
+        have ih' := ih ys hylen hyn hyc
+        have perm : xs.Perm (twin a :: ys) := List.perm_cons_erase hb
+        have hperm : (a :: xs).Perm (a :: twin a :: ys) := perm.cons a
+        apply TaggedRewrite.trans (.perm (hperm.map (taggedToken edge)))
+        have hc : TaggedRewrite K fa ta
+            ((a :: twin a :: ys).map (taggedToken edge))
+            (ys.map (taggedToken edge)) := by
+          have h := TaggedRewrite.twin (K := K) (flatAllowed := fa) (twinAllowed := ta)
+            [] (ys.map (taggedToken edge)) a (twin a) (edge a).1 (edge a).2 (valid a he)
+          simpa only [List.nil_append, List.map_cons, taggedToken, opposite a he,
+            Prod.mk.eta] using h
+        apply TaggedRewrite.trans hc
+        apply TaggedRewrite.trans ih'
+        have hbnot : twin (twin a) ≠ twin a := by rw [inv]; exact Ne.symm he
+        have hp := perm.filter (fun t => decide (twin t = t))
+        have hp' : (xs.filter fun t => decide (twin t = t)).Perm
+            (ys.filter fun t => decide (twin t = t)) := by
+          simpa [hbnot] using hp
+        apply TaggedRewrite.perm
+        simpa [he] using hp'.symm.map (taggedToken edge)
+  
 section ActualRaw
 variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
