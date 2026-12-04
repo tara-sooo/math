@@ -4,6 +4,7 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney
 open Set
+open scoped BigOperators
 
 /-- Site IDs are tags, never deduplicated by coincident coordinates. -/
 structure Leaf where

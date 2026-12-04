@@ -16,7 +16,7 @@ structure Dissection (T S : Set Plane) (k : ℕ) where
   sourceCover : (⋃ i, pieces i) = T
   targetCover : (⋃ i, motion i '' pieces i) = S
   sourceDisjoint : Pairwise (fun i j => Disjoint (interior (pieces i)) (interior (pieces j)))
-  targetDisjoint : Pairwise (fun i j => Disjoint (interior (motion i '' pieces i)) (interior (motion j '' pieces j))
+  targetDisjoint : Pairwise (fun i j => Disjoint (interior (motion i '' pieces i)) (interior (motion j '' pieces j)))
 
 def Dissection.placed {T S : Set Plane} {k : ℕ} (D : Dissection T S k)
     (c : Placement) (i : Fin k) : Set Plane :=

@@ -33,5 +33,9 @@ jobs:
         run: |
           lean --version
           lake exe cache get
+      - name: Check actual audited statement
+        run: lake env lean CurvedDudeney/Statement.lean
+      - name: Compile first-party contracts and raw kernel tests
+        run: lake build +CurvedDudeney.Alpha +CurvedDudeney.Gamma +CurvedDudeney.Zeta +CurvedDudeney.Eta
       - name: Build and audit
         run: bash scripts/check.sh
