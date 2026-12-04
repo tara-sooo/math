@@ -212,4 +212,42 @@ function leanData(models,tables){
 const {models,profiles}=buildModels();
 const {stats,tables,distinct}=runCertificates(models);
 console.error(JSON.stringify({profiles,stats,distinct}));
-process.stdout.write(leanData(models,tables));
+if(process.argv[2]==="--split"){
+  const fs=await import("node:fs");
+  const path=await import("node:path");
+  const dir=process.argv[3]||".";
+  fs.mkdirSync(dir,{recursive:true});
+  const write=(name,s)=>fs.writeFileSync(path.join(dir,name+".lean"),s);
+  const hdr="import CurvedDudeney.RawFinite\n\nset_option autoImplicit false\nnamespace CurvedDudeney.Epsilon\n";
+  const footer="\nend CurvedDudeney.Epsilon\n";
+  const arr=x=>`[${x.join(",")}]`;
+  const modelDef=(M,name)=>`def ${name} : Model := ⟨${arr(M.d)},${arr(M.c)},[${M.l.map(([a,b,r,s,g])=>`⟨${a},${b},${r},${s===1?"true":"false"},${g}⟩`).join(",")}],${M.r},${M.g}⟩\n`;
+  let md=hdr;
+  for(let i=0;i<models.length;i++)md+=modelDef(models[i],"generatedModel"+i);
+  md+="\ndef generatedModels : List Model := ["+models.map((_,i)=>"generatedModel"+i).join(",\n")+"]\n"+footer;
+  write("GeneratedModels",md);
+  const global=new Map();
+  for(let i=0;i<models.length;i++){
+    const r=models[i].r;
+    if(!global.has(r))global.set(r,new Map());
+    for(const [k,y] of tables[i])global.get(r).set(k,y);
+  }
+  const sorted=t=>[...t].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  for(const r of [7,8,9]){
+    const entries=sorted(global.get(r)),chunks=[];
+    for(let j=0;j<entries.length;j+=400){
+      const idx=j/400,name=`Certificates${r}_${idx}`,def=`certificates${r}_${idx}`;
+      write(name,hdr+`def ${def} : Array (ℕ × List ℤ) := #[\n  `+entries.slice(j,j+400).map(([k,y])=>`(${k},${arr(y)})`).join(",\n  ")+"\n]\nend CurvedDudeney.Epsilon\n");
+      chunks.push([name,def]);
+    }
+    write("Certificates"+r,chunks.map(([n])=>"import CurvedDudeney.Epsilon."+n).join("\n")+`\n\nnamespace CurvedDudeney.Epsilon\ndef certificates${r} : Array (ℕ × List ℤ) := `+chunks.map(([,d])=>d).join(" ++ ")+"\nend CurvedDudeney.Epsilon\n");
+  }
+  let samples=hdr;
+  for(const i of [273,282,278]){
+    samples+=modelDef(models[i],"model"+i);
+    samples+=`def cert${i} : Array (ℕ × List ℤ) := #[`+sorted(tables[i]).map(([k,y])=>`(${k},${arr(y)})`).join(",\n  ")+"]\n\n";
+  }
+  write("GeneratedSamples",samples+"end CurvedDudeney.Epsilon\n");
+}else{
+  process.stdout.write(leanData(models,tables));
+}
