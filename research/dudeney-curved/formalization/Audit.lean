@@ -1,7 +1,9 @@
 import CurvedDudeney
-import CurvedDudeney.Alpha.Extraction
-import CurvedDudeney.Alpha.Contacts
+import CurvedDudeney.Alpha.Marks
 
+#print axioms CurvedDudeney.Alpha.actualTwoCuts
+#print axioms CurvedDudeney.Alpha.actualMarkFinset_exact
+#print axioms CurvedDudeney.Alpha.actualTripleFinset_card_le_two
 #print axioms CurvedDudeney.Alpha.ordinary_boundary_agreement
 #print axioms CurvedDudeney.Alpha.finite_exteriorJunctions
 #print axioms CurvedDudeney.Alpha.finite_interiorTriples

@@ -90,7 +90,8 @@ theorem unique_owner_interior {D : Three} {c : Placement} {x : Plane} {i : Fin 3
     rintro y ⟨hy, hny⟩
     obtain ⟨j,hj⟩ := mem_iUnion.mp ((placedCover D c).ge (interior_subset hy))
     by_cases hji : j = i
-    · exact hji ▸ hj
+    · subst j
+      exact hj
     · exact False.elim ((mem_iInter.mp hny ⟨j,hji⟩) hj)
   exact hU.subset_interior_iff.mpr hsub hxU
 
@@ -197,9 +198,13 @@ theorem firstExit_exists (a : Arc) {r : ℝ} (hr : 0 < r)
 theorem firstExit_parameter_unique {a : Arc} {r : ℝ} (E F : FirstExit a r) :
     E.parameter = F.parameter := by
   rcases lt_trichotomy E.parameter F.parameter with h | h | h
-  · exact False.elim ((lt_irrefl r) (E.distance ▸ F.earlier E.parameter h))
+  · have hh := F.earlier E.parameter h
+    rw [E.distance] at hh
+    exact (lt_irrefl r hh).elim
   · exact h
-  · exact False.elim ((lt_irrefl r) (F.distance ▸ E.earlier F.parameter h))
+  · have hh := E.earlier F.parameter h
+    rw [F.distance] at hh
+    exact (lt_irrefl r hh).elim
 
 theorem firstExit_point_unique {a : Arc} {r : ℝ} (E F : FirstExit a r) :
     E.point = F.point := congrArg a.point (firstExit_parameter_unique E F)

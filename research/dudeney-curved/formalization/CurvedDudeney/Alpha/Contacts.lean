@@ -139,7 +139,7 @@ theorem exteriorJunction_mem_endpoints {D : Three} {c : Placement} {x : Plane}
     (T : TwoCuts (outerRegion c) (D.placed c))
     (h : ExteriorJunction D c x) : x ∈ twoCutEndpoints T := by
   classical
-  have hh : 1 < (actualOwners D c x).card := by omega
+  have hh : 1 < (actualOwners D c x).card := h.2
   obtain ⟨i,hi,j,hj,hij⟩ := Finset.one_lt_card.mp hh
   have hc := twoCuts_contact T hij
     (frontierPlacedSubset D c i ((mem_actualOwners D c x i).mp hi))
@@ -201,7 +201,7 @@ theorem finite_exteriorJunctions {D : Three} {c : Placement}
 theorem finite_interiorTriples {D : Three} {c : Placement}
     (T : TwoCuts (outerRegion c) (D.placed c)) :
     {x | InteriorTriple D c x}.Finite := by
-  refine (Set.finite_insert _ (Set.finite_singleton _)).subset ?_
+  refine ((Set.finite_singleton _).insert _).subset ?_
   intro x hx
   simpa only [mem_insert_iff,mem_singleton_iff] using interiorTriple_mem_second_endpoints T hx
 
