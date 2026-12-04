@@ -560,16 +560,16 @@ theorem physicalPhase_motion (f : Plane ≃ᵢ Plane) (v : Plane) (hv : v ≠ 0)
     rw [h0]
     rcases motionHand_unit f with h | h
     · simp [h,add_mul,Real.cos_add]
-      <;> ring
+      ring
     · simp [h,add_mul,Real.cos_add,Real.cos_neg,Real.sin_neg]
-      <;> ring
+      ring
   · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
     rw [h1]
     rcases motionHand_unit f with h | h
     · simp [h,add_mul,Real.sin_add]
-      <;> ring
+      ring
     · simp [h,add_mul,Real.sin_add,Real.cos_neg,Real.sin_neg]
-      <;> ring
+      ring
 
 /-- Actual source-to-target congruence has its physical phase equation. -/
 theorem slotPhase_congruence {D : Three} {G : RetainedDiagram D}
@@ -1541,12 +1541,18 @@ theorem passCarrier_retainedEdge {D : Three} {I : Incidence D} {F : Skeleton I}
   refine ⟨e,by rw [hparent]; exact hp,?_,?_⟩
   · rw [hv]
     cases c
-    · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e false).1] using hstart
+    · rw [(W.witness.diagram.coordinates e false).1]
+      change W.witness.diagram.vertex (W.witness.diagram.endpoint e false) =
+        (W.boundary.arc p).arc.start
+      exact hstart
     · simpa only [Beta.placementMotion, (W.witness.diagram.coordinates e false).2, ho] using
         congrArg (D.motion (W.boundary.arc p).owner) hstart
   · rw [hw]
     cases c
-    · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e true).1] using hfinish
+    · rw [(W.witness.diagram.coordinates e true).1]
+      change W.witness.diagram.vertex (W.witness.diagram.endpoint e true) =
+        (W.boundary.arc p).arc.finish
+      exact hfinish
     · simpa only [Beta.placementMotion, (W.witness.diagram.coordinates e true).2, ho] using
         congrArg (D.motion (W.boundary.arc p).owner) hfinish
 
