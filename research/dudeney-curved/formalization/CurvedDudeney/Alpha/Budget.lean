@@ -142,11 +142,9 @@ theorem outer_owner_count {D : Three} {c : Placement}
     simpa only [Finset.card_map,Finset.card_filter,Fin.sum_univ_three,A,B,C] using he
   obtain ⟨hF,hS⟩ := twoCuts_intersections T
   have hfirst : x ∈ firstEndpoints T ↔ (A ∨ B) ∧ C := by
-    rw [← first_cut_frontier_iff T hx,← hF]
-    rfl
+    rw [← first_cut_frontier_iff T hx,← hF] <;> rfl
   have hsecond : x ∈ secondEndpoints T ↔ A ∧ B := by
-    rw [← second_cut_frontier_iff T hx,← hS]
-    rfl
+    rw [← second_cut_frontier_iff T hx,← hS] <;> rfl
   have hsome : A ∨ B ∨ C := by
     have hX : x ∈ outerRegion c :=
       (outerClosed D c).closure_eq.le (frontier_subset_closure hx)
@@ -230,7 +228,7 @@ theorem actualJunctionFinset_eq {D : Three} {c : Placement}
       have hh := h.2
       omega
   · intro h
-    have hx : x ∈ frontier (outerRegion c) := h.elim (firstEndpoints_frontier T) And.right
+    have hx : x ∈ frontier (outerRegion c) := h.elim (fun h' => firstEndpoints_frontier T h') And.right
     refine ⟨hx,?_⟩
     have hc := outer_owner_count T hx
     rcases h with h1 | ⟨h2,_⟩
