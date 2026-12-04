@@ -1511,4 +1511,120 @@ theorem certifiedEvent_of_incidence (H : PhysicalIncidenceProvider)
     (P : ProjectionProvider) : CertifiedEventContradiction :=
   certifiedEvent_of_physicalBridges (physicalPhaseProvider_of_incidence H) P
 
+
+/-- A genuine pass carrier is represented by a unique-edge parent path,
+with the original two physical endpoints. No orientation hypothesis or
+finite event is needed for this statement. -/
+theorem passCarrier_retainedEdge {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (c : Placement) (v w : Plane)
+    (h : (v,w) ∈ W.witness.diagram.passCarrier c) :
+    ∃ e : Fin W.witness.diagram.edgeCount,
+      W.boundary.selected (W.provenance.edgeParent e) = true ∧
+      W.witness.diagram.placedVertex c e false = v ∧
+      W.witness.diagram.placedVertex c e true = w := by
+  obtain ⟨p,hp,hv,hw,_⟩ := (W.provenance.passCarrierExact c v w).mp h
+  have hl := W.provenance.selectedPath p hp
+  have hex : ∃ e, W.provenance.parentPath p = [e] := by
+    cases he : W.provenance.parentPath p with
+    | nil => simp [he] at hl
+    | cons e es =>
+      cases es with
+      | nil => exact ⟨e,rfl⟩
+      | cons f fs => simp [he] at hl
+  obtain ⟨e,he⟩ := hex
+  have hparent : W.provenance.edgeParent e = p :=
+    (W.provenance.parentExact e p).mp (by simp [he])
+  have ho := W.provenance.ownerExact e
+  rw [hparent] at ho
+  have hstart := W.provenance.pathStart p e (by simp [he])
+  have hfinish := W.provenance.pathFinish p e (by simp [he])
+  refine ⟨e,by rw [hparent]; exact hp,?_,?_⟩
+  · rw [hv]
+    cases c
+    · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e false).1] using hstart
+    · rw [(W.witness.diagram.coordinates e false).2, hstart, ho]
+      rfl
+  · rw [hw]
+    cases c
+    · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e true).1] using hfinish
+    · rw [(W.witness.diagram.coordinates e true).2, hfinish, ho]
+      rfl
+
+/-- If the actual occurrence of a pass carrier is an overlap leaf, the
+witness's exhaustive leaf enumeration supplies its direction directly.
+The sign of encodeFlip changes only the real scale. -/
+theorem passLeafLink_of_fixedPass {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F)
+    (hfixed : ∀ c (e : Fin W.witness.diagram.edgeCount),
+      (W.witness.diagram.placedVertex c e false,
+        W.witness.diagram.placedVertex c e true) ∈ W.witness.diagram.passCarrier c →
+      W.witness.overlap.twin (c,e) = (c,e)) : PassLeafLink W := by
+  rintro c ⟨v,w⟩ h
+  obtain ⟨e,_,hv,hw⟩ := passCarrier_retainedEdge W c v w h
+  have hfix := hfixed c e (by rw [hv,hw]; exact h)
+  obtain ⟨i,hi⟩ := (W.witness.allLeaves (c,e)).mp hfix
+  refine ⟨i,congrArg Prod.fst hi,?_⟩
+  cases hb : W.witness.encodeFlip i
+  · refine ⟨1,?_⟩
+    simp [leafRay,slotRay,hb,hi,hv,hw]
+  · refine ⟨-1,?_⟩
+    simp [leafRay,slotRay,hb,hi,hv,hw,neg_sub]
+
+/-- Rationality propagates along a genuine congruence step in either
+direction; the arbitrary length of the edge does not enter. -/
+theorem physicalPhase_motion_iff (f : Plane ≃ᵢ Plane) (v : Plane)
+    (hv : v ≠ 0) (hm : RationalPhase (motionPhase f)) :
+    RationalPhase (physicalPhase (linearPart f v)) ↔
+      RationalPhase (physicalPhase v) := by
+  obtain ⟨k,hk⟩ := physicalPhase_motion f v hv
+  have h2k : RationalPhase (2*(k : ℝ)) := ⟨2*(k : ℚ),by push_cast; rfl⟩
+  constructor
+  · intro h
+    have he : (motionHand f : ℝ)*physicalPhase v =
+        physicalPhase (linearPart f v) - motionPhase f - 2*(k : ℝ) := by
+      linarith only [hk]
+    have h' := rational_sub (rational_sub h hm) h2k
+    rw [← he] at h'
+    have h'' := rational_int_mul (motionHand f) h'
+    rcases motionHand_unit f with hs | hs <;> simpa [hs] using h''
+  · intro h
+    exact (show FullTurn (motionPhase f + (motionHand f : ℝ)*physicalPhase v)
+      (physicalPhase (linearPart f v)) from ⟨k,hk⟩).rational
+      (rational_add hm (rational_int_mul (motionHand f) h))
+
+/-- All actual slot rays visited by a leaf path inherit rationality once
+the three original motion phases are rational. This also handles a pass
+carrier reached inside a path, even if it is not itself a leaf. -/
+theorem pathPhase_rational {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (P : EdgePath O) (hm : ∀ i, RationalPhase (motionPhase (D.motion i)))
+    (b : Bool) (h0 : RationalPhase (physicalPhase (slotRay (P.edge 0) b)))
+    (j : ℕ) (hj : j ≤ P.length) :
+    RationalPhase (physicalPhase (slotRay (P.edge j) (P.bit j b))) := by
+  induction j with
+  | zero => simpa only [P.initialBit] using h0
+  | succ j ih =>
+    have hlt : j < P.length := by omega
+    have hp := ih (by omega)
+    rw [pathRay_step P j b hlt]
+    by_cases he : j % 2 = 0
+    · rw [if_pos he]
+      let f := D.motion (G.owner (P.edge j).2)
+      let v := slotRay (P.edge j) (P.bit j b)
+      by_cases hc : (P.edge j).1 = .source
+      · rw [if_pos hc]
+        exact (physicalPhase_motion_iff f v (slotRay_nonzero _ _) (hm _)).mpr hp
+      · rw [if_neg hc]
+        let u := (linearPart f).symm v
+        have hu : u ≠ 0 := by
+          intro hu
+          have hh : linearPart f u = v := LinearIsometryEquiv.apply_symm_apply _ _
+          rw [hu,map_zero] at hh
+          exact slotRay_nonzero _ _ hh.symm
+        have hh : linearPart f u = v := LinearIsometryEquiv.apply_symm_apply _ _
+        apply (physicalPhase_motion_iff f u hu (hm _)).mp
+        rw [hh]
+        exact hp
+    · rw [if_neg he]
+      exact hp
+
 end CurvedDudeney.Zeta
