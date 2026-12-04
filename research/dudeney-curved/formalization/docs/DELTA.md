@@ -105,3 +105,5 @@ Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc; new implementation imported
 - RoundTwoArcs: first exit by minimum distance-level parameter and IVT, unique parameter and point, isometric transport, reverse arc, unique fixed parameter of decreasing endpoint exchange, noncollinear four-edge path for each arc. Pending CI; still need common radius and synchronized path choice for all matched arcs, actual stabilizer classification and finite partition.
 
 - RoundTwoRaw: raw path-index reversal from actual pairedPath, induced involution and TwinAllowed, cancellation of all internal raw subedges by finite list induction. Pending CI. RawProjectionData and actual split/outer-side merges still need construction.
+
+- RoundTwoCharge: partial inverse of a tagged named-site injection (namedInjective, namesInRange, allNames, coverActual), incidence-weight formula from a local sector sum, exact cancellation of real shifted angle weights throughout each actual component. Remaining: derive the integer charge and local sector sum including virtual bends and genuine passes; identify degrees and charges with the generated model.

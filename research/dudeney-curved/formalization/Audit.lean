@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.nameAt_coverActual
+#print axioms CurvedDudeney.Delta.siteWeight_of_sector_sum
+#print axioms CurvedDudeney.Delta.componentWeight_balance
+
 #print axioms CurvedDudeney.Delta.cancel_involution
 #print axioms CurvedDudeney.Delta.rawTokenMate_allowed
 #print axioms CurvedDudeney.Delta.cancel_actual_raw
