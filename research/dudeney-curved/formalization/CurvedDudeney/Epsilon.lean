@@ -170,7 +170,7 @@ theorem side_ratio_bounds : (3 : ℝ) / 2 < UnitSquareSide ∧ UnitSquareSide < 
   exact ⟨(lt_div_iff₀ ha).2 (by linarith), (div_lt_iff₀ ha).2 (by linarith)⟩
 
 /-- No rational sign-change point with these integer bounds lies in (3/2,2). -/
-theorem endpoint_compatible (u v : ℤ) (hu : -3 ≤ u ∧ u ≤ 3)
+theorem endpoint_compatible (u v : ℤ) (_hu : -3 ≤ u ∧ u ≤ 3)
     (hv : -4 ≤ v ∧ v ≤ 4) :
     (0 ≤ 3*u+2*v ∧ 0 ≤ 2*u+v) ∨
     (3*u+2*v ≤ 0 ∧ 2*u+v ≤ 0) := by omega
@@ -279,7 +279,7 @@ theorem pairLists_complete (M : Model) (P : Pairing M)
       let rem := rest.filter (fun i => i != a && i != b)
       have hrem (i : Fin M.leaves.length) :
           i ∈ rem ↔ i ∈ rest ∧ i ≠ a ∧ i ≠ b := by
-        simp [rem, and_assoc]
+        simp [rem]
       have hc : ∀ i ∈ rem, P.mate i ∈ rem := by
         intro i hi
         obtain ⟨hir, hia, hib⟩ := (hrem i).mp hi
