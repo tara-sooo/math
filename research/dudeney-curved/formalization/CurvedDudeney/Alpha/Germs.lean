@@ -51,7 +51,7 @@ theorem boundaryGerms_exists {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
   obtain ⟨A,B,hA,hB,hcov,hmeet⟩ :=
     (jordanCurve_iff_upstream.mp hj).two_arcs hx hy hne.symm
   obtain ⟨a,ha,haA,hay,ρ,hρ,hlocalA⟩ := initial_boundary_arc hA
-  obtain ⟨b,hb,hbB,hby,σ,hσ,hlocalB⟩ := initial_boundary_arc hB
+  obtain ⟨b,hb,hbB,hby,tau,htau,hlocalB⟩ := initial_boundary_arc hB
   have haC : a.carrier ⊆ C := haA.trans (subset_union_left.trans hcov.le)
   have hbC : b.carrier ⊆ C := hbB.trans (subset_union_right.trans hcov.le)
   have hab : a.carrier ∩ b.carrier = {x} := by
@@ -67,7 +67,7 @@ theorem boundaryGerms_exists {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
       subst z
       exact ⟨⟨⟨0,Schoenflies.zero_mem_I⟩,ha⟩,
         ⟨⟨0,Schoenflies.zero_mem_I⟩,hb⟩⟩
-  refine ⟨⟨a,b,ha,hb,haC,hbC,hab, min ρ σ,lt_min hρ hσ,?_⟩⟩
+  refine ⟨⟨a,b,ha,hb,haC,hbC,hab, min ρ tau,lt_min hρ htau,?_⟩⟩
   refine subset_antisymm ?_ ?_
   · rintro z ⟨hz,hzb⟩
     refine ⟨?_,hzb⟩

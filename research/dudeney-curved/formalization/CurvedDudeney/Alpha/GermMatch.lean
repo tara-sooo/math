@@ -97,9 +97,9 @@ private theorem preconnected_closed_choice {U A B : Set Plane}
     (hU : IsPreconnected U) (hA : IsClosed A) (hB : IsClosed B)
     (hcov : U ⊆ A ∪ B) (hno : ∀ x ∈ U, x ∈ A → x ∈ B → False) :
     U ⊆ A ∨ U ⊆ B := by
-  by_contra! hn
-  obtain ⟨x,hx,hxa⟩ := not_subset.mp hn.1
-  obtain ⟨y,hy,hyb⟩ := not_subset.mp hn.2
+  by_contra hn
+  obtain ⟨x,hx,hxa⟩ := not_subset.mp (show ¬ U ⊆ A from fun h => hn (Or.inl h))
+  obtain ⟨y,hy,hyb⟩ := not_subset.mp (show ¬ U ⊆ B from fun h => hn (Or.inr h))
   obtain ⟨z,hz,ha,hb⟩ := isPreconnected_closed_iff.mp hU A B hA hB hcov
     ⟨y,hy,(hcov hy).resolve_right hyb⟩ ⟨x,hx,(hcov hx).resolve_left hxa⟩
   exact hno z hz ha hb
