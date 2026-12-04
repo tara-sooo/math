@@ -234,4 +234,225 @@ theorem exterior_direction {c : Placement} {r : ℕ} {v w : Plane}
       exact hdir 0 1 (by simp [K]) (by simp [K]) (Or.inr one_ne_zero)
         ((w-v) 1) (by simp [hv,hw']) (by ring)
 
+
+/-- The actual model generator determines the grouping from the physical
+row labels, not from an arbitrary partition of leaves. -/
+def RowGroup (e : Leaf) : Prop :=
+  (e.group = 0 ∧ e.row < 3 ∧ e.positive = true) ∨
+  (e.group = 1 ∧ 3 ≤ e.row ∧ e.row < 7 ∧ e.positive = true) ∨
+  (7 ≤ e.row ∧ e.group = e.row - 5)
+
+private theorem zipIdx_bounds {α : Type} (xs : List α) (n : ℕ)
+    (a : α) (i : ℕ) (h : (a,i) ∈ xs.zipIdx n) :
+    a ∈ xs ∧ n ≤ i ∧ i < n + xs.length := by
+  induction xs generalizing n with
+  | nil => simp at h
+  | cons x xs ih =>
+    simp only [List.zipIdx_cons, List.mem_cons] at h
+    rcases h with h | h
+    · cases h
+      simp
+    · obtain ⟨ha,hl,hu⟩ := ih (n+1) h
+      exact ⟨by simp [ha], by omega, by simp only [List.length_cons]; omega⟩
+
+private theorem tuples_length {α : Type} (alphabet : List α) (n : ℕ)
+    (xs : List α) (h : xs ∈ Delta.tuples alphabet n) : xs.length = n := by
+  induction n generalizing xs with
+  | zero => simpa [Delta.tuples] using h
+  | succ n ih =>
+    simp only [Delta.tuples, List.mem_flatMap, List.mem_map] at h
+    obtain ⟨a,_,ys,hy,rfl⟩ := h
+    simp [ih ys hy]
+
+private theorem profile_rows {tri : Bool} {p : Delta.Profile}
+    (P : ProfileInput tri p) (s : Delta.ExteriorSite) (hs : s ∈ p.sites) :
+    if tri then s.row < 3 else 3 ≤ s.row ∧ s.row < 7 := by
+  have hw := (List.mem_filter.mp P.wordMem).1
+  have hl := tuples_length _ _ _ hw
+  rw [P.profileEq] at hs
+  simp only [Delta.exteriorSites, List.mem_flatMap] at hs
+  obtain ⟨⟨w,i⟩,hi,hs⟩ := hs
+  have hb := (zipIdx_bounds P.word 0 w i hi).2.2
+  simp only [zero_add] at hb
+  cases tri <;>
+    simp only [Bool.false_eq_true, if_false, if_true] at hs hl ⊢
+  · rcases List.mem_cons.mp hs with hs | hs
+    · rw [hs]
+      simp only
+      omega
+    · obtain ⟨a,_,ha⟩ := List.mem_map.mp hs
+      rw [← ha]
+      simp only
+      omega
+  · rcases List.mem_cons.mp hs with hs | hs
+    · rw [hs]
+      simp only
+      omega
+    · obtain ⟨a,_,ha⟩ := List.mem_map.mp hs
+      rw [← ha]
+      simp only
+      omega
+
+private theorem baseProfile_groups {tri : Bool} {p : Delta.Profile}
+    (P : ProfileInput tri p) (f : ℕ) :
+    ∀ e ∈ (Delta.baseProfile tri p f).leaves, RowGroup e := by
+  intro e he
+  change e ∈ (p.sites.zipIdx).map _ at he
+  obtain ⟨⟨s,i⟩,hi,rfl⟩ := List.mem_map.mp he
+  have hs := profile_rows P s (zipIdx_bounds p.sites 0 s i hi).1
+  cases tri <;> simp [RowGroup] at hs ⊢ <;> omega
+
+private theorem planBase_groups {t s : Delta.Profile}
+    (T : ProfileInput true t) (S : ProfileInput false s) (ft fs : ℕ) :
+    ∀ e ∈ (Delta.planBase t s ft fs).leaves, RowGroup e := by
+  intro e he
+  change e ∈ (Delta.baseProfile true t ft).leaves ++
+    (Delta.baseProfile false s fs).leaves.map _ at he
+  rcases List.mem_append.mp he with ht | hs
+  · exact baseProfile_groups T ft e ht
+  · obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hs
+    exact baseProfile_groups S fs a ha
+
+private theorem endpoint_leaves {p q : Delta.PartialModel} {tri : Bool}
+    {ps : List ℕ} {i : ℕ} (h : Delta.EndpointChoice p tri ps i q) :
+    q.leaves = p.leaves := by
+  cases h <;> rfl
+
+private theorem runLeaves_groups (row : ℕ) (hr : 7 ≤ row)
+    (positive : Bool) (xs : List ℕ) :
+    ∀ e ∈ Delta.runLeaves row positive xs, RowGroup e := by
+  intro e he
+  unfold Delta.runLeaves at he
+  obtain ⟨⟨a,b⟩,_,rfl⟩ := List.mem_map.mp he
+  exact Or.inr (Or.inr ⟨hr,rfl⟩)
+
+private theorem runChoice_groups {row : ℕ} {p q : Delta.PartialModel} {ps : List ℕ}
+    (h : Delta.RunChoice row p ps q) (hr : 7 ≤ row)
+    (hp : ∀ e ∈ p.leaves, RowGroup e) :
+    ∀ e ∈ q.leaves, RowGroup e := by
+  cases h with
+  | mk a b p₁ p₂ plus minus ha hb hab pattern =>
+    intro e he
+    change e ∈ p₂.leaves ++ Delta.runLeaves row true (a :: plus ++ [b]) ++
+      Delta.runLeaves row false (b :: minus.reverse ++ [a]) at he
+    rw [endpoint_leaves hb, endpoint_leaves ha] at he
+    rcases List.mem_append.mp he with he | he
+    · rcases List.mem_append.mp he with he | he
+      · exact hp e he
+      · exact runLeaves_groups row hr true _ e he
+    · exact runLeaves_groups row hr false _ e he
+
+private theorem runDerivation_groups {row : ℕ} {p q : Delta.PartialModel}
+    {rs : List (List ℕ)} (h : Delta.RunDerivation row p rs q)
+    (hr : 7 ≤ row) (hp : ∀ e ∈ p.leaves, RowGroup e) :
+    ∀ e ∈ q.leaves, RowGroup e := by
+  induction h with
+  | nil => exact hp
+  | step row p q m r rs one rest ih =>
+    exact ih (by omega) (runChoice_groups one hr hp)
+
+/-- Every actual witness leaf has the prescribed row/group/sign convention
+of the relational generator plan. -/
+theorem GeneratorPlan.rowGroup {M : Model} (P : GeneratorPlan M)
+    (i : Fin M.leaves.length) : RowGroup (leafAt M i) := by
+  have h : leafAt M i ∈ M.leaves := List.get_mem _ _
+  have hp := runDerivation_groups P.derivation (by omega)
+    (planBase_groups P.sourceInput P.targetInput P.ft P.fs)
+  rw [P.modelEq] at h
+  exact hp _ h
+
+theorem leaf_group_source {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length)
+    (h : (leafAt W.witness.model i).group = 0) : (W.witness.edgeOf i).1 = .source := by
+  have hg := GeneratorPlan.rowGroup W.plan i
+  have hr : (leafAt W.witness.model i).row < 3 := by
+    rcases hg with hg | hg | hg <;> omega
+  have hv := W.exteriorRow i (by omega) false
+  cases hc : (W.witness.edgeOf i).1
+  · rfl
+  · rw [hc] at hv
+    rcases hv.2 with h | h | h | h <;> omega
+
+theorem leaf_group_target {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length)
+    (h : (leafAt W.witness.model i).group = 1) : (W.witness.edgeOf i).1 = .target := by
+  have hg := GeneratorPlan.rowGroup W.plan i
+  have hr : 3 ≤ (leafAt W.witness.model i).row ∧ (leafAt W.witness.model i).row < 7 := by
+    rcases hg with hg | hg | hg <;> omega
+  have hv := W.exteriorRow i hr.2 false
+  cases hc : (W.witness.edgeOf i).1
+  · rw [hc] at hv
+    rcases hv.2 with h | h | h <;> omega
+  · rfl
+
+/-- A group is physically confined to one placement: exterior groups by
+their rows, internal groups by the same actual straight run. -/
+theorem same_group_placement {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i j : Fin W.witness.model.leaves.length)
+    (h : (leafAt W.witness.model i).group = (leafAt W.witness.model j).group) :
+    (W.witness.edgeOf i).1 = (W.witness.edgeOf j).1 := by
+  by_cases h0 : (leafAt W.witness.model i).group = 0
+  · rw [leaf_group_source W i h0, leaf_group_source W j (h.symm.trans h0)]
+  by_cases h1 : (leafAt W.witness.model i).group = 1
+  · rw [leaf_group_target W i h1, leaf_group_target W j (h.symm.trans h1)]
+  have hi := GeneratorPlan.rowGroup W.plan i
+  have hj := GeneratorPlan.rowGroup W.plan j
+  have hi' : 7 ≤ (leafAt W.witness.model i).row ∧
+      (leafAt W.witness.model i).group = (leafAt W.witness.model i).row - 5 := by
+    rcases hi with hi | hi | hi <;> omega
+  have hj' : 7 ≤ (leafAt W.witness.model j).row ∧
+      (leafAt W.witness.model j).group = (leafAt W.witness.model j).row - 5 := by
+    rcases hj with hj | hj | hj <;> omega
+  exact (W.internalRun i j hi'.1 (by omega)).1
+
+/-- Placement changes depend on the parity of the number of congruence
+steps, not on the number of raw edges in a path. -/
+theorem pathPlacement {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (P : EdgePath O) (j : ℕ) (hj : j ≤ P.length) :
+    (P.edge j).1 = if j % 4 = 1 ∨ j % 4 = 2 then (P.edge 0).1.other else (P.edge 0).1 := by
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have hlt : j < P.length := by omega
+    have hprev := ih (by omega)
+    by_cases he : j % 2 = 0
+    · have hs := P.step j hlt
+      rw [if_pos he] at hs
+      rw [hs]
+      change (P.edge j).1.other = _
+      rw [hprev]
+      by_cases h : j % 4 = 1 ∨ j % 4 = 2
+      · have h' : ¬ ((j+1) % 4 = 1 ∨ (j+1) % 4 = 2) := by omega
+        rw [if_pos h, if_neg h']
+        cases (P.edge 0).1 <;> rfl
+      · have h' : (j+1) % 4 = 1 ∨ (j+1) % 4 = 2 := by omega
+        rw [if_neg h, if_pos h']
+    · have hs := P.step j hlt
+      rw [if_neg he] at hs
+      rw [hs, O.samePlacement, hprev]
+      by_cases h : j % 4 = 1 ∨ j % 4 = 2
+      · have h' : (j+1) % 4 = 1 ∨ (j+1) % 4 = 2 := by omega
+        rw [if_pos h, if_pos h']
+      · have h' : ¬ ((j+1) % 4 = 1 ∨ (j+1) % 4 = 2) := by omega
+        rw [if_neg h, if_neg h']
+
+theorem samePlacement_length_mod_four {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (P : EdgePath O) (h : (P.edge P.length).1 = (P.edge 0).1) :
+    P.length % 4 = 3 := by
+  have hp := pathPlacement P P.length le_rfl
+  have ho := P.oddLength
+  by_contra hn
+  have hm : P.length % 4 = 1 := by omega
+  rw [if_pos (Or.inl hm), h] at hp
+  cases hc : (P.edge 0).1 <;> simp [hc, Placement.other] at hp
+
+theorem same_group_path_mod_four {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length)
+    (h : (leafAt W.witness.model i).group =
+      (leafAt W.witness.model (W.witness.pairing.mate i)).group) :
+    (W.witness.path i).length % 4 = 3 := by
+  apply samePlacement_length_mod_four
+  rw [W.witness.pathStart, W.witness.pathFinish]
+  exact (same_group_placement W i _ h).symm
+
 end CurvedDudeney.Zeta
