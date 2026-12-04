@@ -256,6 +256,287 @@ theorem ray_noStraight {D : Three} {I : Incidence D} {F : Skeleton I}
     ¬ StraightGerm (R.visit n).atPoint :=
   C.noStraight _ (R.inResidual n)
 
+/-! Construct the finite list of starting states and the stopped walks
+from actual point contacts. Only local uniqueness at an unmarked
+occurrence is imported from Alpha. In particular the global residual
+decomposition is proved rather than assumed. -/
+
+def ColorContact {D : Three} {I : Incidence D} (F : Skeleton I)
+    (c : Placement) (p q : IntrinsicPoint D) : Prop :=
+  ¬ Selected F p ∧ ¬ Selected F q ∧ p.owner ≠ q.owner ∧ physical c p = physical c q
+
+theorem colorContact_symm {D : Three} {I : Incidence D} {F : Skeleton I}
+    {c : Placement} {p q : IntrinsicPoint D} (h : ColorContact F c p q) :
+    ColorContact F c q p :=
+  ⟨h.2.1, h.1, h.2.2.1.symm, h.2.2.2.symm⟩
+
+theorem colorContact_residual {D : Three} {I : Incidence D} {F : Skeleton I}
+    {c : Placement} {p q : IntrinsicPoint D} (h : ColorContact F c p q) :
+    ResidualContact F p q :=
+  ⟨h.1, h.2.1, h.2.2.1, c, h.2.2.2⟩
+
+/-- Alpha supplies at most one other owner at an unmarked internal contact.
+This includes a destination marked only in the other color. -/
+def LocalContactUnique {D : Three} (I : Incidence D) : Prop :=
+  ∀ (c : Placement) (p q r : IntrinsicPoint D),
+    p.point ∉ I.marks c p.owner →
+    p.owner ≠ q.owner → p.owner ≠ r.owner →
+    physical c p = physical c q → physical c p = physical c r → q = r
+
+theorem unmarked_of_outside_seed {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) {p : IntrinsicPoint D}
+    (hn : p ∉ F.seed) (ho : ¬ Selected F p) : ¬ Marked I p := by
+  intro hm
+  exact hn ((C.seedsExact p).2 ⟨hm, ho⟩)
+
+theorem contact_unique {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I)
+    {c : Placement} {p q r : IntrinsicPoint D} (hn : p ∉ F.seed)
+    (hq : ColorContact F c p q) (hr : ColorContact F c p r) : q = r :=
+  U c p q r (fun hm => unmarked_of_outside_seed C hn hq.1 ⟨c, hm⟩)
+    hq.2.2.1 hr.2.2.1 hq.2.2.2 hr.2.2.2
+
+theorem contact_ordinary {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) {c : Placement} {p q : IntrinsicPoint D}
+    (hp : p ∉ F.seed) (hq : q ∉ F.seed) (h : ColorContact F c p q) :
+    Ordinary I c p q :=
+  ⟨h.2.2.1, h.2.2.2,
+    fun hm => unmarked_of_outside_seed C hp h.1 ⟨c, hm⟩,
+    fun hm => unmarked_of_outside_seed C hq h.2.1 ⟨c, hm⟩⟩
+
+theorem intrinsic_eq {D : Three} {p q : IntrinsicPoint D}
+    (ho : p.owner = q.owner) (hp : p.point = q.point) : p = q := by
+  cases p
+  cases q
+  simp_all
+
+theorem state_eq {D : Three} {s t : State D}
+    (hp : s.atPoint = t.atPoint) (hc : s.next = t.next) : s = t := by
+  cases s
+  cases t
+  simp_all
+
+theorem physical_owner_injective {D : Three} (c : Placement)
+    {p q : IntrinsicPoint D} (ho : p.owner = q.owner)
+    (hp : physical c p = physical c q) : p = q := by
+  apply intrinsic_eq ho
+  cases c with
+  | source => exact hp
+  | target =>
+    have he : D.motion p.owner p.point = D.motion p.owner q.point := by
+      simpa [physical, ← ho] using hp
+    exact (D.motion p.owner).injective he
+
+def phaseBit (c : Placement) : Bool :=
+  match c with
+  | .source => false
+  | .target => true
+
+theorem phaseBit_injective : Function.Injective phaseBit := by
+  intro c d h
+  cases c <;> cases d <;> simp_all [phaseBit]
+
+theorem eq_other_of_ne (c d : Placement) (h : c ≠ d) : c = d.other := by
+  cases c <;> cases d <;> simp_all [Placement.other]
+
+def InitialState {D : Three} {I : Incidence D} (F : Skeleton I)
+    (s : State D) : Prop :=
+  s.atPoint ∉ F.seed ∧ ∃ p ∈ F.seed, ColorContact F s.next.other p s.atPoint
+
+/-- A seed, a color and a destination owner determine at most one state.
+No assumption about the number of unmarked contact points is needed. -/
+theorem finite_initialStates {D : Three} {I : Incidence D} (F : Skeleton I) :
+    {s : State D | InitialState F s}.Finite := by
+  classical
+  let key : {s : State D // InitialState F s} →
+      (↥F.seed × Bool × Fin 3) := fun s =>
+    (⟨Classical.choose s.property.2, (Classical.choose_spec s.property.2).1⟩,
+      phaseBit s.val.next, s.val.atPoint.owner)
+  have hk : Function.Injective key := by
+    intro s t h
+    have hp : Classical.choose s.property.2 = Classical.choose t.property.2 :=
+      congrArg (fun k => k.1.val) h
+    have hc : s.val.next = t.val.next :=
+      phaseBit_injective (congrArg (fun k => k.2.1) h)
+    have ho : s.val.atPoint.owner = t.val.atPoint.owner :=
+      congrArg (fun k => k.2.2) h
+    have hs := (Classical.choose_spec s.property.2).2
+    have ht := (Classical.choose_spec t.property.2).2
+    have hphys : physical s.val.next.other s.val.atPoint =
+        physical s.val.next.other t.val.atPoint := calc
+      _ = physical s.val.next.other (Classical.choose s.property.2) := hs.2.2.2.symm
+      _ = physical s.val.next.other (Classical.choose t.property.2) :=
+        congrArg (physical s.val.next.other) hp
+      _ = _ := by rw [hc]; exact ht.2.2.2
+    apply Subtype.ext
+    exact state_eq (physical_owner_injective _ ho hphys) hc
+  letI : Finite {s : State D // InitialState F s} := Finite.of_injective key hk
+  exact Set.toFinite _
+
+def initialStates {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Finset (State D) :=
+  (finite_initialStates F).toFinset
+
+theorem mem_initialStates {D : Three} {I : Incidence D} {F : Skeleton I}
+    {s : State D} : s ∈ initialStates F ↔ InitialState F s := by
+  classical
+  simp [initialStates]
+
+def Eligible {D : Three} {I : Incidence D} (F : Skeleton I)
+    (s : State D) (q : IntrinsicPoint D) : Prop :=
+  s.atPoint ∉ F.seed ∧ q ∉ F.seed ∧ ColorContact F s.next s.atPoint q
+
+def localAdvance {D : Three} {I : Incidence D} (F : Skeleton I)
+    (s : State D) : State D := by
+  classical
+  exact if h : ∃ q, Eligible F s q then ⟨Classical.choose h, s.next.other⟩ else s
+
+theorem advance_moved {D : Three} {I : Incidence D} (F : Skeleton I)
+    (s : State D) (hne : localAdvance F s ≠ s) :
+    Eligible F s (localAdvance F s).atPoint ∧
+      (localAdvance F s).next = s.next.other := by
+  classical
+  by_cases h : ∃ q, Eligible F s q
+  · have ha : localAdvance F s = ⟨Classical.choose h, s.next.other⟩ := by
+      simp [localAdvance, h]
+    rw [ha]
+    exact ⟨Classical.choose_spec h, rfl⟩
+  · have ha : localAdvance F s = s := by simp [localAdvance, h]
+    exact (hne ha).elim
+
+theorem advance_complete {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I)
+    (s : State D) (q : IntrinsicPoint D) (h : Eligible F s q) :
+    localAdvance F s = ⟨q, s.next.other⟩ := by
+  classical
+  have hex : ∃ r, Eligible F s r := ⟨q, h⟩
+  have hr := Classical.choose_spec hex
+  have he : Classical.choose hex = q :=
+    contact_unique C U h.1 hr.2.2 h.2.2
+  simp [localAdvance, hex, he]
+
+def localCover {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Set (IntrinsicPoint D) :=
+  (↑F.seed : Set (IntrinsicPoint D)) ∪
+    {p | ∃ s ∈ initialStates F, p ∈ Set.range (fun n => (walk (localAdvance F) s n).atPoint)}
+
+theorem walk_nonseed {D : Three} {I : Incidence D} {F : Skeleton I}
+    (s : State D) (hs : s ∈ initialStates F) (n : ℕ) :
+    (walk (localAdvance F) s n).atPoint ∉ F.seed := by
+  induction n with
+  | zero => exact (mem_initialStates.mp hs).1
+  | succ n ih =>
+    change (localAdvance F (walk (localAdvance F) s n)).atPoint ∉ F.seed
+    by_cases he : localAdvance F (walk (localAdvance F) s n) = walk (localAdvance F) s n
+    · rw [he]
+      exact ih
+    · exact (advance_moved F _ he).1.2.1
+
+theorem walk_inResidual {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (s : State D) (hs : s ∈ initialStates F) (n : ℕ) :
+    (walk (localAdvance F) s n).atPoint ∈ F.residual := by
+  induction n with
+  | zero =>
+    obtain ⟨p, hp, hc⟩ := (mem_initialStates.mp hs).2
+    apply (C.residualExact _).2
+    exact ⟨p, hp, Relation.ReflTransGen.single (colorContact_residual hc)⟩
+  | succ n ih =>
+    change (localAdvance F (walk (localAdvance F) s n)).atPoint ∈ F.residual
+    by_cases he : localAdvance F (walk (localAdvance F) s n) = walk (localAdvance F) s n
+    · rw [he]
+      exact ih
+    · obtain ⟨p, hp, ht⟩ := (C.residualExact _).1 ih
+      exact (C.residualExact _).2
+        ⟨p, hp, ht.tail (colorContact_residual (advance_moved F _ he).1.2.2)⟩
+
+/-- At the first state the reverse contact returns to a seed. At later
+states it returns to the previous visit (or the walk has stopped). -/
+theorem backward_contact_covered {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I)
+    (s : State D) (hs : s ∈ initialStates F) (n : ℕ) (q : IntrinsicPoint D)
+    (h : ColorContact F (walk (localAdvance F) s n).next.other
+      (walk (localAdvance F) s n).atPoint q) : q ∈ localCover F := by
+  induction n with
+  | zero =>
+    obtain ⟨p, hp, hc⟩ := (mem_initialStates.mp hs).2
+    have he : q = p := contact_unique C U (mem_initialStates.mp hs).1 h (colorContact_symm hc)
+    rw [he]
+    exact Or.inl hp
+  | succ n ih =>
+    change ColorContact F (localAdvance F (walk (localAdvance F) s n)).next.other
+      (localAdvance F (walk (localAdvance F) s n)).atPoint q at h
+    by_cases he : localAdvance F (walk (localAdvance F) s n) = walk (localAdvance F) s n
+    · rw [he] at h
+      exact ih h
+    · have hm := advance_moved F _ he
+      rw [hm.2, other_other] at h
+      have hq : q = (walk (localAdvance F) s n).atPoint :=
+        contact_unique C U hm.1.2.1 h (colorContact_symm hm.1.2.2)
+      exact Or.inr ⟨s, hs, ⟨n, hq.symm⟩⟩
+
+theorem localCover_closed {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I)
+    {p q : IntrinsicPoint D} (hp : p ∈ localCover F)
+    (h : ResidualContact F p q) : q ∈ localCover F := by
+  obtain ⟨hnp, hnq, ho, c, hphy⟩ := h
+  have hc : ColorContact F c p q := ⟨hnp, hnq, ho, hphy⟩
+  by_cases hq : q ∈ F.seed
+  · exact Or.inl hq
+  rcases hp with hp | ⟨s, hs, ⟨n, rfl⟩⟩
+  · let z : State D := ⟨q, c.other⟩
+    have hz : z ∈ initialStates F := by
+      apply mem_initialStates.mpr
+      refine ⟨hq, p, hp, ?_⟩
+      change ColorContact F c.other.other p q
+      rw [other_other]
+      exact hc
+    exact Or.inr ⟨z, hz, ⟨0, rfl⟩⟩
+  · by_cases hcn : c = (walk (localAdvance F) s n).next
+    · rw [hcn] at hc
+      have ha := advance_complete C U (walk (localAdvance F) s n) q
+        ⟨walk_nonseed s hs n, hq, hc⟩
+      refine Or.inr ⟨s, hs, ⟨n+1, ?_⟩⟩
+      change (localAdvance F (walk (localAdvance F) s n)).atPoint = q
+      rw [ha]
+    · have hco := eq_other_of_ne _ _ hcn
+      rw [hco] at hc
+      exact backward_contact_covered C U s hs n q hc
+
+theorem localCover_eq {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I) :
+    F.residual = localCover F := by
+  ext p
+  constructor
+  · intro hp
+    obtain ⟨q, hq, ht⟩ := (C.residualExact p).1 hp
+    clear hp
+    induction ht with
+    | refl => exact Or.inl hq
+    | tail _ he ih => exact localCover_closed C U ih he
+  · rintro (hp | ⟨s, hs, ⟨n, rfl⟩⟩)
+    · exact F.seedIncluded hp
+    · exact walk_inResidual C s hs n
+
+def orbitSaturation_of_local {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I) : OrbitSaturation F where
+  initial := initialStates F
+  advance := localAdvance F
+  initialFromSeed := by
+    intro s hs
+    obtain ⟨p, hp, h⟩ := (mem_initialStates.mp hs).2
+    exact ⟨p, hp, colorContact_residual h, h.2.2.2⟩
+  step := by
+    intro s hs
+    have h := (advance_moved F s hs).1
+    exact contact_ordinary C h.1 h.2.1 h.2.2
+  flip := fun s hs => (advance_moved F s hs).2
+  residualEq := localCover_eq C U
+
+theorem infiniteRay_of_local {D : Three} {I : Incidence D} {F : Skeleton I}
+    (C : SkeletonCertificate F) (U : LocalContactUnique I)
+    (h : ¬ FiniteResidual F) : Nonempty (SimpleRay F) :=
+  infiniteRay_of_orbits (orbitSaturation_of_local C U) h
+
 /- Material attachments retain actual intrinsic owners, endpoint maps and
 interior matching. These elementary consequences require no abstract
 realizability hypothesis. -/
@@ -537,6 +818,12 @@ def CertifiedRankReduction : Prop :=
   ∀ (D : Three) (I : Incidence D) (F : Skeleton I),
     SkeletonCertificate F → ∀ R : SimpleRay F, Nonempty (CertifiedCore R)
 
+theorem certifiedInfiniteRay_of_local
+    (h : ∀ (D : Three) (I : Incidence D), LocalContactUnique I) :
+    CertifiedInfiniteRay := by
+  intro D I F C hf
+  exact infiniteRay_of_local C (h D I) hf
+
 theorem certifiedInfiniteRay_of_orbitConstruction
     (h : ∀ (D : Three) (I : Incidence D) (F : Skeleton I),
       SkeletonCertificate F → Nonempty (OrbitSaturation F)) :
@@ -570,6 +857,11 @@ theorem exclude_three_certified (a : CutExtraction) (b : CertifiedBuildSkeleton)
 #print axioms exceptional_value_of_hit
 #print axioms finite_exceptional_values
 #print axioms infiniteRay_of_orbits
+#print axioms finite_initialStates
+#print axioms localCover_eq
+#print axioms orbitSaturation_of_local
+#print axioms infiniteRay_of_local
+#print axioms certifiedInfiniteRay_of_local
 #print axioms attachment_physical
 #print axioms attachment_ordinary
 #print axioms rank_count
