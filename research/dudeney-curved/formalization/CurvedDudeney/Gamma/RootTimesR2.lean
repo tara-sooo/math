@@ -186,7 +186,7 @@ theorem actual_first_return_words {D : Three} {I : Incidence D} {F : Skeleton I}
   intro n
   have hn : N ≤ T.time n := T.initialLe.trans (T.strictTime.monotone (Nat.zero_le n))
   obtain ⟨es,hl,hw⟩ := hN (T.time n) hn (T.time (n+1)-T.time n)
-  have hs := T.strictTime (Nat.lt_succ_self n)
+  have hs : T.time n < T.time (n+1) := T.strictTime (Nat.lt_succ_self n)
   have he : T.time (n+1)=T.time n+es.length := by omega
   refine ⟨es,he,hw,?_,?_⟩
   · apply actual_return_length_even R (T.time n) es.length

@@ -250,7 +250,7 @@ theorem ordered_return_not_two_translations {D : Three} {I : Incidence D}
     ⟨(C.graph.arc W.rootReturn.root).owner,z,
       hroot.trans (C.graph.arc W.rootReturn.root).boundary⟩
   exact C.material.noLinearSubarc W.rootReturn.root b rfl hroot
-    (straightArc_straight _ _ _)
+    (straightArc_straight a.start a.finish (Alpha.arc_start_ne_finish a))
 
 /-! Ordered endpoint identities of a swapped increasing exchange. -/
 
