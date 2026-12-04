@@ -11,3 +11,4 @@ import CurvedDudeney.Eta
 import CurvedDudeney.SharedChecker
 import CurvedDudeney.RoundTwo
 import CurvedDudeney.Epsilon.Compact
+import CurvedDudeney.Epsilon.FastCover
