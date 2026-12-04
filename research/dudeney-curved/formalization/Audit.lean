@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.firstExit_exists
+#print axioms CurvedDudeney.Delta.endpoint_exchange_fixed
+#print axioms CurvedDudeney.Delta.formalFourPath_exists
+
 #print axioms CurvedDudeney.Delta.residual_contact_closed
 #print axioms CurvedDudeney.Delta.genuinePass_total_le_three
 #print axioms CurvedDudeney.Delta.pass_bound_of_scores
