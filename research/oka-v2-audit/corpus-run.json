@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "source_commit": "8e352d29405c9b2dd547b031aadd4bf7d0b248a2",
+  "manifest_commit": "7f52012638fbbcbc6a7a39ef2ef3e5db78b08b5d",
+  "execution": "isolated Python 3.11; first acquisition called main directly with 3 workers, offline verification rerun with final source and committed pin",
+  "records": 30,
+  "reports": 28,
+  "files": 42,
+  "pdfs": 30,
+  "zips": 12,
+  "bytes": 12946232,
+  "errors": [],
+  "pinned_manifest_verified": true,
+  "archive_signatures_verified": true,
+  "bundle_crc_verified": true,
+  "bundle_bytes": 12462252,
+  "bundle_entries": 73,
+  "bundle_sha256": "367c2b092a39fa2275650397de9b05ce448eb550d273add9dc3776d01668c182",
+  "notes": "First tool wrapper reported SystemExit: 0 as failure even though acquisition, offline verification and bundle generation succeeded; subsequent verification ran without wrapper exit and succeeded. Original files and combined archive not committed."
+}
