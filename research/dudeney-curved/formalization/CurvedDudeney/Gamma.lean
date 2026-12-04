@@ -250,6 +250,54 @@ theorem circular_reachable {D : Three} (G : MaterialGraph D)
   | refl => exact hc
   | tail _ hstep ih => exact circular_step G hstep ih
 
+/-- An oriented original edge; false starts at its false attachment,
+true at its true attachment. No new material arcs are introduced. -/
+abbrev OrientedEdge {D : Three} (G : MaterialGraph D) :=
+  Fin G.edgeCount × Bool
+
+def orientedMap {D : Three} (G : MaterialGraph D)
+    (e : OrientedEdge G) : Plane ≃ᵢ Plane :=
+  if e.2 then (G.transport e.1).symm else G.transport e.1
+
+def wordMap {D : Three} (G : MaterialGraph D) :
+    List (OrientedEdge G) → Plane → Plane
+  | [], p => p
+  | e :: es, p => wordMap G es (orientedMap G e p)
+
+/-- Actual link of an oriented original edge with the two successive
+states, including its color, both owners and both attachments. -/
+structure ActualLink {D : Three} (G : MaterialGraph D)
+    (e : OrientedEdge G) (p q : State D) : Prop where
+  color : p.next = G.color e.1
+  sourceOwner : p.atPoint.owner = (G.arc (G.endpoint e.1 e.2)).owner
+  targetOwner : q.atPoint.owner = (G.arc (G.endpoint e.1 (!e.2))).owner
+  sourcePoint : p.atPoint.point ∈ (G.attachment e.1 e.2).carrier
+  targetPoint : q.atPoint.point ∈ (G.attachment e.1 (!e.2)).carrier
+  transported : q.atPoint.point = orientedMap G e p.atPoint.point
+
+/-- A word realized by consecutive visits of the original ray. -/
+def ActualWord {D : Three} {I : Incidence D} {F : Skeleton I}
+    {R : SimpleRay F} (G : RecurrentCore R) :
+    ℕ → List (OrientedEdge G.graph) → Prop
+  | _, [] => True
+  | n, e :: es =>
+    ActualLink G.graph e (R.visit n) (R.visit (n+1)) ∧
+      ActualWord G (n+1) es
+
+theorem actual_word_transport {D : Three} {I : Incidence D} {F : Skeleton I}
+    {R : SimpleRay F} (G : RecurrentCore R)
+    (n : ℕ) (es : List (OrientedEdge G.graph)) (h : ActualWord G n es) :
+    (R.visit (n+es.length)).atPoint.point =
+      wordMap G.graph es (R.visit n).atPoint.point := by
+  induction es generalizing n with
+  | nil => simp [wordMap]
+  | cons e es ih =>
+    change ActualLink G.graph e (R.visit n) (R.visit (n+1)) ∧
+      ActualWord G (n+1) es at h
+    have hn : n+(e::es).length = (n+1)+es.length := by simp; omega
+    rw [hn, ih (n+1) h.2, h.1.transported]
+    rfl
+
 /-- Proposed γ-local return interface, indexed by the very same ray
 and material core. Constructing it, including the actual return words
 and their orientation, remains a separate proof obligation. -/
@@ -262,6 +310,10 @@ structure RootReturn {D : Three} {I : Incidence D} {F : Skeleton I}
   strictTime : StrictMono time
   actualOwner : ∀ n, (R.visit (time n)).atPoint.owner = (G.graph.arc root).owner
   actualPoint : ∀ n, (R.visit (time n)).atPoint.point = exchange.orbit n
+  words : Bool → List (OrientedEdge G.graph)
+  branchWord : ∀ b p, exchange.branchMap b p = wordMap G.graph (words b) p
+  actualWords : ∀ n, ∃ b, exchange.orbit n ∈ (exchange.domain b).carrier ∧
+    time (n+1) = time n + (words b).length ∧ ActualWord G (time n) (words b)
   reaches : ∀ v, Relation.ReflTransGen (WholeStep G.graph) root v
 
 theorem circular_of_root_fixed {D : Three} {I : Incidence D} {F : Skeleton I}
@@ -329,6 +381,63 @@ theorem nested_bisection_eq {X : Type*} [MetricSpace X]
     (hs.trans hPQ)
   rw [he] at hs
   exact Subset.antisymm hPQ hs
+
+/-- A compact prefix uses the actual parametrization of the arc. -/
+abbrev ArcParam := ↥(Set.Icc (0 : ℝ) 1)
+
+def arcPrefix (a : Arc) (p : ArcParam) : Set Plane :=
+  a.point '' Set.Iic p
+
+theorem compact_prefix (a : Arc) (p : ArcParam) : IsCompact (arcPrefix a p) :=
+  isClosed_Iic.isCompact.image a.continuous
+
+theorem prefix_subset_iff (a : Arc) (p q : ArcParam) :
+    arcPrefix a p ⊆ arcPrefix a q ↔ p ≤ q := by
+  constructor
+  · intro h
+    have hm : a.point p ∈ arcPrefix a p := ⟨p, le_rfl, rfl⟩
+    obtain ⟨z, hz, he⟩ := h hm
+    have heq : z = p := a.injective he
+    subst z
+    exact hz
+  · intro h
+    exact Set.image_mono (fun _ hx => le_trans hx h)
+
+theorem prefix_eq_of_isometry (a : Arc) (p q : ArcParam)
+    (f : Plane ≃ᵢ Plane) (h : f '' arcPrefix a p = arcPrefix a q) :
+    p = q := by
+  rcases le_total p q with hpq | hqp
+  · have hinv : f.symm '' arcPrefix a q = arcPrefix a p := by
+      rw [← h, Set.image_image]
+      simp [Function.comp_def]
+    have he := nested_congruent_eq (arcPrefix a p) (arcPrefix a q)
+      (compact_prefix a q) f.symm f.symm.isometry hinv
+      ((prefix_subset_iff a p q).mpr hpq)
+    exact le_antisymm hpq ((prefix_subset_iff a q p).mp (by rw [he]))
+  · have he := nested_congruent_eq (arcPrefix a q) (arcPrefix a p)
+      (compact_prefix a p) f f.isometry h
+      ((prefix_subset_iff a q p).mpr hqp)
+    exact le_antisymm ((prefix_subset_iff a p q).mp (by rw [he])) hqp
+
+/-- An increasing self-isometry of a compact arc is pointwise identity.
+The order isomorphism is the one in the actual arc parametrization. -/
+theorem increasing_arc_isometry_fixed (a : Arc) (f : Plane ≃ᵢ Plane)
+    (g : ArcParam ≃o ArcParam) (hg : ∀ t, f (a.point t) = a.point (g t)) :
+    ∀ x ∈ a.carrier, f x = x := by
+  have him : ∀ t, f '' arcPrefix a t = arcPrefix a (g t) := by
+    intro t
+    ext x
+    constructor
+    · rintro ⟨y, ⟨s, hs, rfl⟩, rfl⟩
+      exact ⟨g s, g.monotone hs, (hg s).symm⟩
+    · rintro ⟨s, hs, rfl⟩
+      refine ⟨a.point (g.symm s), ⟨g.symm s, ?_, rfl⟩, ?_⟩
+      · have hh := g.symm.monotone hs
+        simpa using hh
+      · rw [hg, g.apply_symm_apply]
+  intro x hx
+  obtain ⟨t, rfl⟩ := hx
+  rw [hg, ← prefix_eq_of_isometry a t (g t) f (him t)]
 
 /-- R2 §5: unique fixed point of a nontranslation rotation-shaped
 affine map in actual Euclidean coordinates. -/
