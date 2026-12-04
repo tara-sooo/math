@@ -244,8 +244,8 @@ theorem maximalStraight_same_of_overlap {D : Three} {a b : IntrinsicArc D}
     (x y : Plane) (hxy : x ≠ y) (hxa : x ∈ a.arc.carrier)
     (hya : y ∈ a.arc.carrier) (hxb : x ∈ b.arc.carrier) (hyb : y ∈ b.arc.carrier) :
     SameArc a b := by
-  have ca : Convex ℝ a.arc.carrier := by rw [ha.1]; exact convex_segment ℝ a.arc.start a.arc.finish
-  have cb : Convex ℝ b.arc.carrier := by rw [hb.1]; exact convex_segment ℝ b.arc.start b.arc.finish
+  have ca : Convex ℝ a.arc.carrier := by rw [ha.1]; exact convex_segment (𝕜 := ℝ) a.arc.start a.arc.finish
+  have cb : Convex ℝ b.arc.carrier := by rw [hb.1]; exact convex_segment (𝕜 := ℝ) b.arc.start b.arc.finish
   have hsa := ca.segment_subset hxa hya
   have hsb := cb.segment_subset hxb hyb
   obtain ⟨u,v,huv,_,hbound,hmax⟩ :=
