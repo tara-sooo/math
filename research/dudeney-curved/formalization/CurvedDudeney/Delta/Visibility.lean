@@ -1,17 +1,12 @@
-import CurvedDudeney.Finite
+import CurvedDudeney.ProjectionAPI
 
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
 
-/-- Same direction condition as the fixed-base Zeta.DirectionControl, stated
-here to avoid importing Zeta (which imports Delta). In integration the shared
-definition should precede both modules. No direction event is a premise. -/
-def ProjectionDirections (K : Subfield ℝ) {D : Three} (G : RetainedDiagram D) : Prop :=
-  (∀ (i : Fin 3) (v : Plane), (∀ j : Fin 2, v j ∈ K) →
-    ∀ j : Fin 2, (D.motion i v - D.motion i 0) j ∈ K) ∧
-  ∀ c p, p ∈ G.passCarrier c →
-    ∃ (t : ℝ) (w : Plane), p.2 - p.1 = t • w ∧ w ≠ 0 ∧ ∀ i : Fin 2, w i ∈ K
+/-- Shared event-independent direction condition; no dependency on Zeta's event bridge. -/
+abbrev ProjectionDirections (K : Subfield ℝ) {D : Three} (G : RetainedDiagram D) : Prop :=
+  Zeta.DirectionControl K G
 
 /-- The propagation part of R3 §4.2. Ranks are those of the vertex graph
 components, supplied with their proved zero-rank equivalences. An actual

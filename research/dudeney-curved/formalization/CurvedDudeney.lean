@@ -8,3 +8,4 @@ import CurvedDudeney.Delta
 import CurvedDudeney.Epsilon
 import CurvedDudeney.Zeta
 import CurvedDudeney.Eta
+import CurvedDudeney.SharedChecker

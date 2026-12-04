@@ -1,5 +1,18 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Alpha.smallExclusion
+#print axioms CurvedDudeney.Alpha.jordanPieceTopology
+#print axioms CurvedDudeney.Beta.exclude_three_certified
+#print axioms CurvedDudeney.Gamma.actual_word_transport
+#print axioms CurvedDudeney.Delta.generatedModels_complete
+#print axioms CurvedDudeney.Delta.rank_visible_of_projection
+#print axioms CurvedDudeney.Epsilon.checkerSound
+#print axioms CurvedDudeney.Epsilon.sample273_finiteClaim
+#print axioms CurvedDudeney.Zeta.realCyclotomic_obstruction
+#print axioms CurvedDudeney.Zeta.projection_contradiction_diagram
+#print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
+#print axioms CurvedDudeney.Eta.upper
+#print axioms CurvedDudeney.sharedCheckerSound
 #print axioms CurvedDudeney.dissection_iff
 #print axioms CurvedDudeney.exclude_three
 #print axioms CurvedDudeney.assemble
