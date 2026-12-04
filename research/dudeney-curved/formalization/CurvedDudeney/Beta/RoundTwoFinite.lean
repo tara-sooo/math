@@ -143,4 +143,226 @@ theorem ray_eventually_avoids_points {D : Three} {I : Incidence D}
     ∃ N : ℕ, ∀ n ≥ N, (R.visit n).atPoint ∉ S :=
   eventually_avoid_finite R.visit R.injective _ (finite_states_over_points S hS)
 
+
+/-- The canonical increasing affine reparametrization of a real subinterval
+of an actual material chart. -/
+def intervalParameter (l r : ArcParameter) (hlr : l < r)
+    (t : ArcParameter) : ArcParameter :=
+  ⟨(l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ)), by
+    have hl : (0 : ℝ) ≤ l.val := l.property.1
+    have hr : r.val ≤ (1 : ℝ) := r.property.2
+    have ht0 := t.property.1
+    have ht1 := t.property.2
+    have hd : 0 ≤ r.val - l.val := sub_nonneg.mpr hlr.le
+    constructor
+    · exact add_nonneg hl (mul_nonneg ht0 hd)
+    · have hm := mul_le_mul_of_nonneg_right ht1 hd
+      linarith⟩
+
+theorem intervalParameter_strictMono (l r : ArcParameter) (h : l < r) :
+    StrictMono (intervalParameter l r h) := by
+  intro s t hst
+  change (l : ℝ) + (s : ℝ) * ((r : ℝ) - (l : ℝ)) <
+    (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ))
+  exact add_lt_add_left (mul_lt_mul_of_pos_right hst (sub_pos.mpr h)) _
+
+theorem intervalParameter_continuous (l r : ArcParameter) (h : l < r) :
+    Continuous (intervalParameter l r h) := by
+  apply Continuous.subtype_mk
+  change Continuous (fun t : ArcParameter =>
+    (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ)))
+  fun_prop
+
+theorem intervalParameter_range (l r : ArcParameter) (h : l < r) :
+    Set.range (intervalParameter l r h) = Set.Icc l r := by
+  have hd : 0 < (r : ℝ) - (l : ℝ) := sub_pos.mpr h
+  ext x
+  constructor
+  · rintro ⟨t,rfl⟩
+    change (l : ℝ) ≤ (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ)) ∧
+      (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ)) ≤ (r : ℝ)
+    have h0 := mul_nonneg t.property.1 hd.le
+    have h1 := mul_le_mul_of_nonneg_right t.property.2 hd.le
+    constructor <;> linarith
+  · intro hx
+    have hx0 : (l : ℝ) ≤ (x : ℝ) := hx.1
+    have hx1 : (x : ℝ) ≤ (r : ℝ) := hx.2
+    let t : ArcParameter := ⟨((x : ℝ) - (l : ℝ))/((r : ℝ) - (l : ℝ)),
+      ⟨div_nonneg (sub_nonneg.mpr hx0) hd.le,
+        (div_le_iff₀ hd).mpr (by linarith)⟩⟩
+    refine ⟨t,Subtype.ext ?_⟩
+    change (l : ℝ) + ((x : ℝ) - (l : ℝ))/((r : ℝ) - (l : ℝ)) *
+      ((r : ℝ) - (l : ℝ)) = (x : ℝ)
+    rw [div_mul_cancel₀ _ hd.ne']
+    ring
+
+/-- An actual closed subarc, with no additional geometric regularity. -/
+def intervalSubarc (a : Arc) (l r : ArcParameter) (h : l < r) : Arc where
+  point := a.point ∘ intervalParameter l r h
+  continuous := a.continuous.comp (intervalParameter_continuous l r h)
+  injective := a.injective.comp (intervalParameter_strictMono l r h).injective
+
+theorem intervalSubarc_carrier (a : Arc) (l r : ArcParameter) (h : l < r) :
+    (intervalSubarc a l r h).carrier = a.point '' Set.Icc l r := by
+  change Set.range (a.point ∘ intervalParameter l r h) = _
+  rw [Set.range_comp,intervalParameter_range]
+
+theorem intervalSubarc_start (a : Arc) (l r : ArcParameter) (h : l < r) :
+    (intervalSubarc a l r h).start = a.point l := by
+  change a.point (intervalParameter l r h ⟨0,by constructor <;> norm_num⟩) = _
+  congr 1
+  apply Subtype.ext
+  simp [intervalParameter]
+
+theorem intervalSubarc_finish (a : Arc) (l r : ArcParameter) (h : l < r) :
+    (intervalSubarc a l r h).finish = a.point r := by
+  change a.point (intervalParameter l r h ⟨1,by constructor <;> norm_num⟩) = _
+  congr 1
+  apply Subtype.ext
+  simp [intervalParameter]
+
+theorem intervalSubarc_open (a : Arc) (l r : ArcParameter) (h : l < r) :
+    arcOpen (intervalSubarc a l r h) = a.point '' Set.Ioo l r := by
+  rw [arcOpen,intervalSubarc_carrier,intervalSubarc_start,intervalSubarc_finish]
+  ext x
+  constructor
+  · rintro ⟨⟨t,ht,rfl⟩,hn⟩
+    have htl : t ≠ l := by
+      intro he
+      apply hn
+      rw [he]
+      exact Or.inl rfl
+    have htr : t ≠ r := by
+      intro he
+      apply hn
+      rw [he]
+      exact Or.inr rfl
+    exact ⟨t,⟨lt_of_le_of_ne ht.1 htl.symm,lt_of_le_of_ne ht.2 htr⟩,rfl⟩
+  · rintro ⟨t,ht,rfl⟩
+    refine ⟨⟨t,⟨ht.1.le,ht.2.le⟩,rfl⟩,?_⟩
+    intro hn
+    change a.point t = a.point l ∨ a.point t = a.point r at hn
+    rcases hn with he | he
+    · exact (ne_of_gt ht.1) (a.injective he)
+    · exact (ne_of_lt ht.2) (a.injective he)
+
+/-- Subdivision on an intrinsic boundary retains the actual owner. -/
+def intrinsicInterval {D : Three} (a : IntrinsicArc D) (l r : ArcParameter)
+    (h : l < r) : IntrinsicArc D where
+  owner := a.owner
+  arc := intervalSubarc a.arc l r h
+  boundary := by
+    rw [intervalSubarc_carrier]
+    rintro _ ⟨t,_,rfl⟩
+    exact a.boundary ⟨t,rfl⟩
+
+/-- A genuine bounded complementary gap, with both endpoints in the
+support and no support inside. The endpoints determine the gap. -/
+structure IntervalGap (K : Set ℝ) where
+  lo : ℝ
+  hi : ℝ
+  proper : lo < hi
+  lo_mem : lo ∈ K
+  hi_mem : hi ∈ K
+  empty_inside : ∀ x ∈ Set.Ioo lo hi, x ∉ K
+
+theorem intervalGap_ext {K : Set ℝ} {g h : IntervalGap K}
+    (hl : g.lo = h.lo) (hr : g.hi = h.hi) : g = h := by
+  cases g
+  cases h
+  simp_all
+
+theorem intervalGap_separate {K : Set ℝ} (g h : IntervalGap K) (hne : g ≠ h) :
+    g.hi ≤ h.lo ∨ h.hi ≤ g.lo := by
+  by_contra! hn
+  have hl : g.lo = h.lo := by
+    rcases lt_trichotomy g.lo h.lo with hlt | he | hgt
+    · exact (g.empty_inside h.lo ⟨hlt,hn.1⟩ h.lo_mem).elim
+    · exact he
+    · exact (h.empty_inside g.lo ⟨hgt,hn.2⟩ g.lo_mem).elim
+  have hr : g.hi = h.hi := by
+    rcases lt_trichotomy g.hi h.hi with hlt | he | hgt
+    · exact (h.empty_inside g.hi ⟨hn.1,hlt⟩ g.hi_mem).elim
+    · exact he
+    · exact (g.empty_inside h.hi ⟨hn.2,hgt⟩ h.hi_mem).elim
+  exact hne (intervalGap_ext hl hr)
+
+/-- Every point strictly between two support bounds, outside a compact
+support, belongs to a genuine complementary gap. -/
+theorem intervalGap_exists {K : Set ℝ} (hc : IsCompact K)
+    {l r x : ℝ} (hl : l ∈ K) (hr : r ∈ K)
+    (hlx : l < x) (hxr : x < r) (hx : x ∉ K) :
+    ∃ g : IntervalGap K, x ∈ Set.Ioo g.lo g.hi := by
+  obtain ⟨u,hu⟩ := (hc.inter_right (isClosed_Iic : IsClosed (Set.Iic x))).exists_isGreatest
+    ⟨l,hl,hlx.le⟩
+  obtain ⟨v,hv⟩ := (hc.inter_right (isClosed_Ici : IsClosed (Set.Ici x))).exists_isLeast
+    ⟨r,hr,hxr.le⟩
+  have hu' : u < x := lt_of_le_of_ne hu.1.2 (fun h => hx (h ▸ hu.1.1))
+  have hv' : x < v := lt_of_le_of_ne hv.1.2 (fun h => hx (h.symm ▸ hv.1.1))
+  refine ⟨⟨u,v,hu'.trans hv',hu.1.1,hv.1.1,?_⟩,⟨hu',hv'⟩⟩
+  intro y hy hyK
+  rcases le_total y x with hyx | hxy
+  · exact (not_le_of_gt hy.1) (hu.2 ⟨hyK,hyx⟩)
+  · exact (not_le_of_gt hy.2) (hv.2 ⟨hyK,hxy⟩)
+
+theorem intervalGap_unique {K : Set ℝ} (g h : IntervalGap K) {x : ℝ}
+    (hg : x ∈ Set.Ioo g.lo g.hi) (hh : x ∈ Set.Ioo h.lo h.hi) : g = h := by
+  by_contra hn
+  rcases intervalGap_separate g h hn with he | he
+  · linarith [hg.2,hh.1]
+  · linarith [hg.1,hh.2]
+
+theorem intervalGap_exceptional_finite {K M : Set ℝ} (hM : M.Finite) :
+    {g : IntervalGap K | ∃ x ∈ M, g.lo ≤ x ∧ x ≤ g.hi}.Finite :=
+  finite_exceptional_intervals IntervalGap.lo IntervalGap.hi IntervalGap.proper
+    intervalGap_separate M hM
+
+/-- The endpoints of a real gap give an actual arc in a unit chart. -/
+def gapSubarc (a : Arc) {K : Set ℝ} (hK : K ⊆ Set.Icc (0 : ℝ) 1)
+    (g : IntervalGap K) : Arc :=
+  intervalSubarc a ⟨g.lo,hK g.lo_mem⟩ ⟨g.hi,hK g.hi_mem⟩ g.proper
+
+def gapEndpointDistance (a : Arc) {K : Set ℝ} (hK : K ⊆ Set.Icc (0 : ℝ) 1)
+    (g : IntervalGap K) : ℝ :=
+  dist (a.point ⟨g.lo,hK g.lo_mem⟩) (a.point ⟨g.hi,hK g.hi_mem⟩)
+
+theorem gapEndpointDistance_pos (a : Arc) {K : Set ℝ}
+    (hK : K ⊆ Set.Icc (0 : ℝ) 1) (g : IntervalGap K) :
+    0 < gapEndpointDistance a hK g := by
+  apply dist_pos.mpr
+  intro he
+  exact g.proper.ne (congrArg Subtype.val (a.injective he))
+
+/-- Finite positive-size fibres for genuine complementary gaps, using
+their actual endpoint distance. No rectifiable length is needed. -/
+theorem intervalGap_size_finite (a : Arc) {K : Set ℝ}
+    (hK : K ⊆ Set.Icc (0 : ℝ) 1) (δ : ℝ) :
+    {g : IntervalGap K | gapEndpointDistance a hK g = δ}.Finite := by
+  by_cases hd : 0 < δ
+  · let lo : IntervalGap K → ArcParameter := fun g => ⟨g.lo,hK g.lo_mem⟩
+    let hi : IntervalGap K → ArcParameter := fun g => ⟨g.hi,hK g.hi_mem⟩
+    have hsep : ∀ g h, g ≠ h → hi g ≤ lo h ∨ hi h ≤ lo g :=
+      intervalGap_separate
+    apply (finite_large_interval_images a lo hi hsep δ hd).subset
+    intro g hg
+    exact ⟨lo g,hi g,le_rfl,g.proper.le,g.proper.le,le_rfl,le_of_eq hg.symm⟩
+  · apply Set.finite_empty.subset
+    intro g hg
+    exact (hd (hg ▸ gapEndpointDistance_pos a hK g)).elim
+
+/-- A conditional finite actual gap family: only ordinary transport
+of endpoints and eventual reach of the finite exceptional set remain. -/
+theorem intervalGap_finite_of_transport (a : Arc) {K M : Set ℝ}
+    (hK : K ⊆ Set.Icc (0 : ℝ) 1) (hM : M.Finite)
+    (advance : IntervalGap K → IntervalGap K)
+    (hpres : ∀ g, ¬ (∃ x ∈ M, g.lo ≤ x ∧ x ≤ g.hi) →
+      gapEndpointDistance a hK (advance g) = gapEndpointDistance a hK g)
+    (hreach : ∀ g, ∃ n, ∃ x ∈ M,
+      (walk advance g n).lo ≤ x ∧ x ≤ (walk advance g n).hi) :
+    (Set.univ : Set (IntervalGap K)).Finite :=
+  finite_gap_family advance (gapEndpointDistance a hK)
+    {g | ∃ x ∈ M, g.lo ≤ x ∧ x ≤ g.hi}
+    (intervalGap_exceptional_finite hM) (intervalGap_size_finite a hK) hpres hreach
+
+
 end CurvedDudeney.Beta
