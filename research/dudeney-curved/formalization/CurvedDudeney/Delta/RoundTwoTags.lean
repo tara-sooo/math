@@ -26,6 +26,7 @@ theorem slotLink_symm {D : Three} {G : RetainedDiagram D} (O : Overlap G)
     rw [ht] at hb
     refine Or.inr ⟨hi,hf,?_⟩
     change x = (if O.flip (c,f) then !y else y)
+    change y = (if O.flip (c,e) then !x else x) at hy
     rw [hb,hy]
     cases O.flip (c,e) <;> cases x <;> rfl
 
@@ -44,6 +45,7 @@ theorem slotLink_point {D : Three} {G : RetainedDiagram D} (O : Overlap G)
       rw [(G.coordinates e x).2,(G.coordinates f y).2,ho,he]
   · have h' := O.coords (c,e) x hn
     change G.placedVertex c e x = G.placedVertex c f y
+    change y = (if O.flip (c,e) then !x else x) at hy
     rw [hy]
     simpa only [ht] using h'
 
@@ -156,7 +158,7 @@ def taggedSites {D : Three} {G : RetainedDiagram D} (O : Overlap G)
     rfl
   · intro i
     obtain ⟨a,ha⟩ := hmk (E.symm i)
-    exact ⟨a,by rw [ha,Equiv.apply_symm_apply]⟩
+    exact ⟨a,by change E (mk a) = i; rw [ha,Equiv.apply_symm_apply]⟩
 
 theorem taggedSites_real_iff {D : Three} {G : RetainedDiagram D} {O : Overlap G}
     {c : Placement} {art : CornerSlot G → Bool} (T : TaggedSites O c art)
