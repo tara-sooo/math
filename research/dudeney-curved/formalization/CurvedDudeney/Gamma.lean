@@ -375,8 +375,12 @@ theorem nested_bisection_eq {X : Type*} [MetricSpace X]
     (hPQ : P ⊆ Q) (hTS : T ⊆ S)
     (hAT : A '' Q = T) (hBP : B '' S = P) : P = Q := by
   have hs : (B ∘ A) '' Q ⊆ P := by
-    rw [← Set.image_image, hAT, ← hBP]
-    exact Set.image_mono hTS
+    rintro _ ⟨z, hz, rfl⟩
+    have ha : A z ∈ T := by
+      rw [← hAT]
+      exact ⟨z, hz, rfl⟩
+    rw [← hBP]
+    exact ⟨A z, hTS ha, rfl⟩
   have he := compact_image_eq_of_subset Q hQ (B ∘ A) (hB.comp hA)
     (hs.trans hPQ)
   rw [he] at hs
@@ -395,7 +399,7 @@ theorem prefix_subset_iff (a : Arc) (p q : ArcParam) :
     arcPrefix a p ⊆ arcPrefix a q ↔ p ≤ q := by
   constructor
   · intro h
-    have hm : a.point p ∈ arcPrefix a p := ⟨p, le_rfl, rfl⟩
+    have hm : a.point p ∈ arcPrefix a p := ⟨p, Set.mem_Iic.mpr le_rfl, rfl⟩
     obtain ⟨z, hz, he⟩ := h hm
     have heq : z = p := a.injective he
     subst z
@@ -409,7 +413,7 @@ theorem prefix_eq_of_isometry (a : Arc) (p q : ArcParam)
   rcases le_total p q with hpq | hqp
   · have hinv : f.symm '' arcPrefix a q = arcPrefix a p := by
       rw [← h, Set.image_image]
-      simp [Function.comp_def]
+      simp
     have he := nested_congruent_eq (arcPrefix a p) (arcPrefix a q)
       (compact_prefix a q) f.symm f.symm.isometry hinv
       ((prefix_subset_iff a p q).mpr hpq)
@@ -454,10 +458,14 @@ theorem rotation_coordinates_unique_fixed (A : Plane → Plane)
   have h1 : o 1 = y := rfl
   have hx : (1-a)*x+b*y=tx := by
     dsimp only [x,y]
-    field_simp [hk] <;> dsimp only [k] <;> ring
+    field_simp [hk]
+    dsimp only [k]
+    ring
   have hy : -b*x+(1-a)*y=ty := by
     dsimp only [x,y]
-    field_simp [hk] <;> dsimp only [k] <;> ring
+    field_simp [hk]
+    dsimp only [k]
+    ring
   refine ⟨o, ?_, ?_⟩
   · ext i
     fin_cases i
@@ -492,6 +500,45 @@ theorem rotation_coordinates_unique_fixed (A : Plane → Plane)
     fin_cases i
     · exact (sub_eq_zero.mp ((mul_eq_zero.mp px).resolve_left hk)).trans h0.symm
     · exact (sub_eq_zero.mp ((mul_eq_zero.mp py).resolve_left hk)).trans h1.symm
+
+/-- Once the increasing swapped exchange has rotation-shaped affine
+branches and one nonzero fixed-point determinant, circularity follows
+for the actual dense orbit without any angle-ergodicity assumption. -/
+theorem exchange_circular_of_swapped_rotations (E : Exchange)
+    (a b c d ax ay bx by₀ : ℝ) (p q : Plane)
+    (ha : ∀ x, E.branchMap false x 0 = a*x 0-b*x 1+ax ∧
+      E.branchMap false x 1 = b*x 0+a*x 1+ay)
+    (hb : ∀ x, E.branchMap true x 0 = c*x 0-d*x 1+bx ∧
+      E.branchMap true x 1 = d*x 0+c*x 1+by₀)
+    (hA0 : E.branchMap false E.whole.start = q)
+    (hAp : E.branchMap false p = E.whole.finish)
+    (hBp : E.branchMap true p = E.whole.start)
+    (hBt : E.branchMap true E.whole.finish = q)
+    (hn : (1-a)^2+b^2 ≠ 0 ∨ (1-c)^2+d^2 ≠ 0) :
+    E.whole.IsCircular := by
+  have hcut := exchange_commute_at_cut (E.branchMap false) (E.branchMap true)
+    E.whole.start p q E.whole.finish hA0 hAp hBp hBt
+  have hc := rotation_coordinates_commute (E.branchMap false) (E.branchMap true)
+    a b c d ax ay bx by₀ p ha hb hcut
+  rcases hn with hn | hn
+  · obtain ⟨o, hfixA, hu⟩ := rotation_coordinates_unique_fixed
+      (E.branchMap false) a b ax ay hn ha
+    have hfixB := commuting_preserves_unique_fixed (E.branchMap false)
+      (E.branchMap true) hc o hfixA hu
+    apply exchange_circular_of_fixed E o
+    intro e
+    cases e
+    · exact hfixA
+    · exact hfixB
+  · obtain ⟨o, hfixB, hu⟩ := rotation_coordinates_unique_fixed
+      (E.branchMap true) c d bx by₀ hn hb
+    have hfixA := commuting_preserves_unique_fixed (E.branchMap true)
+      (E.branchMap false) (fun x => (hc x).symm) o hfixB hu
+    apply exchange_circular_of_fixed E o
+    intro e
+    cases e
+    · exact hfixA
+    · exact hfixB
 
 /-- The terminal angle component containing the three triangle corners
 has rank zero and exactly three leaves and one trivalent vertex. -/
@@ -556,7 +603,8 @@ theorem perpendicular_coordinate_meeting (h x t : ℝ)
     x = t/2 + ((2*x-t)/h)*(h/2) ∧
     (2*t-x)/h = h*t/2 - ((2*x-t)/h)/2 := by
   constructor
-  · field_simp [ne_of_gt hh] <;> ring
+  · field_simp [ne_of_gt hh]
+    ring
   · field_simp [ne_of_gt hh]
     nlinarith only [congrArg (fun z : ℝ => z*t) hsq]
 
