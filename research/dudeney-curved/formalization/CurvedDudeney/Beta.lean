@@ -418,8 +418,8 @@ theorem finite_initialStates {D : Three} {I : Incidence D} (F : Skeleton I) :
       _ = _ := by rw [hc]; exact ht.2.2.2
     apply Subtype.ext
     exact state_eq (physical_owner_injective _ ho hphys) hc
-  letI : Finite {s : State D // InitialState F s} := Finite.of_injective key hk
-  exact Set.toFinite _
+  change Finite {s : State D // InitialState F s}
+  exact Finite.of_injective key hk
 
 def initialStates {D : Three} {I : Incidence D} (F : Skeleton I) :
     Finset (State D) :=
