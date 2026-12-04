@@ -223,7 +223,7 @@ theorem split_owners {ι : Type*} [Finite ι] {X : Set Plane} {P : ι → Set Pl
       · exact disjoint_left.mp (interior_disjoint_closed (htop j).2.2.2.1 (hdis he)) hx
           ((htop j).1.isClosed.closure_eq.le (frontier_subset_closure hf))
     rcases IsPreconnected.subset_or_subset isOpen_interior isOpen_interior
-      S.disjointInterior (hs.trans (split_interior_cover S)) (htop i).2.2.1 with h | h
+      S.disjointInterior (hs.trans (split_interior_cover S)) (htop i).2.2.1.isPreconnected with h | h
     · exact Or.inl ((htop i).2.2.2.1.ge.trans ((closure_mono h).trans hL.2.2.2.1.le))
     · exact Or.inr ((htop i).2.2.2.1.ge.trans ((closure_mono h).trans hR.2.2.2.1.le))
   have hboth (i : ι) : ¬ (P i ⊆ S.left ∧ P i ⊆ S.right) := by
@@ -357,7 +357,7 @@ theorem twoCuts_of_partition {X : Set Plane} {P : Fin 3 → Set Plane}
       refine subset_antisymm ?_ (union_subset hi hk)
       intro z hz
       obtain ⟨l,hL,hz'⟩ := hl z hz
-      rcases hall l with rfl | rfl | rfl
+      rcases hall l with he | he | he <;> subst l
       · exact Or.inl hz'
       · exact False.elim (hn j ⟨hL,hj⟩)
       · exact Or.inr hz'
@@ -365,7 +365,7 @@ theorem twoCuts_of_partition {X : Set Plane} {P : Fin 3 → Set Plane}
       refine subset_antisymm ?_ hj
       intro z hz
       obtain ⟨l,hR,hz'⟩ := hr z hz
-      rcases hall l with rfl | rfl | rfl
+      rcases hall l with he | he | he <;> subst l
       · exact False.elim (hn i ⟨hi,hR⟩)
       · exact hz'
       · exact False.elim (hn k ⟨hk,hR⟩)
@@ -374,7 +374,7 @@ theorem twoCuts_of_partition {X : Set Plane} {P : Fin 3 → Set Plane}
       refine subset_antisymm ?_ (union_subset hj hk)
       intro z hz
       obtain ⟨l,hR,hz'⟩ := hr z hz
-      rcases hall l with rfl | rfl | rfl
+      rcases hall l with he | he | he <;> subst l
       · exact False.elim (hn i ⟨hi,hR⟩)
       · exact Or.inl hz'
       · exact Or.inr hz'
@@ -382,7 +382,7 @@ theorem twoCuts_of_partition {X : Set Plane} {P : Fin 3 → Set Plane}
       refine subset_antisymm ?_ hi
       intro z hz
       obtain ⟨l,hL,hz'⟩ := hl z hz
-      rcases hall l with rfl | rfl | rfl
+      rcases hall l with he | he | he <;> subst l
       · exact hz'
       · exact False.elim (hn j ⟨hL,hj⟩)
       · exact False.elim (hn k ⟨hL,hk⟩)
