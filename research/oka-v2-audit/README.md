@@ -1,0 +1,57 @@
+# Oka v2 independent dissection audit
+
+2026-12-04 JST. Scope: Shunnosuke Oka, reports 27 and 28 v2, on a reflection-inclusive common dissection of an equilateral triangle and square into at most three ordinary finite polygonal pieces with connected interiors. This is an independent review, not a claim of priority, a new solution, or a completed formal proof.
+
+## Pinned inputs
+
+- Report 27 v2: https://doi.org/10.5281/zenodo.24825873 ; PDF MD5 0da7b204760fc89e942a46faa50580b8 (uploaded original).
+- Report 28 v2, supplementary integration: https://doi.org/10.5281/zenodo.24826794 ; PDF MD5 5f61251e52677d303dfef9ee5179f6b0 (uploaded original, agrees with Zenodo metadata).
+- Report 28 accompanying archive: same record, file 第28報（第2版）：再計算用付属資料.zip, MD5 dfb4dad57bbad7f1853acb43873437ab. Both records designate CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Third-party works inside the archive retain their respective rights. We do not redistribute the archive or original code here. The verifiers download or read the pinned archive as input data only and do not run its code.
+- Earlier reports and original Demaine–Kamata–Uehara paper are references, not automatically verified.
+
+## Reproduce
+
+Python 3 standard library, no external packages. From this directory:
+
+```sh
+python3 audit_c3.py
+python3 audit_a5_terminal.py
+# Alternatively pass the local path of the exact pinned supplementary ZIP to each.
+```
+
+Both programs check the input MD5. Run without Python -O (assertions enabled). Results saved as c3-result.json and a5-terminal-result.json. Source and result were committed and exact remote readback was checked. Both computations actually ran in an isolated Python execution environment; CLI wrappers were adapted for that environment, and the A5 shared URL/MD5 import was substituted by identical values.
+
+## Evidence levels
+
+- **Enumerated**: all finite records generated independently under the specified finite-model premises, exact key-set comparison.
+- **Terminal checked**: independently checked predicates for all supplied keys; upstream completeness may remain open.
+- **Paper audit**: reasoning checked on paper, distinct from execution and Lean kernel checking.
+- **Pending**: no independent verification recorded; not evidence of an error.
+- A finite model being exhausted does not prove a geometric dissection maps into it. A complete row needs the physical entrance, every pruning implication, and all terminal hypotheses. No row or main theorem is certified at this point.
+
+## Initial results
+
+C3 (report 28 §4.2 and appendix A): independent rational RREF for length consistency, exact sign in Q(a), 24-flag union-find, component partitions and 72 residue choices. 124,740 unsigned matchings across 12 charts, 21,564 consistent, 13,212 fixed-positive, 845,568 signed, 487,464 apex contour, 3,128 component gate; exact equality of all 24 archived sets (2,816 field and 312 forest). All forest keys have two visible contours containing 2+4 or 3+3 genuine leaves (168 and 144). Physical C3 entry and F00/F01 arguments still require a complete cross-check, not merely numerical agreement.
+
+D2xA5 (report 28 §6.3 and appendix E): 868 distinct archived signed keys; independent tests confirm 446 forest contours with 2+2+3 leaves and all T leaves together, 401 grounded keys with both long sides exterior-mated, unit absolute minor and no constant residue, 21 cyclic keys with same-side half-turn pair and rank 4. This does not regenerate all 868 keys from the 4,941 accepted partial groups.
+
+Earlier conversational claims without retained executable records are not counted as verified here.
+
+## Mathematical review of report 27 §§7–8
+
+F01: with the actual owner matrices and inserted subdivision directions over a common real cyclotomic field K containing sqrt(3), a=3^(1/4) is not in K (Eisenstein and nonnormal Q(a), since subfields of abelian Galois extensions are normal). The K-linear projection f(1)=0, f(a)=1 is well defined on the finite span of coordinates, translations and required scalar subdivision parameters. It intertwines each owner map's linear part. Translated shoelace terms telescope; reversed boundary order cancels determinant -1. Subdivision on a K-directed line contributes zero additional determinant after projection. Complete seams cancel without a direction hypothesis. Hence 0=1. The conditional argument is sound on its stated premises. It does not independently establish those premises for any specific row.
+
+F00: with all actual terminal flags in true tree components, open C/I paths lift both ends to trees; closed paths lift both ends to nonempty nonbacktracking closed walks and hence non-trees. This uses the original side incidences, not compressed contour rank. Tree membership is constant along every side and corner, so a T apex anchor and a single Jordan boundary per owner propagate to all T corners and via congruence to S. Leaf elimination yields angles in pi/6 Z; T anchors and S positive-length owner contacts yield the corresponding direction grid. Thus F01 applies. The argument is conditional on the real flag construction and the terminal-tree hypothesis. These dependencies are tracked separately.
+
+C3 forest: under the true inventory (6 leaves, 2 trivalent vertices), the component Y containing all three T leaves is a tree by l=2+b-2 beta. A tree has one ribbon contour, so the second visible contour belongs to a different component. Since all six leaves lie on these two contours, summing the identity forces both components to be trees. Thus every terminal flag enters F00; invisible cycles are not ruled out until F00. This reasoning is contingent on actual port/flag and inventory supply; it is not an inference from arbitrary abstract keys.
+
+## Next tasks
+
+1. Review report 27 Theorems 1 and 3, the topology-to-slot map, full-side path and ribbon incidence, physical chart normalizations and all exceptional coincidences. Independently regenerate the 52-type inventory rather than treating prior conversational claims as verified.
+2. C3 physical field phase derivation and normalization, compare fixed chart to actual placement. Verify all conditional hypotheses of F00/F01.
+3. Regenerate D2xA5 partial-group pruning, signed symmetry orbits and full 868-key list; audit physical entrance and cyclic branch.
+4. C2 six charts, with special emphasis on the continuous lens containment certificates and full W orders.
+5. Direct 18 charts, one-flat 13 charts and other two-flat cases; review every pruning and terminal dependency.
+6. Final cross-audit at a fixed version. If feasible, formalize shared lemmas/checkers separately in Lean; do not equate an executable pass with kernel proof.
+
+See ledger.json for 52 individual rows. No changes to main, existing Dudeney research branches, or existing Lean workflows.
