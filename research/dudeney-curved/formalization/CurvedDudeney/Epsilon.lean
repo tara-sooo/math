@@ -709,6 +709,214 @@ theorem modelPartitions_complete (M : Model) (C : Cover M) (P : Pairing M)
     obtain ⟨a,_,h⟩ := hf B hB
     exact ⟨a,h⟩,fun a => hcov a (by simp)⟩
 
+/-- Positive-rank touched block, required by the shared admissibility contract. -/
+def touchesBlock (M : Model) (B : List (Fin M.degrees.length)) : Bool :=
+  M.leaves.any (fun e => blockHas B e.start || blockHas B e.finish)
+
+def partitionPositive (M : Model) (ps : List (List (Fin M.degrees.length))) : Bool :=
+  ps.any (fun B => decide (1 < blockRank M B) && touchesBlock M B)
+
+theorem fiber_rank (M : Model) (C : Cover M) (a : Fin M.degrees.length)
+    (B : List (Fin M.degrees.length))
+    (hB : IsFiber (List.finRange M.degrees.length) C.block a B) :
+    blockRank M B = C.h (C.block a).val := by
+  unfold blockRank Cover.h
+  rw [fiber_excess M C a B hB]
+
+theorem partitionPositive_of_admissible (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (ps : List (List (Fin M.degrees.length)))
+    (hfib : ∀ B ∈ ps, ∃ a, IsFiber (List.finRange M.degrees.length) C.block a B)
+    (hcov : ∀ a : Fin M.degrees.length, ∃ B ∈ ps, a ∈ B) :
+    partitionPositive M ps = true := by
+  obtain ⟨v,⟨e,he,hv⟩,hr⟩ := ha.2.2.2.1
+  have hval := ha.1.2.2.2 e he
+  have hvl : v < M.degrees.length := by
+    rcases hv with h | h <;> omega
+  let i : Fin M.degrees.length := ⟨v,hvl⟩
+  obtain ⟨B,hB,hi⟩ := hcov i
+  obtain ⟨a,hf⟩ := hfib B hB
+  have hhas : blockHas B v = true := List.any_eq_true.mpr ⟨i,hi,rfl⟩
+  have hl := (fiber_has M C a B hf v hvl).mp hhas
+  have hr' : 1 < blockRank M B := by
+    rw [fiber_rank M C a B hf, ← hl]
+    exact hr
+  apply List.any_eq_true.mpr
+  refine ⟨B,hB,?_⟩
+  apply Bool.and_eq_true.mpr
+  refine ⟨decide_eq_true hr',?_⟩
+  apply List.any_eq_true.mpr
+  refine ⟨e,he,?_⟩
+  rcases hv with h | h
+  · rw [h,hhas]
+    rfl
+  · rw [h,hhas]
+    simp
+
+/-- Exact endpoint and rank-one tests against the enumerated partition. -/
+def allowedPair (M : Model) (ps : List (List (Fin M.degrees.length)))
+    (i j : Fin M.leaves.length) (rev : Bool) : Bool :=
+  [false,true].all (fun bit =>
+    let v := (leafAt M i).slot bit
+    let w := (leafAt M j).slot (if rev then !bit else bit)
+    ps.any (fun B => blockHas B v && blockHas B w &&
+      decide (blockRank M B ≠ 1 ∨ v ≠ w)))
+
+theorem slot_bound (M : Model) (wf : M.WellFormed)
+    (i : Fin M.leaves.length) (bit : Bool) :
+    (leafAt M i).slot bit < M.degrees.length := by
+  have h := wf.2.2.2 (leafAt M i) (List.get_mem M.leaves i)
+  cases bit
+  · exact h.1
+  · exact h.2.1
+
+theorem allowedPair_of_admissible (M : Model) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (ps : List (List (Fin M.degrees.length)))
+    (hfib : ∀ B ∈ ps, ∃ a, IsFiber (List.finRange M.degrees.length) C.block a B)
+    (hcov : ∀ a : Fin M.degrees.length, ∃ B ∈ ps, a ∈ B)
+    (i : Fin M.leaves.length) :
+    allowedPair M ps i (P.mate i) (P.reverseEnds i) = true := by
+  apply List.all_eq_true.mpr
+  intro bit _
+  let v := (leafAt M i).slot bit
+  let w := P.partnerSite i bit
+  have hv : v < M.degrees.length := slot_bound M ha.1 i bit
+  have hw : w < M.degrees.length :=
+    slot_bound M ha.1 (P.mate i) (if P.reverseEnds i then !bit else bit)
+  let vi : Fin M.degrees.length := ⟨v,hv⟩
+  obtain ⟨B,hB,hvi⟩ := hcov vi
+  obtain ⟨a,hf⟩ := hfib B hB
+  have ha' : blockHas B v = true := List.any_eq_true.mpr ⟨vi,hvi,rfl⟩
+  have hl := (fiber_has M C a B hf v hv).mp ha'
+  have he : C.blockAt v = C.blockAt w ∧
+      (C.h (C.blockAt v) = 1 → v ≠ w) := ha.2.2.2.2.1 i bit
+  have hb' : blockHas B w = true :=
+    (fiber_has M C a B hf w hw).mpr (he.1.symm.trans hl)
+  have hr : blockRank M B = C.h (C.blockAt v) := by
+    rw [fiber_rank M C a B hf,← hl]
+  have htest : blockRank M B ≠ 1 ∨ v ≠ w := by
+    by_cases h : blockRank M B = 1
+    · exact Or.inr (he.2 (hr.symm.trans h))
+    · exact Or.inl h
+  change ps.any (fun B => blockHas B v && blockHas B w &&
+    decide (blockRank M B ≠ 1 ∨ v ≠ w)) = true
+  apply List.any_eq_true.mpr
+  exact ⟨B,hB,by simp [ha',hb',htest]⟩
+
+abbrev PairCode (M : Model) := Fin M.leaves.length × Fin M.leaves.length × Bool
+
+def Matches (M : Model) (P : Pairing M) (ps : List (PairCode M)) : Prop :=
+  ∀ p ∈ ps, P.mate p.1 = p.2.1 ∧ P.reverseEnds p.1 = p.2.2
+
+def Encodes (M : Model) (P : Pairing M) (ps : List (PairCode M)) : Prop :=
+  Matches M P ps ∧ ∀ i, ∃ p ∈ ps, p.1 = i ∨ p.2.1 = i
+
+/-- Streaming traversal: only the prefix is kept; the two Boolean callbacks
+may reject a candidate or discharge an entire branch. -/
+def pairCheck {α : Type} [DecidableEq α]
+    (allowed : α → α → Bool → Bool)
+    (early finish : List (α × α × Bool) → Bool) :
+    ℕ → List α → List (α × α × Bool) → Bool
+  | 0, xs, pref => early pref || (xs.isEmpty && finish pref)
+  | _+1, [], pref => early pref || finish pref
+  | fuel+1, a :: rest, pref =>
+    early pref || rest.all (fun b => [false,true].all (fun rev =>
+      if allowed a b rev then
+        pairCheck allowed early finish fuel
+          (rest.filter (fun i => i != a && i != b)) ((a,b,rev) :: pref)
+      else true))
+
+/-- Completeness of the streaming search with endpoint filtering and arbitrary
+proved early and terminal tests. The proof follows the actual involution. -/
+theorem pairCheck_sound (M : Model) (P : Pairing M)
+    (allowed : Fin M.leaves.length → Fin M.leaves.length → Bool → Bool)
+    (early finish : List (PairCode M) → Bool) (Goal : Prop)
+    (hallow : ∀ i, allowed i (P.mate i) (P.reverseEnds i) = true)
+    (hearly : ∀ ps, Matches M P ps → early ps = true → Goal)
+    (hfinish : ∀ ps, Encodes M P ps → finish ps = true → Goal)
+    (fuel : ℕ) (xs : List (Fin M.leaves.length)) (pref : List (PairCode M))
+    (hlen : xs.length ≤ fuel)
+    (hclosed : ∀ i ∈ xs, P.mate i ∈ xs)
+    (hmatch : Matches M P pref)
+    (hcov : ∀ i, i ∈ xs ∨ ∃ p ∈ pref, p.1 = i ∨ p.2.1 = i)
+    (hcheck : pairCheck allowed early finish fuel xs pref = true) : Goal := by
+  induction fuel generalizing xs pref with
+  | zero =>
+    cases xs with
+    | cons a rest => simp at hlen
+    | nil =>
+      have h : early pref = true ∨ finish pref = true := by
+        simpa [pairCheck] using hcheck
+      rcases h with h | h
+      · exact hearly pref hmatch h
+      · exact hfinish pref ⟨hmatch,fun i => by simpa using hcov i⟩ h
+  | succ fuel ih =>
+    cases xs with
+    | nil =>
+      have h : early pref = true ∨ finish pref = true := by
+        simpa [pairCheck] using hcheck
+      rcases h with h | h
+      · exact hearly pref hmatch h
+      · exact hfinish pref ⟨hmatch,fun i => by simpa using hcov i⟩ h
+    | cons a rest =>
+      simp only [pairCheck,Bool.or_eq_true] at hcheck
+      rcases hcheck with h | h
+      · exact hearly pref hmatch h
+      · let b := P.mate a
+        have hb : b ∈ rest := by
+          have hb' := hclosed a (by simp)
+          simpa [b,P.noFixed] using hb'
+        let rem := rest.filter (fun i => i != a && i != b)
+        let p : PairCode M := (a,b,P.reverseEnds a)
+        have hrem (i : Fin M.leaves.length) :
+            i ∈ rem ↔ i ∈ rest ∧ i ≠ a ∧ i ≠ b := by simp [rem]
+        have hc : ∀ i ∈ rem, P.mate i ∈ rem := by
+          intro i hi
+          obtain ⟨hir,hia,hib⟩ := (hrem i).mp hi
+          have hma : P.mate i ≠ a := by
+            intro he
+            apply hib
+            calc
+              i = P.mate (P.mate i) := (P.involution i).symm
+              _ = b := congrArg P.mate he
+          have hmb : P.mate i ≠ b := by
+            intro he
+            apply hia
+            calc
+              i = P.mate (P.mate i) := (P.involution i).symm
+              _ = P.mate b := congrArg P.mate he
+              _ = a := P.involution a
+          have hm := hclosed i (by simp [hir])
+          exact (hrem _).mpr ⟨by simpa [hma] using hm,hma,hmb⟩
+        have hl : rem.length ≤ fuel := by
+          have hh : rem.length ≤ rest.length := List.length_filter_le ..
+          simp at hlen
+          omega
+        have hm : Matches M P (p :: pref) := by
+          intro q hq
+          rcases List.mem_cons.mp hq with rfl | hq
+          · exact ⟨rfl,rfl⟩
+          · exact hmatch q hq
+        have hv : ∀ i, i ∈ rem ∨ ∃ q ∈ p :: pref, q.1 = i ∨ q.2.1 = i := by
+          intro i
+          rcases hcov i with hi | ⟨q,hq,hqi⟩
+          · by_cases hia : i = a
+            · exact Or.inr ⟨p,by simp,Or.inl hia.symm⟩
+            by_cases hib : i = b
+            · exact Or.inr ⟨p,by simp,Or.inr hib.symm⟩
+            have hir : i ∈ rest := by simpa [hia] using hi
+            exact Or.inl ((hrem i).mpr ⟨hir,hia,hib⟩)
+          · exact Or.inr ⟨q,by simp [hq],hqi⟩
+        have hchosen := List.all_eq_true.mp h b hb
+        have hbit : P.reverseEnds a ∈ [false,true] := by
+          cases P.reverseEnds a <;> simp
+        have hnext := List.all_eq_true.mp hchosen (P.reverseEnds a) hbit
+        have hal : allowed a b (P.reverseEnds a) = true := hallow a
+        rw [if_pos hal] at hnext
+        exact ih rem (p :: pref) hl hc hm hv hnext
+
+#print axioms pairCheck_sound
+#print axioms allowedPair_of_admissible
+#print axioms partitionPositive_of_admissible
 #print axioms modelPartitions_complete
 #print axioms partitionLists_complete
 #print axioms checkSupport_sound
