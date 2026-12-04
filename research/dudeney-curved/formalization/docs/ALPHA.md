@@ -1,34 +1,42 @@
 # Alpha round-two handoff
 
-Base: `952f0374fccf760e4f55b4827eb86d8782cd85cc`; branch `research/dudeney-curved-formalization-r2-alpha`. Statement, common definitions and dependency pins are unchanged. Area rigidity belongs to eta in this round.
+Base: `952f0374fccf760e4f55b4827eb86d8782cd85cc`; branch `research/dudeney-curved-formalization-r2-alpha`. Statement, common definitions and dependency pins are unchanged. Area rigidity belongs to eta.
 
-## Verification levels
+## Verified results (continuation)
 
-- Commit `36acba49d585ebc47eeec9e4bf64033b74de4a45`: [CI 47350025373](https://github.com/tara-sooo/math/actions/runs/47350025373) succeeded, including full build, policy checks and transitive axiom audit (2,981 first-party declarations). The new arbitrary crosscut declarations have only propext, Classical.choice and Quot.sound dependencies.
-- Commit `cf3659a75be61982eb7ab76ddbdc37008a24fb27`: [CI 47352910699](https://github.com/tara-sooo/math/actions/runs/47352910699), job 145109765127, successfully built Alpha.Disk and Alpha.RoundTwoImpl, then failed in Extraction. Thus diskEquivalence is kernel-compiled; full audit of this revision did not run. CI 47353246491 independently built Disk and RoundTwoImpl, then failed in Extraction/Local. Corrections to the reported elaboration errors were committed in later revisions; these corrections have not yet been accepted by CI.
-- The latest implementation revision before this documentation update is `7b21ffd602c7da9a1879fa3b76a3d34a51042f55`. Its full build/audit result is not yet established. All new modules are required by the dedicated workflow through Alpha.Incidence, and Audit.lean imports that module. Named audit targets and policy checks were extended; a queued or failed run is not a successful audit.
+- [CI 47350025373](https://github.com/tara-sooo/math/actions/runs/47350025373), commit `36acba49d585ebc47eeec9e4bf64033b74de4a45`: complete policy and transitive audit (2,981 first-party declarations), including arbitrary-crosscut results.
+- [CI 47357010129](https://github.com/tara-sooo/math/actions/runs/47357010129): Disk, Local, RoundTwoImpl, Extraction compiled; `diskEquivalence`, `ball_subset_range_of_boundary_fixed`, `firstSplit_of_partition`, `twoCuts_of_partition` have exactly propext, Classical.choice, Quot.sound.
+- [CI 47363661997](https://github.com/tara-sooo/math/actions/runs/47363661997): Contacts and Marks compiled after explicit finite endpoint set fix. Named standard-axiom checks subsequently passed in 47366862348.
+- [CI 47366862348](https://github.com/tara-sooo/math/actions/runs/47366862348): Angles compiled; `exitAngle_exists`, `localSector_of_exits`, `motionDet_sign`, `motion_exitDet`, `motion_reversed_exitDet`, `firstExit_sameGerm` all have exactly the standard three axioms.
+- [CI 47366993456](https://github.com/tara-sooo/math/actions/runs/47366993456): Germs and GermMatch compiled. Named checks for `boundaryGerms_exists`, `boundaryGerms_firstExits`, `sameGerm_of_local_subset`, `sameGerm_of_local_boundary`, `interior_boundary_other_owner`, `actualMarks_isolated`, `actualGerm_neighbor`, `actualGerm_partner`, `allOwners_localSectors`, `outer_owner_count`, `interiorTriple_iff_secondEndpoint` have exactly the standard three axioms. The run failed in Budget, not in these modules.
+- Implementation checkpoint `4cbe7546f8fcdeab26a2ee04cce6e8eeb5a742a5`: Budget corrections for dependent conditional rewriting, the implicit finset argument of `card_filter_add_card_filter_not`, and unnecessary sequence-focus warnings; [CI 47369053960](https://github.com/tara-sooo/math/actions/runs/47369053960) is in progress at the time of this note. Budget and Incidence have not yet passed as complete modules. The full transitive audit of this checkpoint has not yet completed.
 
-## Implemented and verified
+## Module contents
 
-- `Alpha/RoundTwoImpl.lean`: homeomorphism transport; arbitrary_crosscut_regions (straighten the actual arc, use the upstream polygonal crosscut theorem, pull back components and closures); split_of_crosscut constructs the actual Split; piece_frontier_inside. Fully built and audited at the first revision above.
-- `Alpha/Disk.lean`: diskEquivalence : JordanDiskEquivalence, both directions. Uses the relative Schönflies extension, then a fixed-boundary disk-map argument via lifted homotopies of the circle exponential covering. Injectivity and connectedness identify the image exactly. Successfully compiled in the later runs above; a full axiom audit of the new declaration remains to be observed.
+- `Alpha/RoundTwoImpl.lean`: arbitrary crosscut straightening, upstream polygonal theorem and inverse transport; actual Split construction.
+- `Alpha/Disk.lean`: both directions of JordanDiskEquivalence, relative Schönflies and circle covering-space argument.
+- `Alpha/Extraction.lean`: first and second crosscuts from actual three-piece partition.
+- `Alpha/Local.lean`: actual boundary transport, local uniqueness, first-exit existence, uniqueness and equivariance.
+- `Alpha/Contacts.lean` and `Alpha/Marks.lean`: exact intersections, finite physical junction/triple sets, actual intrinsic marks and both placements' TwoCuts.
+- `Alpha/Germs.lean`: compact actual germ pair exhausting the local boundary; distinct first exits.
+- `Alpha/Angles.lean`: strictly positive angle less than a turn via complex argument, actual cosine/sine, orthogonal determinant and reversal law, equality of first exits for equal germs.
+- `Alpha/GermMatch.lean`: local inclusion implies equal embedded germ, actual outer/other-owner classification, finite mark isolation, local matching to either germ of an actual other owner, uniform radius for all owners' individual sectors.
+- `Alpha/Budget.lean`: exact endpoint-occurrence budget, exterior and interior junctions. Independently imports Marks.
+- `Alpha/Incidence.lean`: triangle corner owners and source triple bound, actualIncidence, legacy actualIncidence_cutExtraction, actualIncidenceGeometry_of_sectors (explicit remaining sector input).
 
-## Implemented scripts awaiting successful CI
+The dedicated CI builds Incidence and GermMatch, and Audit.lean imports both. All named checks and the module-index based transitive audit remain mandatory. No proof-hole commands, independent axiom declarations or native decision proofs introduced. Failed elaboration can emit sorryAx in a rejected declaration; that is not a verified theorem.
 
-- `Alpha/Extraction.lean`: choose an actual boundary arc, extract a first crosscut via compact last/first hits; allocate connected original interiors to split regions; reconstruct their covers; split the two-piece child; twoCuts_of_partition.
-- `Alpha/Local.lean`: actual owner/physical-point transport and local uniqueness with exact marks; existence and uniqueness of first exit parameters; invariance of first exits under motions.
-- `Alpha/Contacts.lean`: actual common frontier, ordinary boundary agreement, cut intersections, exterior junctions contained in the endpoint set, interior triples contained in the second endpoint set.
-- `Alpha/Marks.lean`: actualTwoCuts in both placements (outer convex Jordan fact from existing Eta.convexJordan), finite physical junction/triple sets, finite intrinsic mark inverse images and exact membership.
-- `Alpha/Germs.lean`: two actual compact boundary germs exhausting a local boundary, distinct first exits for sufficiently small radii. Does not establish positive traversal.
-- `Alpha/Budget.lean`: actual exterior owner count, exact interior triples, actual port count by endpoint occurrences including coincident endpoints, total budget of four.
-- `Alpha/Incidence.lean`: triangle corner ownership and source triple bound, actualIncidence, actualIncidence_cutExtraction (legacy contract), actualIncidenceGeometry_of_sectors (explicit remaining sector theorem input).
+## Remaining local planar-star theorem
 
-These are proof scripts, not claims of successful kernel verification. In particular the conditional certificate is not the requested unconditional CertifiedCutExtraction.
+The exact missing proposition is the sectors field of IncidenceGeometry:
 
-## Remaining proof obligations
+```lean
+theorem localSectorFamily (D : Three) (c : Placement) (x : Plane)
+    (h : (actualOwners D c x).Nonempty) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ r : ℝ, 0 < r → r < ρ →
+      Nonempty (SectorFamily D c x r)
+```
 
-1. Compile and audit all the modules above after the latest repairs, fixing any further elaboration errors. The two-cut/finite-contact arguments are not yet certified.
-2. Establish the local planar star theorem from actual boundary germs: uniform radius for all owners, consistent cyclic ordering/positive orientation, actual matched opposite germs and equality of their first-exit points, first-exit angle cosine/sine and total angle equal to the outer sector angle. Prove the reflection sign rule. First-exit existence by itself does not prove these assertions.
-3. Discharge the sector argument of actualIncidenceGeometry_of_sectors, then construct and audit the unconditional `Alpha.certifiedCutExtraction : CertifiedCutExtraction`. It is not supplied by this revision.
+This is a target signature, not a declaration in Lean. The verified component lemmas do not yet choose coherent positive traversal. In particular allOwners_localSectors supplies a function of LocalSector records, not a SectorFamily. Need to prove that the germ links form one cycle (outer face included) by the two-cut subdivision argument, and match the local interior sides to the consecutive first-exit arcs. One method: truncate both germs at their first exits and concatenate as a disk crosscut; exclude later portions in a smaller neighborhood; use a local Jordan chart to label the sides; apply arbitrary_crosscut_regions to identify the selected circle arc. Other germ exits cannot lie inside that selected arc. Sum the positively selected angular intervals, with the exterior sector omitted at polygon boundary, and choose matching opposite traversals. See paper proof-compression/round-02-two-crosscuts.md §1.3, §2.3, §7.1.
 
-No proof-hole commands, independent axiom declarations or native decision proofs were introduced. No common contract weakening was made. The round-one handoff is preserved in the base commit.
+After localSectorFamily, instantiate actualIncidenceGeometry_of_sectors using actualTwoCuts for both placements to construct the unconditional `Alpha.certifiedCutExtraction : CertifiedCutExtraction`. No unconditional certifiedCutExtraction has been supplied. The global positive boundary traversal argument in §2.3 also remains distinct from the already verified determinant law.
