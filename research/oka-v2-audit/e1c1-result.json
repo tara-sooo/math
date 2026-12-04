@@ -1,0 +1,14 @@
+{
+  "scope": "Independent full pairing enumeration, affine positivity, tree component budget, all fixed point sets and dyadic cover leaves; free-owner lemma reviewed separately",
+  "stats": {
+    "unsigned": 10395,
+    "positiveMetric": 1101,
+    "coverLeaves": 50,
+    "fixed": 232,
+    "free": 32
+  },
+  "patterns": 9,
+  "exactKeys": true,
+  "source_commit": "709939c376d66016956e21c9db9f36c89bfb5030",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab"
+}
