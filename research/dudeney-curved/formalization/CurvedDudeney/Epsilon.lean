@@ -1170,6 +1170,161 @@ theorem paletteReject_sound (M : Model) (C : Cover M) (P : Pairing M)
     (labelsPreserve_siteLink M P ps henc labels hpres)
   exact (not_lt_of_ge hle) (of_decide_eq_true hlt)
 
+/-- Both orders of each represented pair; equality of membership with the
+actual column list is proved below. -/
+def pairColumn (M : Model) (wf : M.WellFormed) (p : PairCode M) : ColumnType M :=
+  ((rowIndex M wf p.1,(leafAt M p.1).sign),
+    (rowIndex M wf p.2.1,(leafAt M p.2.1).sign))
+
+def swapColumn {M : Model} (c : ColumnType M) : ColumnType M := (c.2,c.1)
+
+def pairSupport (M : Model) (wf : M.WellFormed) (ps : List (PairCode M)) :
+    List (ColumnType M) :=
+  ps.flatMap (fun p => [pairColumn M wf p,swapColumn (pairColumn M wf p)])
+
+theorem pairColumn_eq (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (p : PairCode M) (hm : P.mate p.1 = p.2.1) :
+    pairColumn M wf p = columnType M P wf p.1 := by
+  simp [pairColumn,columnType,hm]
+
+theorem pairColumn_swap_eq (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (p : PairCode M) (hm : P.mate p.1 = p.2.1) :
+    swapColumn (pairColumn M wf p) = columnType M P wf p.2.1 := by
+  have hm' : P.mate p.2.1 = p.1 := by rw [← hm,P.involution]
+  simp [swapColumn,pairColumn,columnType,hm']
+
+theorem pairSupport_exact (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (ps : List (PairCode M)) (henc : Encodes M P ps) (c : ColumnType M) :
+    c ∈ pairSupport M wf ps ↔ c ∈ columnSupport M P wf := by
+  constructor
+  · intro h
+    obtain ⟨p,hp,hc⟩ := List.mem_flatMap.mp h
+    have hm := (henc.1 p hp).1
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
+    rcases hc with h | h
+    · exact List.mem_ofFn.mpr ⟨p.1,(pairColumn_eq M P wf p hm).symm.trans h.symm⟩
+    · exact List.mem_ofFn.mpr ⟨p.2.1,(pairColumn_swap_eq M P wf p hm).symm.trans h.symm⟩
+  · intro h
+    obtain ⟨i,hi⟩ := List.mem_ofFn.mp h
+    obtain ⟨p,hp,hp'⟩ := henc.2 i
+    have hm := (henc.1 p hp).1
+    apply List.mem_flatMap.mpr
+    refine ⟨p,hp,?_⟩
+    rcases hp' with hp' | hp'
+    · exact List.mem_cons.mpr (Or.inl (hi.symm.trans
+        ((congrArg (columnType M P wf) hp').symm.trans
+          (pairColumn_eq M P wf p hm).symm)))
+    · apply List.mem_cons.mpr
+      right
+      apply List.mem_cons.mpr
+      left
+      exact hi.symm.trans ((congrArg (columnType M P wf) hp').symm.trans
+        (pairColumn_swap_eq M P wf p hm).symm)
+
+/-- Integer support key for efficient memo lookup. A lookup is only a hint;
+the returned certificate is still verified on the actual column list. -/
+def signedRowCode {M : Model} (r : Fin M.rows × ℤ) : ℕ :=
+  2*r.1.val + if r.2 = 1 then 1 else 0
+
+def columnCode (M : Model) (c : ColumnType M) : ℕ :=
+  let x := signedRowCode c.1
+  let y := signedRowCode c.2
+  min x y * (2*M.rows) + max x y
+
+def supportKey (M : Model) (S : List (ColumnType M)) : ℕ :=
+  S.foldl (fun k c => k ||| (1 <<< columnCode M c)) 0
+
+abbrev CertificateTable := Array (ℕ × List ℤ)
+
+def lookupAux (table : CertificateTable) (key : ℕ) : ℕ → ℕ → ℕ → Option (List ℤ)
+  | 0, _, _ => none
+  | fuel+1, lo, hi =>
+    if lo < hi then
+      let mid := (lo+hi)/2
+      let entry := table[mid]!
+      if key = entry.1 then some entry.2
+      else if key < entry.1 then lookupAux table key fuel lo mid
+      else lookupAux table key fuel (mid+1) hi
+    else none
+
+def lookupCertificate (table : CertificateTable) (key : ℕ) : Option (List ℤ) :=
+  lookupAux table key (table.size+1) 0 table.size
+
+def rawY (M : Model) (entries : List ℤ) (i : Fin M.rows) : ℤ :=
+  entries[i.val]!
+
+def memoReject (M : Model) (wf : M.WellFormed) (table : CertificateTable)
+    (ps : List (PairCode M)) : Bool :=
+  let S := pairSupport M wf ps
+  match lookupCertificate table (supportKey M S) with
+  | none => false
+  | some y => checkSupport M (rawY M y) S
+
+theorem memoReject_sound (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (table : CertificateTable) (ps : List (PairCode M))
+    (henc : Encodes M P ps) (h : memoReject M wf table ps = true) :
+    ¬ PositiveMetric P := by
+  unfold memoReject at h
+  split at h
+  · simp at h
+  · rename_i y _
+    exact dualSound M P (rawY M y) wf (checkSupport_sound M P wf (rawY M y)
+      (pairSupport M wf ps) (pairSupport_exact M P wf ps henc) h)
+
+def wfCheck (M : Model) : Bool :=
+  decide (M.degrees.length = M.charges.length ∧ 7 ≤ M.rows ∧ 2 ≤ M.groups) &&
+  M.leaves.all (fun e => decide (e.start < M.degrees.length ∧ e.finish < M.degrees.length ∧
+    e.start ≠ e.finish ∧ e.row < M.rows ∧ e.group < M.groups))
+
+theorem wfCheck_iff (M : Model) : wfCheck M = true ↔ M.WellFormed := by
+  simp [wfCheck,Model.WellFormed,List.all_eq_true,and_assoc]
+
+def checkModel (M : Model) (table : CertificateTable) : Bool :=
+  if h : wfCheck M = true then
+    let wf := (wfCheck_iff M).mp h
+    (modelPartitions M).all (fun blocks =>
+      !partitionPositive M blocks ||
+      pairCheck (allowedPair M blocks) (eventsCheck M)
+        (fun ps => paletteReject M blocks ps || memoReject M wf table ps)
+        M.leaves.length (List.finRange M.leaves.length) [])
+  else true
+
+theorem checkModel_sound (M : Model) (table : CertificateTable)
+    (h : checkModel M table = true) (C : Cover M) (P : Pairing M)
+    (ha : Admissible M C P) (hm : PositiveMetric P) : Events P := by
+  have hw := (wfCheck_iff M).mpr ha.1
+  unfold checkModel at h
+  rw [dif_pos hw] at h
+  obtain ⟨blocks,hblocks,hfib,hcov⟩ := modelPartitions_complete M C P ha
+  have hcheck := List.all_eq_true.mp h blocks hblocks
+  have hp := partitionPositive_of_admissible M C P ha blocks hfib hcov
+  simp only [hp,Bool.not_true,Bool.false_or] at hcheck
+  apply pairCheck_sound M P (allowedPair M blocks) (eventsCheck M)
+    (fun ps => paletteReject M blocks ps || memoReject M ha.1 table ps) (Events P)
+    (allowedPair_of_admissible M C P ha blocks hfib hcov)
+    (fun ps hmatch he => eventsCheck_sound M P ps hmatch he)
+    (fun ps henc hf => by
+      rcases Bool.or_eq_true.mp hf with hbad | hdual
+      · exact False.elim (paletteReject_sound M C P ha blocks hfib ps henc hbad)
+      · exact False.elim (memoReject_sound M P ha.1 table ps henc hdual hm))
+    M.leaves.length (List.finRange M.leaves.length) []
+    (by simp) (by simp) (by simp [Matches]) (by simp) hcheck
+
+/-- The list of external model/table data is untrusted; each concrete model
+is checked exhaustively. Delta must separately prove coverage by this list. -/
+def checkModels (data : List (Model × CertificateTable)) : Bool :=
+  data.all (fun d => checkModel d.1 d.2)
+
+theorem checkerSound (data : List (Model × CertificateTable)) :
+    CheckerSound (data.map Prod.fst) (checkModels data) := by
+  intro h M hM C P ha hm
+  obtain ⟨d,hd,he⟩ := List.mem_map.mp hM
+  subst M
+  exact checkModel_sound d.1 d.2 (List.all_eq_true.mp h d hd) C P ha hm
+
+#print axioms checkerSound
+#print axioms checkModel_sound
+#print axioms memoReject_sound
 #print axioms paletteReject_sound
 #print axioms eventsCheck_sound
 #print axioms pairCheck_sound
