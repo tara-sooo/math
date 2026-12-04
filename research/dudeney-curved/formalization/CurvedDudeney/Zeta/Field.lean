@@ -85,4 +85,94 @@ theorem unitSquareSide_not_mem (K : Subfield ℝ)
     exact K.div_mem (by norm_num) h
   exact equalAreaSide_not_totallyReal (hK _ ha)
 
+
+/-- The compositum of all complex cyclotomic fields. -/
+def cyclotomicComplex : IntermediateField ℚ ℂ :=
+  IntermediateField.adjoin ℚ
+    {z : ℂ | ∃ n ∈ (Set.univ : Set ℕ), n ≠ 0 ∧ z ^ n = 1}
+
+instance cyclotomicComplex_extension :
+    IsCyclotomicExtension (Set.univ : Set ℕ) ℚ cyclotomicComplex :=
+  IntermediateField.isCyclotomicExtension_adjoin_of_exists_isPrimitiveRoot
+    Set.univ ℚ ℂ (fun n _ hn => ⟨_, Complex.isPrimitiveRoot_exp n hn⟩)
+
+def realCyclotomic : Subfield ℝ :=
+  cyclotomicComplex.toSubfield.comap Complex.ofRealHom
+
+theorem realCyclotomic_totallyReal (x : ℝ) (hx : x ∈ realCyclotomic) :
+    TotallyRealElement x := by
+  let E := cyclotomicComplex
+  letI : IsGalois ℚ E :=
+    IsCyclotomicExtension.isGalois (Set.univ : Set ℕ) ℚ E
+  letI : IsMulCommutative (E ≃ₐ[ℚ] E) :=
+    IsCyclotomicExtension.isMulCommutative (Set.univ : Set ℕ) ℚ E
+  let a : E := ⟨(x : ℂ), hx⟩
+  have ha : IsIntegral ℚ a := Algebra.IsIntegral.isIntegral a
+  have hmp : minpoly ℚ a = minpoly ℚ x := by
+    calc
+      minpoly ℚ a = minpoly ℚ (x : ℂ) :=
+        (minpoly.algHom_eq E.val E.val.injective a).symm
+      _ = minpoly ℚ x :=
+        minpoly.algHom_eq (IsScalarTower.toAlgHom ℚ ℝ ℂ)
+          (IsScalarTower.toAlgHom ℚ ℝ ℂ).injective x
+  refine ⟨⟨minpoly ℚ x, hmp ▸ minpoly.ne_zero ha, minpoly.aeval ℚ x⟩, ?_⟩
+  intro z hz
+  obtain ⟨φ, hφ⟩ := IntermediateField.exists_algHom_of_splits_of_aeval
+    (fun y : E => ⟨Algebra.IsIntegral.isIntegral y, IsAlgClosed.splits _⟩)
+    (hmp.symm ▸ hz : aeval z (minpoly ℚ a) = 0)
+  let σ : E ≃ₐ[ℚ] E := φ.restrictNormal' E
+  let c : ℂ ≃ₐ[ℚ] ℂ := Complex.conjAe.restrictScalars ℚ
+  let τ : E ≃ₐ[ℚ] E := c.restrictNormal E
+  have hσ : (σ a : ℂ) = z := by
+    exact (φ.restrictNormal_commutes E a).trans hφ
+  have hτ (y : E) : (τ y : ℂ) = Complex.conj (y : ℂ) :=
+    c.restrictNormal_apply E y
+  have hfix : τ a = a := by
+    apply Subtype.ext
+    rw [hτ]
+    exact Complex.conj_ofReal x
+  have hcomm : τ (σ a) = σ (τ a) := by
+    exact congrArg (fun f : E ≃ₐ[ℚ] E => f a) (mul_comm' τ σ)
+  have hf : τ (σ a) = σ a := hcomm.trans (congrArg σ hfix)
+  apply Complex.conj_eq_iff_im.mp
+  rw [← hσ, ← hτ, hf]
+
+theorem exp_rat_pi_mem (q : ℚ) :
+    Complex.exp ((q : ℂ) * (Real.pi : ℂ) * Complex.I) ∈ cyclotomicComplex := by
+  apply IntermediateField.subset_adjoin
+  have h := (Complex.isPrimitiveRoot_exp_rat (q / 2)).pow_eq_one
+  refine ⟨(q / 2).den, Set.mem_univ _, (q / 2).den_nz, ?_⟩
+  convert h using 2 <;> push_cast <;> ring
+
+theorem cos_rat_pi_mem (q : ℚ) :
+    Real.cos ((q : ℝ) * Real.pi) ∈ realCyclotomic := by
+  change (Real.cos ((q : ℝ) * Real.pi) : ℂ) ∈ cyclotomicComplex
+  rw [Complex.ofReal_cos]
+  push_cast
+  unfold Complex.cos
+  have h := exp_rat_pi_mem q
+  have h' := exp_rat_pi_mem (-q)
+  push_cast at h'
+  exact cyclotomicComplex.div_mem
+    (cyclotomicComplex.add_mem h (by convert h' using 2 <;> ring))
+    (by norm_num)
+
+theorem sin_rat_pi_mem (q : ℚ) :
+    Real.sin ((q : ℝ) * Real.pi) ∈ realCyclotomic := by
+  have h := cos_rat_pi_mem (1 / 2 - q)
+  push_cast at h
+  rw [show (1 / 2 - (q : ℝ)) * Real.pi = Real.pi / 2 - (q : ℝ) * Real.pi by ring,
+    Real.cos_pi_div_two_sub] at h
+  exact h
+
+theorem sqrt_three_mem_realCyclotomic : Real.sqrt 3 ∈ realCyclotomic := by
+  have h := cos_rat_pi_mem (1 / 6)
+  norm_num at h
+  rw [show (6 : ℝ)⁻¹ * Real.pi = Real.pi / 6 by ring, Real.cos_pi_div_six] at h
+  have h' := realCyclotomic.mul_mem (show (2 : ℝ) ∈ realCyclotomic by norm_num) h
+  rwa [show 2 * (Real.sqrt 3 / 2) = Real.sqrt 3 by ring] at h'
+
+theorem unitSquareSide_not_mem_realCyclotomic : UnitSquareSide ∉ realCyclotomic :=
+  unitSquareSide_not_mem realCyclotomic realCyclotomic_totallyReal
+
 end CurvedDudeney.Zeta
