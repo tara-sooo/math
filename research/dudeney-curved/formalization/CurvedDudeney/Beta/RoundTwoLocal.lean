@@ -248,7 +248,7 @@ theorem ordinary_straightReach {D : Three} {I : Incidence D}
     (h : Ordinary I c p q) (a : IntrinsicArc D) (ha : StraightReach I a)
     (ho : a.owner = p.owner) (hp : p.point ∈ a.arc.carrier) :
     ∃ b : IntrinsicArc D, StraightReach I b ∧ b.owner = q.owner ∧ q.point ∈ b.arc.carrier := by
-  have hc : Convex ℝ a.arc.carrier := by rw [ha.1.1]; exact convex_segment ℝ a.arc.start a.arc.finish
+  have hc : Convex ℝ a.arc.carrier := by rw [ha.1.1]; exact convex_segment (𝕜 := ℝ) a.arc.start a.arc.finish
   obtain ⟨y,hy,hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
     by_cases he : p.point = a.arc.start
     · exact ⟨a.arc.finish,(by rw [he]; exact Alpha.arc_start_ne_finish a.arc),arcEnd_mem a.arc true⟩
@@ -322,7 +322,7 @@ theorem selected_hasStraightGerm {D : Three} {I : Incidence D} {F : Skeleton I}
     {p : IntrinsicPoint D} (hp : Selected F p) : StraightGerm p := by
   obtain ⟨a,ha,ho,hp⟩ := hp
   have hs := F.straight a ha
-  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment ℝ a.arc.start a.arc.finish
+  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment (𝕜 := ℝ) a.arc.start a.arc.finish
   obtain ⟨y,hy,hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
     by_cases he : p.point = a.arc.start
     · exact ⟨a.arc.finish,(by rw [he]; exact Alpha.arc_start_ne_finish a.arc),arcEnd_mem a.arc true⟩
