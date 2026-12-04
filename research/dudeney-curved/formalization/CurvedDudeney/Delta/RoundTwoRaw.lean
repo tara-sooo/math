@@ -34,8 +34,8 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
         · have hba : b = a := inv.injective (h.trans he.symm)
           exact False.elim (ha (hba ▸ hb))
         · exact h
-      have rec := cancel_involution twin inv edge opposite valid xs hn hc
-      have h := taggedRewrite_context rec [taggedToken edge a] []
+      have ih := cancel_involution twin inv edge opposite valid xs hn hc
+      have h := taggedRewrite_context ih [taggedToken edge a] []
       simpa [he] using h
     · have hb : twin a ∈ xs := by
         have h := closed a (by simp)
@@ -52,7 +52,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
           exact hbt this
         have hbb : twin b ≠ twin a := fun h' => ha (inv.injective h' ▸ hbx)
         exact hn.mem_erase_iff.mpr ⟨hbb,(List.mem_cons.mp h).resolve_left hba⟩
-      have rec := cancel_involution twin inv edge opposite valid ys hyn hyc
+      have ih := cancel_involution twin inv edge opposite valid ys hyn hyc
       have perm : xs.Perm (twin a :: ys) := List.perm_cons_erase hb
       have hperm : (a :: xs).Perm (a :: twin a :: ys) := perm.cons a
       apply TaggedRewrite.trans (.perm (hperm.map (taggedToken edge)))
@@ -64,7 +64,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
         simpa only [List.nil_append, List.map_cons, taggedToken, opposite a he,
           Prod.mk.eta] using h
       apply TaggedRewrite.trans hc
-      apply TaggedRewrite.trans rec
+      apply TaggedRewrite.trans ih
       have hbnot : twin (twin a) ≠ twin a := by rw [inv]; exact Ne.symm he
       have hp := perm.filter (fun t => decide (twin t = t))
       have hp' : (xs.filter fun t => decide (twin t = t)).Perm
@@ -209,7 +209,11 @@ theorem cancel_actual_raw (K : Subfield ℝ) (xs : List (RawToken B c))
       (xs.filter fun a => decide (B.twin c a.1 = a.1)) := by
     apply List.filter_congr
     intro a ha
-    exact decide_congr (rawTokenMate_fixed_iff A a ((hxs a).1 ha))
+    have hiff := rawTokenMate_fixed_iff A a ((hxs a).1 ha)
+    by_cases hf : B.twin c a.1 = a.1
+    · simp [hf, hiff.mpr hf]
+    · have hg : rawTokenMate A a ≠ a := fun h => hf (hiff.mp h)
+      simp [hf, hg]
   rw [he] at h
   exact h
 
