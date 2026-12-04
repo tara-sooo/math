@@ -159,6 +159,16 @@ def summarize(manifest):
             "zips":sum(f["name"].lower().endswith(".zip") for f in files),
             "bytes":sum(f["size"] for f in files),"errors":manifest.get("errors",[])}
 
+def verify_pin(manifest, pin_path):
+    pinned = json.loads(pin_path.read_text(encoding="utf-8"))
+    check_complete(pinned)
+    def identity(doc):
+        return {(r["report"],r["edition"],r["record_id"],r["doi"],f["name"]):
+                (f["size"],f["checksum"],f["sha256"]) for r in doc["records"] for f in r["files"]}
+    if identity(manifest) != identity(pinned):
+        raise ValueError("Corpus differs from the pinned published file inventory or hashes")
+    return True
+
 def make_bundle(root, manifest, target):
     if target.resolve().is_relative_to(root.resolve()):
         raise ValueError("Bundle must be outside the corpus directory")
@@ -176,6 +186,7 @@ def main(argv=None):
     p.add_argument("--output",type=Path,default=Path("oka-zenodo-corpus"))
     p.add_argument("--workers",type=int,default=3,choices=range(1,5))
     p.add_argument("--verify-only",action="store_true")
+    p.add_argument("--expected-manifest",type=Path,help="Pinned corpus manifest; defaults to corpus-manifest.json beside this script if present")
     p.add_argument("--bundle",type=Path,help="Optional single ZIP of the verified corpus (outside --output)")
     args = p.parse_args(argv)
     root = args.output
@@ -200,6 +211,11 @@ def main(argv=None):
         atomic_json(root/MANIFEST,manifest)
     try:
         summary = verify(root,manifest)
+        pin = args.expected_manifest
+        if pin is None:
+            adjacent = Path(__file__).resolve().with_name("corpus-manifest.json") if "__file__" in globals() else None
+            if adjacent is not None and adjacent.is_file(): pin = adjacent
+        summary["pinned_manifest_verified"] = verify_pin(manifest,pin) if pin is not None else False
         if args.bundle:make_bundle(root,manifest,args.bundle)
     except Exception as exc:
         print(json.dumps(summarize(manifest),ensure_ascii=False),file=sys.stdout)
