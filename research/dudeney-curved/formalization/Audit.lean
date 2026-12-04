@@ -1,6 +1,12 @@
 import CurvedDudeney
 import CurvedDudeney.Gamma.RoundTwoImpl
 import CurvedDudeney.Gamma.ExchangeR2
+import CurvedDudeney.Gamma.TerminalR2
+
+#print axioms CurvedDudeney.Gamma.arc_no_three_arms
+#print axioms CurvedDudeney.Gamma.arc_two_arms_not_endpoint
+#print axioms CurvedDudeney.Gamma.normal_segment_point_open
+#print axioms CurvedDudeney.Gamma.actual_cut_normals_impossible
 
 #print axioms CurvedDudeney.Gamma.suppression_path_image
 #print axioms CurvedDudeney.Gamma.circular_of_branch_vertices
