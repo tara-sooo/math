@@ -455,4 +455,172 @@ theorem same_group_path_mod_four {D : Three} {I : Incidence D} {F : Skeleton I}
   rw [W.witness.pathStart, W.witness.pathFinish]
   exact (same_group_placement W i _ h).symm
 
+
+/-- Linear part of the original isometry, not a chosen auxiliary motion. -/
+def linearPart (f : Plane ≃ᵢ Plane) : Plane ≃ₗᵢ[ℝ] Plane :=
+  f.toRealLinearIsometryEquiv
+
+def motionDet (f : Plane ≃ᵢ Plane) : ℝ :=
+  (linearPart f (unitVec 0)) 0 * (linearPart f (unitVec 1)) 1 -
+    (linearPart f (unitVec 1)) 0 * (linearPart f (unitVec 0)) 1
+
+def motionHand (f : Plane ≃ᵢ Plane) : ℤ := if motionDet f = 1 then 1 else -1
+
+def motionPhase (f : Plane ≃ᵢ Plane) : ℝ := physicalPhase (linearPart f (unitVec 0))
+
+theorem motionDet_unit (f : Plane ≃ᵢ Plane) : motionDet f = 1 ∨ motionDet f = -1 := by
+  have h := affineOfMotion_detSign (⊤ : Subfield ℝ) f (fun _ _ => by simp)
+  simpa only [motionDet, AffineK.determinant, affineOfMotion, linearPart,
+    IsometryEquiv.toRealLinearIsometryEquiv_apply] using h
+
+theorem motionHand_unit (f : Plane ≃ᵢ Plane) :
+    motionHand f = 1 ∨ motionHand f = -1 := by
+  unfold motionHand
+  split <;> simp
+
+theorem motionHand_det (f : Plane ≃ᵢ Plane) : (motionHand f : ℝ) = motionDet f := by
+  rcases motionDet_unit f with h | h <;> simp [motionHand, h]
+
+theorem norm_unitVec (i : Fin 2) : ‖unitVec i‖ = 1 := by
+  have h := EuclideanSpace.real_norm_sq_eq (unitVec i)
+  rw [Fin.sum_univ_two] at h
+  fin_cases i <;> simp [unitVec] at h <;> nlinarith [norm_nonneg (unitVec 0), norm_nonneg (unitVec 1)]
+
+theorem linearPart_components (f : Plane ≃ᵢ Plane) (v : Plane) (j : Fin 2) :
+    linearPart f v j =
+      v 0 * linearPart f (unitVec 0) j + v 1 * linearPart f (unitVec 1) j := by
+  have h : linearPart f v =
+      v 0 • linearPart f (unitVec 0) + v 1 • linearPart f (unitVec 1) := calc
+    _ = linearPart f (v 0 • unitVec 0 + v 1 • unitVec 1) :=
+      congrArg (linearPart f) (plane_decompose v)
+    _ = _ := by rw [map_add, map_smul, map_smul]
+  have h' := congrArg (fun w : Plane => w j) h
+  simpa using h'
+
+theorem linearPart_columns (f : Plane ≃ᵢ Plane) :
+    let a := motionPhase f * Real.pi
+    (linearPart f (unitVec 0)) 0 = Real.cos a ∧
+    (linearPart f (unitVec 0)) 1 = Real.sin a ∧
+    (linearPart f (unitVec 1)) 0 = -(motionHand f : ℝ) * Real.sin a ∧
+    (linearPart f (unitVec 1)) 1 = (motionHand f : ℝ) * Real.cos a := by
+  let L := linearPart f
+  have hnorm (v : Plane) :
+      (L v 0)^2 + (L v 1)^2 = (v 0)^2 + (v 1)^2 := by
+    have h := congrArg (fun x : ℝ => x^2) (L.norm_map v)
+    change ‖L v‖ ^ 2 = ‖v‖ ^ 2 at h
+    rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+      Fin.sum_univ_two, Fin.sum_univ_two] at h
+    exact h
+  have h0 := hnorm (unitVec 0)
+  have h1 := hnorm (unitVec 1)
+  have h2 := hnorm (unitVec 0 + unitVec 1)
+  simp [unitVec] at h0 h1 h2
+  let a := L (unitVec 0) 0
+  let b := L (unitVec 0) 1
+  let c := L (unitVec 1) 0
+  let d := L (unitVec 1) 1
+  have hn : a^2 + b^2 = 1 := by simpa [a,b,unitVec] using h0
+  have hdot : a*c + b*d = 0 := by
+    dsimp [a,b,c,d,unitVec]
+    nlinarith only [h0,h1,h2]
+  have hdet : a*d - c*b = (motionHand f : ℝ) := (motionHand_det f).symm
+  have hc : c = -(motionHand f : ℝ) * b := calc
+    c = (a^2+b^2)*c := by rw [hn,one_mul]
+    _ = a*(a*c+b*d)-b*(a*d-c*b) := by ring
+    _ = _ := by rw [hdot,hdet]; ring
+  have hd : d = (motionHand f : ℝ)*a := calc
+    d = (a^2+b^2)*d := by rw [hn,one_mul]
+    _ = b*(a*c+b*d)+a*(a*d-c*b) := by ring
+    _ = _ := by rw [hdot,hdet]; ring
+  have hv := physicalPhase_coordinates (L (unitVec 0))
+  rw [L.norm_map, norm_unitVec] at hv
+  simp only [one_mul] at hv
+  change a = Real.cos (motionPhase f * Real.pi) ∧
+    b = Real.sin (motionPhase f * Real.pi) ∧
+    c = -(motionHand f : ℝ) * Real.sin (motionPhase f * Real.pi) ∧
+    d = (motionHand f : ℝ) * Real.cos (motionPhase f * Real.pi)
+  refine ⟨hv.1,hv.2,?_,?_⟩
+  · rw [hc, ← hv.2]
+  · rw [hd, ← hv.1]
+
+/-- The angular action of every actual isometry, including reflection. -/
+theorem physicalPhase_motion (f : Plane ≃ᵢ Plane) (v : Plane) (hv : v ≠ 0) :
+    FullTurn (motionPhase f + (motionHand f : ℝ) * physicalPhase v)
+      (physicalPhase (linearPart f v)) := by
+  obtain ⟨ha,hb,hc,hd⟩ := linearPart_columns f
+  obtain ⟨hx,hy⟩ := physicalPhase_coordinates v
+  obtain ⟨hx',hy'⟩ := physicalPhase_coordinates (linearPart f v)
+  rw [LinearIsometryEquiv.norm_map] at hx' hy'
+  have h0 := linearPart_components f v 0
+  have h1 := linearPart_components f v 1
+  rw [ha,hc,hx,hy,hx'] at h0
+  rw [hb,hd,hx,hy,hy'] at h1
+  apply fullTurn_of_trig
+  · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
+    rcases motionHand_unit f with h | h
+    · simp [h,add_mul,Real.cos_add] at h0 ⊢
+      linarith only [h0]
+    · simp [h,add_mul,Real.cos_add,Real.cos_neg,Real.sin_neg] at h0 ⊢
+      linarith only [h0]
+  · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
+    rcases motionHand_unit f with h | h
+    · simp [h,add_mul,Real.sin_add] at h1 ⊢
+      linarith only [h1]
+    · simp [h,add_mul,Real.sin_add,Real.cos_neg,Real.sin_neg] at h1 ⊢
+      linarith only [h1]
+
+/-- Actual source-to-target congruence has its physical phase equation. -/
+theorem slotPhase_congruence {D : Three} {G : RetainedDiagram D}
+    (e : Fin G.edgeCount) (b : Bool) :
+    FullTurn (motionPhase (D.motion (G.owner e)) +
+      (motionHand (D.motion (G.owner e)) : ℝ) *
+        physicalPhase (slotRay (G := G) (.source,e) b))
+      (physicalPhase (slotRay (G := G) (.target,e) b)) := by
+  rw [slotRay_congruence]
+  exact physicalPhase_motion _ _ (slotRay_nonzero _ _)
+
+/-- Rational physical motion angles yield K-linearity on real plane
+coordinates, without any assertion about the translation vector. -/
+theorem motion_mem_of_rational (f : Plane ≃ᵢ Plane)
+    (h : RationalPhase (motionPhase f)) (v : Plane)
+    (hv : ∀ j : Fin 2, v j ∈ realCyclotomic) (j : Fin 2) :
+    (f v - f 0) j ∈ realCyclotomic := by
+  obtain ⟨q,hq⟩ := h
+  obtain ⟨ha,hb,hc,hd⟩ := linearPart_columns f
+  rw [hq] at ha hb hc hd
+  have hcos := cos_rat_pi_mem q
+  have hsin := sin_rat_pi_mem q
+  have hsign : (motionHand f : ℝ) ∈ realCyclotomic := by
+    rcases motionHand_unit f with h | h <;> simp [h]
+  have h0 : ∀ k : Fin 2, linearPart f (unitVec 0) k ∈ realCyclotomic := by
+    intro k
+    fin_cases k
+    · change linearPart f (unitVec 0) 0 ∈ realCyclotomic
+      rw [ha]
+      exact hcos
+    · change linearPart f (unitVec 0) 1 ∈ realCyclotomic
+      rw [hb]
+      exact hsin
+  have h1 : ∀ k : Fin 2, linearPart f (unitVec 1) k ∈ realCyclotomic := by
+    intro k
+    fin_cases k
+    · change linearPart f (unitVec 1) 0 ∈ realCyclotomic
+      rw [hc]
+      exact realCyclotomic.mul_mem (realCyclotomic.neg_mem hsign) hsin
+    · change linearPart f (unitVec 1) 1 ∈ realCyclotomic
+      rw [hd]
+      exact realCyclotomic.mul_mem hsign hcos
+  have hlin := linearPart_components f v j
+  have he : linearPart f v j = (f v - f 0) j := rfl
+  rw [← he,hlin]
+  exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) (h0 j))
+    (realCyclotomic.mul_mem (hv 1) (h1 j))
+
+theorem directionControl_of_physicalPhases {D : Three} {G : RetainedDiagram D}
+    (hm : ∀ i, RationalPhase (motionPhase (D.motion i)))
+    (hp : ∀ c p, p ∈ G.passCarrier c → RationalPhase (physicalPhase (p.2-p.1))) :
+    DirectionControl realCyclotomic G :=
+  ⟨fun i v hv j => motion_mem_of_rational (D.motion i) (hm i) v hv j,
+    fun c p h => physicalPhase_direction _ (hp c p h)⟩
+
 end CurvedDudeney.Zeta
