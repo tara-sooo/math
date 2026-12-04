@@ -125,8 +125,8 @@ theorem realCyclotomic_totallyReal (x : ℝ) (hx : x ∈ realCyclotomic) :
   let τ : E ≃ₐ[ℚ] E := c.restrictNormal E
   have hσ : (σ a : ℂ) = z := by
     exact (φ.restrictNormal_commutes E a).trans hφ
-  have hτ (y : E) : (τ y : ℂ) = Complex.conj (y : ℂ) :=
-    c.restrictNormal_apply E y
+  have hτ (y : E) : (τ y : ℂ) = star (y : ℂ) :=
+    c.restrictNormal_commutes E y
   have hfix : τ a = a := by
     apply Subtype.ext
     rw [hτ]
@@ -142,7 +142,12 @@ theorem exp_rat_pi_mem (q : ℚ) :
   apply IntermediateField.subset_adjoin
   have h := (Complex.isPrimitiveRoot_exp_rat (q / 2)).pow_eq_one
   refine ⟨(q / 2).den, Set.mem_univ _, (q / 2).den_nz, ?_⟩
-  convert h using 2 <;> push_cast <;> ring
+  have he : (q : ℂ) * (Real.pi : ℂ) * Complex.I =
+      2 * (Real.pi : ℂ) * Complex.I * ((q / 2 : ℚ) : ℂ) := by
+    push_cast
+    ring
+  rw [he]
+  exact h
 
 theorem cos_rat_pi_mem (q : ℚ) :
     Real.cos ((q : ℝ) * Real.pi) ∈ realCyclotomic := by
@@ -154,7 +159,7 @@ theorem cos_rat_pi_mem (q : ℚ) :
   have h' := exp_rat_pi_mem (-q)
   push_cast at h'
   exact cyclotomicComplex.div_mem
-    (cyclotomicComplex.add_mem h (by convert h' using 2 <;> ring))
+    (cyclotomicComplex.add_mem h (by convert h' using 2; ring))
     (by norm_num)
 
 theorem sin_rat_pi_mem (q : ℚ) :
@@ -168,7 +173,7 @@ theorem sin_rat_pi_mem (q : ℚ) :
 theorem sqrt_three_mem_realCyclotomic : Real.sqrt 3 ∈ realCyclotomic := by
   have h := cos_rat_pi_mem (1 / 6)
   norm_num at h
-  rw [show (6 : ℝ)⁻¹ * Real.pi = Real.pi / 6 by ring, Real.cos_pi_div_six] at h
+  rw [show (1 / 6 : ℝ) * Real.pi = Real.pi / 6 by ring, Real.cos_pi_div_six] at h
   have h' := realCyclotomic.mul_mem (show (2 : ℝ) ∈ realCyclotomic by norm_num) h
   rwa [show 2 * (Real.sqrt 3 / 2) = Real.sqrt 3 by ring] at h'
 
