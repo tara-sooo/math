@@ -12,7 +12,7 @@ structure OrderedSplit (whole : Arc) (parts : Bool → Arc) where
   cut : ArcParameter
   interiorCut : (0 : ℝ) < cut.val ∧ cut.val < 1
   parameter : Bool → ArcParameter → ArcParameter
-  increasing : ∀ b, StrictMono (parameter b)
+  order : ∀ b, StrictMono (parameter b) ∨ StrictAnti (parameter b)
   rangeExact : ∀ b, Set.range (parameter b) =
     (if b then {t | cut ≤ t} else {t | t ≤ cut})
   actual : ∀ b t, (parts b).point t = whole.point (parameter b t)
@@ -29,8 +29,12 @@ structure OrderedRootReturn {D : Three} {I : Incidence D} {F : Skeleton I}
     ¬ ((R.visit j).next = rootPhase ∧
       (R.visit j).atPoint.owner = (C.graph.arc rootReturn.root).owner ∧
       (R.visit j).atPoint.point ∈ rootReturn.exchange.whole.carrier)
-  domainOrder : OrderedSplit rootReturn.exchange.whole rootReturn.exchange.domain
-  rangeOrder : OrderedSplit rootReturn.exchange.whole rootReturn.exchange.range
+  domainIndex : Bool ≃ Bool
+  rangeIndex : Bool ≃ Bool
+  domainOrder : OrderedSplit rootReturn.exchange.whole
+    (fun b => rootReturn.exchange.domain (domainIndex b))
+  rangeOrder : OrderedSplit rootReturn.exchange.whole
+    (fun b => rootReturn.exchange.range (rangeIndex b))
   branchParameter : Bool → (ArcParameter ≃ ArcParameter)
   branchOrder : ∀ b, StrictMono (branchParameter b) ∨ StrictAnti (branchParameter b)
   branchActual : ∀ b t,

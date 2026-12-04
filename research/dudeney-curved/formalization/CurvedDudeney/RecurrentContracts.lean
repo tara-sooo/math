@@ -72,6 +72,11 @@ structure CoreGeometry {D : Three} {I : Incidence D} {F : Skeleton I}
   /-- Internal gap representatives charge actual marked owner occurrences.
   The charge and injectivity must be obtained from the local incidence. -/
   gapCharge : Beta.EndpointFlag C.graph → Placement × IntrinsicPoint D
+  gapChargeActual : ∀ f ∈ C.circuits.gapRepresentative,
+    C.graph.color f.1 = C.graph.color (C.circuits.gapMate f).1 →
+      (gapCharge f).1 = C.graph.color f.1 ∧
+      (gapCharge f).2.owner = (C.graph.arc (Beta.flagVertex C.graph f)).owner ∧
+      (gapCharge f).2.point = Beta.flagPoint C.graph f
   gapChargeMarked : ∀ f ∈ C.circuits.gapRepresentative,
     C.graph.color f.1 = C.graph.color (C.circuits.gapMate f).1 →
       (gapCharge f).2.point ∈ I.marks (gapCharge f).1 (gapCharge f).2.owner

@@ -16,16 +16,13 @@ requires the corresponding actual raw matching. Forgetting the tags is
 sound for the already-proved projected determinant theorem. -/
 inductive TaggedRewrite {Raw : Type} (K : Subfield ℝ)
     (flatAllowed : List Raw → List Raw → Zeta.Point → Zeta.Point → Zeta.Point → Prop)
-    (twinAllowed : Raw → Raw → Prop) :
+    (twinAllowed : Raw → Raw → Zeta.Point → Zeta.Point → Prop) :
     List (TaggedEdge Raw) → List (TaggedEdge Raw) → Prop
   | refl (es : List (TaggedEdge Raw)) : TaggedRewrite K flatAllowed twinAllowed es es
   | trans {es fs gs : List (TaggedEdge Raw)} :
       TaggedRewrite K flatAllowed twinAllowed es fs →
       TaggedRewrite K flatAllowed twinAllowed fs gs →
       TaggedRewrite K flatAllowed twinAllowed es gs
-  | symm {es fs : List (TaggedEdge Raw)} :
-      TaggedRewrite K flatAllowed twinAllowed es fs →
-      TaggedRewrite K flatAllowed twinAllowed fs es
   | perm {es fs : List (TaggedEdge Raw)} :
       es.Perm fs → TaggedRewrite K flatAllowed twinAllowed es fs
   | flat (pre post : List (TaggedEdge Raw)) (a b : List Raw) (v w z : Zeta.Point) :
@@ -33,22 +30,31 @@ inductive TaggedRewrite {Raw : Type} (K : Subfield ℝ)
       TaggedRewrite K flatAllowed twinAllowed
         (pre ++ ⟨a,(v,w)⟩ :: ⟨b,(w,z)⟩ :: post)
         (pre ++ ⟨a++b,(v,z)⟩ :: post)
+  | split (pre post : List (TaggedEdge Raw)) (a b : List Raw) (v w z : Zeta.Point) :
+      flatAllowed a b v w z → Zeta.FlatOver K v w z →
+      TaggedRewrite K flatAllowed twinAllowed
+        (pre ++ ⟨a++b,(v,z)⟩ :: post)
+        (pre ++ ⟨a,(v,w)⟩ :: ⟨b,(w,z)⟩ :: post)
   | twin (pre post : List (TaggedEdge Raw)) (a b : Raw) (v w : Zeta.Point) :
-      twinAllowed a b →
+      twinAllowed a b v w →
       TaggedRewrite K flatAllowed twinAllowed
         (pre ++ ⟨[a],(v,w)⟩ :: ⟨[b],(w,v)⟩ :: post) (pre ++ post)
 
 theorem TaggedRewrite.erase {Raw : Type} {K : Subfield ℝ}
     {fa : List Raw → List Raw → Zeta.Point → Zeta.Point → Zeta.Point → Prop}
-    {ta : Raw → Raw → Prop} {es fs : List (TaggedEdge Raw)}
+    {ta : Raw → Raw → Zeta.Point → Zeta.Point → Prop} {es fs : List (TaggedEdge Raw)}
     (h : TaggedRewrite K fa ta es fs) :
     Zeta.EdgeRewrite K (es.map TaggedEdge.edge) (fs.map TaggedEdge.edge) := by
   induction h with
   | refl es => exact .refl _
   | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
-  | symm _ ih => exact .symm ih
   | perm h => exact .perm (h.map TaggedEdge.edge)
   | flat pre post a b v w z _ hf =>
+    simpa only [List.map_append, List.map_cons, TaggedEdge.edge] using
+      (Zeta.EdgeRewrite.flat (K := K) (pre.map TaggedEdge.edge)
+        (post.map TaggedEdge.edge) v w z hf)
+  | split pre post a b v w z _ hf =>
+    apply Zeta.EdgeRewrite.symm
     simpa only [List.map_append, List.map_cons, TaggedEdge.edge] using
       (Zeta.EdgeRewrite.flat (K := K) (pre.map TaggedEdge.edge)
         (post.map TaggedEdge.edge) v w z hf)
@@ -117,10 +123,22 @@ index. Coordinate equality alone is insufficient. -/
 def RawProjectionData.TwinAllowed {D : Three} {I : Incidence D} {F : Skeleton I}
     {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
     {P : RetainedProvenance B G O} {c : Placement} (A : RawProjectionData P c)
-    (a b : RawToken B c) : Prop :=
+    (a b : RawToken B c) (v w : Zeta.Point) : Prop :=
+  (A.path a.1)[a.2]? = some (v,w) ∧ (A.path b.1)[b.2]? = some (w,v) ∧
   B.twin c a.1 = b.1 ∧ a.1 ≠ b.1 ∧
   a.2 < (A.path a.1).length ∧ b.2 < (A.path b.1).length ∧
   a.2 + b.2 + 1 = (A.path a.1).length
+
+def RawProjectionData.IsTaggedPath {D : Three} {I : Incidence D} {F : Skeleton I}
+    {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
+    {P : RetainedProvenance B G O} {c : Placement} (A : RawProjectionData P c)
+    (ts : List (RawToken B c)) (v w : Zeta.Point) : Prop :=
+  (∃ a b : RawToken B c, ∃ e f : Zeta.DirectedEdge,
+    ts.head? = some a ∧ ts.getLast? = some b ∧
+    (A.path a.1)[a.2]? = some e ∧ (A.path b.1)[b.2]? = some f ∧
+    e.1 = v ∧ f.2 = w) ∧
+  (∀ a b e f, (a,b) ∈ ts.zip ts.tail →
+    (A.path a.1)[a.2]? = some e → (A.path b.1)[b.2]? = some f → e.2 = f.1)
 
 /-- Only an actual selected pass carrier or a genuine outer polygon side
 allows a flat rewrite. All the raw tags involved have that provenance.
@@ -129,7 +147,7 @@ def RawProjectionData.FlatAllowed {D : Three} {I : Incidence D} {F : Skeleton I}
     {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
     {P : RetainedProvenance B G O} {c : Placement} (A : RawProjectionData P c)
     (a b : List (RawToken B c)) (v w z : Zeta.Point) : Prop :=
-  a ≠ [] ∧ b ≠ [] ∧
+  A.IsTaggedPath a v w ∧ A.IsTaggedPath b w z ∧
   (∀ t ∈ a ++ b, t.2 < (A.path t.1).length) ∧
   ∃ x y q : Plane, v = Zeta.normalizedPoint x ∧
     w = Zeta.normalizedPoint y ∧ z = Zeta.normalizedPoint q ∧

@@ -167,6 +167,23 @@ def OnExteriorRow (c : Placement) (r : ℕ) (x : Plane) : Prop :=
   | .target => (r = 3 ∧ x 1 = 0) ∨ (r = 4 ∧ x 0 = equalAreaSide) ∨
     (r = 5 ∧ x 1 = equalAreaSide) ∨ (r = 6 ∧ x 0 = 0)
 
+/-- Actual owner words are the inputs of the profile enumeration theorem. -/
+structure ProfileInput (tri : Bool) (p : Delta.Profile) where
+  word : List SideWord
+  owners : List ℕ
+  wordMem : word ∈ Delta.wordOptions tri
+  ownerLength : owners.length = (Delta.exteriorSites tri word).length
+  ownerRange : ∀ i ∈ owners, i ∈ ([0, 1, 2] : List ℕ)
+  ownerTest : Delta.ownerTest tri (Delta.exteriorSites tri word) owners = true
+  profileEq : p = ⟨Delta.exteriorSites tri word,
+    4 - ((Delta.exteriorSites tri word).map Delta.ExteriorSite.ports).sum⟩
+
+theorem ProfileInput.mem {tri : Bool} {p : Delta.Profile} (P : ProfileInput tri p) :
+    p ∈ Delta.profiles tri := by
+  rw [P.profileEq]
+  exact Delta.profiles_complete tri P.word P.owners P.wordMem P.ownerLength
+    P.ownerRange P.ownerTest
+
 /-- A relational generator plan. These are the inputs of the proved
 generator completeness lemma, not an assumed output membership. -/
 structure GeneratorPlan (M : Model) where
@@ -175,21 +192,21 @@ structure GeneratorPlan (M : Model) where
   ft : ℕ
   fs : ℕ
   runs : List (List ℕ)
-  partial : Delta.PartialModel
-  ht : t ∈ Delta.profiles true
-  hs : s ∈ Delta.profiles false
+  planResult : Delta.PartialModel
+  sourceInput : ProfileInput true t
+  targetInput : ProfileInput false s
   hft : ft ≤ min t.triples 2
   hfs : fs ≤ min s.triples (2-ft)
   passTest : Delta.passFilter t s ft fs = true
   layout : Delta.RunLayout t s ft fs runs
-  derivation : Delta.RunDerivation 7 (Delta.planBase t s ft fs) runs partial
-  finalTest : Delta.finalFilter partial = true
-  modelEq : M = Delta.finishModel partial runs.length
+  derivation : Delta.RunDerivation 7 (Delta.planBase t s ft fs) runs planResult
+  finalTest : Delta.finalFilter planResult = true
+  modelEq : M = Delta.finishModel planResult runs.length
 
 theorem GeneratorPlan.mem {M : Model} (P : GeneratorPlan M) : M ∈ sharedModels := by
   rw [P.modelEq]
-  exact Delta.generatedModels_complete P.t P.s P.ft P.fs P.runs P.partial
-    P.ht P.hs P.hft P.hfs P.passTest P.layout P.derivation P.finalTest
+  exact Delta.generatedModels_complete P.t P.s P.ft P.fs P.runs P.planResult
+    P.sourceInput.mem P.targetInput.mem P.hft P.hfs P.passTest P.layout P.derivation P.finalTest
 
 /-- The single witness read by Delta, Epsilon and Zeta. Its geometry,
 generator plan, cover and path data cannot be taken from different diagrams. -/
@@ -217,6 +234,22 @@ structure CertifiedFiniteWitness {D : Three} {I : Incidence D} (F : Skeleton I) 
   targetProfilePorts : ∀ i : Fin plan.s.sites.length,
     (plan.s.sites.get i).ports =
       (actualOwners D .target (witness.diagram.sitePoint .target (profileSite .target i))).card - 1
+  sourceProfileName : ∀ i : Fin plan.t.sites.length,
+    witness.namedSite .source (profileSite .source i) = some i.val
+  targetProfileName : ∀ i : Fin plan.s.sites.length,
+    witness.namedSite .target (profileSite .target i) =
+      some ((Delta.baseProfile true plan.t plan.ft).degrees.length + i.val)
+  sourceProfileOwner : ∀ i : Fin plan.t.sites.length,
+    ∃ l : Fin witness.model.leaves.length,
+      (leafAt witness.model l).start = i.val ∧
+      (witness.edgeOf l).1 = .source ∧
+      (witness.diagram.owner (witness.edgeOf l).2).val = plan.sourceInput.owners[i.val]!
+  targetProfileOwner : ∀ i : Fin plan.s.sites.length,
+    ∃ l : Fin witness.model.leaves.length,
+      (leafAt witness.model l).start =
+        (Delta.baseProfile true plan.t plan.ft).degrees.length + i.val ∧
+      (witness.edgeOf l).1 = .target ∧
+      (witness.diagram.owner (witness.edgeOf l).2).val = plan.targetInput.owners[i.val]!
   /-- Each exterior model row is the actual side of the same leaf;
   internal rows must be actual selected straight-run carriers. -/
   exteriorRow : ∀ i : Fin witness.model.leaves.length,
