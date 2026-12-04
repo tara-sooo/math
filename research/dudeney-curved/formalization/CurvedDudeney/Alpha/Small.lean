@@ -14,7 +14,7 @@ def triangleCorner : Fin 3 → Plane :=
     Schoenflies.Plane.mk 1 (Real.sqrt 3)]
 
 theorem triangleCorner_mem (i : Fin 3) : triangleCorner i ∈ triangle := by
-  fin_cases i <;> simp [triangleCorner, triangle]
+  fin_cases i <;> norm_num [triangleCorner, triangle, Real.sqrt_nonneg]
 
 theorem triangleCorner_dist_sq {i j : Fin 3} (h : i ≠ j) :
     dist (triangleCorner i) (triangleCorner j) ^ 2 = 4 := by
@@ -57,7 +57,7 @@ theorem distinct_corners_distinct_owners {k : ℕ}
       D.motion p x ∈ square equalAreaSide := by
     have hm : D.motion p x ∈ ⋃ i, D.motion i '' D.pieces i :=
       mem_iUnion.mpr ⟨p, ⟨x, hx, rfl⟩⟩
-    exact D.targetCover ▸ hm
+    exact D.targetCover.le hm
   have hb := square_dist_sq_le (ht _ hi) (ht _ hj)
   have hd : dist (D.motion p (triangleCorner i)) (D.motion p (triangleCorner j)) =
       dist (triangleCorner i) (triangleCorner j) :=
