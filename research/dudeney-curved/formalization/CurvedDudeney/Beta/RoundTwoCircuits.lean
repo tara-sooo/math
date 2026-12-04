@@ -420,7 +420,6 @@ def endpointCircuitsOfUniqueGaps {D : Three} (G : MaterialGraph D)
       departureGap := hd.1
       departureMatch := hd.2 }
   · intro f
-    change f ∈ rep ↔ gap f ∉ rep
     simp only [rep,Finset.mem_filter,Finset.mem_univ,true_and]
     have hgg : gap (gap f) = f := hg f
     rw [hgg]
