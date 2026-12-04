@@ -14,6 +14,11 @@ original proposition, not an asserted theorem. No common source modified.
   model labels. ActualPath_slots tracks the very same path and encoded endpoint
   bits. This is only the reindexing portion of the event readout, not a proof
   that the labels agree with actual boundary rows/direction groups.
+* Alternating: finite injective iteration returns to the starting point;
+  first fixed overlap after a congruence is selected using the least stopping
+  time. Reversal gives the involution on actual leaves and excludes a self
+  return. The shared EdgePath is constructed with the same two-bit path.
+  Endpoint-bit symmetry for the induced Pairing still needs a proof.
 * Trace: local kernel argument using the three-corner and double-contact
   conditions; the cardinality bound from an injective Boolean encoding.
   These lemmas do not yet construct the actual global trace encoding.
