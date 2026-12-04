@@ -1,0 +1,292 @@
+{
+  "D1D7": {
+    "counts": {
+      "matchings": 405405,
+      "consistent": 165519,
+      "fixedPositive": 87507,
+      "contour": 288,
+      "skeleton": 288,
+      "ray": 144
+    },
+    "forest": 144
+  },
+  "D2D11": {
+    "counts": {
+      "all": 135135,
+      "consistent": 105489,
+      "positive": 57879,
+      "contour": 1512,
+      "previous": 840,
+      "field": 0,
+      "remaining": 0
+    },
+    "retained": 168,
+    "forest": 120,
+    "phase": 48,
+    "rejected": 672,
+    "metricCalls": 11712
+  },
+  "D2D12": {
+    "counts": {
+      "all": 405405,
+      "consistent": 165519,
+      "positive": 87507,
+      "contour": 384,
+      "previous": 384,
+      "field": 336,
+      "remaining": 48
+    },
+    "orbitSizes": [
+      24,
+      24
+    ],
+    "ribbon": [
+      {
+        "b": 240,
+        "total": 480,
+        "contour": 9,
+        "positive": 2,
+        "trees": [
+          {
+            "arms": [
+              [],
+              [
+                11,
+                1
+              ],
+              [
+                7
+              ]
+            ],
+            "end": [
+              2,
+              2,
+              8
+            ],
+            "rays": [
+              {
+                "v": 7,
+                "pair": 3,
+                "ang": 4
+              },
+              {
+                "v": 11,
+                "pair": 1,
+                "ang": 2
+              }
+            ]
+          },
+          {
+            "arms": [
+              [],
+              [
+                11,
+                1,
+                7
+              ],
+              []
+            ],
+            "end": [
+              2,
+              8,
+              2
+            ],
+            "rays": [
+              {
+                "v": 7,
+                "pair": 1,
+                "ang": 2
+              },
+              {
+                "v": 11,
+                "pair": 1,
+                "ang": 2
+              }
+            ]
+          }
+        ],
+        "W": [
+          6,
+          15,
+          9,
+          14,
+          12,
+          3,
+          5
+        ]
+      },
+      {
+        "b": 241,
+        "total": 480,
+        "contour": 9,
+        "positive": 2,
+        "trees": [
+          {
+            "arms": [
+              [],
+              [
+                11,
+                1
+              ],
+              [
+                7
+              ]
+            ],
+            "end": [
+              2,
+              2,
+              8
+            ],
+            "rays": [
+              {
+                "v": 7,
+                "pair": 3,
+                "ang": 4
+              },
+              {
+                "v": 11,
+                "pair": 1,
+                "ang": 2
+              }
+            ]
+          },
+          {
+            "arms": [
+              [],
+              [
+                11,
+                1,
+                7
+              ],
+              []
+            ],
+            "end": [
+              2,
+              8,
+              2
+            ],
+            "rays": [
+              {
+                "v": 7,
+                "pair": 1,
+                "ang": 2
+              },
+              {
+                "v": 11,
+                "pair": 1,
+                "ang": 2
+              }
+            ]
+          }
+        ],
+        "W": [
+          6,
+          14,
+          9,
+          15,
+          12,
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  "E13": [
+    {
+      "q": 7,
+      "counts": {
+        "raw": 2160,
+        "metric": 1344,
+        "field": 792,
+        "owner": 24,
+        "open": 0,
+        "rank6": 96,
+        "rank7": 720,
+        "phaseFirstRankLow": 216,
+        "phaseFirstOwnerOpen": 72,
+        "phaseFirstMetric": 288
+      },
+      "owner": 24
+    },
+    {
+      "q": 8,
+      "counts": {
+        "raw": 2160,
+        "metric": 1344,
+        "field": 792,
+        "owner": 24,
+        "open": 0,
+        "rank6": 96,
+        "rank7": 720,
+        "phaseFirstRankLow": 216,
+        "phaseFirstOwnerOpen": 72,
+        "phaseFirstMetric": 288
+      },
+      "owner": 24
+    },
+    {
+      "q": 11,
+      "counts": {
+        "raw": 2304,
+        "metric": 1464,
+        "field": 816,
+        "owner": 24,
+        "open": 0,
+        "rank6": 96,
+        "rank7": 744,
+        "phaseFirstRankLow": 240,
+        "phaseFirstOwnerOpen": 120,
+        "phaseFirstMetric": 360
+      },
+      "owner": 24
+    }
+  ],
+  "graph": {
+    "nodes": 302,
+    "reachable": 297,
+    "missing": [],
+    "cycles": [],
+    "unused": [
+      "C06.actual.13",
+      "C06.actual.36",
+      "C06.imp",
+      "S13.mark",
+      "S36.mark"
+    ]
+  },
+  "proposedEdges": [
+    [
+      "R-D1A4.direct.terminal",
+      "F01.imp"
+    ],
+    [
+      "R-D3A6.direct.terminal",
+      "F01.imp"
+    ]
+  ],
+  "correctedGraph": {
+    "nodes": 302,
+    "reachable": 297,
+    "missing": [],
+    "cycles": [],
+    "unused": [
+      "C06.actual.13",
+      "C06.actual.36",
+      "C06.imp",
+      "S13.mark",
+      "S36.mark"
+    ]
+  },
+  "profiles": 52,
+  "flatCounts": {
+    "0": 36,
+    "1": 13,
+    "2": 3
+  },
+  "indexedSources": 529,
+  "sourceHashErrors": [],
+  "unresolvedPathContext": {
+    "results/completion_independent_audit.json": "The reference is a historical report of a 404, not an asserted existing proof artifact; see notes/support_general_analytic_packing_one_sample_doubleflat_independent_audit_20261204_1648.md. No replacement is invented."
+  },
+  "publicationLedgerDecision": "NOT PASS; all 52 row bodies supplied, true mathematical unresolved count UNKNOWN; same-version independent review and remaining source obligations pending"
+}
