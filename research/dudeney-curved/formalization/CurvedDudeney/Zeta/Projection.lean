@@ -245,7 +245,8 @@ theorem transport_preserves {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K
   rcases hd with hd | hd
   · simp [AffineK.transport, hd, cyclic_affine_sum A l es hc]
   · have hn : A.determinant ≠ 1 := by rw [hd]; norm_num
-    simp [AffineK.transport, hn, reversed_edge_sum, cyclic_affine_sum A l es hc, hd]
+    rw [AffineK.transport, if_neg hn, reversed_edge_sum, cyclic_affine_sum A l es hc, hd]
+    ring
 
 @[simp] theorem edgeSum_append {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
     (es fs : List DirectedEdge) : edgeSum l (es ++ fs) = edgeSum l es + edgeSum l fs := by

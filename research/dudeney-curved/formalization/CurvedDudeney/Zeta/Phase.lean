@@ -82,7 +82,8 @@ theorem PhaseEquations.rational {M : Model} {P : Pairing M}
   rw [← hsame, Q.forwardSame j hsame hbj] at ej
   norm_num [endpointShift, hbj] at ej
   have ha : RationalPhase (Q.phase (leafAt M j).group) :=
-    anchor_rational _ _ _ _ _ _ hd (by linarith)
+    anchor_rational (Q.phase (leafAt M j).group) Q.delta (Q.offset j)
+      (Q.offset (P.mate j)) (Q.n j) (Q.k j) hd (by linarith only [ej])
   have haBound : (leafAt M j).group < M.groups :=
     lt_of_lt_of_le hja hM.2.2.1
   have step : ∀ a b : ℕ, GroupEdge P a b →

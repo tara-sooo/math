@@ -26,7 +26,7 @@ theorem quartic_irreducible : Irreducible quartic := by
       rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
       norm_num [p, coeff_sub, coeff_X_pow]
   have hirr : Irreducible p := he.irreducible hJ hm.isPrimitive (by omega)
-  have hmap := hm.isPrimitive.Int.irreducible_iff_irreducible_map_cast.mp hirr
+  have hmap := (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast hm.isPrimitive).mp hirr
   simpa [p, quartic] using hmap
 
 theorem equalAreaSide_pow_four : equalAreaSide ^ 4 = 3 := by
@@ -78,7 +78,7 @@ theorem unitSquareSide_not_mem (K : Subfield ℝ)
   have hp : equalAreaSide ≠ 0 := ne_of_gt equalAreaSide_pos
   have hb : (2 : ℝ) / UnitSquareSide = equalAreaSide := by
     unfold UnitSquareSide
-    field_simp
+    field_simp [hp]
   have ha : equalAreaSide ∈ K := by
     rw [← hb]
     exact K.div_mem (by norm_num) h
