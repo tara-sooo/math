@@ -1239,13 +1239,13 @@ abbrev CertificateTable := Array (ℕ × List ℤ)
 
 def lookupAux (table : CertificateTable) (key : ℕ) : ℕ → ℕ → ℕ → Option (List ℤ)
   | 0, _, _ => none
-  | fuel+1, lo, hi =>
-    if lo < hi then
-      let mid := (lo+hi)/2
+  | fuel+1, lower, upper =>
+    if lower < upper then
+      let mid := (lower+upper)/2
       let entry := table[mid]!
       if key = entry.1 then some entry.2
-      else if key < entry.1 then lookupAux table key fuel lo mid
-      else lookupAux table key fuel (mid+1) hi
+      else if key < entry.1 then lookupAux table key fuel lower mid
+      else lookupAux table key fuel (mid+1) upper
     else none
 
 def lookupCertificate (table : CertificateTable) (key : ℕ) : Option (List ℤ) :=
@@ -1266,6 +1266,7 @@ theorem memoReject_sound (M : Model) (P : Pairing M) (wf : M.WellFormed)
     (henc : Encodes M P ps) (h : memoReject M wf table ps = true) :
     ¬ PositiveMetric P := by
   unfold memoReject at h
+  dsimp only at h
   split at h
   · simp at h
   · rename_i y _
