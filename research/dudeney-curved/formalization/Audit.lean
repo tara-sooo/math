@@ -21,6 +21,13 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Zeta.certifiedProjectionData
 #print axioms CurvedDudeney.Zeta.certifiedEvent
 #print axioms CurvedDudeney.Zeta.certifiedEvent_of_incidence
+#print axioms CurvedDudeney.Zeta.passCarrier_retainedEdge
+#print axioms CurvedDudeney.Zeta.passLeafLink_of_fixedPass
+#print axioms CurvedDudeney.Zeta.physicalPhase_motion_iff
+#print axioms CurvedDudeney.Zeta.pathPhase_rational
+#print axioms CurvedDudeney.Zeta.certifiedPhaseData_of_orientation
+#print axioms CurvedDudeney.Zeta.ChartLeafData.control_of_passPaths
+#print axioms CurvedDudeney.Zeta.certifiedEvent_of_passPaths
 #print axioms CurvedDudeney.Zeta.realCyclotomic_obstruction
 #print axioms CurvedDudeney.Zeta.projection_contradiction_diagram
 #print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
