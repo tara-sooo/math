@@ -1,0 +1,482 @@
+{
+  "scope": "52 names from report 27 table 4, not independently regenerated",
+  "updated": "2026-12-04",
+  "counts": {
+    "two-flat": 3,
+    "C2": 6,
+    "direct-flatfree": 18,
+    "C3": 12,
+    "one-flat": 13
+  },
+  "whole_rows_certified": 0,
+  "rows": [
+    {
+      "id": "D1xA3",
+      "route": "two-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xA4",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xB1",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xD3",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D1xD4",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D1xD6",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xD7",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xF1",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xF2",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xF3",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xF4",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D1xF11",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xA5",
+      "route": "two-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "a5-terminal-result.json"
+    },
+    {
+      "id": "D2xB2",
+      "route": "two-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xD5",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xD11",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xD12",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xE1",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xE2",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xE3",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D2xE4",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xA6",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xB3",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xC1",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xD10",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xD13",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D3xD14",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D3xE5",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D3xE6",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D3xE7",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "D3xF8",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "D3xF10",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xA6",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xB3",
+      "route": "C2",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xC1",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xD10",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xD13",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "E1xD14",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "E1xE5",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "E1xE6",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "E1xE7",
+      "route": "C3",
+      "physical_entrance": "pending",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "not_certified",
+      "evidence": "c3-result.json"
+    },
+    {
+      "id": "E1xF8",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "E1xF10",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xA5",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xB2",
+      "route": "one-flat",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xD5",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xD11",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xD12",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xE1",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xE2",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xE3",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    },
+    {
+      "id": "F1xE4",
+      "route": "direct-flatfree",
+      "physical_entrance": "pending",
+      "finite_enumeration": "pending",
+      "terminal_predicates": "pending",
+      "whole_row": "not_certified",
+      "evidence": null
+    }
+  ]
+}
