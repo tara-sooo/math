@@ -335,4 +335,85 @@ theorem outerCovered_requiresStraightGerm {D : Three} {I : Incidence D}
     StraightGerm p :=
   selected_hasStraightGerm (S.outerCovered c p hp)
 
+
+/-- A genuine ordinary seam supplies the locally constant destination owner. -/
+theorem ordinary_branch_owner {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {c : Placement} {p q : IntrinsicPoint D}
+    (h : Ordinary I c p q) :
+    ∃ U : Set Plane, IsOpen U ∧ p.point ∈ U ∧
+      ∀ r s : IntrinsicPoint D, Ordinary I c r s →
+        r.owner = p.owner → r.point ∈ U → s.owner = q.owner := by
+  obtain ⟨U,hU,hpU,hmap⟩ := ordinary_intrinsic_neighborhood J h
+  refine ⟨U,hU,hpU,?_⟩
+  intro r s hrs howner hrU
+  have hr : r.point ∈ frontier (D.pieces p.owner) := by
+    rw [← howner]
+    exact r.onBoundary
+  let z : IntrinsicPoint D :=
+    ⟨q.owner,ordinaryTransport D c p.owner q.owner r.point,hmap _ hr hrU⟩
+  have hz : r.owner ≠ z.owner := by
+    change r.owner ≠ q.owner
+    rw [howner]
+    exact h.1
+  have hphys : physical c r = physical c z := by
+    rw [physical_eq_motion,physical_eq_motion]
+    change placementMotion D c r.owner r.point =
+      placementMotion D c q.owner (ordinaryTransport D c p.owner q.owner r.point)
+    rw [howner,ordinaryTransport_actual]
+  have he : s = z := J.localUnique c r s z hrs.2.2.1 hrs.1 hz hrs.2.1 hphys
+  exact congrArg IntrinsicPoint.owner he
+
+theorem phaseCore_forward_ordinary {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (R : SimpleRay F)
+    {c : Placement} {p q : IntrinsicPoint D} (h : Ordinary I c p q)
+    (hp : p.point ∈ phaseCore R p.owner c) :
+    q.point ∈ phaseCore R q.owner c.other := by
+  obtain ⟨U,hU,hpU,hbranch⟩ := ordinary_branch_owner J h
+  have hb : ∀ n, (R.visit n).atPoint.owner = p.owner →
+      (R.visit n).next = c → (R.visit n).atPoint.point ∈ U →
+      (R.visit (n+1)).atPoint.owner = q.owner := by
+    intro n ho hc hn
+    have hs := R.step n
+    rw [hc] at hs
+    exact hbranch _ _ hs ho hn
+  have hm := phaseCore_forward R p.owner q.owner c U hU hb hp hpU
+  rw [ordinaryTransport_point h] at hm
+  exact hm
+
+theorem phaseCore_backward_ordinary {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (R : SimpleRay F)
+    {c : Placement} {p q : IntrinsicPoint D} (h : Ordinary I c.other p q)
+    (hp : p.point ∈ phaseCore R p.owner c) :
+    q.point ∈ phaseCore R q.owner c.other := by
+  obtain ⟨U,hU,hpU,hbranch⟩ := ordinary_branch_owner J h
+  have hb : ∀ n, (R.visit (n+1)).atPoint.owner = p.owner →
+      (R.visit (n+1)).next = c → (R.visit (n+1)).atPoint.point ∈ U →
+      (R.visit n).atPoint.owner = q.owner := by
+    intro n ho hc hn
+    have hflip := R.flip n
+    rw [hc] at hflip
+    have hprev : (R.visit n).next = c.other := by
+      have he := congrArg Placement.other hflip
+      simpa only [other_other] using he.symm
+    have hs := ordinary_symm (R.step n)
+    rw [hprev] at hs
+    exact hbranch _ _ hs ho hn
+  have hm := phaseCore_backward R p.owner q.owner c U hU hb hp hpU
+  rw [ordinaryTransport_point h] at hm
+  exact hm
+
+theorem phaseCore_ordinary_iff {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (R : SimpleRay F)
+    {c : Placement} {p q : IntrinsicPoint D} (h : Ordinary I c p q) :
+    p.point ∈ phaseCore R p.owner c ↔ q.point ∈ phaseCore R q.owner c.other := by
+  constructor
+  · exact phaseCore_forward_ordinary J R h
+  · intro hq
+    have hs : Ordinary I c.other.other q p := by
+      rw [other_other]
+      exact ordinary_symm h
+    have hp := phaseCore_backward_ordinary J R hs hq
+    rwa [other_other] at hp
+
+
 end CurvedDudeney.Beta
