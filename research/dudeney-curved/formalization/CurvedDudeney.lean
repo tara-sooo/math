@@ -1,4 +1,5 @@
 import CurvedDudeney.Contracts
+import CurvedDudeney.RawFinite
 import CurvedDudeney.Upstream
 import CurvedDudeney.Alpha
 import CurvedDudeney.Beta

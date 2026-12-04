@@ -22,3 +22,8 @@ R3 §7。Half/Anchor/Connectedから実transportの位相式±x+nδ+2k、mixed h
 
 ## η — Eta
 R2 §8 のE5.2 witness。監査枝の verify-witness.py とINDEPENDENT-AUDIT.md（指定commit）を参照。正規化相似、4凸多角形の厳密座標、非退化・JordanPiece（αの一般変換補題は明示引数可）、両配置の厳密union・disjoint interior、各同型の isometry equivalence（反転可）。数値近似で面積を比較しない。面積＋包含＋閉性で被覆する場合は正の開欠損領域の証明を含める。UpperBoundの実証明を提出。
+
+## 共有ファイル追補
+- FiniteWitness.overlap / path / pathSlots / siteTag / actualMetric は有限枝の実対応・長さに対する共通契約。β/γの RecurrentCore は同一 SimpleRay を添字にする。Gamma.infinite と Zeta.finite は実装者の証明を引数にした結合補題。
+- RawFinite.lean の raw データと検証用 Bool、DecodeCover/DecodePairing をδ/ε間で共有する。RawPairing.check 等の3件は小型テストのみ。Admissible は cover/palette の数学的述語、実 checker の網羅性は別の証明義務。
+- Delta.Coverage は Admissible を満たす実 FiniteWitness の存在を証明する。Epsilon.CheckerSound はこの Admissible を固定するため、別の弱い述語で代用しない。ζの EventContradiction は同一Wを受け取る。必要な追加実幾何証明は共通型に明示する。

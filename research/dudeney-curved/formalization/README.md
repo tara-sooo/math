@@ -10,7 +10,7 @@
 lake exe cache get
 bash scripts/check.sh
 ```
-manifestを削除したり lake update で暗黙に更新しない。CIは当該枝および担当枝のみ。Mathlib cacheは高速化であり、最終公開時には同じ固定ソースからの再構築も行う。ソース禁止語チェックと #print axioms の許可リスト検査は別々に実施。新たな公開定理、特に計算証明と最終定理を Audit.lean とスクリプトの必須リストに追加する。現状は代表宣言の監査であり全宣言の推移閉包監査は未実装。上流 Comparator の challenge は import しない。
+manifestを削除したり lake update で暗黙に更新しない。CIは当該枝および担当枝のみ。Mathlib cacheは高速化であり、最終公開時には同じ固定ソースからの再構築も行う。ソース禁止語チェックと #print axioms の許可リスト検査は別々に実施。新たな公開定理、特に計算証明と最終定理を Audit.lean とスクリプトの必須リストに追加する。Audit.lean は Lean.collectAxioms でCurvedDudeneyのimport済み全宣言をモジュール索引で抽出して推移監査し、上流の代表定理を別途監査する。上流 Comparator の challenge は import しない。
 
 ## 所有権
 Statement.lean / Geometry.lean / Dynamics.lean / Finite.lean / Contracts.lean は共通管理。各担当は同一基盤commitから research/dudeney-curved-formalization-{alpha,beta,gamma,delta,epsilon,zeta,eta} を分岐し、対応する CurvedDudeney/Alpha.lean 等（または同名ディレクトリ）と docs の担当ファイルを所有する。共通変更は差分と依存先の承認を付けて統合担当へ。各自は他担当の未証明定理を新規公理として宣言せず、Propの証明引数を受ける。互いの枝の変更を勝手に取り込まない。
@@ -18,7 +18,7 @@ Statement.lean / Geometry.lean / Dynamics.lean / Finite.lean / Contracts.lean �
 依存: Statement → Geometry → Dynamics → Finite → Contracts。役割実装は共通型をimportし、他担当の証明なしに自身の定理を明示引数付きで構築する。α→β→γ（無限枝）、α/β→δ→ε→ζ（有限枝）。ζの場・射影補題はδの正rank可視性にも使用、循環を避けるためEventsを前提にしない一般K方向補題を先行提供。ηは独立。最終組立は Contracts.assemble / assemble_arbitrary に実際の各証明を渡す。
 
 ## インターフェース変更の基準
-実配置の集合と isometry から離れた任意の witness を選択してはならない。Incidence.marks, Skeleton.residual, MaterialGraph, RetainedDiagram は現時点で carrier・タグ等を共有するデータ骨格であり、有限性・最大性・閉包・実対応・最小分割等の仕様は担当が証明フィールド又は述語として強化する。Beta.RankReduction は RecurrentCore の実ray・連結・rank・二色被覆・dense visits を保持する。Gamma.infinite はこの型から円弧性と終端矛盾を接続する。Delta.Coverage は FiniteWitness の同一 model/cover/pairing/diagram を保持し、Zeta.finite が有限検査と代数矛盾を接続する。実局所分割・path lift・方向符号・raw determinant 等の証明フィールドは引き続き強化が必要。具体的な責任範囲は docs/ROLES.md。
+実配置の集合と isometry から離れた任意の witness を選択してはならない。Incidence.marks, Skeleton.residual, MaterialGraph, RetainedDiagram は現時点で carrier・タグ等を共有するデータ骨格であり、有限性・最大性・閉包・実対応・最小分割等の仕様は担当が証明フィールド又は述語として強化する。Beta.RankReduction は RecurrentCore の実ray・連結・rank・二色被覆・dense visits を保持する。Gamma.infinite はこの型から円弧性と終端矛盾を接続する。Delta.Coverage は FiniteWitness の同一 model/cover/pairing/diagram を保持し、Zeta.finite が有限検査と代数矛盾を接続する。FiniteWitness は Overlap / EdgePath により両slotが同一実pathで運ばれること、siteTag・実長と正規化metricを保持する。実局所分割・方向符号・raw determinant 等の証明フィールドは引き続き強化が必要。RawFinite.lean は PortWord/RunSpec/RawCover/RawPairing/TernaryDual と小型のカーネル評価テストを供給し、本列挙はεが実装する。具体的な責任範囲は docs/ROLES.md。
 
 ## 統合手順
 1. 固定基盤をcheckoutし担当ファイル単独と lake build を成功させる。

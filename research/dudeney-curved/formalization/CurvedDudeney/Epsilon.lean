@@ -1,4 +1,5 @@
 import CurvedDudeney.Contracts
+import CurvedDudeney.RawFinite
 
 namespace CurvedDudeney.Epsilon
 

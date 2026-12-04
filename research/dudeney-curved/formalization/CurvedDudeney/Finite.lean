@@ -63,15 +63,17 @@ def Events {M : Model} (P : Pairing M) : Prop :=
 def demand (r : ℕ) : ℝ := if r < 3 then UnitSquareSide else if r < 7 then 1 else 0
 
 /-- Sum over one representative per pair, not over both ends. -/
-def PositiveMetric {M : Model} (P : Pairing M) : Prop :=
-  ∃ L : Fin M.leaves.length → ℝ,
-    (∀ i, 0 < L i) ∧ (∀ i, L (P.mate i) = L i) ∧
+def PositiveMetricWith {M : Model} (P : Pairing M) (L : Fin M.leaves.length → ℝ) : Prop :=
+  (∀ i, 0 < L i) ∧ (∀ i, L (P.mate i) = L i) ∧
     ∀ r : ℕ, r < M.rows →
       (∑ i : Fin M.leaves.length,
         if i.val < (P.mate i).val then
           L i * ((if (leafAt M i).row = r then ((leafAt M i).sign : ℝ) else 0) +
             (if (leafAt M (P.mate i)).row = r then ((leafAt M (P.mate i)).sign : ℝ) else 0))
         else 0) = demand r
+
+def PositiveMetric {M : Model} (P : Pairing M) : Prop :=
+  ∃ L : Fin M.leaves.length → ℝ, PositiveMetricWith P L
 
 /-- Integer dual, with the real demand condition isolated for a soundness lemma. -/
 def DualValid {M : Model} (P : Pairing M) (y : Fin M.rows → ℤ) : Prop :=
@@ -104,6 +106,42 @@ structure RetainedDiagram (D : Three) where
   /-- Site coordinates need not be injective (virtual tags). -/
   sitePoint : (c : Placement) → Fin (siteCount c) → Plane
   siteCoordinates : ∀ c e b, sitePoint c (site c e b) = placedVertex c e b
+
+abbrev Occurrence {D : Three} (G : RetainedDiagram D) := Placement × Fin G.edgeCount
+
+def congruent {D : Three} {G : RetainedDiagram D} (e : Occurrence G) : Occurrence G :=
+  (e.1.other, e.2)
+
+/-- Overlap involution: nonfixed occurrences are full actual twins. The
+congruence involution is definitional, since intrinsic tags are shared. -/
+structure Overlap {D : Three} (G : RetainedDiagram D) where
+  twin : Occurrence G → Occurrence G
+  flip : Occurrence G → Bool
+  involution : ∀ e, twin (twin e) = e
+  samePlacement : ∀ e, (twin e).1 = e.1
+  bitSymmetric : ∀ e, flip (twin e) = flip e
+  fixedBit : ∀ e, twin e = e → flip e = false
+  otherOwner : ∀ e, twin e ≠ e → G.owner (twin e).2 ≠ G.owner e.2
+  coords : ∀ e b, twin e ≠ e →
+    G.placedVertex e.1 e.2 b =
+      G.placedVertex (twin e).1 (twin e).2 (if flip e then !b else b)
+
+/-- One alternating path, lifting both slots along the same edge path.
+An odd number of steps means that the first and last links are congruences. -/
+structure EdgePath {D : Three} {G : RetainedDiagram D} (O : Overlap G) where
+  length : ℕ
+  oddLength : length % 2 = 1
+  edge : ℕ → Occurrence G
+  bit : ℕ → Bool → Bool
+  initialBit : ∀ b, bit 0 b = b
+  firstLeaf : O.twin (edge 0) = edge 0
+  lastLeaf : O.twin (edge length) = edge length
+  interiorNotLeaf : ∀ j, 0 < j → j < length → O.twin (edge j) ≠ edge j
+  step : ∀ j, j < length →
+    edge (j+1) = (if j % 2 = 0 then congruent (edge j) else O.twin (edge j))
+  bitStep : ∀ j b, j < length →
+    bit (j+1) b = (if j % 2 = 0 then bit j b
+      else if O.flip (edge j) then !(bit j b) else bit j b)
 
 def Cover.blockAt {M : Model} (C : Cover M) (n : ℕ) : ℕ :=
   if h : n < M.degrees.length then (C.block ⟨n,h⟩).val else M.degrees.length
@@ -176,15 +214,37 @@ structure FiniteWitness (D : Three) (models : List Model) where
   cover : Cover model
   pairing : Pairing model
   admissible : Admissible model cover pairing
-  metric : PositiveMetric pairing
-  edgeOf : Fin model.leaves.length → Placement × Fin diagram.edgeCount
+  overlap : Overlap diagram
+  edgeOf : Fin model.leaves.length → Occurrence diagram
   edgeOfInjective : Function.Injective edgeOf
+  allLeaves : ∀ e, overlap.twin e = e ↔ ∃ i, edgeOf i = e
+  /-- Model direction versus intrinsic order. Internal run normalization
+  may reverse the model representation, but not the actual path. -/
+  encodeFlip : Fin model.leaves.length → Bool
+  path : Fin model.leaves.length → EdgePath overlap
+  pathStart : ∀ i, (path i).edge 0 = edgeOf i
+  pathFinish : ∀ i, (path i).edge (path i).length = edgeOf (pairing.mate i)
+  pathSlots : ∀ i b, (path i).bit (path i).length (if encodeFlip i then !b else b) =
+    (if encodeFlip (pairing.mate i) then
+      !(if pairing.reverseEnds i then !b else b)
+      else if pairing.reverseEnds i then !b else b)
+  namedSite : (c : Placement) → Fin (diagram.siteCount c) → Option ℕ
+  siteTag : ∀ i b,
+    namedSite (edgeOf i).1 (diagram.site (edgeOf i).1 (edgeOf i).2
+      (if encodeFlip i then !b else b)) = some ((leafAt model i).slot b)
+  actualMetric : PositiveMetricWith pairing (fun i =>
+    dist (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 false)
+      (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 true) / equalAreaSide)
   equalLength : ∀ i,
     dist (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 false)
       (diagram.placedVertex (edgeOf i).1 (edgeOf i).2 true) =
     dist (diagram.placedVertex (edgeOf (pairing.mate i)).1 (edgeOf (pairing.mate i)).2 false)
       (diagram.placedVertex (edgeOf (pairing.mate i)).1 (edgeOf (pairing.mate i)).2 true)
 
+
+theorem FiniteWitness.metric {D : Three} {models : List Model}
+    (W : FiniteWitness D models) : PositiveMetric W.pairing :=
+  ⟨_, W.actualMetric⟩
 
 /-- Explicit abstract finite implication; generator, cover constraints and
 actual-diagram extraction are separate inputs until Delta proves them. -/

@@ -34,7 +34,9 @@ for p in manifest['packages']:
     if actual != p['rev']: raise SystemExit(f"{p['name']}: {actual} != {p['rev']}")
 if len(sys.argv)>1:
     log = pathlib.Path(sys.argv[1]).read_text()
-    expected = ['CurvedDudeney.dissection_iff','CurvedDudeney.exclude_three','CurvedDudeney.assemble','CurvedDudeney.assemble_arbitrary','Schoenflies.jordan_curve_theorem','Schoenflies.jordan_schoenflies_of_homeomorph']
+    expected = ['CurvedDudeney.dissection_iff','CurvedDudeney.exclude_three','CurvedDudeney.assemble','CurvedDudeney.assemble_arbitrary','Schoenflies.jordan_curve_theorem','Schoenflies.jordan_schoenflies_of_homeomorph','CurvedDudeney.Gamma.infinite','CurvedDudeney.Zeta.finite','CurvedDudeney.FiniteWitness.metric','CurvedDudeney.rawPairing_smoke','CurvedDudeney.rawPairing_rejectFixed','CurvedDudeney.rawDual_smoke']
+    if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
+        raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}
     for name in expected:
         m = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
