@@ -2,6 +2,10 @@ import CurvedDudeney
 import CurvedDudeney.Alpha.Incidence
 import CurvedDudeney.Alpha.GermMatch
 
+#print axioms CurvedDudeney.Alpha.arcPrefix_extend_closed
+#print axioms CurvedDudeney.Alpha.actualGerm_neighbor
+#print axioms CurvedDudeney.Alpha.actualGerm_partner
+#print axioms CurvedDudeney.Alpha.allOwners_localSectors
 #print axioms CurvedDudeney.Alpha.sameGerm_of_local_subset
 #print axioms CurvedDudeney.Alpha.sameGerm_of_local_boundary
 #print axioms CurvedDudeney.Alpha.interior_boundary_other_owner
