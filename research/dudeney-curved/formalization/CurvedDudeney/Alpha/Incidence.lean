@@ -58,7 +58,7 @@ theorem triangleCorners_unique (D : Three) :
   have hinj : Function.Injective o := by
     intro i j h
     by_contra hn
-    exact distinct_corners_distinct_owners D hn (ho i) (h.symm ▸ ho j)
+    exact distinct_corners_distinct_owners D hn (ho i) (by rw [h]; exact ho j)
   have hsurj := Finite.surjective_of_injective hinj
   let e : Fin 3 ≃ Fin 3 := Equiv.ofBijective o ⟨hinj,hsurj⟩
   refine ⟨e,?_⟩
@@ -69,7 +69,7 @@ theorem triangleCorners_unique (D : Three) :
     by_cases hik : i = k
     · subst k
       exact hk.symm
-    · exact (distinct_corners_distinct_owners D hik hij (hk ▸ ho k)).elim
+    · exact (distinct_corners_distinct_owners D hik hij (by rw [← hk]; exact ho k)).elim
   · intro h
     change j = o i at h
     subst j
