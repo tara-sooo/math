@@ -34,7 +34,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
         · have hba : b = a := inv.injective (h.trans he.symm)
           exact False.elim (ha (hba ▸ hb))
         · exact h
-      have ih := cancel_involution twin inv edge opposite valid xs hn hc
+      have ih := cancel_involution (K := K) (fa := fa) (ta := ta) twin inv edge opposite valid xs hn hc
       have h := taggedRewrite_context ih [taggedToken edge a] []
       simpa [he] using h
     · have hb : twin a ∈ xs := by
@@ -52,7 +52,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
           exact hbt this
         have hbb : twin b ≠ twin a := fun h' => ha (inv.injective h' ▸ hbx)
         exact hn.mem_erase_iff.mpr ⟨hbb,(List.mem_cons.mp h).resolve_left hba⟩
-      have ih := cancel_involution twin inv edge opposite valid ys hyn hyc
+      have ih := cancel_involution (K := K) (fa := fa) (ta := ta) twin inv edge opposite valid ys hyn hyc
       have perm : xs.Perm (twin a :: ys) := List.perm_cons_erase hb
       have hperm : (a :: xs).Perm (a :: twin a :: ys) := perm.cons a
       apply TaggedRewrite.trans (.perm (hperm.map (taggedToken edge)))
@@ -75,7 +75,7 @@ theorem cancel_involution {R : Type} [DecidableEq R] {K : Subfield ℝ}
 termination_by xs.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | (simp [ys, List.length_erase_of_mem hb]; omega)
+  all_goals first | omega | (have hh := List.length_erase_of_mem hb; dsimp [ys]; omega)
 
 section ActualRaw
 variable {D : Three} {I : Incidence D} {F : Skeleton I}

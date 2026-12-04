@@ -74,15 +74,52 @@ theorem genuinePass_total_le_three {D : Three} {I : Incidence D} {F : Skeleton I
 def angleScore (x : ℝ) : ℤ :=
   if x = 2 ∨ x = 8 then 1 else if x = 4 ∨ x = 10 then -1 else 0
 
+private theorem score_of_exchange (x y : ℝ)
+    (hp : (x = 2 ∨ x = 8) ↔ (y = 4 ∨ y = 10))
+    (hn : (x = 4 ∨ x = 10) ↔ (y = 2 ∨ y = 8)) :
+    angleScore x + angleScore y = 0 := by
+  have hd : ¬ ((x = 2 ∨ x = 8) ∧ (x = 4 ∨ x = 10)) := by
+    rintro ⟨h₁,h₂⟩
+    rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂ <;> linarith
+  unfold angleScore
+  rw [← hn, ← hp]
+  split_ifs <;> first | decide | exact (hd ⟨by assumption, by assumption⟩).elim
+
 theorem angleScore_pair_six (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 6) : angleScore x + angleScore y = 0 := by
-  unfold angleScore
-  split_ifs <;> try omega <;> exfalso <;> grind
+  apply score_of_exchange
+  · constructor
+    · rintro (h' | h')
+      · left; linarith
+      · exfalso; linarith
+    · rintro (h' | h')
+      · left; linarith
+      · exfalso; linarith
+  · constructor
+    · rintro (h' | h')
+      · left; linarith
+      · exfalso; linarith
+    · rintro (h' | h')
+      · left; linarith
+      · exfalso; linarith
 
 theorem angleScore_pair_twelve (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 12) : angleScore x + angleScore y = 0 := by
-  unfold angleScore
-  split_ifs <;> try omega <;> exfalso <;> grind
+  apply score_of_exchange
+  · constructor
+    · rintro (h' | h')
+      · right; linarith
+      · left; linarith
+    · rintro (h' | h')
+      · right; linarith
+      · left; linarith
+  · constructor
+    · rintro (h' | h')
+      · right; linarith
+      · left; linarith
+    · rintro (h' | h')
+      · right; linarith
+      · left; linarith
 
 /-- The final arithmetic step for the pass bound. The score estimates
 are local-geometric obligations, not an assumption of the desired bound. -/

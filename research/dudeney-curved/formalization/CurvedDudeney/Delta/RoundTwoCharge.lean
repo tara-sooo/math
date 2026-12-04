@@ -3,7 +3,7 @@ import CurvedDudeney.Delta.RoundTwoCover
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
-open scoped BigOperators
+open scoped BigOperators Classical
 
 section Names
 variable {D : Three} {G : RetainedDiagram D} {M : Model}
