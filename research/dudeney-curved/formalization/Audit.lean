@@ -12,6 +12,13 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Beta.material_order_fields
 #print axioms CurvedDudeney.Beta.gapAdjacent_actual
 #print axioms CurvedDudeney.Beta.localCharge_conflict
+#print axioms CurvedDudeney.Beta.maximal_segment_in_compact
+#print axioms CurvedDudeney.Beta.maximalStraight_extension
+#print axioms CurvedDudeney.Beta.marked_straight_reachable
+#print axioms CurvedDudeney.Beta.ordinary_local_frontier
+#print axioms CurvedDudeney.Beta.ordinary_straightGerm
+#print axioms CurvedDudeney.Beta.ordinary_straightReach_iff
+#print axioms CurvedDudeney.Beta.skeleton_of_finite_keys_outer
 #print axioms CurvedDudeney.Gamma.actual_word_transport
 #print axioms CurvedDudeney.Delta.generatedModels_complete
 #print axioms CurvedDudeney.Delta.rank_visible_of_projection
