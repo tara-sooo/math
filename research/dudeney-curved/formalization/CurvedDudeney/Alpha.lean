@@ -1,4 +1,5 @@
 import CurvedDudeney.Contracts
+import CurvedDudeney.Alpha.Small
 
 namespace CurvedDudeney.Alpha
 
