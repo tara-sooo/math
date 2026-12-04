@@ -6,17 +6,17 @@ namespace CurvedDudeney.Epsilon
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_36 : (Delta.modelsFor r2Triangle0 r2Square36).all fastCheckModel = true := by decide
+theorem r2Checked_0_36 : (Delta.modelsFor r2Triangle0 r2Square36).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_37_part0 : (((Delta.modelsFor r2Triangle0 r2Square37)).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_37_part0 : (((Delta.modelsFor r2Triangle0 r2Square37)).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_37_part1 : (((Delta.modelsFor r2Triangle0 r2Square37)).drop 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_37_part1 : (((Delta.modelsFor r2Triangle0 r2Square37)).drop 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem r2Checked_0_37 : (Delta.modelsFor r2Triangle0 r2Square37).all fastCheckModel = true :=
@@ -25,17 +25,17 @@ theorem r2Checked_0_37 : (Delta.modelsFor r2Triangle0 r2Square37).all fastCheckM
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_38 : (Delta.modelsFor r2Triangle0 r2Square38).all fastCheckModel = true := by decide
+theorem r2Checked_0_38 : (Delta.modelsFor r2Triangle0 r2Square38).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_39_part0 : (((Delta.modelsFor r2Triangle0 r2Square39)).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_39_part0 : (((Delta.modelsFor r2Triangle0 r2Square39)).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_39_part1 : (((Delta.modelsFor r2Triangle0 r2Square39)).drop 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_39_part1 : (((Delta.modelsFor r2Triangle0 r2Square39)).drop 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem r2Checked_0_39 : (Delta.modelsFor r2Triangle0 r2Square39).all fastCheckModel = true :=
@@ -44,17 +44,17 @@ theorem r2Checked_0_39 : (Delta.modelsFor r2Triangle0 r2Square39).all fastCheckM
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_40_part0 : (((Delta.modelsFor r2Triangle0 r2Square40)).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_40_part0 : (((Delta.modelsFor r2Triangle0 r2Square40)).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_40_part1 : ((((Delta.modelsFor r2Triangle0 r2Square40)).drop 5).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_40_part1 : ((((Delta.modelsFor r2Triangle0 r2Square40)).drop 5).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_40_part2 : ((((Delta.modelsFor r2Triangle0 r2Square40)).drop 5).drop 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_40_part2 : ((((Delta.modelsFor r2Triangle0 r2Square40)).drop 5).drop 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem r2Checked_0_40 : (Delta.modelsFor r2Triangle0 r2Square40).all fastCheckModel = true :=
@@ -63,32 +63,32 @@ theorem r2Checked_0_40 : (Delta.modelsFor r2Triangle0 r2Square40).all fastCheckM
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_41 : (Delta.modelsFor r2Triangle0 r2Square41).all fastCheckModel = true := by decide
+theorem r2Checked_0_41 : (Delta.modelsFor r2Triangle0 r2Square41).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_42 : (Delta.modelsFor r2Triangle0 r2Square42).all fastCheckModel = true := by decide
+theorem r2Checked_0_42 : (Delta.modelsFor r2Triangle0 r2Square42).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_43 : (Delta.modelsFor r2Triangle0 r2Square43).all fastCheckModel = true := by decide
+theorem r2Checked_0_43 : (Delta.modelsFor r2Triangle0 r2Square43).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_44 : (Delta.modelsFor r2Triangle0 r2Square44).all fastCheckModel = true := by decide
+theorem r2Checked_0_44 : (Delta.modelsFor r2Triangle0 r2Square44).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_45_part0 : (((Delta.modelsFor r2Triangle0 r2Square45)).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_45_part0 : (((Delta.modelsFor r2Triangle0 r2Square45)).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_45_part1 : (((Delta.modelsFor r2Triangle0 r2Square45)).drop 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_45_part1 : (((Delta.modelsFor r2Triangle0 r2Square45)).drop 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem r2Checked_0_45 : (Delta.modelsFor r2Triangle0 r2Square45).all fastCheckModel = true :=
@@ -97,17 +97,17 @@ theorem r2Checked_0_45 : (Delta.modelsFor r2Triangle0 r2Square45).all fastCheckM
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_46 : (Delta.modelsFor r2Triangle0 r2Square46).all fastCheckModel = true := by decide
+theorem r2Checked_0_46 : (Delta.modelsFor r2Triangle0 r2Square46).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_47_part0 : (((Delta.modelsFor r2Triangle0 r2Square47)).take 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_47_part0 : (((Delta.modelsFor r2Triangle0 r2Square47)).take 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2Checked_0_47_part1 : (((Delta.modelsFor r2Triangle0 r2Square47)).drop 5).all fastCheckModel = true := by decide
+theorem r2Checked_0_47_part1 : (((Delta.modelsFor r2Triangle0 r2Square47)).drop 5).all fastCheckModel = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem r2Checked_0_47 : (Delta.modelsFor r2Triangle0 r2Square47).all fastCheckModel = true :=
