@@ -418,6 +418,147 @@ theorem demandReject_zero_test : demandReject 0 0 true = true := by decide
 theorem demandReject_zero_no_strict_test : demandReject 0 0 false = false := by decide
 theorem demandReject_positive_test : demandReject 1 (-1) true = false := by decide
 
+/-- Subsets represented by sublists, keeping the original order. -/
+def sublists {α : Type} : List α → List (List α)
+  | [] => [[]]
+  | a :: rest =>
+    let ss := sublists rest
+    ss ++ ss.map (fun s => a :: s)
+
+theorem filter_mem_sublists {α : Type} (xs : List α) (p : α → Bool) :
+    xs.filter p ∈ sublists xs := by
+  induction xs with
+  | nil => simp [sublists]
+  | cons a rest ih =>
+    cases h : p a with
+    | false =>
+      simp only [List.filter_cons, h, Bool.false_eq_true, if_false, sublists, List.mem_append]
+      exact Or.inl ih
+    | true =>
+      simp only [List.filter_cons, h, if_true, sublists, List.mem_append, List.mem_map]
+      exact Or.inr ⟨rest.filter p, ih, rfl⟩
+
+/-- Pivot-subset partition recursion with arbitrary necessary block and
+cross-block tests. Prior blocks are stored only for the latter test. -/
+def partitionLists {α : Type} [DecidableEq α]
+    (good : List α → Bool) (cross : List α → List α → Bool) :
+    ℕ → List α → List (List α) → List (List (List α))
+  | 0, xs, _ => if xs.isEmpty then [[]] else []
+  | _+1, [], _ => [[]]
+  | fuel+1, a :: rest, prev =>
+    (sublists rest).flatMap (fun s =>
+      let block := a :: s
+      if good block && prev.all (cross block) then
+        (partitionLists good cross fuel
+          (rest.filter (fun x => decide (x ∉ block))) (block :: prev)).map
+            (fun ps => block :: ps)
+      else [])
+
+/-- A block represented as a complete fiber of a label function. -/
+def IsFiber {α β : Type} (all : List α) (f : α → β)
+    (a : α) (block : List α) : Prop :=
+  ∀ x, x ∈ block ↔ x ∈ all ∧ f x = f a
+
+/-- Completeness of partition traversal, including arbitrary necessary
+block and cross-block pruning. No labeling canonicalization is assumed. -/
+theorem partitionLists_complete {α β : Type} [DecidableEq α] [DecidableEq β]
+    (all : List α) (f : α → β)
+    (good : List α → Bool) (cross : List α → List α → Bool)
+    (hg : ∀ a ∈ all, ∀ B, IsFiber all f a B → good B = true)
+    (hc : ∀ a ∈ all, ∀ b ∈ all, f a ≠ f b →
+      ∀ A B, IsFiber all f a A → IsFiber all f b B → cross A B = true)
+    (fuel : ℕ) (xs : List α) (prev : List (List α))
+    (hlen : xs.length ≤ fuel)
+    (hsub : ∀ x ∈ xs, x ∈ all)
+    (hclosed : ∀ x ∈ xs, ∀ y ∈ all, f y = f x → y ∈ xs)
+    (hprev : ∀ B ∈ prev, ∃ b ∈ all, b ∉ xs ∧ IsFiber all f b B) :
+    ∃ ps ∈ partitionLists good cross fuel xs prev,
+      (∀ B ∈ ps, ∃ a ∈ xs, IsFiber all f a B) ∧
+      (∀ a ∈ xs, ∃ B ∈ ps, a ∈ B) := by
+  induction fuel generalizing xs prev with
+  | zero =>
+    cases xs with
+    | nil => exact ⟨[], by simp [partitionLists], by simp, by simp⟩
+    | cons a rest => simp at hlen
+  | succ fuel ih =>
+    cases xs with
+    | nil => exact ⟨[], by simp [partitionLists], by simp, by simp⟩
+    | cons a rest =>
+      let tail := rest.filter (fun x => decide (f x = f a))
+      let B := a :: tail
+      have ha : a ∈ all := hsub a (by simp)
+      have hB : IsFiber all f a B := by
+        intro x
+        change x ∈ a :: tail ↔ x ∈ all ∧ f x = f a
+        simp only [tail, List.mem_cons, List.mem_filter, decide_eq_true_eq]
+        constructor
+        · rintro (rfl | ⟨hr,he⟩)
+          · exact ⟨ha,rfl⟩
+          · exact ⟨hsub x (by simp [hr]),he⟩
+        · rintro ⟨hx,he⟩
+          have hr := hclosed a (by simp) x hx he
+          rcases List.mem_cons.mp hr with h | h
+          · exact Or.inl h
+          · exact Or.inr ⟨h,he⟩
+      let rem := rest.filter (fun x => decide (x ∉ B))
+      have hrem (x : α) : x ∈ rem ↔ x ∈ a :: rest ∧ f x ≠ f a := by
+        simp only [rem, List.mem_filter, decide_eq_true_eq, hB x, List.mem_cons]
+        constructor
+        · rintro ⟨hr,hn⟩
+          exact ⟨Or.inr hr, fun he => hn ⟨hsub x (by simp [hr]),he⟩⟩
+        · rintro ⟨hr,hn⟩
+          refine ⟨?_, fun h => hn h.2⟩
+          rcases hr with h | h
+          · subst x
+            exact (hn rfl).elim
+          · exact h
+      have hgB := hg a ha B hB
+      have hcB : prev.all (cross B) = true := by
+        apply List.all_eq_true.mpr
+        intro A hA
+        obtain ⟨b,hb,hnot,hfiber⟩ := hprev A hA
+        have hne : f a ≠ f b := by
+          intro h
+          exact hnot (hclosed a (by simp) b hb h.symm)
+        exact hc a ha b hb hne B A hB hfiber
+      have hl : rem.length ≤ fuel := by
+        have hh : rem.length ≤ rest.length := List.length_filter_le ..
+        simp at hlen
+        omega
+      have hs : ∀ x ∈ rem, x ∈ all := fun x hx => hsub x ((hrem x).mp hx).1
+      have hcl : ∀ x ∈ rem, ∀ y ∈ all, f y = f x → y ∈ rem := by
+        intro x hx y hy he
+        obtain ⟨hx',hn⟩ := (hrem x).mp hx
+        exact (hrem y).mpr ⟨hclosed x hx' y hy he, fun h => hn (he.symm.trans h)⟩
+      have hpr : ∀ A ∈ B :: prev, ∃ b ∈ all, b ∉ rem ∧ IsFiber all f b A := by
+        intro A hA
+        rcases List.mem_cons.mp hA with rfl | hA
+        · exact ⟨a,ha,fun h => ((hrem a).mp h).2 rfl,hB⟩
+        · obtain ⟨b,hb,hnot,hfiber⟩ := hprev A hA
+          exact ⟨b,hb,fun h => hnot ((hrem b).mp h).1,hfiber⟩
+      obtain ⟨ps,hps,hfib,hcov⟩ := ih rem (B :: prev) hl hs hcl hpr
+      refine ⟨B :: ps, ?_, ?_, ?_⟩
+      · simp only [partitionLists, List.mem_flatMap]
+        refine ⟨tail,filter_mem_sublists rest _,?_⟩
+        change B :: ps ∈
+          (if good B && prev.all (cross B) then
+            (partitionLists good cross fuel rem (B :: prev)).map
+              (fun qs => B :: qs)
+          else [])
+        simp only [hgB,hcB,Bool.and_self,if_true,List.mem_map]
+        exact ⟨ps,hps,rfl⟩
+      · intro A hA
+        rcases List.mem_cons.mp hA with rfl | hA
+        · exact ⟨a,by simp,hB⟩
+        · obtain ⟨b,hb,hfiber⟩ := hfib A hA
+          exact ⟨b,((hrem b).mp hb).1,hfiber⟩
+      · intro x hx
+        by_cases he : f x = f a
+        · exact ⟨B,by simp,(hB x).mpr ⟨hsub x hx,he⟩⟩
+        · obtain ⟨A,hA,hxA⟩ := hcov x ((hrem x).mpr ⟨hx,he⟩)
+          exact ⟨A,by simp [hA],hxA⟩
+
+#print axioms partitionLists_complete
 #print axioms checkSupport_sound
 #print axioms checkDual_sound
 #print axioms demandReject_negative_test
