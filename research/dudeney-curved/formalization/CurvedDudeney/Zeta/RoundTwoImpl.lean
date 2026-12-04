@@ -987,6 +987,13 @@ theorem MixedMotions.chart_otherEnd {D : Three} {G : RetainedDiagram D}
       push_cast
       ring
 
+def PassLeafLink {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) : Prop :=
+  ∀ c p, p ∈ W.witness.diagram.passCarrier c →
+    ∃ i : Fin W.witness.model.leaves.length, (W.witness.edgeOf i).1 = c ∧
+      ∃ r : ℝ, p.2-p.1 = r • slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i)
+
+
 /-- Remaining geometric chart labels. The stronger FullTurn relation
 does not allow arbitrary multiples of delta in identifying a physical
 leaf with its row or run. The pass link uses the actual carrier and an
@@ -1003,9 +1010,6 @@ structure ChartLeafData {D : Three} {I : Incidence D} {F : Skeleton I}
     offset (W.witness.pairing.mate i) = offset i
   sourceBase : FullTurn (phase 0) M.chart.t
   targetBase : FullTurn (phase 1) M.chart.s
-  passLink : ∀ c p, p ∈ W.witness.diagram.passCarrier c →
-    ∃ i : Fin W.witness.model.leaves.length, (W.witness.edgeOf i).1 = c ∧
-      ∃ r : ℝ, p.2-p.1 = r • slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i)
 
 def ChartLeafData.toActual {D : Three} {I : Incidence D} {F : Skeleton I}
     {W : CertifiedFiniteWitness F} {M : MixedMotions D}
@@ -1077,13 +1081,14 @@ theorem KDirection.smul {K : Subfield ℝ} {v : Plane}
 theorem ChartLeafData.control {D : Three} {I : Incidence D} {F : Skeleton I}
     {W : CertifiedFiniteWitness F} {M : MixedMotions D} (L : ChartLeafData W M)
     (hd : RationalPhase M.chart.delta)
-    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a)) :
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a))
+    (passLink : PassLeafLink W) :
     DirectionControl realCyclotomic W.witness.diagram := by
   constructor
   · intro i v hv j
     exact motion_mem_of_rational (D.motion i) (L.motion_rational hd hg i) v hv j
   · intro c p hp
-    obtain ⟨i,_,r,hr⟩ := L.passLink c p hp
+    obtain ⟨i,_,r,hr⟩ := passLink c p hp
     rw [hr]
     exact (physicalPhase_direction _ (L.leaf_rational hg i)).smul r
 
@@ -1099,11 +1104,11 @@ def PhysicalPhaseProvider : Prop :=
   ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
     ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
       ∀ W : CertifiedFiniteWitness F, Events W.witness.pairing →
-        OrientedIncidence W ∧ ∃ M : MixedMotions D, Nonempty (ChartLeafData W M)
+        OrientedIncidence W ∧ PassLeafLink W ∧ ∃ M : MixedMotions D, Nonempty (ChartLeafData W M)
 
 theorem certifiedPhaseData_of_physical (P : PhysicalPhaseProvider) : CertifiedPhaseData := by
   intro D I J F S hF W hE
-  obtain ⟨H,M,⟨L⟩⟩ := P D I J F S hF W hE
+  obtain ⟨H,_,M,⟨L⟩⟩ := P D I J F S hF W hE
   exact ⟨L.toActual H⟩
 
 /-- Unlike the bare common phase type, this realization binds all the
@@ -1113,6 +1118,7 @@ structure PhaseRealization {D : Three} {I : Incidence D} {F : Skeleton I}
   orientation : OrientedIncidence W
   mixed : MixedMotions D
   labels : ChartLeafData W mixed
+  passLink : PassLeafLink W
   same : A = labels.toActual orientation
 
 theorem projectionData_of_realization {D : Three} {I : Incidence D} {F : Skeleton I}
@@ -1123,7 +1129,7 @@ theorem projectionData_of_realization {D : Three} {I : Incidence D} {F : Skeleto
     ∃ h : DirectionControl realCyclotomic W.witness.diagram,
       Nonempty (ProjectionProvenance W.provenance realCyclotomic h) := by
   rw [R.same] at hd hg
-  let h := R.labels.control hd hg
+  let h := R.labels.control hd hg R.passLink
   exact ⟨h,P W.provenance realCyclotomic h⟩
 
 /-- Direct composition retains the SAME realized phase certificate.
@@ -1131,9 +1137,9 @@ The Delta provider has no Events premise. -/
 theorem certifiedEvent_of_physicalBridges (phase : PhysicalPhaseProvider)
     (projection : ProjectionProvider) : CertifiedEventContradiction := by
   intro D I J F S hF W hE
-  obtain ⟨H,M,⟨L⟩⟩ := phase D I J F S hF W hE
+  obtain ⟨H,hpass,M,⟨L⟩⟩ := phase D I J F S hF W hE
   obtain ⟨hd,hg⟩ := (L.toActual H).rational hE
-  let h := L.control hd hg
+  let h := L.control hd hg hpass
   obtain ⟨P⟩ := projection W.provenance realCyclotomic h
   exact projection_contradiction_certified realCyclotomic_obstruction P
 
@@ -1355,11 +1361,6 @@ def ExteriorAligned {D : Three} {I : Incidence D} {F : Skeleton I}
     (leafAt W.witness.model i).row = (leafAt W.witness.model j).row →
     ∃ t : ℝ, 0 < t ∧ leafRay W j = t • leafRay W i
 
-def PassLeafLink {D : Three} {I : Incidence D} {F : Skeleton I}
-    (W : CertifiedFiniteWitness F) : Prop :=
-  ∀ c p, p ∈ W.witness.diagram.passCarrier c →
-    ∃ i : Fin W.witness.model.leaves.length, (W.witness.edgeOf i).1 = c ∧
-      ∃ r : ℝ, p.2-p.1 = r • leafRay W i
 
 /-- Canonical base phases: the horizontal exterior chart shifts, and one
 actual encoded leaf for each nonempty internal direction group. -/
@@ -1457,14 +1458,13 @@ theorem groupOffset_half {D : Three} {I : Incidence D} {F : Skeleton I}
 from the actual group/row geometry and the actual chart. -/
 def chartLeafData {D : Three} {I : Incidence D} {F : Skeleton I}
     (W : CertifiedFiniteWitness F) (M : MixedMotions D)
-    (H : ExteriorAligned W) (P : PassLeafLink W) : ChartLeafData W M where
+    (H : ExteriorAligned W) : ChartLeafData W M where
   phase := groupPhase W M
   offset := groupOffset W M
   start i := ⟨0,by simpa using groupOffset_eq W M i⟩
   halfOffset i hi hj hr := groupOffset_half M H i _ hi hj hr
   sourceBase := ⟨0,by simp [groupPhase]⟩
   targetBase := ⟨0,by simp [groupPhase]⟩
-  passLink := P
 
 /-- Outstanding incidence statements are low-level physical statements.
 No rationality, pairing equation or field obstruction is assumed. -/
@@ -1479,7 +1479,7 @@ theorem physicalPhaseProvider_of_incidence (P : PhysicalIncidenceProvider) :
   intro D I J F S hF W hE
   obtain ⟨H,E,L⟩ := P D I J F S hF W
   obtain ⟨M⟩ := mixedMotions_of_anchor H hE.2.1
-  exact ⟨H,M,⟨chartLeafData W M E L⟩⟩
+  exact ⟨H,L,M,⟨chartLeafData W M E⟩⟩
 
 theorem certifiedPhaseData (P : PhysicalIncidenceProvider) : CertifiedPhaseData :=
   certifiedPhaseData_of_physical (physicalPhaseProvider_of_incidence P)
@@ -1627,5 +1627,72 @@ theorem pathPhase_rational {D : Three} {G : RetainedDiagram D} {O : Overlap G}
         exact hp
     · rw [if_neg he]
       exact hp
+
+
+/-- The phase bridge requires orientation and exterior ordering only.
+Genuine pass directions are needed later, at the projection stage. -/
+def PhaseGeometryProvider : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ W : CertifiedFiniteWitness F, OrientedIncidence W ∧ ExteriorAligned W
+
+theorem certifiedPhaseData_of_orientation (P : PhaseGeometryProvider) :
+    CertifiedPhaseData := by
+  intro D I J F S hF W hE
+  obtain ⟨H,E⟩ := P D I J F S hF W
+  obtain ⟨M⟩ := mixedMotions_of_anchor H hE.2.1
+  exact ⟨(chartLeafData W M E).toActual H⟩
+
+/-- A pass carrier need not be a terminal leaf: reaching its actual
+retained occurrence from any leaf suffices for the direction proof. -/
+def PassPathReachability {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) : Prop :=
+  ∀ c (e : Fin W.witness.diagram.edgeCount),
+    (W.witness.diagram.placedVertex c e false,
+      W.witness.diagram.placedVertex c e true) ∈ W.witness.diagram.passCarrier c →
+    ∃ (i : Fin W.witness.model.leaves.length) (j : ℕ),
+      j ≤ (W.witness.path i).length ∧ (W.witness.path i).edge j = (c,e)
+
+theorem ChartLeafData.control_of_passPaths {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {M : MixedMotions D} (L : ChartLeafData W M)
+    (hd : RationalPhase M.chart.delta)
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a))
+    (reach : PassPathReachability W) : DirectionControl realCyclotomic W.witness.diagram := by
+  have hm := L.motion_rational hd hg
+  constructor
+  · intro i v hv j
+    exact motion_mem_of_rational (D.motion i) (hm i) v hv j
+  · rintro c ⟨v,w⟩ hp
+    obtain ⟨e,_,hv,hw⟩ := passCarrier_retainedEdge W c v w hp
+    obtain ⟨i,j,hj,he⟩ := reach c e (by rw [hv,hw]; exact hp)
+    have hstart : RationalPhase (physicalPhase
+        (slotRay ((W.witness.path i).edge 0) (W.witness.encodeFlip i))) := by
+      rw [W.witness.pathStart]
+      exact L.leaf_rational hg i
+    have hr := pathPhase_rational (W.witness.path i) hm (W.witness.encodeFlip i) hstart j hj
+    rw [he] at hr
+    have hdir := physicalPhase_direction _ hr
+    cases hb : (W.witness.path i).bit j (W.witness.encodeFlip i) with
+    | false => simpa [slotRay,hb,hv,hw] using hdir
+    | true => simpa [slotRay,hb,hv,hw,neg_sub] using hdir.smul (-1)
+
+def PassPathProvider : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ W : CertifiedFiniteWitness F, PassPathReachability W
+
+/-- Direct composition using the constructed physical certificate and
+path-reachable genuine pass carriers. No abstract realization provider
+or finite model evaluation enters this proof. -/
+theorem certifiedEvent_of_passPaths (H : PhaseGeometryProvider)
+    (R : PassPathProvider) (P : ProjectionProvider) : CertifiedEventContradiction := by
+  intro D I J F S hF W hE
+  obtain ⟨O,E⟩ := H D I J F S hF W
+  obtain ⟨M⟩ := mixedMotions_of_anchor O hE.2.1
+  let L := chartLeafData W M E
+  obtain ⟨hd,hg⟩ := (L.toActual O).rational hE
+  let h := L.control_of_passPaths hd hg (R D I J F S hF W)
+  obtain ⟨A⟩ := P W.provenance realCyclotomic h
+  exact projection_contradiction_certified realCyclotomic_obstruction A
 
 end CurvedDudeney.Zeta
