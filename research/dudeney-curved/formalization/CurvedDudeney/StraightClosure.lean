@@ -90,8 +90,10 @@ structure ClosureDecomposition {D : Three} {I : Incidence D}
   isolatedExact : ∀ p : IntrinsicPoint D, p ∈ isolated ↔
     p.point ∈ residualClosure F p.owner ∧ p.point ∉ residualSupport F p.owner
   proper : ∀ i, residualClosure F i ⊂ frontier (D.pieces i)
-  noStraight : ∀ p : IntrinsicPoint D,
-    p.point ∈ residualClosure F p.owner → ¬ Beta.StraightGerm p
+  /-- Closure may contain selected segment ENDPOINTS. Only open straight
+  neighborhoods are excluded, not a single straight germ on the other side. -/
+  noStraightInterior : ∀ a : IntrinsicArc D, a.arc.IsStraight →
+    Disjoint (Beta.arcOpen a.arc) (residualClosure F a.owner)
   cutAtMarks : ∀ a ∈ arcs, ∀ p : IntrinsicPoint D,
     p.owner = a.owner → p.point ∈ Beta.arcOpen a.arc → ¬ Beta.Marked I p
   disjointOpen : ∀ (j k : Fin arcs.length), j ≠ k →
@@ -121,6 +123,12 @@ structure PortInventory {D : Three} {I : Incidence D} (F : Skeleton I) where
   addedExact : ∀ p, p ∈ added ↔ p.1 ∈ cuts ∧ ¬ MarkedPort I p ∧
     ∃ q : IntrinsicPoint D, Ordinary I p.2 p.1 q ∧
       TwoSidedSupport F q ∧ ¬ Beta.Marked I q
+  /-- A port giving an added cut records the actual unique ordinary image,
+  rather than just an arbitrary positive count. -/
+  addedTarget : (p : {p : ResidualPort D // p ∈ added}) → IntrinsicPoint D
+  addedActual : ∀ p, Ordinary I p.val.2 p.val.1 (addedTarget p)
+  addedInterior : ∀ p, TwoSidedSupport F (addedTarget p) ∧ ¬ Beta.Marked I (addedTarget p)
+  addedInjective : Function.Injective (fun p => (addedTarget p, p.val.2))
   pairs : ℕ
   /-- Derive this from a fixed-point-free pairing on the remaining ports. -/
   count : 2 * cuts.card = marked.card + 2 * pairs + added.card
@@ -181,5 +189,19 @@ def AsymmetricNormalCrossing : Prop :=
     2 * L + M > 2 * Real.sqrt 3 → L + 2 * M > 2 * Real.sqrt 3 →
     0 < (2*t-x)/Real.sqrt 3 ∧ (2*t-x)/Real.sqrt 3 < L ∧
     0 < (2*x-t)/Real.sqrt 3 ∧ (2*x-t)/Real.sqrt 3 < M
+
+/-- The two-junction square geometry, independent of finite residuals.
+The row index uses the same audited square coordinates as OnExteriorRow,
+but does not import the finite diagram. -/
+def SquareTwoJunctionsOpposite : Prop :=
+  ∀ (D : Three) (I : Incidence D) (J : IncidenceGeometry I),
+    (J.junctions .target).card = 2 →
+    ∃ x y : Plane, x ≠ y ∧
+      (↑(J.junctions .target) : Set Plane) = {x,y} ∧
+      ¬ OuterCorner .target x ∧ ¬ OuterCorner .target y ∧
+      ((x 1 = 0 ∧ y 1 = equalAreaSide) ∨
+       (y 1 = 0 ∧ x 1 = equalAreaSide) ∨
+       (x 0 = 0 ∧ y 0 = equalAreaSide) ∨
+       (y 0 = 0 ∧ x 0 = equalAreaSide))
 
 end CurvedDudeney

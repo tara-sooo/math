@@ -1,7 +1,7 @@
 import CurvedDudeney.RoundTwo
 import CurvedDudeney.StraightClosure
 import CurvedDudeney.Eta.RoundTwoImpl
-import CurvedDudeney.Zeta.RoundTwoImpl
+import CurvedDudeney.PhysicalPhaseContracts
 
 set_option autoImplicit false
 noncomputable section
@@ -77,6 +77,6 @@ The legacy arbitrary RealizationProvider is NOT a required input. -/
 theorem certifiedEvent_v4 (H : Zeta.PhaseGeometryProvider)
     (R : Zeta.PassPathProvider) (P : Zeta.ProjectionProvider) :
     CertifiedEventContradiction :=
-  Zeta.certifiedEvent_of_passPaths H R P
+  certifiedEvent_from_physical (certifiedPhysicalPhase_of_geometry H R) P
 
 end CurvedDudeney

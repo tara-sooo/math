@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.certifiedPhysicalPhase_of_geometry
+#print axioms CurvedDudeney.PhysicalPhaseCertificate.direction
+#print axioms CurvedDudeney.certifiedEvent_from_physical
+
 #print axioms CurvedDudeney.Alpha.actualIncidence_cutExtraction
 #print axioms CurvedDudeney.Alpha.actualIncidenceGeometry_of_sectors
 #print axioms CurvedDudeney.Alpha.certifiedCutExtraction_of_sectors
@@ -79,6 +83,7 @@ import CurvedDudeney
 /- Audit every declaration belonging to an imported first-party module.
 The module index also selects generated declaration names. The API is
 pinned to Lean 4.32.2 (Lean.Util.CollectAxioms). -/
+set_option maxHeartbeats 0 in
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
