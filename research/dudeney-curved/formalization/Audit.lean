@@ -1,5 +1,8 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.finite_arc_partition
+#print axioms CurvedDudeney.Delta.firstExit_sync
+
 #print axioms CurvedDudeney.Delta.common_four_paths
 #print axioms CurvedDudeney.Delta.finiteCutpoints_finite
 #print axioms CurvedDudeney.Delta.locked_bundle_survives

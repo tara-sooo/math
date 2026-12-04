@@ -5,3 +5,4 @@ import CurvedDudeney.Delta.RoundTwoProjection
 import CurvedDudeney.Delta.RoundTwoArcs
 import CurvedDudeney.Delta.RoundTwoRaw
 import CurvedDudeney.Delta.RoundTwoCharge
+import CurvedDudeney.Delta.RoundTwoPartition
