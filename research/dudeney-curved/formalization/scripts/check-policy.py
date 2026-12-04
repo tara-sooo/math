@@ -36,6 +36,7 @@ if len(sys.argv)>1:
     log = pathlib.Path(sys.argv[1]).read_text()
     expected = ['CurvedDudeney.dissection_iff','CurvedDudeney.exclude_three','CurvedDudeney.assemble','CurvedDudeney.assemble_arbitrary','Schoenflies.jordan_curve_theorem','Schoenflies.jordan_schoenflies_of_homeomorph','CurvedDudeney.Gamma.infinite','CurvedDudeney.Zeta.finite','CurvedDudeney.FiniteWitness.metric','CurvedDudeney.rawPairing_smoke','CurvedDudeney.rawPairing_rejectFixed','CurvedDudeney.rawDual_smoke']
     expected += ['CurvedDudeney.Eta.upper','CurvedDudeney.Alpha.smallExclusion','CurvedDudeney.sharedCheckerSound','CurvedDudeney.assemble_v2','CurvedDudeney.TaggedRewrite.erase','CurvedDudeney.GeneratorPlan.mem','CurvedDudeney.projection_contradiction_certified']
+    expected += ["CurvedDudeney.Gamma.degree_excess","CurvedDudeney.Gamma.degree_two_whole","CurvedDudeney.Gamma.actual_word_exists","CurvedDudeney.Gamma.ordered_return_words_even","CurvedDudeney.Gamma.arc_self_isometry_square","CurvedDudeney.Gamma.ordered_return_swapped","CurvedDudeney.Gamma.internal_gap_two_distinct_charges","CurvedDudeney.Gamma.actual_normal_crossing","CurvedDudeney.Gamma.actual_distinct_cut_normals_impossible"]
     if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
         raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}

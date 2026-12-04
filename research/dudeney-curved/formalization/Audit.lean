@@ -1,4 +1,15 @@
 import CurvedDudeney
+import CurvedDudeney.Gamma.RoundTwoImpl
+
+#print axioms CurvedDudeney.Gamma.degree_excess
+#print axioms CurvedDudeney.Gamma.degree_two_whole
+#print axioms CurvedDudeney.Gamma.actual_word_exists
+#print axioms CurvedDudeney.Gamma.ordered_return_words_even
+#print axioms CurvedDudeney.Gamma.arc_self_isometry_square
+#print axioms CurvedDudeney.Gamma.ordered_return_swapped
+#print axioms CurvedDudeney.Gamma.internal_gap_two_distinct_charges
+#print axioms CurvedDudeney.Gamma.actual_normal_crossing
+#print axioms CurvedDudeney.Gamma.actual_distinct_cut_normals_impossible
 
 #print axioms CurvedDudeney.Alpha.straighten_arc
 #print axioms CurvedDudeney.Alpha.jordanPiece_image

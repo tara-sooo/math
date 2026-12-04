@@ -1,0 +1,12 @@
+# γ second-round checkpoint
+
+Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc. Implementation: Gamma/RoundTwoImpl.lean, imported explicitly by the mandatory Audit.lean; dedicated CI builds the module. No change to Statement, geometry contracts or locked dependencies.
+
+Implemented here:
+- incident flags, degree lower bound, handshake, excess and degree upper bound, whole attachments at degree two, actual whole-destination transport;
+- actual tail links and arbitrary finite words of the original ray, phase parity, even return words;
+- compact arc chart and order-at-most-two stabilizer; same-order exchange cuts coincide and simple return forces the two ordered partitions to be swapped;
+- exact two internal gap representatives, distinct actual marked charges;
+- length-a inward normals in actual triangle coordinates: derive endpoint bounds from containment, intersection strictly inside both intervals, contradiction for seams lying on the first cut and the open second cut.
+
+Remaining: construct maximal degree-two paths and compose maps, classify actual reduced bouquet/theta/dumbbell, exclude periodic reduced cases and construct OrderedRootReturn from CoreGeometry. Exclude one/both reversed swapped returns (including inducing termination), identify determinant sign and eliminate translations. Complete the active-triple smoothness and actual limiting angle component graph, track endpoint paths, exclude opposite square corners, extract the perpendicular seams with all provenance. The present crossing adapter covers the distinct-cut case; same-cut and reversed assignment need proof. Neither target provider CertifiedCircularity nor CertifiedTerminal is claimed. Shared structures are inputs, not substitute assumptions of either target.
