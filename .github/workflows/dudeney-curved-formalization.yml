@@ -9,18 +9,18 @@ on:
       - .github/workflows/dudeney-curved-formalization.yml
   workflow_dispatch:
 concurrency:
-  group: curved-dudeney-${{ github.ref }}
+  group: curved-dudeney-staged-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  build:
-    if: startsWith(github.ref, 'refs/heads/research/dudeney-curved-formalization')
+  epsilon-core:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     defaults:
       run:
         working-directory: research/dudeney-curved/formalization
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -38,13 +38,197 @@ jobs:
           lake exe cache get
       - name: Check actual audited statement
         run: lake env lean CurvedDudeney/Statement.lean
-      - name: Compile epsilon round-two checker and profile reflection
+      - name: Build checker soundness and literal model profiles
+        run: |
+          /usr/bin/time -v -o "$RUNNER_TEMP/evaluation.time" lake build +CurvedDudeney.Epsilon.RoundTwoCheckBase
+          cat "$RUNNER_TEMP/evaluation.time"
+      - name: Archive kernel-built first-party outputs
+        run: tar --zstd -cf "$RUNNER_TEMP/build.tar.zst" .lake/build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: epsilon-core
+          path: |
+            ${{ runner.temp }}/build.tar.zst
+            ${{ runner.temp }}/evaluation.time
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  epsilon-profiles:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Kernel-check the complete unreduced profile inventory
+        run: |
+          /usr/bin/time -v -o "$RUNNER_TEMP/evaluation.time" lake build +CurvedDudeney.Epsilon.RoundTwoProfileData
+          cat "$RUNNER_TEMP/evaluation.time"
+      - name: Archive kernel-built first-party outputs
+        run: tar --zstd -cf "$RUNNER_TEMP/build.tar.zst" .lake/build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: epsilon-profiles
+          path: |
+            ${{ runner.temp }}/build.tar.zst
+            ${{ runner.temp }}/evaluation.time
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  epsilon-shards:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+    needs: epsilon-core
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - id: bench
+            targets: +CurvedDudeney.Epsilon.FastBench
+          - id: T0a
+            targets: +CurvedDudeney.Epsilon.RoundTwoT0S0 +CurvedDudeney.Epsilon.RoundTwoT0S12 +CurvedDudeney.Epsilon.RoundTwoT0S24
+          - id: T0b
+            targets: +CurvedDudeney.Epsilon.RoundTwoT0S36 +CurvedDudeney.Epsilon.RoundTwoT0S48 +CurvedDudeney.Epsilon.RoundTwoT0S60
+          - id: T0c
+            targets: +CurvedDudeney.Epsilon.RoundTwoT0S72 +CurvedDudeney.Epsilon.RoundTwoT0S84 +CurvedDudeney.Epsilon.RoundTwoT0S96
+          - id: T0d
+            targets: +CurvedDudeney.Epsilon.RoundTwoT0S108 +CurvedDudeney.Epsilon.RoundTwoT0S120 +CurvedDudeney.Epsilon.RoundTwoT0S132
+          - id: T1
+            targets: +CurvedDudeney.Epsilon.RoundTwoT1
+          - id: T2
+            targets: +CurvedDudeney.Epsilon.RoundTwoT2
+          - id: T3
+            targets: +CurvedDudeney.Epsilon.RoundTwoT3
+          - id: T4
+            targets: +CurvedDudeney.Epsilon.RoundTwoT4
+          - id: T5
+            targets: +CurvedDudeney.Epsilon.RoundTwoT5
+          - id: T6
+            targets: +CurvedDudeney.Epsilon.RoundTwoT6
+    name: Epsilon kernel shard (${{ matrix.id }})
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: epsilon-core
+          path: ${{ runner.temp }}/epsilon-core
+      - name: Restore same-run checker outputs
+        run: tar --zstd -xf "$RUNNER_TEMP/epsilon-core/build.tar.zst"
+      - name: Evaluate this shard in Lean's kernel
+        run: |
+          /usr/bin/time -v -o "$RUNNER_TEMP/evaluation.time" lake build ${{ matrix.targets }}
+          cat "$RUNNER_TEMP/evaluation.time"
+      - name: Archive kernel-built first-party outputs
+        run: tar --zstd -cf "$RUNNER_TEMP/build.tar.zst" .lake/build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: epsilon-shard-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/build.tar.zst
+            ${{ runner.temp }}/evaluation.time
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  build:
+    if: always() && startsWith(github.ref, 'refs/heads/research/dudeney-curved-formalization')
+    needs: [epsilon-core, epsilon-profiles, epsilon-shards]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    timeout-minutes: 360
+    steps:
+      - name: Require every epsilon proof stage
         if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
-        run: lake build +CurvedDudeney.Epsilon.FastCheck +CurvedDudeney.Epsilon.CertifiedHints +CurvedDudeney.Epsilon.RoundTwoProfileData
-      - name: Kernel-check every epsilon model group
+        run: |
+          test "${{ needs.epsilon-core.result }}" = success
+          test "${{ needs.epsilon-profiles.result }}" = success
+          test "${{ needs.epsilon-shards.result }}" = success
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Check actual audited statement
+        run: lake env lean CurvedDudeney/Statement.lean
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
-        run: /usr/bin/time -v lake build +CurvedDudeney.Epsilon.RoundTwoImpl
+        with:
+          pattern: epsilon-*
+          path: ${{ runner.temp }}/epsilon-builds
+          merge-multiple: false
+      - name: Restore every same-run kernel proof and collect timing records
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+        run: |
+          for archive in "$RUNNER_TEMP"/epsilon-builds/*/build.tar.zst; do
+            tar --zstd -xf "$archive"
+          done
+          for record in "$RUNNER_TEMP"/epsilon-builds/*/evaluation.time; do
+            echo "=== $record ==="
+            cat "$record"
+          done | tee "$RUNNER_TEMP/epsilon-times.log"
+      - name: Assemble the exact shared-model finite claim
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+        run: |
+          /usr/bin/time -v -o "$RUNNER_TEMP/epsilon-final.time" lake build +CurvedDudeney.Epsilon.RoundTwoImpl
+          cat "$RUNNER_TEMP/epsilon-final.time"
       - name: Compile first-party contracts and raw kernel tests
         run: lake build +CurvedDudeney.Alpha +CurvedDudeney.Gamma +CurvedDudeney.Zeta +CurvedDudeney.Eta +CurvedDudeney.RoundTwo
       - name: Build and audit
         run: bash scripts/check.sh
+      - name: Save complete epsilon timing and audit evidence
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: epsilon-final-evidence
+          path: |
+            ${{ runner.temp }}/epsilon-times.log
+            ${{ runner.temp }}/epsilon-final.time
+            research/dudeney-curved/formalization/audit.log
+          retention-days: 30
+          if-no-files-found: error
