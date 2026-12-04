@@ -10,7 +10,7 @@ boundary when its carrier is included there. -/
 def segmentArc (x y : Plane) (h : x ≠ y) : Arc where
   point := fun t => AffineMap.lineMap x y (t : ℝ)
   continuous := AffineMap.lineMap_continuous.comp continuous_subtype_val
-  injective := fun _ _ he => Subtype.ext (AffineMap.lineMap_injective h he)
+  injective := fun _ _ he => Subtype.ext (AffineMap.lineMap_injective ℝ h he)
 
 theorem segmentArc_start (x y : Plane) (h : x ≠ y) :
     (segmentArc x y h).start = x := by
@@ -52,10 +52,10 @@ theorem straightGerm_iff_segment {D : Three} (p : IntrinsicPoint D) :
         exact a.boundary
   · rintro ⟨y,hy,hsub⟩
     let a := segmentArc p.point y hy
-    refine ⟨⟨p.owner,a,?_⟩,rfl,segmentArc_straight _ _ _,Or.inl ?_⟩
+    refine ⟨⟨p.owner,a,?_⟩,rfl,segmentArc_straight p.point y hy,Or.inl ?_⟩
     · rw [segmentArc_carrier]
       exact hsub
-    · exact (segmentArc_start _ _ _).symm
+    · exact (segmentArc_start p.point y hy).symm
 
 /-- Preimage of a compact planar set along a nonconstant affine line is
 compact. A single nonzero coordinate supplies the inverse bound. -/
@@ -71,7 +71,7 @@ theorem line_preimage_compact (K : Set Plane) (hK : IsCompact K)
     rw [AffineMap.lineMap_apply_module]
     simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
     field_simp [sub_ne_zero.mpr hj.symm]
-    <;> ring
+    ring
   have hc : Continuous inv := by
     unfold inv
     fun_prop
@@ -90,7 +90,7 @@ theorem line_component_interval (K : Set Plane) (hK : IsCompact K)
   let T := connectedComponentIn S 0
   have hS := line_preimage_compact K hK x y hxy
   have h01 : Icc (0 : ℝ) 1 ⊆ S :=
-    fun t ht => hsub (lineMap_mem_segment x y ht)
+    fun t ht => hsub (lineMap_mem_segment ℝ x y ht)
   have hz : (0 : ℝ) ∈ S := h01 (by norm_num)
   have hTcl : IsClosed T := by
     change IsClosed (connectedComponentIn S 0)
@@ -117,7 +117,7 @@ theorem line_reparam (p q x y : Plane) (s t : ℝ)
   congr 1
   rw [AffineMap.lineMap_apply_ring]
   field_simp [sub_ne_zero.mpr hst.symm]
-  <;> ring
+  ring
 
 /-- Maximal extension of a nondegenerate straight segment in a compact set.
 The result is maximal among all straight segments, not only among the
@@ -132,7 +132,7 @@ theorem maximal_segment_in_compact (K : Set Plane) (hK : IsCompact K)
   let L : ℝ →ᵃ[ℝ] Plane := AffineMap.lineMap x y
   let S := (L : ℝ → Plane) ⁻¹' K
   have hlr : l < r := by linarith
-  have hL : Function.Injective L := AffineMap.lineMap_injective hxy
+  have hL : Function.Injective L := AffineMap.lineMap_injective ℝ hxy
   have hseg : L '' Icc l r = segment ℝ (L l) (L r) := by
     rw [← segment_eq_Icc hlr.le, image_segment]
   have hcontain : segment ℝ x y ⊆ segment ℝ (L l) (L r) := by
@@ -192,7 +192,7 @@ theorem maximalStraight_extension {D : Three} (a : IntrinsicArc D)
     (frontier (D.pieces a.owner)) (piece_frontier_compact D a.owner)
     a.arc.start a.arc.finish (Alpha.arc_start_ne_finish a.arc) hseg
   let b : IntrinsicArc D := ⟨a.owner,segmentArc u v huv,by rw [segmentArc_carrier]; exact hbound⟩
-  refine ⟨b,⟨segmentArc_straight _ _ _,?_⟩,rfl,?_⟩
+  refine ⟨b,⟨segmentArc_straight u v huv,?_⟩,rfl,?_⟩
   · intro c hc hcs hbc
     change c.owner = a.owner at hc
     change (segmentArc u v huv).carrier ⊆ c.arc.carrier at hbc
