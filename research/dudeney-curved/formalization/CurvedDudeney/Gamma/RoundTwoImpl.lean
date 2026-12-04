@@ -202,7 +202,7 @@ theorem actual_return_length_even {D : Three} {I : Incidence D} {F : Skeleton I}
   rw [ray_phase_even] at h
   by_contra hn
   simp only [hn,if_false] at h
-  cases (R.visit n).next <;> contradiction
+  cases hc : (R.visit n).next <;> simp [hc,Placement.other] at h
 
 theorem ordered_return_words_even {D : Three} {I : Incidence D} {F : Skeleton I}
     {R : SimpleRay F} {C : Beta.CertifiedCore R} (W : OrderedRootReturn C)
@@ -211,7 +211,7 @@ theorem ordered_return_words_even {D : Three} {I : Incidence D} {F : Skeleton I}
       (W.rootReturn.words b).length % 2 = 0 ∧
       ActualWord C.toRecurrentCore (W.rootReturn.time n) (W.rootReturn.words b) := by
   obtain ⟨b,hb,ht,hw⟩ := W.rootReturn.actualWords n
-  refine ⟨b,hb,actual_return_length_even R _ _ ?_,hw⟩
+  refine ⟨b,hb,actual_return_length_even R (W.rootReturn.time n) (W.rootReturn.words b).length ?_,hw⟩
   rw [← ht,W.phaseActual,W.phaseActual]
 
 /-! Compact arc stabilizers and ordered partitions. -/
@@ -291,7 +291,7 @@ theorem prefix_suffix_inter (a : Arc) (p : ArcParam) :
   · intro hx
     have he : x = a.point p := by simpa using hx
     subst x
-    exact ⟨⟨p,le_rfl,rfl⟩,⟨p,le_rfl,rfl⟩⟩
+    exact ⟨⟨p,Set.mem_Iic.mpr le_rfl,rfl⟩,⟨p,Set.mem_Ici.mpr le_rfl,rfl⟩⟩
 
 theorem same_order_cuts_eq {D : Three} {I : Incidence D} {F : Skeleton I}
     {R : SimpleRay F} {C : Beta.CertifiedCore R} (W : OrderedRootReturn C)
@@ -303,8 +303,11 @@ theorem same_order_cuts_eq {D : Three} {I : Incidence D} {F : Skeleton I}
   change (E.domain (W.domainIndex false)).carrier = arcPrefix E.whole W.domainOrder.cut at hd
   change (E.range (W.rangeIndex false)).carrier = arcPrefix E.whole W.rangeOrder.cut at hr
   have him := E.imageEq (W.domainIndex false)
-  rw [hd,h] at him
-  rw [hr] at him
+  rw [hd] at him
+  have hi : W.domainIndex false = W.rangeIndex false := congrArg (fun e : Bool ≃ Bool => e false) h
+  have hr' : (E.range (W.domainIndex false)).carrier = arcPrefix E.whole W.rangeOrder.cut :=
+    (congrArg (fun b => (E.range b).carrier) hi).trans hr
+  rw [hr'] at him
   exact prefix_eq_of_isometry E.whole _ _ _ him
 
 theorem same_order_branch_self {D : Three} {I : Incidence D} {F : Skeleton I}
@@ -323,8 +326,12 @@ theorem same_order_branch_self {D : Three} {I : Incidence D} {F : Skeleton I}
       if j then arcSuffix E.whole W.domainOrder.cut else arcPrefix E.whole W.domainOrder.cut := hd
   have hr' : (E.range (W.rangeIndex j)).carrier =
       if j then arcSuffix E.whole W.rangeOrder.cut else arcPrefix E.whole W.rangeOrder.cut := hr
-  rw [← h] at hr'
-  rw [hd',hr',hcut]
+  have hi : W.domainIndex j = W.rangeIndex j := congrArg (fun e : Bool ≃ Bool => e j) h
+  calc
+    (E.range (W.domainIndex j)).carrier = (E.range (W.rangeIndex j)).carrier :=
+      congrArg (fun b => (E.range b).carrier) hi
+    _ = (if j then arcSuffix E.whole W.rangeOrder.cut else arcPrefix E.whole W.rangeOrder.cut) := hr'
+    _ = (E.domain (W.domainIndex j)).carrier := by rw [hd',hcut]
 
 theorem ordered_domain_inter {D : Three} {I : Incidence D} {F : Skeleton I}
     {R : SimpleRay F} {C : Beta.CertifiedCore R} (W : OrderedRootReturn C)
@@ -444,6 +451,8 @@ theorem actual_normal_bounds (x t : ℝ)
   let h := Real.sqrt 3
   have hh : 0 < h := Real.sqrt_pos.2 (by norm_num)
   have hsq : h*h=3 := by dsimp [h]; nlinarith only [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
+  simp only [baseNormal,triangle,Set.mem_setOf_eq,Eta.point_zero,Eta.point_one] at hx
+  simp only [leftNormal,triangle,Set.mem_setOf_eq,Eta.point_zero,Eta.point_one] at ht
   change 0 ≤ equalAreaSide ∧ equalAreaSide ≤ h*x ∧ equalAreaSide ≤ h*(2-x) at hx
   change 0 ≤ h*t/2-equalAreaSide/2 ∧
     h*t/2-equalAreaSide/2 ≤ h*(t/2+equalAreaSide*(h/2)) ∧
@@ -478,8 +487,10 @@ theorem actual_normal_crossing (x t : ℝ)
   refine ⟨(2*t-x)/h,(2*x-t)/h,hu,hu',hv,hv',?_⟩
   ext i
   fin_cases i
-  · exact h0
-  · exact h1
+  · change baseNormal x ((2*t-x)/h) 0 = leftNormal t ((2*x-t)/h) 0
+    simpa only [baseNormal,leftNormal,Eta.point_zero] using h0
+  · change baseNormal x ((2*t-x)/h) 1 = leftNormal t ((2*x-t)/h) 1
+    simpa only [baseNormal,leftNormal,Eta.point_one] using h1
 
 /-- For two seams assigned to the two actual source cuts, the
 intersection is impossible. The second segment is asserted to lie
@@ -765,8 +776,10 @@ theorem reflection_square_of_fixed (f : Plane ≃ᵢ Plane) (o : Plane)
       _ = _ := by rw [hn,one_mul]
   ext i
   fin_cases i
-  · linarith only [h0]
-  · linarith only [h1]
+  · change f (f x) 0 = x 0
+    linarith only [h0]
+  · change f (f x) 1 = x 1
+    linarith only [h1]
 
 /-- The actual original branch word determines the return motion,
 including its determinant, on the entire plane. -/
