@@ -75,7 +75,7 @@ theorem boundaryGerms_exists {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
     · exact Or.inl (hlocalA ⟨hza,Metric.ball_subset_ball (min_le_left _ _) hzb⟩)
     · exact Or.inr (hlocalB ⟨hzb',Metric.ball_subset_ball (min_le_right _ _) hzb⟩)
   · rintro z ⟨hz,hzb⟩
-    exact ⟨hz.elim haC hbC,hzb⟩
+    exact ⟨hz.elim (fun h => haC h) (fun h => hbC h),hzb⟩
 
 /-- The two first exits of the actual germs exist at every sufficiently
 small positive radius and are different points of the circle. -/
