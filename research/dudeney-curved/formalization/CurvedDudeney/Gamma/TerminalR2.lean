@@ -1,4 +1,4 @@
-import CurvedDudeney.Gamma.ExchangeR2
+import CurvedDudeney.Gamma.RoundTwoImpl
 
 set_option autoImplicit false
 noncomputable section
@@ -241,7 +241,7 @@ theorem normal_segment_point_open (N : ℝ → Plane) (hc : Continuous N)
     rw [max_eq_left hu.le] at hr
     rw [min_eq_left hu'.le] at hs
     have hrs := hi (he.symm.trans hf)
-    have hru : r=u := by omega
+    have hru : r=u := by linarith only [hr,hs,hrs]
     rw [he,hru]
   have hne := arc_two_arms_not_endpoint a b c (N u)
     (lineArm_start _ _ _ _ _ _) (lineArm_start _ _ _ _ _ _) hb hc' hm

@@ -461,11 +461,11 @@ theorem actual_normal_bounds (x t : ℝ)
     calc
       _ = (h*h)*equalAreaSide/2 := by ring
       _ = _ := by rw [hsq]
-  have hxlo := (div_le_iff₀ hh).2 (by linarith only [hx.2.1])
+  have hxlo : equalAreaSide/h ≤ x := (div_le_iff₀ hh).2 (by linarith only [hx.2.1])
   have hxhi : x ≤ 2-equalAreaSide/h := by
     have hx' : equalAreaSide/h ≤ 2-x := (div_le_iff₀ hh).2 (by nlinarith only [hx.2.2])
     linarith
-  have htlo := (div_le_iff₀ hh).2 (by linarith only [ht.1])
+  have htlo : equalAreaSide/h ≤ t := (div_le_iff₀ hh).2 (by linarith only [ht.1])
   have hthi : t ≤ 2-equalAreaSide/h := by
     have ht' : equalAreaSide/h ≤ 2-t := (div_le_iff₀ hh).2 (by
       nlinarith only [ht.2.2,hmul])
@@ -622,7 +622,9 @@ theorem motion_coordinates (f : Plane ≃ᵢ Plane) (v : Plane) (i : Fin 2) :
 
 theorem motionDet_coef (f : Plane ≃ᵢ Plane) :
     motionDet f = motionCoef f 0 0 * motionCoef f 1 1 -
-      motionCoef f 0 1 * motionCoef f 1 0 := rfl
+      motionCoef f 0 1 * motionCoef f 1 0 := by
+  unfold motionDet motionCoef Zeta.unitVec
+  ring
 
 theorem motionCoef_trans (f g : Plane ≃ᵢ Plane) (i j : Fin 2) :
     motionCoef (f.trans g) i j =
@@ -638,7 +640,11 @@ theorem motionDet_trans (f g : Plane ≃ᵢ Plane) :
   ring
 
 theorem motionDet_refl : motionDet (IsometryEquiv.refl Plane) = 1 := by
-  norm_num [motionDet,EuclideanSpace.single_apply]
+  change ((EuclideanSpace.single 0 (1:ℝ) - (0:Plane)) 0 *
+    (EuclideanSpace.single 1 (1:ℝ) - (0:Plane)) 1 -
+    (EuclideanSpace.single 0 (1:ℝ) - (0:Plane)) 1 *
+    (EuclideanSpace.single 1 (1:ℝ) - (0:Plane)) 0) = 1
+  norm_num [PiLp.single_apply]
 
 theorem motion_orthogonal (f : Plane ≃ᵢ Plane) :
     (motionCoef f 0 0)^2+(motionCoef f 1 0)^2=1 ∧
@@ -677,7 +683,9 @@ theorem motionDet_sign (f : Plane ≃ᵢ Plane) : motionDet f = 1 ∨ motionDet 
 
 theorem motionDet_symm (f : Plane ≃ᵢ Plane) : motionDet f.symm = motionDet f := by
   have h := motionDet_trans f f.symm
-  have he : f.trans f.symm = IsometryEquiv.refl Plane := by ext x; simp
+  have he : f.trans f.symm = IsometryEquiv.refl Plane := by
+    ext x : 1
+    exact f.symm_apply_apply x
   rw [he,motionDet_refl] at h
   rcases motionDet_sign f with hf | hf <;> rw [hf] at h ⊢ <;> linarith
 
@@ -788,10 +796,10 @@ theorem ordered_return_det_word {D : Three} {I : Incidence D} {F : Skeleton I}
     motionDet (W.rootReturn.exchange.branchMap b) =
       ((W.rootReturn.words b).map (fun e => motionDet (C.graph.transport e.1))).prod := by
   have he : W.rootReturn.exchange.branchMap b = wordIsometry C.graph (W.rootReturn.words b) := by
-    ext p
+    ext p : 1
     rw [wordIsometry_apply]
     exact W.rootReturn.branchWord b p
-  rw [he,word_det]
+  exact (congrArg motionDet he).trans (word_det C.graph (W.rootReturn.words b))
 
 
 end CurvedDudeney.Gamma
