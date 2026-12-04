@@ -78,7 +78,7 @@ def halfWeight (P : Set Plane) (x : Plane) : ℝ≥0∞ :=
 
 theorem halfWeight_interior {P : Set Plane} {x : Plane} (hx : x ∈ interior P) :
     halfWeight P x = 1 := by
-  simp [halfWeight, indicator_of_mem (interior_subset hx), indicator_of_mem hx]
+  rw [halfWeight, indicator_of_mem (interior_subset hx), indicator_of_mem hx]
   norm_num
 
 theorem halfWeight_boundary {P : Set Plane} {x : Plane}
