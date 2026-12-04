@@ -1,6 +1,10 @@
 import CurvedDudeney
 import CurvedDudeney.Alpha.Extraction
+import CurvedDudeney.Alpha.Local
 
+#print axioms CurvedDudeney.Alpha.firstExit_exists
+#print axioms CurvedDudeney.Alpha.motionFirstExit
+#print axioms CurvedDudeney.Alpha.localUnique_of_markExact
 #print axioms CurvedDudeney.Alpha.twoCuts_of_partition
 #print axioms CurvedDudeney.Alpha.firstSplit_of_partition
 #print axioms CurvedDudeney.Alpha.diskEquivalence
