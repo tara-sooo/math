@@ -252,15 +252,28 @@ theorem RationalDirectionData.control {D : Three} {G : RetainedDiagram D}
       cases b <;> simp
     have hsign' (b : Bool) : (if b then (-1 : ℝ) else 1) ∈ realCyclotomic := by
       cases b <;> simp
-    fin_cases j
-    · simp only [PiLp.sub_apply] at ⊢
-      rw [h, (A.firstColumn i).1, (A.secondColumn i).1]
-      exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) hc)
-        (realCyclotomic.mul_mem (hv 1) (realCyclotomic.mul_mem (hsign _) hs))
-    · simp only [PiLp.sub_apply] at ⊢
-      rw [h, (A.firstColumn i).2, (A.secondColumn i).2]
-      exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) hs)
-        (realCyclotomic.mul_mem (hv 1) (realCyclotomic.mul_mem (hsign' _) hc))
+    have hcol0 (a : Fin 2) : (D.motion i (unitVec 0) - D.motion i 0) a ∈ realCyclotomic := by
+      fin_cases a
+      · change (D.motion i (unitVec 0) - D.motion i 0) 0 ∈ realCyclotomic
+        rw [(A.firstColumn i).1]
+        exact hc
+      · change (D.motion i (unitVec 0) - D.motion i 0) 1 ∈ realCyclotomic
+        rw [(A.firstColumn i).2]
+        exact hs
+    have hcol1 (a : Fin 2) : (D.motion i (unitVec 1) - D.motion i 0) a ∈ realCyclotomic := by
+      fin_cases a
+      · change (D.motion i (unitVec 1) - D.motion i 0) 0 ∈ realCyclotomic
+        rw [(A.secondColumn i).1]
+        exact realCyclotomic.mul_mem (hsign _) hs
+      · change (D.motion i (unitVec 1) - D.motion i 0) 1 ∈ realCyclotomic
+        rw [(A.secondColumn i).2]
+        exact realCyclotomic.mul_mem (hsign' _) hc
+    change (D.motion i v - D.motion i 0) j =
+      v 0 * (D.motion i (unitVec 0) - D.motion i 0) j +
+      v 1 * (D.motion i (unitVec 1) - D.motion i 0) j at h
+    rw [h]
+    exact realCyclotomic.add_mem (realCyclotomic.mul_mem (hv 0) (hcol0 j))
+      (realCyclotomic.mul_mem (hv 1) (hcol1 j))
   · intro c p hp
     obtain ⟨q,t,hx,hy⟩ := A.pass c p hp
     let w : Plane := Real.cos ((q : ℝ) * Real.pi) • unitVec 0 +
@@ -280,8 +293,10 @@ theorem RationalDirectionData.control {D : Three} {G : RetainedDiagram D}
       nlinarith [Real.sin_sq_add_cos_sq ((q : ℝ) * Real.pi)]
     · intro j
       fin_cases j
-      · rw [wx]; exact cos_rat_pi_mem q
-      · rw [wy]; exact sin_rat_pi_mem q
+      · change w 0 ∈ realCyclotomic
+        rw [wx]; exact cos_rat_pi_mem q
+      · change w 1 ∈ realCyclotomic
+        rw [wy]; exact sin_rat_pi_mem q
 
 /-- The event implication with the actual-path adapter and the remaining
 phase-to-direction/raw-incidence proof obligations explicitly supplied. -/
