@@ -832,18 +832,18 @@ theorem rational_add {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
     RationalPhase (x+y) := by
   obtain ⟨q,hq⟩ := hx
   obtain ⟨r,hr⟩ := hy
-  exact ⟨q+r,by rw [hq,hr]; push_cast; rfl⟩
+  exact ⟨q+r,by rw [hq,hr]; push_cast⟩
 
 theorem rational_sub {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
     RationalPhase (x-y) := by
   obtain ⟨q,hq⟩ := hx
   obtain ⟨r,hr⟩ := hy
-  exact ⟨q-r,by rw [hq,hr]; push_cast; rfl⟩
+  exact ⟨q-r,by rw [hq,hr]; push_cast⟩
 
 theorem rational_int_mul (n : ℤ) {x : ℝ} (hx : RationalPhase x) :
     RationalPhase ((n : ℝ)*x) := by
   obtain ⟨q,hq⟩ := hx
-  exact ⟨(n : ℚ)*q,by rw [hq]; push_cast; rfl⟩
+  exact ⟨(n : ℚ)*q,by rw [hq]; push_cast⟩
 
 /-- The order refers to actual piece indices, not relabelled isometries. -/
 structure MixedMotions (D : Three) where
@@ -1137,5 +1137,211 @@ theorem certifiedEvent_of_physicalBridges (phase : PhysicalPhaseProvider)
   let h := L.control hd hg
   obtain ⟨P⟩ := projection W.provenance realCyclotomic h
   exact projection_contradiction_certified realCyclotomic_obstruction P
+
+
+theorem physicalPhase_smul_pos (v : Plane) (r : ℝ) (hr : 0 < r) :
+    physicalPhase (r • v) = physicalPhase v := by
+  unfold physicalPhase planeComplex
+  rw [map_smul,Complex.real_smul,Complex.arg_real_mul _ hr]
+
+theorem physicalPhase_smul_offset (v : Plane) (hv : v ≠ 0)
+    (r : ℝ) (hr : r ≠ 0) :
+    ∃ q : ℚ, physicalPhase (r • v) = physicalPhase v + (q : ℝ) := by
+  rcases lt_or_gt_of_ne hr with hn | hp
+  · have he : r • v = (-r) • (-v) := by simp
+    rw [he,physicalPhase_smul_pos _ _ (by linarith)]
+    obtain ⟨k,hk⟩ := physicalPhase_neg v hv
+    refine ⟨1+2*(k : ℚ),?_⟩
+    rw [hk]
+    push_cast
+    ring
+  · exact ⟨0,by simp [physicalPhase_smul_pos v r hp]⟩
+
+theorem physicalPhase_smul_rational (v : Plane) (hv : v ≠ 0)
+    (r : ℝ) (hr : r ≠ 0) (h : RationalPhase (physicalPhase v)) :
+    RationalPhase (physicalPhase (r • v)) := by
+  obtain ⟨q,hq⟩ := physicalPhase_smul_offset v hv r hr
+  rw [hq]
+  exact rational_add h ⟨q,rfl⟩
+
+def phaseVector (x : ℝ) : Plane :=
+  Real.cos (x*Real.pi) • unitVec 0 + Real.sin (x*Real.pi) • unitVec 1
+
+theorem phaseVector_x (x : ℝ) : phaseVector x 0 = Real.cos (x*Real.pi) := by
+  simp [phaseVector,unitVec]
+
+theorem phaseVector_y (x : ℝ) : phaseVector x 1 = Real.sin (x*Real.pi) := by
+  simp [phaseVector,unitVec]
+
+theorem phaseVector_norm (x : ℝ) : ‖phaseVector x‖ = 1 := by
+  have h := EuclideanSpace.real_norm_sq_eq (phaseVector x)
+  rw [Fin.sum_univ_two,phaseVector_x,phaseVector_y] at h
+  nlinarith [Real.sin_sq_add_cos_sq (x*Real.pi),norm_nonneg (phaseVector x)]
+
+theorem phaseVector_nonzero (x : ℝ) : phaseVector x ≠ 0 := by
+  intro he
+  have h := phaseVector_norm x
+  rw [he,norm_zero] at h
+  norm_num at h
+
+theorem phaseVector_phase (x : ℝ) : FullTurn x (physicalPhase (phaseVector x)) := by
+  obtain ⟨hx,hy⟩ := physicalPhase_coordinates (phaseVector x)
+  rw [phaseVector_norm,one_mul,phaseVector_x] at hx
+  rw [phaseVector_norm,one_mul,phaseVector_y] at hy
+  exact fullTurn_of_trig _ _ hx hy
+
+theorem phaseVector_rational (q : ℚ) : RationalPhase (physicalPhase (phaseVector q)) :=
+  (phaseVector_phase q).rational ⟨q,rfl⟩
+
+private theorem phase_of_components (v : Plane) (hv : v ≠ 0)
+    (q : ℚ) (r : ℝ)
+    (hx : v 0 = r * Real.cos ((q : ℝ)*Real.pi))
+    (hy : v 1 = r * Real.sin ((q : ℝ)*Real.pi)) :
+    RationalPhase (physicalPhase v) := by
+  have he : v = r • phaseVector q := by
+    ext j
+    fin_cases j
+    · simpa [phaseVector_x] using hx
+    · simpa [phaseVector_y] using hy
+  have hr : r ≠ 0 := by
+    intro h
+    rw [h,zero_smul] at he
+    exact hv he
+  rw [he]
+  exact physicalPhase_smul_rational _ (phaseVector_nonzero _) _ hr (phaseVector_rational q)
+
+/-- The audited polygon row equations give rational physical angles, not
+only algebraic slopes. Both possible traversals are allowed here. -/
+theorem exterior_phase {c : Placement} {r : ℕ} {v w : Plane}
+    (hv : OnExteriorRow c r v) (hw : OnExteriorRow c r w)
+    (hne : w-v ≠ 0) : RationalPhase (physicalPhase (w-v)) := by
+  have hhor (h : w 1 = v 1) : RationalPhase (physicalPhase (w-v)) := by
+    apply phase_of_components _ hne 0 ((w-v) 0)
+    · simp
+    · simp [h]
+  have hver (h : w 0 = v 0) : RationalPhase (physicalPhase (w-v)) := by
+    apply phase_of_components _ hne (1/2) ((w-v) 1)
+    · norm_num [h]
+      rw [show (1/2 : ℝ)*Real.pi = Real.pi/2 by ring, Real.cos_pi_div_two]
+      ring
+    · norm_num
+      rw [show (1/2 : ℝ)*Real.pi = Real.pi/2 by ring, Real.sin_pi_div_two]
+      ring
+  cases c
+  · rcases hv.2 with ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩
+    · subst r
+      have hw' : w 1 = 0 := by simpa using hw.2
+      exact hhor (hw'.trans hvr.symm)
+    · subst r
+      have hw' : w 1 = Real.sqrt 3*(2-w 0) := by simpa using hw.2
+      apply phase_of_components _ hne (-1/3) (2*((w-v) 0))
+      · push_cast
+        rw [show (-1/3 : ℝ)*Real.pi = -(Real.pi/3) by ring,
+          Real.cos_neg,Real.cos_pi_div_three]
+        ring
+      · push_cast
+        rw [show (-1/3 : ℝ)*Real.pi = -(Real.pi/3) by ring,
+          Real.sin_neg,Real.sin_pi_div_three]
+        simp only [PiLp.sub_apply]
+        nlinarith only [hvr,hw']
+    · subst r
+      have hw' : w 1 = Real.sqrt 3*w 0 := by simpa using hw.2
+      apply phase_of_components _ hne (1/3) (2*((w-v) 0))
+      · push_cast
+        rw [show (1/3 : ℝ)*Real.pi = Real.pi/3 by ring,Real.cos_pi_div_three]
+        ring
+      · push_cast
+        rw [show (1/3 : ℝ)*Real.pi = Real.pi/3 by ring,Real.sin_pi_div_three]
+        simp only [PiLp.sub_apply]
+        nlinarith only [hvr,hw']
+  · rcases hv.2 with ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩ | ⟨hr,hvr⟩
+    · subst r
+      have hw' : w 1 = 0 := by simpa using hw.2
+      exact hhor (hw'.trans hvr.symm)
+    · subst r
+      have hw' : w 0 = equalAreaSide := by simpa using hw.2
+      exact hver (hw'.trans hvr.symm)
+    · subst r
+      have hw' : w 1 = equalAreaSide := by simpa using hw.2
+      exact hhor (hw'.trans hvr.symm)
+    · subst r
+      have hw' : w 0 = 0 := by simpa using hw.2
+      exact hver (hw'.trans hvr.symm)
+
+def leafRay {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length) : Plane :=
+  slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i)
+
+theorem leafRay_nonzero {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length) :
+    leafRay W i ≠ 0 := slotRay_nonzero _ _
+
+theorem exterior_leaf_phase {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i : Fin W.witness.model.leaves.length)
+    (hr : (leafAt W.witness.model i).row < 7) :
+    RationalPhase (physicalPhase (leafRay W i)) :=
+  exterior_phase (W.exteriorRow i hr (W.witness.encodeFlip i))
+    (W.exteriorRow i hr (!W.witness.encodeFlip i)) (leafRay_nonzero W i)
+
+theorem internal_leaf_parallel {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (i j : Fin W.witness.model.leaves.length)
+    (hr : 7 ≤ (leafAt W.witness.model i).row)
+    (he : (leafAt W.witness.model i).row = (leafAt W.witness.model j).row) :
+    ∃ t : ℝ, t ≠ 0 ∧ leafRay W j = t • leafRay W i := by
+  obtain ⟨_,v,w,hvw,h⟩ := W.internalRun i j hr he
+  obtain ⟨⟨a,ha⟩,⟨b,hb⟩⟩ := h (W.witness.encodeFlip i)
+  obtain ⟨⟨a',ha'⟩,_⟩ := h (!W.witness.encodeFlip i)
+  obtain ⟨_,⟨d,hd⟩⟩ := h (W.witness.encodeFlip j)
+  obtain ⟨_,⟨d',hd'⟩⟩ := h (!W.witness.encodeFlip j)
+  have hi : leafRay W i = (a'-a) • (w-v) := by
+    unfold leafRay slotRay
+    rw [ha,ha',sub_smul]
+    abel
+  have hj : leafRay W j = (d'-d) • (w-v) := by
+    unfold leafRay slotRay
+    rw [hd,hd',sub_smul]
+    abel
+  have hn : a'-a ≠ 0 := by
+    intro hzero
+    rw [hzero,zero_smul] at hi
+    exact leafRay_nonzero W i hi
+  have hn' : d'-d ≠ 0 := by
+    intro hzero
+    rw [hzero,zero_smul] at hj
+    exact leafRay_nonzero W j hj
+  refine ⟨(d'-d)/(a'-a),div_ne_zero hn' hn,?_⟩
+  rw [hi,hj,smul_smul,div_mul_cancel₀ _ hn]
+
+/-- Same-group internal leaves have phase difference rational in the
+same chart, proved from the common actual run rather than its row index alone. -/
+theorem internal_group_offset {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D)
+    (i j : Fin W.witness.model.leaves.length)
+    (hg : (leafAt W.witness.model i).group = (leafAt W.witness.model j).group)
+    (h2 : 2 ≤ (leafAt W.witness.model i).group) :
+    ∃ q : ℚ, M.chartRay (W.witness.edgeOf j) (W.witness.encodeFlip j) =
+      M.chartRay (W.witness.edgeOf i) (W.witness.encodeFlip i) + (q : ℝ) := by
+  have hi := GeneratorPlan.rowGroup W.plan i
+  have hj := GeneratorPlan.rowGroup W.plan j
+  have hi' : 7 ≤ (leafAt W.witness.model i).row ∧
+      (leafAt W.witness.model i).group = (leafAt W.witness.model i).row - 5 := by
+    rcases hi with hi | hi | hi <;> omega
+  have hj' : 7 ≤ (leafAt W.witness.model j).row ∧
+      (leafAt W.witness.model j).group = (leafAt W.witness.model j).row - 5 := by
+    rcases hj with hj | hj | hj <;> omega
+  obtain ⟨r,hr,he⟩ := internal_leaf_parallel W i j hi'.1 (by omega)
+  have hc := same_group_placement W i j hg
+  obtain ⟨q,hq⟩ := physicalPhase_smul_offset (leafRay W i) (leafRay_nonzero W i) r hr
+  rw [← he] at hq
+  change physicalPhase (slotRay (W.witness.edgeOf j) (W.witness.encodeFlip j)) =
+    physicalPhase (slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i)) + (q : ℝ) at hq
+  unfold MixedMotions.chartRay
+  rw [← hc]
+  cases h : (W.witness.edgeOf i).1
+  · exact ⟨q,by rw [hq]; ring⟩
+  · refine ⟨(M.chart.epsilon : ℚ)*q,?_⟩
+    rw [hq]
+    push_cast
+    ring
 
 end CurvedDudeney.Zeta
