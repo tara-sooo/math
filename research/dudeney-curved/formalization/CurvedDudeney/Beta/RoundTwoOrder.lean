@@ -319,19 +319,15 @@ theorem parameter_endpoints_of_surjective (f : ArcParameter → ArcParameter)
   · left
     constructor
     · apply le_antisymm _ (parameterZero_le _)
-      rw [← hs0]
-      exact hm.monotone (parameterZero_le s)
+      exact (hm.monotone (parameterZero_le s)).trans_eq hs0
     · apply le_antisymm (parameter_le_one _) _
-      rw [← ht1]
-      exact hm.monotone (parameter_le_one t)
+      exact ht1.symm.trans_le (hm.monotone (parameter_le_one t))
   · right
     constructor
     · apply le_antisymm (parameter_le_one _) _
-      rw [← ht1]
-      exact hm.antitone (parameterZero_le t)
+      exact ht1.symm.trans_le (hm.antitone (parameterZero_le t))
     · apply le_antisymm _ (parameterZero_le _)
-      rw [← hs0]
-      exact hm.antitone (parameter_le_one s)
+      exact (hm.antitone (parameter_le_one s)).trans_eq hs0
 
 /-- Endpoint matching is forced by wholeMatch and the actual isometry,
 without a MaterialCertificate or a boundary-orientation axiom. -/
