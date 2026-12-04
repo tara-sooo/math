@@ -6,3 +6,5 @@
 - 10156ceb42e1ffd131063c32f549b3358c3c9fcd: 実弧とraw atom、直接端点和射影、実弧版phase、v5組立。[CI 47408157716](https://github.com/tara-sooo/math/actions/runs/47408157716)。
 - 90108e411f287e02c115f20a67edfd0e292becf6: 実multigraph rank、closed slot orbit、W空の前提を明示したvisibility、実sector/degree/charge。[CI 47408625620](https://github.com/tara-sooo/math/actions/runs/47408625620)。
 - 最終採用の固定SHAは専用CI成功を確認後に記録する。現時点では新規型・証明のコンパイル候補。第3版の成功と第4版の成功を区別する。
+
+- bffa49d88d37b2e25f703b3f77bf87790cc75f05: [CI 47410137217](https://github.com/tara-sooo/math/actions/runs/47410137217/job/145311126614) failed at required compile step. ArcGeometry built; remaining ArcProjection errors at 157,169,273,290 (tactic sequencing and non-definitional equality of source owner-filtered chord lists). The subsequent patch unfolds retainedCycle directly and fixes tactic sequencing without changing any theorem statement. Full audit was skipped; this is not the verified release.

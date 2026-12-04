@@ -154,7 +154,8 @@ theorem edgeSum_grouped {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
   | nil => rfl
   | cons a xs ih =>
     simp only [List.flatMap_cons,List.map_append,edgeSum_append,List.map_cons]
-    rw [h a (by simp),ih (fun b hb => h b (by simp [hb]))] <;> rfl
+    rw [h a (by simp),ih (fun b hb => h b (by simp [hb]))]
+    rfl
 
 theorem exterior_chord_direction (K : Subfield ℝ) (hs : Real.sqrt 3 ∈ K)
     (c : Placement) (j : Fin (exteriorEdges c).length) :
@@ -166,7 +167,7 @@ theorem exterior_chord_direction (K : Subfield ℝ) (hs : Real.sqrt 3 ∈ K)
     fin_cases j
     · exact ⟨UnitSquareSide,1,0,by simp [exteriorEdges,triangleEdges],by simp [exteriorEdges,triangleEdges]⟩
     · refine ⟨UnitSquareSide/2,-1,s,?_,?_⟩ <;> (simp [exteriorEdges,triangleEdges,s]; ring)
-    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> (simp [exteriorEdges,triangleEdges,s]; ring)
+    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> simp [exteriorEdges,triangleEdges,s] <;> ring
   | target =>
     change Fin 4 at j
     fin_cases j
@@ -270,8 +271,7 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
   · have hf := ((P.motionForward i).2 (hd.symm.trans hdet)).symm
     unfold ownerChordCycle AffineK.transport
     rw [if_pos hdet]
-    change (ownerArcIndices G i).map _ =
-      ((ownerArcIndices G i).map (arcChord G P.forward .source)).map _
+    unfold retainedCycle
     simp only [List.map_map,Function.comp_def]
     apply map_eq_on
     intro e he
@@ -287,8 +287,7 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
       cases h₁ : P.forward .source i <;> cases h₂ : P.forward .target i <;> simp_all
     unfold ownerChordCycle AffineK.transport
     rw [if_neg hdet]
-    change (ownerArcIndices G i).map _ =
-      (((ownerArcIndices G i).map (arcChord G P.forward .source)).map _).map _
+    unfold retainedCycle
     simp only [List.map_map,Function.comp_def]
     apply map_eq_on
     intro e he
