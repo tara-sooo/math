@@ -10,4 +10,4 @@ import CurvedDudeney.Zeta
 import CurvedDudeney.Eta
 import CurvedDudeney.SharedChecker
 import CurvedDudeney.RoundTwo
-import CurvedDudeney.Beta.RoundTwoOrder
+import CurvedDudeney.Beta.RoundTwoLocal
