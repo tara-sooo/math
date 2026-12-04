@@ -1,0 +1,31 @@
+{
+  "scope": "phase branch: independent signed graph rank and no constant-only congruence in every gauge; actual path supply required",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab",
+  "keys": 686,
+  "charts": 5488,
+  "results": {
+    "B2.mode0": {
+      "keys": 120,
+      "charts": 960,
+      "components_histogram": {
+        "1": 960
+      }
+    },
+    "B2.mode1": {
+      "keys": 144,
+      "charts": 1152,
+      "components_histogram": {
+        "1": 1152
+      }
+    },
+    "A5": {
+      "keys": 422,
+      "charts": 3376,
+      "components_histogram": {
+        "1": 3376
+      }
+    }
+  },
+  "source_commit": "18fc40198836da6519a94d2830b8bb8ee9a2d873",
+  "execution": "isolated Python 3, CLI replaced by direct invocation"
+}
