@@ -107,3 +107,77 @@ Remaining work: obtain actual kernel build diagnostics, repair any failed
 proofs, complete every shard evaluation, then verify the mandatory audit and
 record observed full-evaluation time and axiom dependencies. Do not merge as
 a completed finite claim before those checks pass.
+
+
+## Round two — continuation, 2026-12-05 JST
+
+**Status: general fast checker accepted by Lean; full closed theorem not yet accepted.**
+
+The following are reproducible successful builds, not external numerical
+claims:
+
+- Commit `6b06cbf70401762f1adab29ffd9ff1f961c45da2`,
+  [epsilon-core job 145160598352](https://github.com/tara-sooo/math/actions/runs/47367334931/job/145160598352):
+  8674 jobs, wall time 79.85 s for `lake build +CurvedDudeney.Epsilon.RoundTwoCheckBase`,
+  max RSS 8,554,244 kB. FastCover 3.9 s; CertifiedHints 32 s; CoverDual 2.7 s;
+  FastCheck 2.8 s; RoundTwoCheckBase 2.6 s.
+- All 297 compressed hints pass the closed `hints7_checked`,
+  `hints8_checked`, `hints9_checked` theorems. The successful named axiom
+  outputs for `coverScan_sound`, `certifiedReject_sound`,
+  `coverDualReject_sound`, `fastCheckModel_sound`, and
+  `fastSharedCheckerSound` contain only propext, Classical.choice, Quot.sound.
+  In particular the soundness bridge applies to the actual sharedModels.
+- Commit `5a58fddb35d851a809edf07f68e4a214beecccab`,
+  [epsilon-core job 145168951761](https://github.com/tara-sooo/math/actions/runs/47369700491/job/145168951761):
+  the structural pivot insertion/sort permutation proof and updated checker
+  also build successfully. FastCheck 4.0 s, RoundTwoCheckBase 3.8 s,
+  total wall time 108.34 s, max RSS 8,567,948 kB. The same named checker
+  soundness outputs use only the three standard axioms.
+
+The new CoverDual test uses a superset of all compatible signed columns
+and only negative-demand hints before pairing. Terminal testing tries the
+certified dual before palette. In the external independent enumeration,
+201,848 covers with candidate mates yielded 125,708 such early rejections.
+This is a performance diagnostic, not a Lean theorem about the counts.
+Closed certificate, profile, and model-group proofs use the pinned Lean
+4.32.2 `decide +kernel` mode (no native proof shortcut). There are 36
+model shard modules and 1188 closed group proofs using Delta.modelsFor.
+The CI now separates core, profile and model jobs, restores same-run
+kernel-built artifacts and requires every stage for RoundTwoImpl and the
+full audit, recording per-job wall time and RSS.
+
+### Remaining failures and latest changes
+
+- Original failing job [145123394867](https://github.com/tara-sooo/math/actions/runs/47356801861/job/145123394867):
+  reported FastCover, CertifiedHints and profile proof/lint defects repaired.
+- Run [47367334931](https://github.com/tara-sooo/math/actions/runs/47367334931):
+  profile job 145160597816 and several shards received runner shutdown
+  (exit 143). Bench job 145164632712 failed on both r2Bench938 and
+  r2Bench0: the Decidable instance did not reduce to isTrue/isFalse.
+  Thus successful core build and certificate validation do not establish
+  any of these new closed model checks.
+- Replace well-founded mergeSort in pivotOrder by structural insertion
+  sort with a proved permutation invariant. The general checker with this
+  change passed the second core build above. This addresses a possible
+  source of blocked kernel reduction; closed evaluation must still test it.
+- FastOwnerUniverse enumerates owner labels with local equality/inequality
+  constraints during construction and proves ownerAny_eq and
+  profilesStartingFast_eq against the unchanged original ownerTest.
+  [Job 145168952245](https://github.com/tara-sooo/math/actions/runs/47369700491/job/145168952245)
+  printed both named proofs with only standard axiom dependencies but failed
+  on an unused simp argument (line 107). Removed that argument in
+  `d091b5c2d739eb5218e83a07b28b310981cd4c4e`; the corrected module and
+  profile equality computations require rechecking.
+- Current code checkpoint `1070904755254c56bfbac9d616ca7c617e396dbd`, dedicated CI
+  [47370407170](https://github.com/tara-sooo/math/actions/runs/47370407170).
+  Prior structural-pivot benchmark job
+  [145171417156](https://github.com/tara-sooo/math/actions/runs/47369700491/job/145171417156)
+  is separate and was still running at the last check. Latest complete
+  verification status is not yet success. Do not count the 1750 external
+  models or 297 verified hints as 1750 accepted model proofs.
+
+Remaining acceptance criteria: successful closed proofs for every actual
+model shard; both profile equalities; RoundTwoImpl with
+`roundTwoChecked` and `roundTwoFiniteClaim`; transitive final axiom audit;
+dedicated CI success. No successful complete evaluation time is available.
+No shared generator/contract or admissibility definitions were changed.
