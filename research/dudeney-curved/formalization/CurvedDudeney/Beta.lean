@@ -200,6 +200,54 @@ theorem finite_exceptional_values {σ A : Type*} (f : σ → σ) (size : σ → 
   obtain ⟨t, ht, he⟩ := exceptional_value_of_hit f size exceptional hpres s n hn
   exact ⟨t, ht, he⟩
 
+/-- The combinatorial part of finiteness of selected straight components:
+once a path leaves the finite marked/neighbor set its size is constant.
+The type of intervals must identify equal carriers, and the finite-fiber
+hypothesis is the geometric uniform-continuity estimate. -/
+theorem finite_reachable_by_size {σ A : Type*} (adj : σ → σ → Prop)
+    (marked near : Set σ) (size : σ → A)
+    (hm : marked.Finite) (hn : near.Finite)
+    (hnear : ∀ x ∈ marked, ∀ y, adj x y → y ∈ near)
+    (hpres : ∀ x y, adj x y → x ∉ marked → y ∉ marked → size x = size y)
+    (hfiber : ∀ a, {x | size x = a}.Finite) :
+    {x | ∃ y ∈ marked, Relation.ReflTransGen adj y x}.Finite := by
+  let sizes := size '' (marked ∪ near)
+  have hsizes : sizes.Finite := (hm.union hn).image size
+  have hu : (⋃ a ∈ sizes, {x | size x = a}).Finite :=
+    hsizes.biUnion (fun a _ => hfiber a)
+  apply hu.subset
+  intro x hx
+  obtain ⟨y, hy, ht⟩ := hx
+  have hsize : size x ∈ sizes := by
+    induction ht with
+    | refl => exact ⟨y, Or.inl hy, rfl⟩
+    | @tail z w _ hzw ih =>
+      by_cases hw : w ∈ marked
+      · exact ⟨w, Or.inl hw, rfl⟩
+      · by_cases hz : z ∈ marked
+        · exact ⟨w, Or.inr (hnear z hz w hzw), rfl⟩
+        · rw [← hpres z w hzw hz hw]
+          exact ih
+  exact Set.mem_iUnion₂.mpr ⟨size x, hsize, rfl⟩
+
+theorem finite_of_finite_size_fibers {σ A : Type*} (size : σ → A)
+    (hs : (Set.range size).Finite) (hfiber : ∀ a, {x | size x = a}.Finite) :
+    (Set.univ : Set σ).Finite := by
+  have hu : (⋃ a ∈ Set.range size, {x | size x = a}).Finite :=
+    hs.biUnion (fun a _ => hfiber a)
+  apply hu.subset
+  intro x _
+  exact Set.mem_iUnion₂.mpr ⟨size x, ⟨x, rfl⟩, rfl⟩
+
+theorem finite_gap_family {σ A : Type*} (f : σ → σ) (size : σ → A)
+    (exceptional : Set σ) (hfin : exceptional.Finite)
+    (hfiber : ∀ a, {x | size x = a}.Finite)
+    (hpres : ∀ x, x ∉ exceptional → size (f x) = size x)
+    (hreach : ∀ s, ∃ n, walk f s n ∈ exceptional) :
+    (Set.univ : Set σ).Finite :=
+  finite_of_finite_size_fibers size
+    (finite_exceptional_values f size exceptional hfin hpres hreach) hfiber
+
 /-- Finite initial ordinary states obtained by deleting the marked seeds.
 The stopped deterministic walks must cover the entire actual residual,
 together with the original seeds. This equality is a geometric/path
@@ -713,6 +761,70 @@ def EndpointCircuits.bandCircuit {D : Three} {G : MaterialGraph D}
     Fin C.circuitCount :=
   C.circuitOf (e, false, b)
 
+/-! The recurrent support is defined on six owner/phase charts, without
+identifying equal geometric positions of different pieces or phases. -/
+def phaseVisits {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) (n : ℕ) : Set Plane :=
+  {p | ∃ j : ℕ, n ≤ j ∧ (R.visit j).atPoint.owner = i ∧
+    (R.visit j).next = c ∧ p = (R.visit j).atPoint.point}
+
+def phaseTail {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) (n : ℕ) : Set Plane :=
+  closure (phaseVisits R i c n)
+
+def phaseCore {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) : Set Plane :=
+  ⋂ n : ℕ, phaseTail R i c n
+
+theorem phaseTail_antitone {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) :
+    Antitone (phaseTail R i c) := by
+  intro m n hmn
+  apply closure_mono
+  rintro p ⟨j, hj, ho, hc, hp⟩
+  exact ⟨j, hmn.trans hj, ho, hc, hp⟩
+
+theorem phaseTail_boundary {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) (n : ℕ) :
+    phaseTail R i c n ⊆ frontier (D.pieces i) := by
+  apply closure_minimal _ isClosed_frontier
+  rintro p ⟨j, _, ho, _, hp⟩
+  rw [hp, ← ho]
+  exact (R.visit j).atPoint.onBoundary
+
+theorem phaseCore_closed {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) :
+    IsClosed (phaseCore R i c) :=
+  isClosed_iInter fun _ => isClosed_closure
+
+theorem phaseCore_boundary {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement) :
+    phaseCore R i c ⊆ frontier (D.pieces i) :=
+  (iInter_subset (phaseTail R i c) 0).trans (phaseTail_boundary R i c 0)
+
+/-- Alpha's compact boundary is the explicit topological input. A chart
+visited arbitrarily late has a nonempty compact tail intersection. -/
+theorem phaseCore_nonempty {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement)
+    (hc : IsCompact (frontier (D.pieces i)))
+    (hv : ∀ n, (phaseVisits R i c n).Nonempty) :
+    (phaseCore R i c).Nonempty := by
+  apply IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+    (phaseTail R i c)
+  · intro n
+    exact phaseTail_antitone R i c (Nat.le_succ n)
+  · intro n
+    exact (hv n).mono subset_closure
+  · exact hc.of_isClosed_subset isClosed_closure (phaseTail_boundary R i c 0)
+  · intro _
+    exact isClosed_closure
+
+theorem phaseCore_compact {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i : Fin 3) (c : Placement)
+    (hc : IsCompact (frontier (D.pieces i))) :
+    IsCompact (phaseCore R i c) :=
+  hc.of_isClosed_subset (phaseCore_closed R i c) (phaseCore_boundary R i c)
+
 /-- The geometric support before the rank calculation. This is indexed by
 the same ray as the shared recurrent core. The actual maps at endpoints
 and the two ordered partitions are not forgotten. -/
@@ -720,6 +832,9 @@ structure MaterialCertificate {D : Three} {I : Incidence D} {F : Skeleton I}
     (R : SimpleRay F) (G : MaterialGraph D) : Prop where
   nonempty : 0 < G.vertexCount
   connected : G.Connected
+  projectedSupport : ∀ i : Fin 3,
+    {p : Plane | ∃ v, (G.arc v).owner = i ∧ p ∈ (G.arc v).arc.carrier} =
+      phaseCore R i .source ∪ phaseCore R i .target
   twoPartitions : ∀ v c, G.colorUnion v c = (G.arc v).arc.carrier
   separateArcs : ∀ v w, v ≠ w → (G.arc v).owner = (G.arc w).owner →
     Disjoint (arcOpen (G.arc v).arc) (G.arc w).arc.carrier
@@ -856,6 +971,8 @@ theorem exclude_three_certified (a : CutExtraction) (b : CertifiedBuildSkeleton)
 #print axioms finite_or_hits_exception
 #print axioms exceptional_value_of_hit
 #print axioms finite_exceptional_values
+#print axioms finite_reachable_by_size
+#print axioms finite_gap_family
 #print axioms infiniteRay_of_orbits
 #print axioms finite_initialStates
 #print axioms localCover_eq
@@ -870,6 +987,9 @@ theorem exclude_three_certified (a : CutExtraction) (b : CertifiedBuildSkeleton)
 #print axioms signed_rotation_reverse
 #print axioms circuit_angle_cancel
 #print axioms circuit_angle_nonzero_impossible
+#print axioms phaseTail_antitone
+#print axioms phaseCore_nonempty
+#print axioms phaseCore_compact
 #print axioms rankTwo_of_gapCount
 #print axioms recurrentCore_of_certificates
 #print axioms exclude_three_certified
