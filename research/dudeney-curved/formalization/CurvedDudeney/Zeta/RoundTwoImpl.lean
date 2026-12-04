@@ -652,9 +652,8 @@ theorem chartWeight_unit {D : Three} {G : RetainedDiagram D}
     (forward : Placement → Fin 3 → Bool) (eps : ℤ)
     (he : eps = 1 ∨ eps = -1) (e : Occurrence G) (b : Bool) :
     chartWeight forward eps e b = 1 ∨ chartWeight forward eps e b = -1 := by
-  rcases e with ⟨c,e⟩
-  cases c <;> rcases he with rfl | rfl <;>
-    by_cases h : b = forward _ (G.owner e) <;> simp [chartWeight,slotWeight,h]
+  unfold chartWeight slotWeight
+  rcases he with rfl | rfl <;> split <;> split <;> decide
 
 private theorem chartWeight_congruent {D : Three} {I : Incidence D} {F : Skeleton I}
     {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
@@ -685,7 +684,7 @@ private theorem chartWeight_overlap {D : Three} {I : Incidence D} {F : Skeleton 
   rw [W.witness.overlap.samePlacement e, H.twin e hn]
   cases hs : W.provenance.forward e.1 (W.witness.diagram.owner e.2) <;>
     cases ht : W.provenance.forward e.1 (W.witness.diagram.owner (W.witness.overlap.twin e).2) <;>
-    cases b <;> simp [hs,ht]
+    cases b <;> simp
 
 def pathHand {D : Three} {G : RetainedDiagram D} {O : Overlap G}
     (sign : Fin 3 → ℤ) (P : EdgePath O) : ℕ → ℤ
@@ -803,7 +802,7 @@ theorem anchor_mixed {D : Three} {I : Incidence D} {F : Skeleton I}
       (W.witness.path i) j = 1 := by
     induction j with
     | zero => rfl
-    | succ j ih => simp [pathHand,hs,ih]
+    | succ j ih => rw [pathHand,ih]; split <;> simp [hs]
   rw [hprod] at hp
   norm_num at hp
 
