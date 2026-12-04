@@ -39,6 +39,7 @@ if len(sys.argv)>1:
     expected += ["CurvedDudeney.Delta.firstExit_exists","CurvedDudeney.Delta.formalFourPath_exists","CurvedDudeney.Delta.common_four_paths","CurvedDudeney.Delta.finiteCutpoints_finite","CurvedDudeney.Delta.raw_rewrite_from_local","CurvedDudeney.Delta.cancel_actual_raw","CurvedDudeney.Delta.componentWeight_balance","CurvedDudeney.Delta.nameAt_coverActual","CurvedDudeney.Delta.witnessFromActualRows","CurvedDudeney.Delta.rank_visible_from_actual","CurvedDudeney.Delta.locked_bundle_survives"]
     expected += ["CurvedDudeney.Delta.finite_arc_partition","CurvedDudeney.Delta.firstExit_sync"]
     expected += ["CurvedDudeney.Delta.taggedSites","CurvedDudeney.Delta.taggedSites_real_iff","CurvedDudeney.Delta.taggedSites_virtual_iff","CurvedDudeney.Delta.taggedSites_link"]
+    expected += ["CurvedDudeney.Delta.finite_jordan_partition","CurvedDudeney.Delta.finite_intrinsic_boundary","CurvedDudeney.Delta.ordinary_match_off_saturation"]
     if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
         raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}

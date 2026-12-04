@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.finite_jordan_partition
+#print axioms CurvedDudeney.Delta.finite_intrinsic_boundary
+#print axioms CurvedDudeney.Delta.ordinary_match_off_saturation
+
 #print axioms CurvedDudeney.Delta.taggedSites
 #print axioms CurvedDudeney.Delta.taggedSites_real_iff
 #print axioms CurvedDudeney.Delta.taggedSites_virtual_iff
