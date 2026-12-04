@@ -1103,4 +1103,132 @@ theorem upper_of_convexJordan (bridge : ConvexJordanBridge) : UpperBound := by
 
 #print axioms upper_of_convexJordan
 
+
+/-- The frontier of a compact convex region with interior is an embedded circle.
+The ambient homeomorphism is supplied by Mathlib's convex gauge rescaling. -/
+theorem convex_frontier_jordan {S : Set Plane} (hc : Convex ℝ S)
+    (hk : IsCompact S) (hne : (interior S).Nonempty) :
+    IsJordanCurve (frontier S) := by
+  obtain ⟨F, _, _, hfront⟩ :=
+    exists_homeomorph_image_interior_closure_frontier_eq_unitBall hc hne hk.isBounded
+  refine ⟨fun x => F.symm (x : Plane), F.symm.continuous.comp continuous_subtype_val,
+    F.symm.injective.comp Subtype.val_injective, ?_⟩
+  ext p
+  constructor
+  · rintro ⟨x, rfl⟩
+    have hx : (x : Plane) ∈ F '' frontier S := by
+      rw [hfront]
+      exact x.property
+    obtain ⟨z,hz,hF⟩ := hx
+    have he : F.symm (x : Plane) = z := by rw [← hF, F.symm_apply_apply]
+    rwa [he]
+  · intro hp
+    have hFp : F p ∈ Metric.sphere (0 : Plane) (1 : ℝ) := by
+      rw [← hfront]
+      exact ⟨p,hp,rfl⟩
+    exact ⟨⟨F p,hFp⟩, F.symm_apply_apply p⟩
+
+/-- A ray extending from an interior reference point through an exterior point
+stays exterior by convexity. Its unboundedness rules out every exterior point
+from the bounded-component definition of Jordan interior. -/
+theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
+    (hclosed : IsClosed S) {a x : Plane} (ha : a ∈ S) (hx : x ∉ S) :
+    ¬ Bornology.IsBounded (connectedComponentIn (frontier S)ᶜ x) := by
+  have hfr : frontier S ⊆ S := by
+    rw [frontier, hclosed.closure_eq]
+    exact diff_subset
+  let ray : Set Plane := (fun t : ℝ => a+t • (x-a)) '' Set.Ici 1
+  have hray : ray ⊆ Sᶜ := by
+    rintro y ⟨t,ht,rfl⟩
+    change 1 ≤ t at ht
+    intro hy
+    have ht0 : 0 < t := by linarith
+    have hi : (1 : ℝ)/t ≤ 1 := (div_le_iff₀ ht0).2 (by simpa using ht)
+    have hj : 0 ≤ (1 : ℝ)/t := div_nonneg (by norm_num) ht0.le
+    have hx' := (convex_iff_add_mem.mp hc) ha hy
+      (sub_nonneg.mpr hi) hj (show (1-1/t)+1/t=1 by ring)
+    have he : (1-1/t) • a+(1/t) • (a+t • (x-a)) = x := by
+      apply plane_ext <;> simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul] <;>
+        field_simp [ne_of_gt ht0] <;> ring
+    rw [he] at hx'
+    exact hx hx'
+  have hpre : IsPreconnected ray := by
+    have hh : Convex ℝ (Ici (1 : ℝ)) := convex_Ici _
+    exact hh.isPreconnected.image _ (by fun_prop)
+  have hxray : x ∈ ray := ⟨1, le_rfl, by apply plane_ext <;> simp <;> ring⟩
+  have hsub : ray ⊆ (frontier S)ᶜ := fun _ hy hf => hray hy (hfr hf)
+  have hrc := hpre.subset_connectedComponentIn hxray hsub
+  intro hbounded
+  obtain ⟨R,hR⟩ := (Metric.isBounded_iff_subset_closedBall a).1 hbounded
+  have hxne : x ≠ a := by
+    intro H
+    apply hx
+    rwa [H]
+  have hn : 0 < ‖x-a‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hxne)
+  let t : ℝ := 1+|R|/‖x-a‖
+  have ht : 1 ≤ t := by
+    dsimp [t]
+    linarith [div_nonneg (abs_nonneg R) hn.le]
+  have hmem : a+t • (x-a) ∈ ray := ⟨t,ht,rfl⟩
+  have hball := hR (hrc hmem)
+  change dist (a+t • (x-a)) a ≤ R at hball
+  have he : a+t • (x-a)-a = t • (x-a) := by
+    apply plane_ext <;> simp <;> ring
+  rw [dist_eq_norm, he, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ t)] at hball
+  have htcalc : t*‖x-a‖ = ‖x-a‖+|R| := by
+    dsimp [t]
+    field_simp [ne_of_gt hn] <;> ring
+  rw [htcalc] at hball
+  linarith [le_abs_self R]
+
+theorem convex_jordanInside_eq {S : Set Plane} (hc : Convex ℝ S)
+    (hk : IsCompact S) (hne : (interior S).Nonempty) :
+    jordanInside (frontier S) = interior S := by
+  have hclosed := hk.isClosed
+  have hfront : frontier S = S \ interior S := by rw [frontier,hclosed.closure_eq]
+  have hcomp : (frontier S)ᶜ = interior S ∪ Sᶜ := by
+    rw [hfront]
+    ext p
+    simp
+    tauto
+  have hdis : Disjoint (interior S) Sᶜ := by
+    rw [Set.disjoint_left]
+    intro p hp hn
+    exact hn (interior_subset hp)
+  obtain ⟨a,ha⟩ := hne
+  ext x
+  change (x ∉ frontier S ∧ Bornology.IsBounded (connectedComponentIn (frontier S)ᶜ x)) ↔
+    x ∈ interior S
+  constructor
+  · rintro ⟨hx,hb⟩
+    have hx' : x ∈ interior S ∪ Sᶜ := by
+      rw [← hcomp]
+      exact hx
+    rcases hx' with hx' | hx'
+    · exact hx'
+    · exact (exterior_component_unbounded hc hclosed (interior_subset ha) hx' hb).elim
+  · intro hx
+    have hx' : x ∈ (frontier S)ᶜ := by
+      rw [hcomp]
+      exact Or.inl hx
+    refine ⟨hx', ?_⟩
+    have hs : connectedComponentIn (frontier S)ᶜ x ⊆ interior S ∪ Sᶜ := by
+      rw [← hcomp]
+      exact connectedComponentIn_subset _ _
+    have hcsub := IsPreconnected.subset_left_of_subset_union isOpen_interior
+      hclosed.isOpen_compl hdis hs ⟨x,mem_connectedComponentIn hx',hx⟩
+      isPreconnected_connectedComponentIn
+    exact hk.isBounded.subset (hcsub.trans interior_subset)
+
+theorem convexJordan : ConvexJordanBridge := by
+  intro S hc hk hne
+  refine ⟨frontier S, convex_frontier_jordan hc hk hne, ?_⟩
+  rw [convex_jordanInside_eq hc hk hne, frontier, hk.isClosed.closure_eq]
+  exact (Set.diff_union_of_subset interior_subset).symm
+
+/-- The audited upper bound, without any external proof parameters. -/
+theorem upper : UpperBound := upper_of_convexJordan convexJordan
+
+#print axioms upper
+
 end CurvedDudeney.Eta
