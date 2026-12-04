@@ -1,5 +1,17 @@
 import CurvedDudeney
 import CurvedDudeney.Gamma.RoundTwoImpl
+import CurvedDudeney.Gamma.ExchangeR2
+
+#print axioms CurvedDudeney.Gamma.suppression_path_image
+#print axioms CurvedDudeney.Gamma.circular_of_branch_vertices
+#print axioms CurvedDudeney.Gamma.motionDet_trans
+#print axioms CurvedDudeney.Gamma.word_det
+#print axioms CurvedDudeney.Gamma.ordered_return_det_word
+#print axioms CurvedDudeney.Gamma.isometry_rotation_form
+#print axioms CurvedDudeney.Gamma.reflection_square_of_fixed
+#print axioms CurvedDudeney.Gamma.ordered_return_not_two_translations
+#print axioms CurvedDudeney.Gamma.ordered_swapped_endpoints
+#print axioms CurvedDudeney.Gamma.circular_of_increasing_ordered_return
 
 #print axioms CurvedDudeney.Gamma.degree_excess
 #print axioms CurvedDudeney.Gamma.degree_two_whole
