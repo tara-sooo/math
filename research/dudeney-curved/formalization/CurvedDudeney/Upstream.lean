@@ -1,0 +1,9 @@
+import CurvedDudeney.Geometry
+import Schoenflies
+
+set_option autoImplicit false
+
+#check Schoenflies.jordan_schoenflies_of_homeomorph
+#check Schoenflies.jordan_curve_theorem
+#print axioms Schoenflies.jordan_schoenflies_of_homeomorph
+#print axioms Schoenflies.jordan_curve_theorem

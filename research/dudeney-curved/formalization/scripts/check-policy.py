@@ -1,0 +1,46 @@
+import json, pathlib, re, subprocess, sys
+root = pathlib.Path(__file__).resolve().parents[1]
+# Token scan of first-party Lean files, excluding nested comments and strings.
+# Not a substitute for transitive kernel axiom inspection.
+def tokens(s):
+    i = 0
+    while i < len(s):
+        if s.startswith('/-', i):
+            depth = 1; i += 2
+            while depth and i < len(s):
+                if s.startswith('/-', i): depth += 1; i += 2
+                elif s.startswith('-/', i): depth -= 1; i += 2
+                else: i += 1
+        elif s.startswith('--', i):
+            j = s.find('\n', i); i = len(s) if j < 0 else j
+        elif s[i] == '"':
+            i += 1
+            while i < len(s):
+                if s[i] == '\\': i += 2
+                elif s[i] == '"': i += 1; break
+                else: i += 1
+        else:
+            m = re.match(r"[A-Za-z_][A-Za-z_0-9']*", s[i:])
+            if m: yield m[0]; i += len(m[0])
+            else: i += 1
+for p in root.rglob('*.lean'):
+    if '.lake' in p.parts: continue
+    bad = set(tokens(p.read_text())) & {'sorry','admit','axiom','native_decide','implemented_by','unsafe','sorryAx','Lean_ofReduceBool','ofReduceBool'}
+    if bad: raise SystemExit(f'{p}: forbidden tokens {bad}')
+manifest = json.loads((root/'lake-manifest.json').read_text())
+for p in manifest['packages']:
+    loc = root / '.lake/packages' / p['name']
+    actual = subprocess.check_output(['git','-C',str(loc),'rev-parse','HEAD'], text=True).strip()
+    if actual != p['rev']: raise SystemExit(f"{p['name']}: {actual} != {p['rev']}")
+if len(sys.argv)>1:
+    log = pathlib.Path(sys.argv[1]).read_text()
+    expected = ['CurvedDudeney.dissection_iff','CurvedDudeney.exclude_three','CurvedDudeney.assemble','CurvedDudeney.assemble_arbitrary','Schoenflies.jordan_curve_theorem','Schoenflies.jordan_schoenflies_of_homeomorph']
+    allowed = {'propext','Classical.choice','Quot.sound'}
+    for name in expected:
+        m = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+        if m:
+            bad = {x.strip() for x in m[1].split(',') if x.strip()} - allowed
+            if bad: raise SystemExit(f'{name}: {bad}')
+        elif f"'{name}' does not depend on any axioms" not in log:
+            raise SystemExit(f'missing audit: {name}')
+print('policy checks passed')
