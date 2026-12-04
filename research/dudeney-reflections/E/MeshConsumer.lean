@@ -47,7 +47,7 @@ theorem restricted_fiber_sum {V E G : Type*} [Fintype E] [DecidableEq V]
     (h : ∀ e,src e=v → keep e) :
     (∑ e : {e // keep e} , if src e.1=v then w e.1 else 0)=
       ∑ e : E, if src e=v then w e else 0 := by
-  apply sum_restrict_zero
+  apply sum_restrict_zero keep (fun e => if src e = v then w e else 0)
   intro e he
   exact if_neg (fun hv => he (h e hv))
 
@@ -144,6 +144,8 @@ theorem component_incidence {P S E I : Type*}
   dsimp
   simp only [componentSum_subtype]
   refine ⟨hangle,heuler,?_⟩
+  change 1 ≤ (∑ v : P', t v.1) + (∑ v : S', s v.1) +
+    (Fintype.card E' + 1 - (Fintype.card P' + Fintype.card S'))
   by_contra hn
   have hP0 (v : P') : t v.1=0 := by
     have hv : t v.1 ≤ ∑ a : P',t a.1 :=
@@ -252,7 +254,15 @@ theorem square_corner_parity (A : Set (Fin 4))
     (h1 : ¬ ((1:Fin 4)∈A ∧ (3:Fin 4)∈A))
     (i j : Fin 4) (hi : i∈A) (hj : j∈A) (hpar : i.val%2=j.val%2) :
     i=j := by
-  fin_cases i <;> fin_cases j <;> norm_num at hpar ⊢ <;> tauto
+  fin_cases i <;> fin_cases j
+  all_goals
+    first
+    | rfl
+    | exact False.elim (h0 ⟨hi, hj⟩)
+    | exact False.elim (h0 ⟨hj, hi⟩)
+    | exact False.elim (h1 ⟨hi, hj⟩)
+    | exact False.elim (h1 ⟨hj, hi⟩)
+    | norm_num at hpar
 
 theorem actual_square_arc_packing {n k : ℕ} (hn : 5 ≤ n)
     (P : Fin k → Set Plane) (g : Fin k → Plane ≃ᵢ Plane) (s : ℝ) (hs : 0 < s)

@@ -768,7 +768,8 @@ theorem local_count {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n) :
           norm_num at h
         unfold convexJunction flat cv rf excess target root resource
         have hd' : 0 < W.degree-2 := hgt
-        simp_all; try split_ifs; omega
+        simp_all
+        omega
       · have hdeg : W.degree=2 := by omega
         unfold convexJunction flat cv rf excess target root resource
         simp_all
@@ -951,7 +952,7 @@ theorem WedgeInput.true_degree {n : ℕ} (hn : 3 ≤ n) (W : WedgeInput n)
       rcases hcases with ⟨h1,h2,h3⟩|⟨_,he,_,_,_⟩
       · unfold WedgeInput.cv WedgeInput.rf WedgeInput.target WedgeInput.root WedgeInput.flat
           WedgeInput.resource
-        simp_all <;> omega
+        simp_all
       · linarith
 
 #print axioms WedgeInput.defect_sum
