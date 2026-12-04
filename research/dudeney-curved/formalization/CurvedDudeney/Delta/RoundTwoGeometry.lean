@@ -77,14 +77,12 @@ def angleScore (x : ℝ) : ℤ :=
 theorem angleScore_pair_six (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 6) : angleScore x + angleScore y = 0 := by
   unfold angleScore
-  split_ifs with ha hb hc hd <;>
-    simp_all only [or_false, false_or, not_or] <;> try omega <;>
-    rcases ha with ha | ha <;> try linarith
+  split_ifs <;> try omega <;> exfalso <;> grind
 
 theorem angleScore_pair_twelve (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
     (h : x + y = 12) : angleScore x + angleScore y = 0 := by
   unfold angleScore
-  split_ifs <;> first | omega | (exfalso; aesop (add safe (by linarith)))
+  split_ifs <;> try omega <;> exfalso <;> grind
 
 /-- The final arithmetic step for the pass bound. The score estimates
 are local-geometric obligations, not an assumption of the desired bound. -/
@@ -132,13 +130,15 @@ theorem rank_visible_from_actual {D : Three} {I : Incidence D} {F : Skeleton I}
       Nonempty (ProjectionProvenance P Zeta.realCyclotomic h)) :
     ∃ (e : Occurrence G) (b : Bool), O.twin e = e ∧
       0 < rank e.1 (G.site e.1 e.2 b) := by
-  apply rank_visible_of_projection G O Zeta.realCyclotomic rank P.siteCorner
-    zeroAlongEdge zeroAcross ?_ allTreeDirections
-  · intro i
+  have hreach : ∀ i, ∃ j,
+      O.twin (.source,j) = (.source,j) ∧
+      Relation.ReflTransGen (fun a b : Fin G.edgeCount => G.next a = b) j i := by
+    intro i
     obtain ⟨e, he, hf⟩ := sourceLeaf (G.owner i)
     exact ⟨e, hf, P.oneOwnerCycle e i he⟩
-  · intro h
-    obtain ⟨A⟩ := rawProjection h
-    exact projection_contradiction_certified Zeta.realCyclotomic_obstruction A
+  exact rank_visible_of_projection G O Zeta.realCyclotomic rank P.siteCorner
+    zeroAlongEdge zeroAcross hreach allTreeDirections (fun h => by
+      obtain ⟨A⟩ := rawProjection h
+      exact projection_contradiction_certified Zeta.realCyclotomic_obstruction A)
 
 end CurvedDudeney.Delta

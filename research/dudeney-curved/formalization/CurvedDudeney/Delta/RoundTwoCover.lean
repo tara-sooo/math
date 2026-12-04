@@ -88,9 +88,9 @@ theorem coverFromComponents_correct {D : Three} {G : RetainedDiagram D} {M : Mod
   constructor
   · intro h
     have hi : (coverFromComponents name).block i ∈ componentNames name i :=
-      Finset.min'_mem _ _
+      Finset.min'_mem _ (componentNames_nonempty name i)
     have hj : (coverFromComponents name).block j ∈ componentNames name j :=
-      Finset.min'_mem _ _
+      Finset.min'_mem _ (componentNames_nonempty name j)
     rw [← h] at hj
     exact sameComponent_trans ((mem_componentNames name i _).1 hi)
       (sameComponent_symm ((mem_componentNames name j _).1 hj))
@@ -103,9 +103,9 @@ theorem coverFromComponents_correct {D : Three} {G : RetainedDiagram D} {M : Mod
     apply le_antisymm
     · apply Finset.min'_le
       rw [he]
-      exact Finset.min'_mem _ _
+      exact Finset.min'_mem _ (componentNames_nonempty name j)
     · apply Finset.min'_le
       rw [← he]
-      exact Finset.min'_mem _ _
+      exact Finset.min'_mem _ (componentNames_nonempty name i)
 
 end CurvedDudeney.Delta

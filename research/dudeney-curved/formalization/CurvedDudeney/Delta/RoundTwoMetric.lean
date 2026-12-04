@@ -44,9 +44,11 @@ theorem sum_pairs_once {M : Model} (P : Pairing M)
     rw [P.involution]
     split_ifs <;> simp
   have hfull (i : Fin M.leaves.length) : g i + h i = f i := by
+    change (if i.val < (P.mate i).val then f i else 0) +
+      (if (P.mate i).val < i.val then f i else 0) = f i
     rcases lt_or_gt_of_ne (hp i) with hi | hi
-    · simp [g,h,hi,not_lt_of_ge hi.le]
-    · simp [g,h,hi,not_lt_of_ge hi.le]
+    · rw [if_pos hi, if_neg (not_lt_of_ge hi.le), add_zero]
+    · rw [if_neg (not_lt_of_ge hi.le), if_pos hi, zero_add]
   calc
     _ = ∑ i, (g i + h (P.mate i)) := Finset.sum_congr rfl fun i _ => hsplit i
     _ = (∑ i, g i) + ∑ i, h (P.mate i) := Finset.sum_add_distrib
@@ -94,9 +96,9 @@ theorem actual_length_pair (i : Fin M.leaves.length) :
 
 theorem actualMetric_from_rows
     (rows : ∀ r : ℕ, r < M.rows →
-      (∑ i : Fin M.leaves.length, actualNormalizedLength e i *
+      (∑ i : Fin M.leaves.length, actualNormalizedLength O e i *
         (if (leafAt M i).row = r then ((leafAt M i).sign : ℝ) else 0)) = demand r) :
-    PositiveMetricWith (pairingFromDiagram O e flip) (actualNormalizedLength e) := by
+    PositiveMetricWith (pairingFromDiagram O e flip) (actualNormalizedLength O e) := by
   apply positiveMetricWith_of_rows
   · intro i
     apply div_pos (occurrenceLength_pos _)
@@ -117,7 +119,7 @@ def witnessFromActualRows (plan : GeneratorPlan M) (C : Cover M)
       (G.site (e i).val.1 (e i).val.2 (slotEncode (flip i) b)) =
         some ((leafAt M i).slot b))
     (rows : ∀ r : ℕ, r < M.rows →
-      (∑ i : Fin M.leaves.length, actualNormalizedLength e i *
+      (∑ i : Fin M.leaves.length, actualNormalizedLength O e i *
         (if (leafAt M i).row = r then ((leafAt M i).sign : ℝ) else 0)) = demand r) :
     FiniteWitness D sharedModels where
   diagram := G
