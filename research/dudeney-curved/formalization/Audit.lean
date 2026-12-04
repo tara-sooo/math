@@ -1,5 +1,13 @@
 import CurvedDudeney
 import CurvedDudeney.Alpha.Incidence
+import CurvedDudeney.Alpha.Angles
+
+#print axioms CurvedDudeney.Alpha.exitAngle_exists
+#print axioms CurvedDudeney.Alpha.localSector_of_exits
+#print axioms CurvedDudeney.Alpha.motionDet_sign
+#print axioms CurvedDudeney.Alpha.motion_exitDet
+#print axioms CurvedDudeney.Alpha.motion_reversed_exitDet
+#print axioms CurvedDudeney.Alpha.firstExit_sameGerm
 
 #print axioms CurvedDudeney.Alpha.sourceTriples_le_one
 #print axioms CurvedDudeney.Alpha.actualIncidence_cutExtraction
