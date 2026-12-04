@@ -28,7 +28,7 @@ theorem square_rectangle (s : ℝ) : square s = rectangle s s := by
   ext p
   exact (rectangle_mem s s p).symm
 
-theorem rectangle_volume (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem rectangle_volume (a b : ℝ) (ha : 0 ≤ a) :
     volume (rectangle a b) = ENNReal.ofReal (a*b) := by
   let f : Plane → (Fin 2 → ℝ) := fun p => p.ofLp
   have hm : MeasurePreserving f (volume : Measure Plane) volume :=
@@ -161,7 +161,7 @@ theorem leftHalf_twice_volume :
   have he := measure_union_add_inter (μ := (volume : Measure Plane))
     leftHalf upperHalf_closed.measurableSet
   rw [rectangle_split, rectangle_split_null, add_zero, hm,
-    rectangle_volume 1 h zero_le_one h_pos.le, one_mul] at he
+    rectangle_volume 1 h zero_le_one, one_mul] at he
   exact he.symm
 
 theorem leftHalf_triangle (p : Plane) :
@@ -246,7 +246,7 @@ theorem audited_triangle_volume : volume triangle = ENNReal.ofReal (Real.sqrt 3)
 
 theorem audited_square_volume (s : ℝ) (hs : 0 ≤ s) :
     volume (square s) = ENNReal.ofReal (s^2) := by
-  rw [square_rectangle,rectangle_volume s s hs hs,pow_two]
+  rw [square_rectangle,rectangle_volume s s hs,pow_two]
 
 /-- Area rigidity for arbitrary finite numbers of Jordan pieces. -/
 theorem squareSideRigidity : SquareSideRigidity := by
@@ -258,7 +258,7 @@ theorem squareSideRigidity : SquareSideRigidity := by
   rw [ENNReal.toReal_ofReal (Real.sqrt_nonneg _), ENNReal.toReal_ofReal (sq_nonneg s)] at hreal
   have hs' : 0 < equalAreaSide := s_pos
   have heq : equalAreaSide^2 = Real.sqrt 3 := s_sq
-  nlinarith [sq_nonneg (s-equalAreaSide), mul_nonneg hs.le hs'.le]
+  exact nonneg_eq_sq s equalAreaSide hs.le hs'.le (by linarith)
 
 /-- The round-two requested statement, with no provider assumptions. -/
 theorem smallScaleRigidity : SmallScaleRigidity := by
