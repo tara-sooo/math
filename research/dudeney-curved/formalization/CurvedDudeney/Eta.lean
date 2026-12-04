@@ -69,13 +69,13 @@ theorem e_bounds : (73 / 100 : ℝ) < e ∧ e < 75 / 100 := by
 theorem d_add_e : d + e = h := by unfold e; ring
 
 def point (x y : ℝ) : Plane :=
-  EuclideanSpace.single 0 x + EuclideanSpace.single 1 y
+  PiLp.single 2 0 x + PiLp.single 2 1 y
 
 @[simp] theorem point_zero (x y : ℝ) : point x y 0 = x := by
-  simp [point, PiLp.add_apply, EuclideanSpace.single_apply]
+  simp [point]
 
 @[simp] theorem point_one (x y : ℝ) : point x y 1 = y := by
-  simp [point, PiLp.add_apply, EuclideanSpace.single_apply]
+  simp [point]
 
 def vL : Plane := point (-q) (h * (1 - q))
 def vM : Plane := point 0 0
@@ -93,15 +93,15 @@ def vN : Plane := point d h
 def vK : Plane := point (d - e) h
 
 def sourceVertices (i : Fin 4) : List Plane :=
-  if i = 0 then [vL, vM, vP, vX]
-  else if i = 1 then [vX, vP, vF, vT]
-  else if i = 2 then [vQ, vY, vF]
+  if i.val = 0 then [vL, vM, vP, vX]
+  else if i.val = 1 then [vX, vP, vF, vT]
+  else if i.val = 2 then [vQ, vY, vF]
   else [vM, vR, vY, vQ]
 
 def targetVertices (i : Fin 4) : List Plane :=
-  if i = 0 then [vL, vM, vP, vX]
-  else if i = 1 then [vX, vN, vK, vL]
-  else if i = 2 then [vO, vH, vK]
+  if i.val = 0 then [vL, vM, vP, vX]
+  else if i.val = 1 then [vX, vN, vK, vL]
+  else if i.val = 2 then [vO, vH, vK]
   else [vM, vL, vH, vJ]
 
 def lin (a b : ℝ) (p : Plane) : ℝ := a * p 0 + b * p 1
@@ -116,8 +116,8 @@ theorem lin_linear (a b : ℝ) : IsLinearMap ℝ (lin a b) := by
     ring
 
 theorem lin_continuous (a b : ℝ) : Continuous (lin a b) := by
-  exact (continuous_const.mul (PiLp.continuous_apply 0)).add
-    (continuous_const.mul (PiLp.continuous_apply 1))
+  exact (continuous_const.mul (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0)).add
+    (continuous_const.mul (PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1))
 
 def lo (a b c : ℝ) : Set Plane := {p | lin a b p ≤ c}
 def hi (a b c : ℝ) : Set Plane := {p | c ≤ lin a b p}
@@ -160,17 +160,17 @@ def rawSquare : Set Plane :=
   (hi 1 0 (-e) ∩ lo 1 0 d) ∩ (hi 0 1 0 ∩ lo 0 1 h)
 
 def sourcePiece (i : Fin 4) : Set Plane :=
-  if i = 0 then rawTriangle ∩ (hi 0 1 0 ∩ lo 1 0 d)
-  else if i = 1 then rawTriangle ∩ (hi 0 1 0 ∩ hi 1 0 d)
-  else if i = 2 then rawTriangle ∩ (lo 0 1 0 ∩ hi 1 0 e)
+  if i.val = 0 then rawTriangle ∩ (hi 0 1 0 ∩ lo 1 0 d)
+  else if i.val = 1 then rawTriangle ∩ (hi 0 1 0 ∩ hi 1 0 d)
+  else if i.val = 2 then rawTriangle ∩ (lo 0 1 0 ∩ hi 1 0 e)
   else rawTriangle ∩ (lo 0 1 0 ∩ lo 1 0 e)
 
 def targetPiece (i : Fin 4) : Set Plane :=
-  if i = 0 then rawSquare ∩ (lo (-h) (2 * d) 3 ∩
+  if i.val = 0 then rawSquare ∩ (lo (-h) (2 * d) 3 ∩
     (lo (h * (1 - 2 * q)) (2 * (d + q)) 3 ∩ hi (h * (1 - q)) q 0))
-  else if i = 1 then rawSquare ∩ (lo (-h) (2 * d) 3 ∩
+  else if i.val = 1 then rawSquare ∩ (lo (-h) (2 * d) 3 ∩
     hi (h * (1 - 2 * q)) (2 * (d + q)) 3)
-  else if i = 2 then rawSquare ∩ hi (-h) (2 * d) 3
+  else if i.val = 2 then rawSquare ∩ hi (-h) (2 * d) 3
   else rawSquare ∩ (lo (-h) (2 * d) 3 ∩
     (lo (h * (1 - 2 * q)) (2 * (d + q)) 3 ∩ lo (h * (1 - q)) q 0))
 
@@ -189,45 +189,39 @@ theorem rawSquare_closed : IsClosed rawSquare :=
     ((hi_closed _ _ _).inter (lo_closed _ _ _))
 
 theorem source_convex (i : Fin 4) : Convex ℝ (sourcePiece i) := by
-  fin_cases i <;> simp only [sourcePiece, Fin.isValue, Fin.reduceEq, if_true, if_false]
-  all_goals exact rawTriangle_convex.inter
-    (by first | exact (hi_convex _ _ _).inter (lo_convex _ _ _)
-              | exact (hi_convex _ _ _).inter (hi_convex _ _ _)
-              | exact (lo_convex _ _ _).inter (hi_convex _ _ _)
-              | exact (lo_convex _ _ _).inter (lo_convex _ _ _))
+  fin_cases i
+  · exact rawTriangle_convex.inter ((hi_convex _ _ _).inter (lo_convex _ _ _))
+  · exact rawTriangle_convex.inter ((hi_convex _ _ _).inter (hi_convex _ _ _))
+  · exact rawTriangle_convex.inter ((lo_convex _ _ _).inter (hi_convex _ _ _))
+  · exact rawTriangle_convex.inter ((lo_convex _ _ _).inter (lo_convex _ _ _))
 
 theorem source_closed (i : Fin 4) : IsClosed (sourcePiece i) := by
-  fin_cases i <;> simp only [sourcePiece, Fin.isValue, Fin.reduceEq, if_true, if_false]
-  all_goals exact rawTriangle_closed.inter
-    (by first | exact (hi_closed _ _ _).inter (lo_closed _ _ _)
-              | exact (hi_closed _ _ _).inter (hi_closed _ _ _)
-              | exact (lo_closed _ _ _).inter (hi_closed _ _ _)
-              | exact (lo_closed _ _ _).inter (lo_closed _ _ _))
+  fin_cases i
+  · exact rawTriangle_closed.inter ((hi_closed _ _ _).inter (lo_closed _ _ _))
+  · exact rawTriangle_closed.inter ((hi_closed _ _ _).inter (hi_closed _ _ _))
+  · exact rawTriangle_closed.inter ((lo_closed _ _ _).inter (hi_closed _ _ _))
+  · exact rawTriangle_closed.inter ((lo_closed _ _ _).inter (lo_closed _ _ _))
 
 theorem target_convex (i : Fin 4) : Convex ℝ (targetPiece i) := by
-  fin_cases i <;> simp only [targetPiece, Fin.isValue, Fin.reduceEq, if_true, if_false]
-  all_goals exact rawSquare_convex.inter
-    (by first | exact (lo_convex _ _ _).inter ((lo_convex _ _ _).inter (hi_convex _ _ _))
-              | exact (lo_convex _ _ _).inter (hi_convex _ _ _)
-              | exact hi_convex _ _ _
-              | exact (lo_convex _ _ _).inter ((lo_convex _ _ _).inter (lo_convex _ _ _)))
+  fin_cases i
+  · exact rawSquare_convex.inter ((lo_convex _ _ _).inter ((lo_convex _ _ _).inter (hi_convex _ _ _)))
+  · exact rawSquare_convex.inter ((lo_convex _ _ _).inter (hi_convex _ _ _))
+  · exact rawSquare_convex.inter (hi_convex _ _ _)
+  · exact rawSquare_convex.inter ((lo_convex _ _ _).inter ((lo_convex _ _ _).inter (lo_convex _ _ _)))
 
 theorem target_closed (i : Fin 4) : IsClosed (targetPiece i) := by
-  fin_cases i <;> simp only [targetPiece, Fin.isValue, Fin.reduceEq, if_true, if_false]
-  all_goals exact rawSquare_closed.inter
-    (by first | exact (lo_closed _ _ _).inter ((lo_closed _ _ _).inter (hi_closed _ _ _))
-              | exact (lo_closed _ _ _).inter (hi_closed _ _ _)
-              | exact hi_closed _ _ _
-              | exact (lo_closed _ _ _).inter ((lo_closed _ _ _).inter (lo_closed _ _ _)))
+  fin_cases i
+  · exact rawSquare_closed.inter ((lo_closed _ _ _).inter ((lo_closed _ _ _).inter (hi_closed _ _ _)))
+  · exact rawSquare_closed.inter ((lo_closed _ _ _).inter (hi_closed _ _ _))
+  · exact rawSquare_closed.inter (hi_closed _ _ _)
+  · exact rawSquare_closed.inter ((lo_closed _ _ _).inter ((lo_closed _ _ _).inter (lo_closed _ _ _)))
 
 theorem source_cover : (⋃ i, sourcePiece i) = rawTriangle := by
   ext p
   simp only [mem_iUnion]
   constructor
   · rintro ⟨i, hp⟩
-    fin_cases i <;>
-      simp only [sourcePiece, Fin.isValue, Fin.reduceEq, if_true, if_false, mem_inter_iff] at hp <;>
-      exact hp.1
+    fin_cases i <;> (change p ∈ rawTriangle ∩ _ at hp; exact hp.1)
   · intro hp
     rcases le_total 0 (lin 0 1 p) with hy | hy
     · rcases le_total (lin 1 0 p) d with hx | hx
@@ -242,9 +236,7 @@ theorem target_cover : (⋃ i, targetPiece i) = rawSquare := by
   simp only [mem_iUnion]
   constructor
   · rintro ⟨i, hp⟩
-    fin_cases i <;>
-      simp only [targetPiece, Fin.isValue, Fin.reduceEq, if_true, if_false, mem_inter_iff] at hp <;>
-      exact hp.1
+    fin_cases i <;> (change p ∈ rawSquare ∩ _ at hp; exact hp.1)
   · intro hp
     rcases le_total (B p) 3 with hb | hb
     · rcases le_total (C p) 3 with hc | hc
@@ -260,8 +252,10 @@ theorem opposite_interiors (a b c : ℝ) (hn : a ≠ 0 ∨ b ≠ 0) :
     Disjoint (interior (lo a b c)) (interior (hi a b c)) := by
   rw [Set.disjoint_left]
   intro p hp hq
-  have hl : lin a b p ≤ c := interior_subset hp
-  have hr : c ≤ lin a b p := interior_subset hq
+  have hl : p ∈ lo a b c := interior_subset hp
+  have hr : p ∈ hi a b c := interior_subset hq
+  change lin a b p ≤ c at hl
+  change c ≤ lin a b p at hr
   have he := le_antisymm hl hr
   let v := point a b
   have hv : 0 < lin a b v := by
@@ -278,7 +272,8 @@ theorem opposite_interiors (a b c : ℝ) (hn : a ≠ 0 ∨ b ≠ 0) :
   have ht : ε / 2 ∈ Metric.ball (0 : ℝ) ε := by
     rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (by positivity)]
     linarith
-  have hh : lin a b (p + (ε / 2) • v) ≤ c := interior_subset (hball ht)
+  have hh : p + (ε / 2) • v ∈ lo a b c := interior_subset (hball ht)
+  change lin a b (p + (ε / 2) • v) ≤ c at hh
   have hcalc : lin a b (p + (ε / 2) • v) =
       lin a b p + (ε / 2) * lin a b v := by
     simp only [lin, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
@@ -286,5 +281,80 @@ theorem opposite_interiors (a b c : ℝ) (hn : a ≠ 0 ∨ b ≠ 0) :
   rw [hcalc, he] at hh
   have hpos : 0 < (ε / 2) * lin a b v := mul_pos (by positivity) hv
   linarith
+
+theorem separated {S T : Set Plane} {a b c : ℝ} (hn : a ≠ 0 ∨ b ≠ 0)
+    (hs : S ⊆ lo a b c) (ht : T ⊆ hi a b c) :
+    Disjoint (interior S) (interior T) :=
+  (opposite_interiors a b c hn).mono (interior_mono hs) (interior_mono ht)
+
+theorem source_disjoint : Pairwise (fun i j : Fin 4 =>
+    Disjoint (interior (sourcePiece i)) (interior (sourcePiece j))) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> try (exfalso; exact hij rfl)
+  · exact separated (a := 1) (b := 0) (c := d)
+      (Or.inl one_ne_zero) (by intro p hp; exact hp.2.2) (by intro p hp; exact hp.2.2)
+  · apply Disjoint.symm
+    exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · apply Disjoint.symm
+    exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · apply Disjoint.symm
+    exact separated (a := 1) (b := 0) (c := d)
+      (Or.inl one_ne_zero) (by intro p hp; exact hp.2.2) (by intro p hp; exact hp.2.2)
+  · apply Disjoint.symm
+    exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · apply Disjoint.symm
+    exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · apply Disjoint.symm
+    exact separated (a := 1) (b := 0) (c := e)
+      (Or.inl one_ne_zero) (by intro p hp; exact hp.2.2) (by intro p hp; exact hp.2.2)
+  · exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · exact separated (a := 0) (b := 1) (c := 0)
+      (Or.inr one_ne_zero) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2.1)
+  · exact separated (a := 1) (b := 0) (c := e)
+      (Or.inl one_ne_zero) (by intro p hp; exact hp.2.2) (by intro p hp; exact hp.2.2)
+
+theorem target_disjoint : Pairwise (fun i j : Fin 4 =>
+    Disjoint (interior (targetPiece i)) (interior (targetPiece j))) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> try (exfalso; exact hij rfl)
+  · exact separated (a := (h * (1 - 2 * q))) (b := (2 * (d + q))) (c := 3)
+      (Or.inr (by linarith [d_bounds.1, q_bounds.1])) (by intro p hp; exact hp.2.2.1) (by intro p hp; exact hp.2.2)
+  · exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
+  · apply Disjoint.symm
+    exact separated (a := (h * (1 - q))) (b := q) (c := 0)
+      (Or.inr (by linarith [q_bounds.1])) (by intro p hp; exact hp.2.2.2) (by intro p hp; exact hp.2.2.2)
+  · apply Disjoint.symm
+    exact separated (a := (h * (1 - 2 * q))) (b := (2 * (d + q))) (c := 3)
+      (Or.inr (by linarith [d_bounds.1, q_bounds.1])) (by intro p hp; exact hp.2.2.1) (by intro p hp; exact hp.2.2)
+  · exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
+  · apply Disjoint.symm
+    exact separated (a := (h * (1 - 2 * q))) (b := (2 * (d + q))) (c := 3)
+      (Or.inr (by linarith [d_bounds.1, q_bounds.1])) (by intro p hp; exact hp.2.2.1) (by intro p hp; exact hp.2.2)
+  · apply Disjoint.symm
+    exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
+  · apply Disjoint.symm
+    exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
+  · apply Disjoint.symm
+    exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
+  · exact separated (a := (h * (1 - q))) (b := q) (c := 0)
+      (Or.inr (by linarith [q_bounds.1])) (by intro p hp; exact hp.2.2.2) (by intro p hp; exact hp.2.2.2)
+  · exact separated (a := (h * (1 - 2 * q))) (b := (2 * (d + q))) (c := 3)
+      (Or.inr (by linarith [d_bounds.1, q_bounds.1])) (by intro p hp; exact hp.2.2.1) (by intro p hp; exact hp.2.2)
+  · exact separated (a := (-h)) (b := (2 * d)) (c := 3)
+      (Or.inl (neg_ne_zero.mpr (ne_of_gt h_pos))) (by intro p hp; exact hp.2.1) (by intro p hp; exact hp.2)
 
 end CurvedDudeney.Eta
