@@ -93,6 +93,39 @@ theorem ordinary_inverse {D : Three} {I : Incidence D}
     (hpq : Ordinary I c p q) (hqr : Ordinary I c q r) : r = p :=
   h c q r p hqr (ordinary_symm hpq)
 
+/-- The actual rigid map in the selected placement; no separate fitted
+or abstract isometry is introduced for ordinary correspondence. -/
+def placementMotion (D : Three) (c : Placement) (i : Fin 3) : Plane ≃ᵢ Plane :=
+  match c with
+  | .source => IsometryEquiv.refl Plane
+  | .target => D.motion i
+
+theorem physical_eq_motion {D : Three} (c : Placement) (p : IntrinsicPoint D) :
+    physical c p = placementMotion D c p.owner p.point := by
+  cases c <;> rfl
+
+def ordinaryTransport (D : Three) (c : Placement) (i j : Fin 3) : Plane ≃ᵢ Plane :=
+  (placementMotion D c i).trans (placementMotion D c j).symm
+
+theorem ordinaryTransport_actual (D : Three) (c : Placement) (i j : Fin 3) (x : Plane) :
+    placementMotion D c j (ordinaryTransport D c i j x) = placementMotion D c i x := by
+  simp [ordinaryTransport]
+
+theorem ordinaryTransport_unique (D : Three) (c : Placement) (i j : Fin 3)
+    (g : Plane ≃ᵢ Plane)
+    (h : ∀ x, placementMotion D c j (g x) = placementMotion D c i x) :
+    g = ordinaryTransport D c i j := by
+  ext x
+  apply (placementMotion D c j).injective
+  rw [h, ordinaryTransport_actual]
+
+theorem ordinaryTransport_point {D : Three} {I : Incidence D} {c : Placement}
+    {p q : IntrinsicPoint D} (h : Ordinary I c p q) :
+    ordinaryTransport D c p.owner q.owner p.point = q.point := by
+  apply (placementMotion D c q.owner).injective
+  rw [ordinaryTransport_actual]
+  simpa only [physical_eq_motion] using h.2.1
+
 /- Deterministic path lemma. A stopped path is extended by a stationary
 state, and an infinite range rules out all stationary or repeated states. -/
 def walk {σ : Type*} (f : σ → σ) (s : σ) : ℕ → σ
@@ -825,6 +858,107 @@ theorem phaseCore_compact {D : Three} {I : Incidence D} {F : Skeleton I}
     IsCompact (phaseCore R i c) :=
   hc.of_isClosed_subset (phaseCore_closed R i c) (phaseCore_boundary R i c)
 
+def phaseOfBit (b : Bool) : Placement :=
+  if b then .target else .source
+
+theorem phaseOfBit_phaseBit (c : Placement) : phaseOfBit (phaseBit c) = c := by
+  cases c <;> rfl
+
+/-- Among the six owner/phase charts at least one is visited arbitrarily
+late. This does not need a measure or a recurrence hypothesis. -/
+theorem some_phase_frequently_visited {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) :
+    ∃ (i : Fin 3) (c : Placement), ∀ n, (phaseVisits R i c n).Nonempty := by
+  classical
+  by_contra h
+  have hcut : ∀ k : Fin 3 × Bool, ∃ n, ¬ (phaseVisits R k.1 (phaseOfBit k.2) n).Nonempty := by
+    intro k
+    by_contra hn
+    apply h
+    refine ⟨k.1, phaseOfBit k.2, ?_⟩
+    intro n
+    by_contra hc
+    exact hn ⟨n, hc⟩
+  choose N hN using hcut
+  let n : ℕ := Finset.univ.sup N
+  let k : Fin 3 × Bool := ((R.visit n).atPoint.owner, phaseBit (R.visit n).next)
+  have hn : N k ≤ n := Finset.le_sup (Finset.mem_univ k)
+  apply hN k
+  refine ⟨(R.visit n).atPoint.point, n, hn, rfl, ?_, rfl⟩
+  exact (phaseOfBit_phaseBit (R.visit n).next).symm
+
+theorem some_phaseCore_nonempty {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (hc : ∀ i, IsCompact (frontier (D.pieces i))) :
+    ∃ (i : Fin 3) (c : Placement), (phaseCore R i c).Nonempty := by
+  obtain ⟨i, c, hv⟩ := some_phase_frequently_visited R
+  exact ⟨i, c, phaseCore_nonempty R i c (hc i) hv⟩
+
+/-- At an ordinary local branch where the destination owner is fixed,
+the actual isometry sends phase-tail limit points to phase-tail limit
+points. Local branch existence is the geometric seam input. -/
+theorem phaseCore_forward {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i k : Fin 3) (c : Placement) (U : Set Plane)
+    (hu : IsOpen U)
+    (hbranch : ∀ n, (R.visit n).atPoint.owner = i → (R.visit n).next = c →
+      (R.visit n).atPoint.point ∈ U → (R.visit (n+1)).atPoint.owner = k)
+    {x : Plane} (hx : x ∈ phaseCore R i c) (hxU : x ∈ U) :
+    ordinaryTransport D c i k x ∈ phaseCore R k c.other := by
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hu x hxU
+  apply Set.mem_iInter.mpr
+  intro n
+  have hxn : x ∈ phaseTail R i c n := Set.mem_iInter.mp hx n
+  apply Metric.mem_closure_iff.mpr
+  intro ε hε
+  obtain ⟨p, hp, hd⟩ := Metric.mem_closure_iff.mp hxn (min ε δ) (lt_min hε hδ)
+  obtain ⟨j, hj, ho, hc, he⟩ := hp
+  have hpU : p ∈ U := hball (by
+    rw [Metric.mem_ball, dist_comm]
+    exact lt_of_lt_of_le hd (min_le_right ε δ))
+  have hk : (R.visit (j+1)).atPoint.owner = k := hbranch j ho hc (he ▸ hpU)
+  have hmove := ordinaryTransport_point (R.step j)
+  rw [hc, ho, hk, ← he] at hmove
+  refine ⟨ordinaryTransport D c i k p, ⟨j+1, by omega, hk, ?_, hmove⟩, ?_⟩
+  · rw [R.flip j, hc]
+  · rw [(ordinaryTransport D c i k).isometry.dist_eq]
+    exact lt_of_lt_of_le hd (min_le_left ε δ)
+
+/-- The corresponding inverse-invariance statement uses visits at least
+one step later, so no initial point of the ray is used as a predecessor. -/
+theorem phaseCore_backward {D : Three} {I : Incidence D} {F : Skeleton I}
+    (R : SimpleRay F) (i k : Fin 3) (c : Placement) (U : Set Plane)
+    (hu : IsOpen U)
+    (hbranch : ∀ n, (R.visit (n+1)).atPoint.owner = i → (R.visit (n+1)).next = c →
+      (R.visit (n+1)).atPoint.point ∈ U → (R.visit n).atPoint.owner = k)
+    {x : Plane} (hx : x ∈ phaseCore R i c) (hxU : x ∈ U) :
+    ordinaryTransport D c.other i k x ∈ phaseCore R k c.other := by
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hu x hxU
+  apply Set.mem_iInter.mpr
+  intro n
+  have hxn : x ∈ phaseTail R i c (n+1) := Set.mem_iInter.mp hx (n+1)
+  apply Metric.mem_closure_iff.mpr
+  intro ε hε
+  obtain ⟨p, hp, hd⟩ := Metric.mem_closure_iff.mp hxn (min ε δ) (lt_min hε hδ)
+  obtain ⟨j, hj, ho, hc, he⟩ := hp
+  have hpU : p ∈ U := hball (by
+    rw [Metric.mem_ball, dist_comm]
+    exact lt_of_lt_of_le hd (min_le_right ε δ))
+  have hj' : (j-1)+1 = j := by omega
+  have ho' : (R.visit ((j-1)+1)).atPoint.owner = i := by rw [hj']; exact ho
+  have hc' : (R.visit ((j-1)+1)).next = c := by rw [hj']; exact hc
+  have hU' : (R.visit ((j-1)+1)).atPoint.point ∈ U := by rw [hj', ← he]; exact hpU
+  have hk := hbranch (j-1) ho' hc' hU'
+  have hprev : (R.visit (j-1)).next = c.other := by
+    have hf := R.flip (j-1)
+    rw [hc'] at hf
+    have hh := congrArg Placement.other hf
+    simpa only [other_other] using hh.symm
+  have hmove := ordinaryTransport_point (ordinary_symm (R.step (j-1)))
+  rw [hprev, ho', hk, hj', ← he] at hmove
+  refine ⟨ordinaryTransport D c.other i k p,
+    ⟨j-1, by omega, hk, hprev, hmove⟩, ?_⟩
+  rw [(ordinaryTransport D c.other i k).isometry.dist_eq]
+  exact lt_of_lt_of_le hd (min_le_left ε δ)
+
 /-- The geometric support before the rank calculation. This is indexed by
 the same ray as the shared recurrent core. The actual maps at endpoints
 and the two ordered partitions are not forgotten. -/
@@ -964,6 +1098,8 @@ theorem exclude_three_certified (a : CutExtraction) (b : CertifiedBuildSkeleton)
     obtain ⟨G⟩ := r D I F C R
     exact terminal D I F R G
 
+#print axioms ordinaryTransport_unique
+#print axioms ordinaryTransport_point
 #print axioms walk_repeat
 #print axioms finite_range_of_repeat
 #print axioms injective_walk_of_infinite
@@ -990,6 +1126,9 @@ theorem exclude_three_certified (a : CutExtraction) (b : CertifiedBuildSkeleton)
 #print axioms phaseTail_antitone
 #print axioms phaseCore_nonempty
 #print axioms phaseCore_compact
+#print axioms some_phaseCore_nonempty
+#print axioms phaseCore_forward
+#print axioms phaseCore_backward
 #print axioms rankTwo_of_gapCount
 #print axioms recurrentCore_of_certificates
 #print axioms exclude_three_certified
