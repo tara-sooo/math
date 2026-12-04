@@ -10,7 +10,7 @@ on:
       - .github/workflows/dudeney-curved-formalization.yml
   workflow_dispatch:
 concurrency:
-  group: curved-dudeney-staged-v2-${{ github.ref }}
+  group: curved-dudeney-staged-v3-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
