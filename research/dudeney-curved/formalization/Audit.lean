@@ -13,6 +13,14 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Zeta.pathRay_step
 #print axioms CurvedDudeney.Zeta.physicalPhase_direction
 #print axioms CurvedDudeney.Zeta.exterior_direction
+#print axioms CurvedDudeney.Zeta.same_group_pathHand
+#print axioms CurvedDudeney.Zeta.physicalPhase_motion
+#print axioms CurvedDudeney.Zeta.motion_mem_of_rational
+#print axioms CurvedDudeney.Zeta.groupOffset_exists
+#print axioms CurvedDudeney.Zeta.certifiedPhaseData
+#print axioms CurvedDudeney.Zeta.certifiedProjectionData
+#print axioms CurvedDudeney.Zeta.certifiedEvent
+#print axioms CurvedDudeney.Zeta.certifiedEvent_of_incidence
 #print axioms CurvedDudeney.Zeta.realCyclotomic_obstruction
 #print axioms CurvedDudeney.Zeta.projection_contradiction_diagram
 #print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
