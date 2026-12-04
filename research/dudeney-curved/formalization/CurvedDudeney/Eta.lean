@@ -712,4 +712,369 @@ theorem raw_motion_image (i : Fin 4) :
     exact ⟨(rawMotion i).symm p, (raw_motion_mem i p).1 hp,
       (rawMotion i).apply_symm_apply p⟩
 
+/-! Nondegeneracy: strict rational interior witnesses, with no numerical
+tolerance. Compactness follows from the exact coordinate bounds. -/
+
+theorem lo_interior (a b c : ℝ) (p : Plane) (hp : lin a b p < c) :
+    p ∈ interior (lo a b c) := by
+  have hs : {x : Plane | lin a b x < c} ⊆ lo a b c := fun _ hx => le_of_lt hx
+  exact interior_maximal hs (isOpen_lt (lin_continuous a b) continuous_const) hp
+
+theorem hi_interior (a b c : ℝ) (p : Plane) (hp : c < lin a b p) :
+    p ∈ interior (hi a b c) := by
+  have hs : {x : Plane | c < lin a b x} ⊆ hi a b c := fun _ hx => le_of_lt hx
+  exact interior_maximal hs (isOpen_lt continuous_const (lin_continuous a b)) hp
+
+theorem tri_interior (p : Plane) (ha : 0 < A p) (hb : -3 < B p) (hc : C p < 3) :
+    p ∈ interior rawTriangle := by
+  rw [rawTriangle, interior_inter, interior_inter]
+  exact ⟨⟨hi_interior _ _ _ p ha, hi_interior _ _ _ p hb⟩, lo_interior _ _ _ p hc⟩
+
+theorem source_nondegenerate (i : Fin 4) : (interior (sourcePiece i)).Nonempty := by
+  have ha₁ : (128/100 : ℝ) < h*(1-q) := coeff_bounds.1
+  have ha₂ : h*(1-q) < 130/100 := coeff_bounds.2.1
+  have hc₁ : (84/100 : ℝ) < h*(1-2*q) := coeff_bounds.2.2.1
+  have hc₂ : h*(1-2*q) < 86/100 := coeff_bounds.2.2.2
+  fin_cases i
+  · refine ⟨point (3/10) (3/10), ?_⟩
+    change point (3/10) (3/10) ∈ interior (rawTriangle ∩ (hi 0 1 0 ∩ lo 1 0 d))
+    rw [interior_inter, interior_inter]
+    refine ⟨tri_interior _ ?_ ?_ ?_, hi_interior _ _ _ _ ?_, lo_interior _ _ _ _ ?_⟩
+  · refine ⟨point (6/5) (1/5), ?_⟩
+    change point (6/5) (1/5) ∈ interior (rawTriangle ∩ (hi 0 1 0 ∩ hi 1 0 d))
+    rw [interior_inter, interior_inter]
+    refine ⟨tri_interior _ ?_ ?_ ?_, hi_interior _ _ _ _ ?_, hi_interior _ _ _ _ ?_⟩
+  · refine ⟨point 1 (-3/10), ?_⟩
+    change point 1 (-3/10) ∈ interior (rawTriangle ∩ (lo 0 1 0 ∩ hi 1 0 e))
+    rw [interior_inter, interior_inter]
+    refine ⟨tri_interior _ ?_ ?_ ?_, lo_interior _ _ _ _ ?_, hi_interior _ _ _ _ ?_⟩
+  · refine ⟨point (2/5) (-2/5), ?_⟩
+    change point (2/5) (-2/5) ∈ interior (rawTriangle ∩ (lo 0 1 0 ∩ lo 1 0 e))
+    rw [interior_inter, interior_inter]
+    refine ⟨tri_interior _ ?_ ?_ ?_, lo_interior _ _ _ _ ?_, lo_interior _ _ _ _ ?_⟩
+  all_goals
+    try unfold A
+    try unfold B
+    try unfold C
+    simp only [lin, point_zero, point_one]
+    nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
+      q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
+
+theorem dist_sq_coords (p z : Plane) :
+    dist p z ^ 2 = (p 0-z 0)^2 + (p 1-z 1)^2 := by
+  rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
+  simp [Real.dist_eq, sq_abs]
+
+theorem rawTriangle_compact : IsCompact rawTriangle := by
+  apply (isCompact_closedBall (0 : Plane) 4).of_isClosed_subset rawTriangle_closed
+  intro p hp
+  obtain ⟨ha, hb, hc⟩ := (rawTriangle_mem p).1 hp
+  obtain ⟨_, _, hxlo, hxhi, hylo, hyhi⟩ := tri_limits p ha hb hc
+  have hx₁ : -3 ≤ p 0 := by linarith [q_bounds.2]
+  have hx₂ : p 0 ≤ 3 := by linarith [d_bounds.2, q_bounds.2]
+  have hy₁ : -2 ≤ p 1 := by linarith [coeff_bounds.2.1]
+  have hy₂ : p 1 ≤ 2 := by linarith [coeff_bounds.2.1]
+  have hx : (p 0)^2 ≤ 9 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hx₂) (show 0 ≤ p 0+3 by linarith)]
+  have hy : (p 1)^2 ≤ 4 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hy₂) (show 0 ≤ p 1+2 by linarith)]
+  have he := dist_sq_coords p 0
+  simp at he
+  change dist p 0 ≤ 4
+  by_contra! H
+  have hh := mul_nonneg (sub_nonneg.mpr H.le)
+    (show 0 ≤ dist p 0+4 by positivity)
+  nlinarith only [he, hx, hy, hh]
+
+theorem source_compact (i : Fin 4) : IsCompact (sourcePiece i) :=
+  rawTriangle_compact.of_isClosed_subset (source_closed i) (by
+    intro p hp
+    have hp' : p ∈ ⋃ j, sourcePiece j := mem_iUnion.mpr ⟨i, hp⟩
+    rwa [source_cover] at hp')
+
+/-! Common scale: the source frame rotates the standard triangle and
+multiplies lengths by the same positive factor as the target frame. -/
+
+theorem plane_ext {p z : Plane} (hx : p 0 = z 0) (hy : p 1 = z 1) : p = z := by
+  ext i
+  fin_cases i
+  · exact hx
+  · exact hy
+
+theorem point_continuous {X : Type*} [TopologicalSpace X] {f g : X → ℝ}
+    (hf : Continuous f) (hg : Continuous g) : Continuous (fun x => point (f x) (g x)) := by
+  have he : (fun x => point (f x) (g x)) =
+      fun x => f x • point 1 0 + g x • point 0 1 := by
+    funext x
+    apply plane_ext <;> simp
+  rw [he]
+  exact (hf.smul continuous_const).add (hg.smul continuous_const)
+
+theorem norm_coeff : q^2 + aCoeff^2 = h := by
+  have he := congrArg (fun x : ℝ => x*(1-q)^2) h_sq
+  unfold aCoeff
+  nlinarith only [he, q_relation]
+
+theorem s_pos : 0 < equalAreaSide := by
+  unfold equalAreaSide
+  positivity
+
+theorem s_sq : equalAreaSide^2 = h := by
+  unfold equalAreaSide h
+  exact Real.sq_sqrt (Real.sqrt_nonneg _)
+
+def srcF (p : Plane) : Plane :=
+  point (-q + q*p 0 + aCoeff*p 1) (aCoeff - aCoeff*p 0 + q*p 1)
+
+def srcI (z : Plane) : Plane :=
+  point ((q*(z 0+q)-aCoeff*(z 1-aCoeff))/h)
+    ((aCoeff*(z 0+q)+q*(z 1-aCoeff))/h)
+
+def tgtF (p : Plane) : Plane :=
+  point (-e + equalAreaSide*p 0) (equalAreaSide*p 1)
+
+def tgtI (z : Plane) : Plane :=
+  point ((z 0+e)/equalAreaSide) (z 1/equalAreaSide)
+
+theorem src_left_inv (p : Plane) : srcI (srcF p) = p := by
+  apply plane_ext <;> simp only [srcF, srcI, point_zero, point_one]
+  · apply (div_eq_iff (ne_of_gt h_pos)).2
+    linear_combination (p 0)*norm_coeff
+  · apply (div_eq_iff (ne_of_gt h_pos)).2
+    linear_combination (p 1)*norm_coeff
+
+theorem src_right_inv (z : Plane) : srcF (srcI z) = z := by
+  apply plane_ext <;> simp only [srcF, srcI, point_zero, point_one]
+  · field_simp [ne_of_gt h_pos]
+    linear_combination (z 0+q)*norm_coeff
+  · field_simp [ne_of_gt h_pos]
+    linear_combination (z 1-aCoeff)*norm_coeff
+
+theorem tgt_left_inv (p : Plane) : tgtI (tgtF p) = p := by
+  apply plane_ext <;> simp only [tgtF, tgtI, point_zero, point_one]
+  all_goals field_simp [ne_of_gt s_pos] <;> ring
+
+theorem tgt_right_inv (z : Plane) : tgtF (tgtI z) = z := by
+  apply plane_ext <;> simp only [tgtF, tgtI, point_zero, point_one]
+  all_goals field_simp [ne_of_gt s_pos] <;> ring
+
+def sourceFrame : Plane ≃ₜ Plane where
+  toEquiv :=
+    { toFun := srcF
+      invFun := srcI
+      left_inv := src_left_inv
+      right_inv := src_right_inv }
+  continuous_toFun := by unfold srcF; apply point_continuous <;> fun_prop
+  continuous_invFun := by unfold srcI; apply point_continuous <;> fun_prop
+
+def targetFrame : Plane ≃ₜ Plane where
+  toEquiv :=
+    { toFun := tgtF
+      invFun := tgtI
+      left_inv := tgt_left_inv
+      right_inv := tgt_right_inv }
+  continuous_toFun := by unfold tgtF; apply point_continuous <;> fun_prop
+  continuous_invFun := by unfold tgtI; apply point_continuous <;> fun_prop
+
+theorem nonneg_eq_sq (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) (he : x^2 = y^2) : x = y := by
+  have hp : (x-y)*(x+y)=0 := by nlinarith only [he]
+  rcases mul_eq_zero.mp hp with hp | hp <;> linarith
+
+theorem sourceFrame_dist (p z : Plane) :
+    dist (sourceFrame p) (sourceFrame z) = equalAreaSide * dist p z := by
+  apply nonneg_eq_sq _ _ dist_nonneg (mul_nonneg s_pos.le dist_nonneg)
+  change dist (srcF p) (srcF z)^2 = (equalAreaSide * dist p z)^2
+  rw [mul_pow, s_sq, dist_sq_coords, dist_sq_coords]
+  simp only [srcF, point_zero, point_one]
+  linear_combination ((p 0-z 0)^2+(p 1-z 1)^2)*norm_coeff
+
+theorem targetFrame_dist (p z : Plane) :
+    dist (targetFrame p) (targetFrame z) = equalAreaSide * dist p z := by
+  apply nonneg_eq_sq _ _ dist_nonneg (mul_nonneg s_pos.le dist_nonneg)
+  change dist (tgtF p) (tgtF z)^2 = (equalAreaSide * dist p z)^2
+  rw [mul_pow, dist_sq_coords, dist_sq_coords]
+  simp only [tgtF, point_zero, point_one]
+  ring
+
+theorem src_A (p : Plane) : A (srcF p) = h*p 1 := by
+  change aCoeff*srcF p 0+q*srcF p 1 = _
+  simp only [srcF, point_zero, point_one]
+  linear_combination (p 1)*norm_coeff
+
+theorem src_B (p : Plane) : B (srcF p) = 3-3*p 0-h*p 1 := by
+  have hL : h*q+2*d*aCoeff = 3 := by
+    unfold aCoeff
+    nlinarith only [det_coeff]
+  have hV : -h*aCoeff+2*d*q = -h := by
+    have he := congrArg (fun x : ℝ => x*(1-q)) h_sq
+    unfold aCoeff d
+    nlinarith only [he, q_relation]
+  simp only [B, lin, srcF, point_zero, point_one]
+  linear_combination (1-p 0)*hL+(p 1)*hV
+
+theorem src_C (p : Plane) : C (srcF p) = 3-3*p 0+h*p 1 := by
+  rw [C_eq, src_A, src_B]
+  ring
+
+theorem sourceFrame_triangle : sourceFrame ⁻¹' rawTriangle = triangle := by
+  ext p
+  change srcF p ∈ rawTriangle ↔ _
+  rw [rawTriangle_mem, src_A, src_B, src_C]
+  change (0 ≤ h*p 1 ∧ -3 ≤ 3-3*p 0-h*p 1 ∧ 3-3*p 0+h*p 1 ≤ 3) ↔
+    (0 ≤ p 1 ∧ p 1 ≤ h*p 0 ∧ p 1 ≤ h*(2-p 0))
+  have hhh : h*h=3 := by nlinarith only [h_sq]
+  have h0 : h*(h*p 0)=3*p 0 := by rw [← mul_assoc, hhh]
+  have h2 : h*(h*(2-p 0))=3*(2-p 0) := by rw [← mul_assoc, hhh]
+  constructor
+  · rintro ⟨ha,hb,hc⟩
+    refine ⟨nonneg_of_mul_nonneg_right ha h_pos, ?_, ?_⟩
+    · apply (mul_le_mul_left h_pos).mp
+      rw [h0]
+      linarith
+    · apply (mul_le_mul_left h_pos).mp
+      rw [h2]
+      linarith
+  · rintro ⟨ha,hb,hc⟩
+    have hb' := mul_le_mul_of_nonneg_left hb h_pos.le
+    have hc' := mul_le_mul_of_nonneg_left hc h_pos.le
+    rw [h0] at hb'
+    rw [h2] at hc'
+    exact ⟨mul_nonneg h_pos.le ha, by linarith, by linarith⟩
+
+theorem targetFrame_square : targetFrame ⁻¹' rawSquare = square equalAreaSide := by
+  ext p
+  change tgtF p ∈ rawSquare ↔ _
+  rw [rawSquare_mem]
+  simp only [tgtF, point_zero, point_one]
+  change (-e ≤ -e+equalAreaSide*p 0 ∧ -e+equalAreaSide*p 0 ≤ d ∧
+    0 ≤ equalAreaSide*p 1 ∧ equalAreaSide*p 1 ≤ h) ↔
+    (0 ≤ p 0 ∧ p 0 ≤ equalAreaSide ∧ 0 ≤ p 1 ∧ p 1 ≤ equalAreaSide)
+  have hh : equalAreaSide*equalAreaSide=h := by nlinarith only [s_sq]
+  constructor
+  · rintro ⟨ha,hb,hc,hd⟩
+    have ha' : 0 ≤ equalAreaSide*p 0 := by linarith
+    refine ⟨nonneg_of_mul_nonneg_right ha' s_pos, ?_, nonneg_of_mul_nonneg_right hc s_pos, ?_⟩
+    · apply (mul_le_mul_left s_pos).mp
+      rw [hh]
+      linarith [d_add_e]
+    · apply (mul_le_mul_left s_pos).mp
+      rwa [hh]
+  · rintro ⟨ha,hb,hc,hd⟩
+    have hb' := mul_le_mul_of_nonneg_left hb s_pos.le
+    have hd' := mul_le_mul_of_nonneg_left hd s_pos.le
+    rw [hh] at hb' hd'
+    have ha' := mul_nonneg s_pos.le ha
+    exact ⟨by linarith, by linarith [d_add_e], mul_nonneg s_pos.le hc, hd'⟩
+
+def normalizedPiece (i : Fin 4) : Set Plane := sourceFrame ⁻¹' sourcePiece i
+def normalizedTarget (i : Fin 4) : Set Plane := targetFrame ⁻¹' targetPiece i
+
+def normalizedMotionEquiv (i : Fin 4) : Plane ≃ Plane :=
+  sourceFrame.toEquiv.trans ((rawMotion i).toEquiv.trans targetFrame.symm.toEquiv)
+
+def normalizedMotion (i : Fin 4) : Plane ≃ᵢ Plane where
+  toEquiv := normalizedMotionEquiv i
+  isometry_toFun := Isometry.of_dist_eq (by
+    intro p z
+    have he : dist (targetFrame (normalizedMotionEquiv i p))
+        (targetFrame (normalizedMotionEquiv i z)) =
+        dist (sourceFrame p) (sourceFrame z) := by
+      change dist (targetFrame (targetFrame.symm (rawMotion i (sourceFrame p))))
+        (targetFrame (targetFrame.symm (rawMotion i (sourceFrame z)))) = _
+      rw [targetFrame.apply_symm_apply, targetFrame.apply_symm_apply]
+      exact (rawMotion i).isometry_toFun.dist_eq _ _
+    rw [targetFrame_dist, sourceFrame_dist] at he
+    exact mul_left_cancel₀ (ne_of_gt s_pos) he)
+
+theorem normalizedMotion_apply (i : Fin 4) (p : Plane) :
+    normalizedMotion i p = targetFrame.symm (rawMotion i (sourceFrame p)) := rfl
+
+theorem normalized_image (i : Fin 4) :
+    normalizedMotion i '' normalizedPiece i = normalizedTarget i := by
+  ext p
+  constructor
+  · rintro ⟨z,hz,rfl⟩
+    change targetFrame (normalizedMotion i z) ∈ targetPiece i
+    rw [normalizedMotion_apply, targetFrame.apply_symm_apply, ← raw_motion_image i]
+    exact ⟨sourceFrame z,hz,rfl⟩
+  · intro hp
+    have hp' : targetFrame p ∈ targetPiece i := hp
+    rw [← raw_motion_image i] at hp'
+    obtain ⟨z,hz,hg⟩ := hp'
+    refine ⟨sourceFrame.symm z, ?_, ?_⟩
+    · change sourceFrame (sourceFrame.symm z) ∈ sourcePiece i
+      simpa using hz
+    · rw [normalizedMotion_apply, sourceFrame.apply_symm_apply, hg, targetFrame.symm_apply_apply]
+
+theorem normalized_source_cover : (⋃ i, normalizedPiece i) = triangle := by
+  ext p
+  simp only [mem_iUnion, normalizedPiece, mem_preimage]
+  rw [← mem_iUnion, source_cover]
+  change p ∈ sourceFrame ⁻¹' rawTriangle ↔ _
+  rw [sourceFrame_triangle]
+
+theorem normalized_target_cover : (⋃ i, normalizedMotion i '' normalizedPiece i) =
+    square equalAreaSide := by
+  simp_rw [normalized_image]
+  ext p
+  simp only [mem_iUnion, normalizedTarget, mem_preimage]
+  rw [← mem_iUnion, target_cover]
+  change p ∈ targetFrame ⁻¹' rawSquare ↔ _
+  rw [targetFrame_square]
+
+theorem normalized_source_disjoint : Pairwise (fun i j : Fin 4 =>
+    Disjoint (interior (normalizedPiece i)) (interior (normalizedPiece j))) := by
+  intro i j hij
+  rw [normalizedPiece, normalizedPiece, ← sourceFrame.preimage_interior, ← sourceFrame.preimage_interior]
+  rw [Set.disjoint_left]
+  intro p hp hq
+  exact Set.disjoint_left.mp (source_disjoint hij) hp hq
+
+theorem normalized_target_disjoint : Pairwise (fun i j : Fin 4 =>
+    Disjoint (interior (normalizedMotion i '' normalizedPiece i))
+      (interior (normalizedMotion j '' normalizedPiece j))) := by
+  intro i j hij
+  rw [normalized_image, normalized_image, normalizedTarget, normalizedTarget,
+    ← targetFrame.preimage_interior, ← targetFrame.preimage_interior]
+  rw [Set.disjoint_left]
+  intro p hp hq
+  exact Set.disjoint_left.mp (target_disjoint hij) hp hq
+
+theorem normalized_compact (i : Fin 4) : IsCompact (normalizedPiece i) :=
+  sourceFrame.isCompact_preimage.2 (source_compact i)
+
+theorem normalized_nondegenerate (i : Fin 4) : (interior (normalizedPiece i)).Nonempty := by
+  obtain ⟨z,hz⟩ := source_nondegenerate i
+  refine ⟨sourceFrame.symm z, ?_⟩
+  rw [normalizedPiece, ← sourceFrame.preimage_interior]
+  change sourceFrame (sourceFrame.symm z) ∈ interior (sourcePiece i)
+  simpa using hz
+
+theorem src_affine (p z : Plane) (u v : ℝ) (huv : u+v=1) :
+    srcF (u • p + v • z) = u • srcF p + v • srcF z := by
+  apply plane_ext <;> simp only [srcF, point_zero, point_one, PiLp.add_apply,
+    PiLp.smul_apply, smul_eq_mul]
+  · linear_combination q*huv
+  · linear_combination -aCoeff*huv
+
+theorem normalized_convex (i : Fin 4) : Convex ℝ (normalizedPiece i) := by
+  rw [convex_iff_add_mem]
+  intro p hp z hz u v hu hv huv
+  change srcF (u • p + v • z) ∈ sourcePiece i
+  rw [src_affine _ _ _ _ huv]
+  exact (convex_iff_add_mem.mp (source_convex i)) hp hz hu hv huv
+
+/-- The only topology interface needed from Alpha: a compact convex plane
+region with nonempty ambient interior is a Jordan piece. -/
+def ConvexJordanBridge : Prop :=
+  ∀ S : Set Plane, Convex ℝ S → IsCompact S → (interior S).Nonempty → IsJordanPiece S
+
+theorem upper_of_convexJordan (bridge : ConvexJordanBridge) : UpperBound := by
+  refine ⟨normalizedPiece, normalizedMotion, ?_, normalized_source_cover,
+    normalized_target_cover, normalized_source_disjoint, normalized_target_disjoint⟩
+  intro i
+  exact bridge _ (normalized_convex i) (normalized_compact i) (normalized_nondegenerate i)
+
+#print axioms upper_of_convexJordan
+
 end CurvedDudeney.Eta
