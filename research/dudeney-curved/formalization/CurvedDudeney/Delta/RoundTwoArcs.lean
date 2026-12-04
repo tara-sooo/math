@@ -144,8 +144,8 @@ theorem endpoint_exchange_fixed (g : ArcParameter → ArcParameter)
   letI : PreconnectedSpace ArcParameter := Subtype.preconnectedSpace isPreconnected_Icc
   obtain ⟨t, ht⟩ := intermediate_value_univ₂ (a := paramOne) (b := paramZero)
     (continuous_subtype_val.comp hg) continuous_subtype_val
-    (by rw [h1]; norm_num [paramZero,paramOne])
-    (by rw [h0]; norm_num [paramZero,paramOne])
+    (by change (g paramOne).val ≤ paramOne.val; rw [h1]; norm_num [paramZero,paramOne])
+    (by change paramZero.val ≤ (g paramZero).val; rw [h0]; norm_num [paramZero,paramOne])
   have he : g t = t := Subtype.ext ht
   refine ⟨t,he,?_⟩
   intro u hu
@@ -260,5 +260,62 @@ theorem formalFourPath_exists (a : Arc) (r : ℝ) (hr : 0 < r)
   obtain ⟨z,h1,h2,h3⟩ := four_path_middle a.start X.point Y.point a.finish hx
     (opposite_exits_distinct a r hd X Y) hy
   exact ⟨⟨X,Y,z,h1,h2,h3⟩⟩
+
+/-- A common strictly positive radius for a finite set of constraints. -/
+theorem finite_uniform_radius {X : Type} (s : Finset X) (d : X → ℝ)
+    (hd : ∀ x ∈ s, 0 < d x) : ∃ r : ℝ, 0 < r ∧ ∀ x ∈ s, r < d x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨1, by norm_num, by simp⟩
+  | @insert a t ha ih =>
+    have hda := hd a (Finset.mem_insert_self a t)
+    obtain ⟨r,hr,hrd⟩ := ih (fun x hx => hd x (Finset.mem_insert_of_mem hx))
+    refine ⟨min r (d a/2), lt_min hr (by linarith), ?_⟩
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact lt_of_le_of_lt (min_le_right _ _) (by linarith)
+    · exact lt_of_le_of_lt (min_le_left _ _) (hrd x hx)
+
+/-- A single common radius gives first exits and a noncollinear
+four-edge path on every arc in a finite family. Matching-class
+synchronization still has to be constructed from actual rigid maps. -/
+theorem common_four_paths (n : ℕ) (arc : Fin n → Arc) :
+    ∃ r : ℝ, 0 < r ∧ ∀ i, Nonempty (FormalFourPath (arc i) r) := by
+  let d := fun i : Fin n => dist (arc i).start (arc i).finish / 2
+  obtain ⟨r,hr,h⟩ := finite_uniform_radius Finset.univ d (by
+    intro i _
+    exact div_pos (dist_pos.mpr (Alpha.arc_start_ne_finish (arc i))) (by norm_num))
+  refine ⟨r,hr,?_⟩
+  intro i
+  apply formalFourPath_exists (arc i) r hr
+  have hi := h i (Finset.mem_univ i)
+  dsimp [d] at hi
+  linarith
+
+/-- Exact finite boundary cutpoints: original residual saturation and
+the endpoints of all selected carriers. -/
+def finiteCutpoints {D : Three} {I : Incidence D} (F : Skeleton I) (i : Fin 3) : Set Plane :=
+  {x | ∃ p : IntrinsicPoint D, p ∈ F.residual ∧ p.owner = i ∧ x = p.point} ∪
+  {x | ∃ a ∈ F.selected, a.owner = i ∧ (x = a.arc.start ∨ x = a.arc.finish)}
+
+theorem finiteCutpoints_finite {D : Three} {I : Incidence D} (F : Skeleton I)
+    (h : FiniteResidual F) (i : Fin 3) : (finiteCutpoints F i).Finite := by
+  classical
+  unfold finiteCutpoints
+  apply Set.Finite.union
+  · apply (h.image IntrinsicPoint.point).subset
+    rintro x ⟨p,hp,_,rfl⟩
+    exact ⟨p,hp,rfl⟩
+  · have h1 : ((↑(F.selected.map (fun a => a.arc.start)).toFinset : Set Plane)).Finite :=
+      Finset.finite_toSet _
+    have h2 : ((↑(F.selected.map (fun a => a.arc.finish)).toFinset : Set Plane)).Finite :=
+      Finset.finite_toSet _
+    apply (h1.union h2).subset
+    rintro x ⟨a,ha,_,hx⟩
+    rcases hx with rfl | rfl
+    · left
+      exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨a,ha,rfl⟩)
+    · right
+      exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨a,ha,rfl⟩)
 
 end CurvedDudeney.Delta

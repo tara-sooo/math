@@ -142,4 +142,45 @@ theorem raw_rewrite_from_local {R : Type} {K : Subfield ℝ}
     simp only [List.append_nil, List.singleton_append] at h2
     exact .trans h1 h2
 
+/-- A multi-tag edge whose tag is forbidden from every flat rewrite
+cannot disappear by a singleton twin cancellation. This records precisely
+why arbitrary extra ordinary straight subdivisions require either a
+minimal-refinement invariant or a paired multi-token cancellation rule. -/
+theorem locked_bundle_survives {R : Type} {K : Subfield ℝ}
+    {fa : List R → List R → Zeta.Point → Zeta.Point → Zeta.Point → Prop}
+    {ta : R → R → Zeta.Point → Zeta.Point → Prop}
+    {es fs : List (TaggedEdge R)} (h : TaggedRewrite K fa ta es fs)
+    (a : R) (e : TaggedEdge R) (ha : a ∈ e.tags) (hlen : 1 < e.tags.length)
+    (locked : ∀ u v x y z, a ∈ u ++ v → ¬ fa u v x y z)
+    (he : e ∈ es) : e ∈ fs := by
+  induction h with
+  | refl es => exact he
+  | trans _ _ ih₁ ih₂ => exact ih₂ (ih₁ he)
+  | perm hp => exact hp.subset he
+  | flat pre post u v x y z hf _ =>
+    simp only [List.mem_append, List.mem_cons] at he ⊢
+    rcases he with hp | he | he | hp
+    · exact Or.inl hp
+    · subst e
+      exact (locked u v x y z (List.mem_append.mpr (Or.inl ha)) hf).elim
+    · subst e
+      exact (locked u v x y z (List.mem_append.mpr (Or.inr ha)) hf).elim
+    · exact Or.inr (Or.inr hp)
+  | split pre post u v x y z hf _ =>
+    simp only [List.mem_append, List.mem_cons] at he ⊢
+    rcases he with hp | he | hp
+    · exact Or.inl hp
+    · subst e
+      exact (locked u v x y z ha hf).elim
+    · exact Or.inr (Or.inr (Or.inr hp))
+  | twin pre post u v x y hf =>
+    simp only [List.mem_append, List.mem_cons] at he ⊢
+    rcases he with hp | he | he | hp
+    · exact Or.inl hp
+    · subst e
+      simp at hlen
+    · subst e
+      simp at hlen
+    · exact Or.inr hp
+
 end CurvedDudeney.Delta

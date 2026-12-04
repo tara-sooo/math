@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.common_four_paths
+#print axioms CurvedDudeney.Delta.finiteCutpoints_finite
+#print axioms CurvedDudeney.Delta.locked_bundle_survives
+
 #print axioms CurvedDudeney.Delta.nameAt_coverActual
 #print axioms CurvedDudeney.Delta.siteWeight_of_sector_sum
 #print axioms CurvedDudeney.Delta.componentWeight_balance
