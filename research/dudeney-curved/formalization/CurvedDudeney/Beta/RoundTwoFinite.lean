@@ -365,4 +365,101 @@ theorem intervalGap_finite_of_transport (a : Arc) {K M : Set ℝ}
     (intervalGap_exceptional_finite hM) (intervalGap_size_finite a hK) hpres hreach
 
 
+
+/-- Actual material arcs and interval endpoints. The only edge matching
+input is equality under the placements' prescribed rigid transport;
+there is no freely chosen edge isometry. -/
+structure MaterialIntervalInput (D : Three) (v e : ℕ) where
+  arc : Fin v → IntrinsicArc D
+  endpoint : Fin e → Bool → Fin v
+  color : Fin e → Placement
+  lo : Fin e → Bool → ArcParameter
+  hi : Fin e → Bool → ArcParameter
+  proper : ∀ k b, lo k b < hi k b
+  distinctOwners : ∀ k, (arc (endpoint k false)).owner ≠ (arc (endpoint k true)).owner
+  wholeMatch : ∀ k,
+    ordinaryTransport D (color k) (arc (endpoint k false)).owner (arc (endpoint k true)).owner ''
+      ((arc (endpoint k false)).arc.point '' Set.Icc (lo k false) (hi k false)) =
+      (arc (endpoint k true)).arc.point '' Set.Icc (lo k true) (hi k true)
+
+def MaterialIntervalInput.toMaterialGraph {D : Three} {v e : ℕ}
+    (A : MaterialIntervalInput D v e) : MaterialGraph D where
+  vertexCount := v
+  edgeCount := e
+  arc := A.arc
+  endpoint := A.endpoint
+  color := A.color
+  attachment := fun k b => intervalSubarc (A.arc (A.endpoint k b)).arc
+    (A.lo k b) (A.hi k b) (A.proper k b)
+  attachmentContained := by
+    intro k b
+    rw [intervalSubarc_carrier]
+    rintro _ ⟨t,_,rfl⟩
+    exact ⟨t,rfl⟩
+  transport := fun k => ordinaryTransport D (A.color k)
+    (A.arc (A.endpoint k false)).owner (A.arc (A.endpoint k true)).owner
+  actualTransport := by
+    intro k p
+    cases hc : A.color k <;> simp [hc,ordinaryTransport,placementMotion]
+  distinctOwners := A.distinctOwners
+  wholeMatch := by
+    intro k
+    rw [intervalSubarc_carrier,intervalSubarc_carrier]
+    exact A.wholeMatch k
+
+/-- Coordinate coverage gives the exact two physical partitions, rather
+than a numerical coverage condition on their lengths. -/
+theorem MaterialIntervalInput.twoPartitions_of_cover {D : Three} {v e : ℕ}
+    (A : MaterialIntervalInput D v e)
+    (hcover : ∀ (w : Fin v) (c : Placement) (t : ArcParameter),
+      ∃ (k : Fin e) (b : Bool), A.color k = c ∧ A.endpoint k b = w ∧
+        t ∈ Set.Icc (A.lo k b) (A.hi k b)) :
+    ∀ w c, A.toMaterialGraph.colorUnion w c = (A.toMaterialGraph.arc w).arc.carrier := by
+  intro w c
+  ext x
+  constructor
+  · rintro ⟨k,b,_,hw,hx⟩
+    have hm := A.toMaterialGraph.attachmentContained k b hx
+    rw [hw] at hm
+    exact hm
+  · rintro ⟨t,rfl⟩
+    obtain ⟨k,b,hc,hw,ht⟩ := hcover w c t
+    refine ⟨k,b,hc,hw,?_⟩
+    change (A.arc w).arc.point t ∈
+      (intervalSubarc (A.arc (A.endpoint k b)).arc (A.lo k b) (A.hi k b) (A.proper k b)).carrier
+    rw [intervalSubarc_carrier]
+    exact ⟨t,ht,by rw [hw]⟩
+
+/-- Interior-disjoint coordinate intervals give actual attachment
+interior disjointness by injectivity of the original arc. -/
+theorem MaterialIntervalInput.partitionDisjoint_of_order {D : Three} {v e : ℕ}
+    (A : MaterialIntervalInput D v e)
+    (hsep : ∀ (k j : Fin e) (b d : Bool), (k,b) ≠ (j,d) →
+      A.color k = A.color j → A.endpoint k b = A.endpoint j d →
+      A.hi k b ≤ A.lo j d ∨ A.hi j d ≤ A.lo k b) :
+    ∀ k j b d, (k,b) ≠ (j,d) →
+      A.toMaterialGraph.color k = A.toMaterialGraph.color j →
+      A.toMaterialGraph.endpoint k b = A.toMaterialGraph.endpoint j d →
+      Disjoint (arcOpen (A.toMaterialGraph.attachment k b))
+        (A.toMaterialGraph.attachment j d).carrier := by
+  intro k j b d hne hc hw
+  apply Set.disjoint_left.mpr
+  intro x hx hy
+  change x ∈ arcOpen (intervalSubarc (A.arc (A.endpoint k b)).arc
+    (A.lo k b) (A.hi k b) (A.proper k b)) at hx
+  change x ∈ (intervalSubarc (A.arc (A.endpoint j d)).arc
+    (A.lo j d) (A.hi j d) (A.proper j d)).carrier at hy
+  rw [intervalSubarc_open] at hx
+  rw [intervalSubarc_carrier] at hy
+  obtain ⟨s,hs,he⟩ := hx
+  obtain ⟨t,ht,hf⟩ := hy
+  change A.endpoint k b = A.endpoint j d at hw
+  rw [← hw] at hf
+  have heq : s = t := (A.arc (A.endpoint k b)).arc.injective (he.trans hf.symm)
+  subst t
+  rcases hsep k j b d hne hc hw with h | h
+  · exact (not_lt_of_ge (ht.1.trans h)) hs.2
+  · exact (not_lt_of_ge (ht.2.trans h)) hs.1
+
+
 end CurvedDudeney.Beta
