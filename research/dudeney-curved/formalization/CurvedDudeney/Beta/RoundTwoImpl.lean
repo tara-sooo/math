@@ -104,6 +104,7 @@ theorem residual_noStraight_of_local {D : Three} {I : Incidence D}
     ∀ p ∈ F.residual, ¬ StraightGerm p := by
   intro p hp
   obtain ⟨q, hq, ht⟩ := (hr p).mp hp
+  clear hp
   induction ht with
   | refl =>
     intro h
