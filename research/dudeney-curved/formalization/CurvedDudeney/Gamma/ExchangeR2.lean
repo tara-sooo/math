@@ -155,7 +155,9 @@ theorem arc_contains_segment_of_line (a : Arc) (o d : Plane) (hd : d ≠ 0)
     segment ℝ a.start a.finish ⊆ a.carrier := by
   obtain ⟨j,hj⟩ := exists_nonzero_coordinate d hd
   let g : ArcParam → ℝ := fun t => a.point t j
-  have hg : Continuous g := (PiLp.continuous_apply j).comp a.continuous
+  have hg : Continuous g := by
+    unfold g
+    fun_prop
   have hs : a.start ∈ a.carrier := ⟨_,rfl⟩
   have ht : a.finish ∈ a.carrier := ⟨_,rfl⟩
   let z : ArcParam := ⟨0,by constructor <;> norm_num⟩
@@ -242,6 +244,7 @@ theorem ordered_return_not_two_translations {D : Three} {I : Incidence D}
     rw [straightArc_carrier]
     exact hsub
   have hroot : z.carrier ⊆ (C.graph.arc W.rootReturn.root).arc.carrier := by
+    change z.carrier ⊆ (C.toRecurrentCore.graph.arc W.rootReturn.root).arc.carrier
     rw [← W.rootReturn.wholeEq]
     exact hz
   let b : IntrinsicArc D :=
@@ -401,20 +404,16 @@ theorem circular_of_increasing_ordered_return {D : Three} {I : Incidence D}
       cases j
       · change A x i=x i+A 0 i
         fin_cases i
-        · have h := (ha x).1
-          rw [ha',hb'] at h
-          linarith only [h]
-        · have h := (ha x).2
-          rw [ha',hb'] at h
-          linarith only [h]
+        · change A x 0 = x 0 + A 0 0
+          simpa [ha',hb'] using (ha x).1
+        · change A x 1 = x 1 + A 0 1
+          simpa [ha',hb'] using (ha x).2
       · change B x i=x i+B 0 i
         fin_cases i
-        · have h := (hb x).1
-          rw [hc',hd'] at h
-          linarith only [h]
-        · have h := (hb x).2
-          rw [hc',hd'] at h
-          linarith only [h]
+        · change B x 0 = x 0 + B 0 0
+          simpa [hc',hd'] using (hb x).1
+        · change B x 1 = x 1 + B 0 1
+          simpa [hc',hd'] using (hb x).2
     exact ordered_return_not_two_translations W (E.branchMap false 0)
       (E.branchMap true 0) (htrans false) (htrans true)
   have hfix : ∃ o : Plane, A o=o ∧ B o=o := by
