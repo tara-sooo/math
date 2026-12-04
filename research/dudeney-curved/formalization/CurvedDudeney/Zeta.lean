@@ -55,7 +55,7 @@ theorem retainedCycle_closed {D : Three} (G : RetainedDiagram D)
   let es := (List.finRange G.edgeCount).filter fun e => G.owner e == i
   let p (b : Bool) (e : Fin G.edgeCount) :=
     normalizedPoint (G.placedVertex .source e b)
-  have hp := G.next.map_finRange_perm.filter (fun e => G.owner e == i)
+  have hp := (Equiv.Perm.map_finRange_perm G.next).filter (fun e => G.owner e == i)
   have hp' : (es.map G.next).Perm es := by
     simpa only [es, List.filter_map, Function.comp_def, G.sameOwner] using hp
   have hnext (e : Fin G.edgeCount) : p true e = p false (G.next e) := by
@@ -76,7 +76,7 @@ def unitVec (i : Fin 2) : Plane := EuclideanSpace.single i 1
 theorem plane_decompose (v : Plane) :
     v = v 0 • unitVec 0 + v 1 • unitVec 1 := by
   ext j
-  fin_cases j <;> simp [unitVec, PiLp.single_apply]
+  fin_cases j <;> simp [unitVec]
 
 /-- A genuine isometry is affine (Mazur–Ulam), and the direction-control
 premise gives the four entries of its linear part over K. -/
@@ -102,10 +102,12 @@ theorem affineOfMotion_actual (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
   apply Prod.ext
   · simp only [AffineK.apply, AffineK.lin, affineOfMotion, normalizedPoint]
     field_simp [ne_of_gt equalAreaSide_pos]
-    linarith only [h0]
+    simp only [PiLp.sub_apply]
+    nlinarith only [h0]
   · simp only [AffineK.apply, AffineK.lin, affineOfMotion, normalizedPoint]
     field_simp [ne_of_gt equalAreaSide_pos]
-    linarith only [h1]
+    simp only [PiLp.sub_apply]
+    nlinarith only [h1]
 
 theorem affineOfMotion_detSign (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
     (hK : ∀ j k : Fin 2, (f (unitVec k) - f 0) j ∈ K) :
@@ -114,12 +116,15 @@ theorem affineOfMotion_detSign (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
   let L := f.toRealLinearIsometryEquiv
   have hnorm (v : Plane) :
       (L v 0)^2 + (L v 1)^2 = (v 0)^2 + (v 1)^2 := by
-    simpa only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two] using
-      congrArg (fun x : ℝ => x^2) (L.norm_map v)
+    have h := congrArg (fun x : ℝ => x^2) (L.norm_map v)
+    change ‖L v‖ ^ 2 = ‖v‖ ^ 2 at h
+    rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+      Fin.sum_univ_two, Fin.sum_univ_two] at h
+    exact h
   have h0 := hnorm (unitVec 0)
   have h1 := hnorm (unitVec 1)
   have h2 := hnorm (unitVec 0 + unitVec 1)
-  simp [unitVec, PiLp.single_apply] at h0 h1 h2
+  simp [unitVec] at h0 h1 h2
   have hdot : L (EuclideanSpace.single 0 1) 0 * L (EuclideanSpace.single 1 1) 0 +
       L (EuclideanSpace.single 0 1) 1 * L (EuclideanSpace.single 1 1) 1 = 0 := by
     nlinarith only [h0, h1, h2]
