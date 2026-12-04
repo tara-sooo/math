@@ -1,12 +1,8 @@
-import CurvedDudeney.Delta.Generator
+import CurvedDudeney.ModelUniverse
 import CurvedDudeney.Epsilon
 
 set_option autoImplicit false
 namespace CurvedDudeney
-
-/-- The one executable model universe for both coverage and checking in round two.
-The unreduced generator is used directly. No canonicalization theorem is assumed. -/
-abbrev sharedModels : List Model := Delta.generatedModels
 
 def sharedCheck (table : Model → Epsilon.CertificateTable) : Bool :=
   Epsilon.checkModels (sharedModels.map fun m => (m, table m))

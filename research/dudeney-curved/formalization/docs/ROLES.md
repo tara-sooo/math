@@ -10,8 +10,10 @@
 - FiniteGeometry.lean は同じ I,F に実有限境界、タグ、生成計画、cover/pairing/metric を接続する。
 - ProjectionAPI.lean は Zeta/Field.lean, Zeta/Projection.lean だけに依存する一般API。Delta/Visibility.lean から利用できる。Zeta.lean の Events 部分を import しない。
 - TaggedProjection.lean は実有限図式から射影 rewrite を構成する契約。δの正rank可視性を証明する際は、有限生成・Admissible の構成**前**に同じ RetainedProvenance を使用する。CertifiedCoverage や Events に依存してはならない。
-- SharedChecker.sharedModels は実際には CurvedDudeney.sharedModels : List Model := Delta.generatedModels。εはこのリストと同じ Admissible, FiniteClaim を対象にする。
+- ModelUniverse.lean の CurvedDudeney.sharedModels : List Model := Delta.generatedModels。εはこのリストと同じ Admissible, FiniteClaim を対象にする。
 - RoundTwo.lean が両枝を合成する。未完成の他担当の定理は下記型の明示引数にする。共通ファイルは統合担当所有、担当間の変更は差分レビューを経る。
+
+各担当の新規提出モジュールは原則として `Alpha/RoundTwoImpl.lean` 等とし、必要なら `CurvedDudeney.RoundTwo` を import する。既存の Alpha.lean 等から新規実装を逆importしない。最終組立を別モジュールにすることで、RoundTwo の契約を利用しても循環しない。ModelUniverse.lean は ε の実装を import しない。δの図式契約はεに依存しない。
 
 ## α — Jordan 位相と局所incidence
 所有: Alpha.lean, Alpha/*.lean, docs/ALPHA.md。IncidenceGeometry.lean の変更提案は共通レビュー。

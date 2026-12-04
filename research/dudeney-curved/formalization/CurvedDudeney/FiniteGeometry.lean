@@ -1,7 +1,7 @@
 import CurvedDudeney.RecurrentContracts
 import CurvedDudeney.Delta.GenerationProof
 import CurvedDudeney.Delta.Pairing
-import CurvedDudeney.SharedChecker
+import CurvedDudeney.ModelUniverse
 
 set_option autoImplicit false
 noncomputable section

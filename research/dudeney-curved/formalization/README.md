@@ -15,5 +15,5 @@ manifestを削除したり lake update で暗黙に更新しない。CIは当該
 
 ## 第2巡
 [担当仕様](docs/ROLES.md) が現在の作業契約。[初回統合のCI記録](docs/ROUND1-INTEGRATION.md) は初回成果の固定証拠。
-RoundTwo.lean の assemble_v2 は条件付き定理であり、未構成の7証明引数が残る。Eta.upper, Alpha.smallExclusion は完成済み。ArbitraryScaleMinimumFour は別途面積剛性の証明を接続。元の監査済み Statement と依存固定を変更しない。
+RoundTwo.lean の assemble_v2 は条件付き定理であり、未構成の8証明引数が残る。Eta.upper, Alpha.smallExclusion は完成済み。ArbitraryScaleMinimumFour は別途面積剛性の証明を接続。元の監査済み Statement と依存固定を変更しない。
 共通ファイルは統合担当所有。各担当の第1巡ブランチは保存し、第2巡は検証済み共通固定SHAから新規枝を作成。広いJordanクラスへの帰着は別研究から後で接続する。
