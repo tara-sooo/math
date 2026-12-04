@@ -47,6 +47,99 @@ def retainedCycle {D : Three} (G : RetainedDiagram D)
     (normalizedPoint (G.placedVertex .source e (!forward i)),
      normalizedPoint (G.placedVertex .source e (forward i)))
 
+/-- Closedness follows from the intrinsic successor permutation; the
+coordinates of distinct tags are never required to be distinct. -/
+theorem retainedCycle_closed {D : Three} (G : RetainedDiagram D)
+    (forward : Fin 3 → Bool) (i : Fin 3) :
+    CycleClosed (retainedCycle G forward i) := by
+  let es := (List.finRange G.edgeCount).filter fun e => G.owner e == i
+  let p (b : Bool) (e : Fin G.edgeCount) :=
+    normalizedPoint (G.placedVertex .source e b)
+  have hp := G.next.map_finRange_perm.filter (fun e => G.owner e == i)
+  have hp' : (es.map G.next).Perm es := by
+    simpa only [es, List.filter_map, Function.comp_def, G.sameOwner] using hp
+  have hnext (e : Fin G.edgeCount) : p true e = p false (G.next e) := by
+    simp only [p, (G.coordinates e true).1, (G.coordinates (G.next e) false).1,
+      G.closedCycle]
+  have h := hp'.map (p false)
+  have hb : (es.map (p true)).Perm (es.map (p false)) := by
+    simpa only [List.map_map, Function.comp_def, ← hnext] using h
+  cases he : forward i
+  · simpa only [CycleClosed, retainedCycle, es, p, he, Bool.not_false, List.map_map,
+      Function.comp_def, Prod.fst, Prod.snd] using hb
+  · simpa only [CycleClosed, retainedCycle, es, p, he, Bool.not_true, List.map_map,
+      Function.comp_def, Prod.fst, Prod.snd] using hb.symm
+
+/-- The coordinate unit vectors used for the actual Euclidean motion. -/
+def unitVec (i : Fin 2) : Plane := EuclideanSpace.single i 1
+
+theorem plane_decompose (v : Plane) :
+    v = v 0 • unitVec 0 + v 1 • unitVec 1 := by
+  ext j
+  fin_cases j <;> simp [unitVec, PiLp.single_apply]
+
+/-- A genuine isometry is affine (Mazur–Ulam), and the direction-control
+premise gives the four entries of its linear part over K. -/
+def affineOfMotion (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
+    (hK : ∀ j k : Fin 2, (f (unitVec k) - f 0) j ∈ K) : AffineK K :=
+  ⟨⟨(f (unitVec 0) - f 0) 0, hK 0 0⟩,
+   ⟨(f (unitVec 1) - f 0) 0, hK 0 1⟩,
+   ⟨(f (unitVec 0) - f 0) 1, hK 1 0⟩,
+   ⟨(f (unitVec 1) - f 0) 1, hK 1 1⟩,
+   (f 0) 0 / equalAreaSide, (f 0) 1 / equalAreaSide⟩
+
+theorem affineOfMotion_actual (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
+    (hK : ∀ j k : Fin 2, (f (unitVec k) - f 0) j ∈ K) (v : Plane) :
+    (affineOfMotion K f hK).apply (normalizedPoint v) = normalizedPoint (f v) := by
+  let L := f.toRealLinearIsometryEquiv
+  have hL : L v = v 0 • L (unitVec 0) + v 1 • L (unitVec 1) := calc
+    L v = L (v 0 • unitVec 0 + v 1 • unitVec 1) := congrArg L (plane_decompose v)
+    _ = _ := by rw [map_add, map_smul, map_smul]
+  have h (j : Fin 2) := congrArg (fun w : Plane => w j) hL
+  have h0 := h 0
+  have h1 := h 1
+  simp [L, IsometryEquiv.toRealLinearIsometryEquiv_apply] at h0 h1
+  apply Prod.ext
+  · simp only [AffineK.apply, AffineK.lin, affineOfMotion, normalizedPoint]
+    field_simp [ne_of_gt equalAreaSide_pos]
+    linarith only [h0]
+  · simp only [AffineK.apply, AffineK.lin, affineOfMotion, normalizedPoint]
+    field_simp [ne_of_gt equalAreaSide_pos]
+    linarith only [h1]
+
+theorem affineOfMotion_detSign (K : Subfield ℝ) (f : Plane ≃ᵢ Plane)
+    (hK : ∀ j k : Fin 2, (f (unitVec k) - f 0) j ∈ K) :
+    (affineOfMotion K f hK).determinant = 1 ∨
+      (affineOfMotion K f hK).determinant = -1 := by
+  let L := f.toRealLinearIsometryEquiv
+  have hnorm (v : Plane) :
+      (L v 0)^2 + (L v 1)^2 = (v 0)^2 + (v 1)^2 := by
+    simpa only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two] using
+      congrArg (fun x : ℝ => x^2) (L.norm_map v)
+  have h0 := hnorm (unitVec 0)
+  have h1 := hnorm (unitVec 1)
+  have h2 := hnorm (unitVec 0 + unitVec 1)
+  simp [unitVec, PiLp.single_apply] at h0 h1 h2
+  have hdot : L (EuclideanSpace.single 0 1) 0 * L (EuclideanSpace.single 1 1) 0 +
+      L (EuclideanSpace.single 0 1) 1 * L (EuclideanSpace.single 1 1) 1 = 0 := by
+    nlinarith only [h0, h1, h2]
+  have hs : (L (EuclideanSpace.single 0 1) 0 * L (EuclideanSpace.single 1 1) 1 -
+      L (EuclideanSpace.single 1 1) 0 * L (EuclideanSpace.single 0 1) 1)^2 = 1 := by
+    calc
+      _ = ((L (EuclideanSpace.single 0 1) 0)^2 + (L (EuclideanSpace.single 0 1) 1)^2) *
+          ((L (EuclideanSpace.single 1 1) 0)^2 + (L (EuclideanSpace.single 1 1) 1)^2) -
+          (L (EuclideanSpace.single 0 1) 0 * L (EuclideanSpace.single 1 1) 0 +
+            L (EuclideanSpace.single 0 1) 1 * L (EuclideanSpace.single 1 1) 1)^2 := by ring
+      _ = 1 := by rw [h0, h1, hdot]; norm_num
+  have hd : (affineOfMotion K f hK).determinant ^ 2 = 1 := by
+    simpa [AffineK.determinant, affineOfMotion, unitVec, L,
+      IsometryEquiv.toRealLinearIsometryEquiv_apply] using hs
+  have hh : ((affineOfMotion K f hK).determinant - 1) *
+      ((affineOfMotion K f hK).determinant + 1) = 0 := by nlinarith only [hd]
+  rcases mul_eq_zero.mp hh with h | h
+  · left; linarith
+  · right; linarith
+
 /-- The exact geometric inputs still needed from the actual diagram.
 The affine maps must represent the actual piece motions, and the rewrite
 certificates must come from the raw common incidence subdivision. -/
