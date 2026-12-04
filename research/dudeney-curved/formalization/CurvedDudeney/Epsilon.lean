@@ -742,7 +742,7 @@ theorem partitionPositive_of_admissible (M : Model) (C : Cover M) (P : Pairing M
     exact hr
   apply List.any_eq_true.mpr
   refine ⟨B,hB,?_⟩
-  apply Bool.and_eq_true.mpr
+  simp only [Bool.and_eq_true]
   refine ⟨decide_eq_true hr',?_⟩
   apply List.any_eq_true.mpr
   refine ⟨e,he,?_⟩
@@ -1163,7 +1163,8 @@ theorem paletteReject_sound (M : Model) (C : Cover M) (P : Pairing M)
   let labels := labelsFor M.degrees.length es
   change (labelsPreserve labels es && blocks.any
     (fun B => decide (blockRank M B < (blockLabelCount M B labels : ℤ)))) = true at h
-  obtain ⟨hpres,hbad⟩ := Bool.and_eq_true.mp h
+  simp only [Bool.and_eq_true] at h
+  obtain ⟨hpres,hbad⟩ := h
   obtain ⟨B,hB,hlt⟩ := List.any_eq_true.mp hbad
   obtain ⟨a,hf⟩ := hfib B hB
   have hle := blockLabelCount_le M C P ha a B hf labels
@@ -1180,7 +1181,7 @@ def swapColumn {M : Model} (c : ColumnType M) : ColumnType M := (c.2,c.1)
 
 def pairSupport (M : Model) (wf : M.WellFormed) (ps : List (PairCode M)) :
     List (ColumnType M) :=
-  ps.flatMap (fun p => [pairColumn M wf p,swapColumn (pairColumn M wf p)])
+  ps.flatMap (fun p => [pairColumn M wf p,swapColumn (M := M) (pairColumn M wf p)])
 
 theorem pairColumn_eq (M : Model) (P : Pairing M) (wf : M.WellFormed)
     (p : PairCode M) (hm : P.mate p.1 = p.2.1) :
@@ -1189,7 +1190,7 @@ theorem pairColumn_eq (M : Model) (P : Pairing M) (wf : M.WellFormed)
 
 theorem pairColumn_swap_eq (M : Model) (P : Pairing M) (wf : M.WellFormed)
     (p : PairCode M) (hm : P.mate p.1 = p.2.1) :
-    swapColumn (pairColumn M wf p) = columnType M P wf p.2.1 := by
+    swapColumn (M := M) (pairColumn M wf p) = columnType M P wf p.2.1 := by
   have hm' : P.mate p.2.1 = p.1 := by rw [← hm,P.involution]
   simp [swapColumn,pairColumn,columnType,hm']
 
@@ -1227,8 +1228,8 @@ def signedRowCode {M : Model} (r : Fin M.rows × ℤ) : ℕ :=
   2*r.1.val + if r.2 = 1 then 1 else 0
 
 def columnCode (M : Model) (c : ColumnType M) : ℕ :=
-  let x := signedRowCode c.1
-  let y := signedRowCode c.2
+  let x := signedRowCode (M := M) c.1
+  let y := signedRowCode (M := M) c.2
   min x y * (2*M.rows) + max x y
 
 def supportKey (M : Model) (S : List (ColumnType M)) : ℕ :=
@@ -1304,7 +1305,8 @@ theorem checkModel_sound (M : Model) (table : CertificateTable)
     (allowedPair_of_admissible M C P ha blocks hfib hcov)
     (fun ps hmatch he => eventsCheck_sound M P ps hmatch he)
     (fun ps henc hf => by
-      rcases Bool.or_eq_true.mp hf with hbad | hdual
+      simp only [Bool.or_eq_true] at hf
+      rcases hf with hbad | hdual
       · exact False.elim (paletteReject_sound M C P ha blocks hfib ps henc hbad)
       · exact False.elim (memoReject_sound M P ha.1 table ps henc hdual hm))
     M.leaves.length (List.finRange M.leaves.length) []
