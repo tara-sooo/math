@@ -1,4 +1,5 @@
 import CurvedDudeney.Epsilon.FastCover
+import CurvedDudeney.Epsilon.CertifiedHints
 
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
@@ -96,7 +97,7 @@ def finishCover (M : Model) (wf : M.WellFormed)
   let masks := optionMasks M blocks
   !fastPartitionPositive M blocks ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => fastPaletteReject M blocks ps || compactReject M wf (hintsFor M) ps)
+      (fun ps => fastPaletteReject M blocks ps || certifiedReject M wf ps)
       M.leaves.length (pivotOrder M masks) []
 
 theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
@@ -120,11 +121,11 @@ theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
     exact partitionPositive_of_admissible M C P ha bs hf hc
   change (!fastPartitionPositive M blocks ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => fastPaletteReject M blocks ps || compactReject M ha.1 (hintsFor M) ps)
+      (fun ps => fastPaletteReject M blocks ps || certifiedReject M ha.1 ps)
       M.leaves.length (pivotOrder M masks) []) = true at h
   simp only [hp,Bool.not_true,Bool.false_or] at h
   apply pairCheck_sound M P (allowedCached M masks) (eventsCheck M)
-    (fun ps => fastPaletteReject M blocks ps || compactReject M ha.1 (hintsFor M) ps)
+    (fun ps => fastPaletteReject M blocks ps || certifiedReject M ha.1 ps)
     (Events P)
     (fun i => allowedCached_of_allowed M blocks i (P.mate i) (P.reverseEnds i) (by
       rw [fastAllowedPair_eq]
@@ -135,7 +136,7 @@ theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
       rcases hf' with hbad | hdual
       · rw [fastPaletteReject_eq] at hbad
         exact False.elim (paletteReject_sound M C P ha bs hf ps henc hbad)
-      · exact False.elim (compactReject_sound M P ha.1 (hintsFor M) ps henc hdual hm))
+      · exact False.elim (certifiedReject_sound M P ha.1 ps henc hdual hm))
     M.leaves.length (pivotOrder M masks) []
     (by rw [(pivotOrder_perm M masks).length_eq]; simp)
     (fun i _ => pivotOrder_mem M masks (P.mate i))

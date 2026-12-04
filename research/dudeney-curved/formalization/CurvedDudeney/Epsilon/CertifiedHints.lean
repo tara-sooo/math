@@ -244,7 +244,15 @@ theorem hint_mask_sound (M : Model) (S : List (ColumnType M)) (h : DualHint)
     (hk : hintMayWork (supportKey M S) h = true) :
     checkSupport M (rawY M h.2.2.2) S = true := by
   simp only [hintCheckModel,Bool.and_eq_true] at hc
-  obtain ⟨⟨ht,hcols⟩,hd⟩ := hc
+  have ht : (List.ofFn (rawY M h.2.2.2)).all
+      (fun z => decide (-1 ≤ z ∧ z ≤ 1)) = true := by tauto
+  have hcols : (signedColumns M).all (fun c =>
+      let v := evalColumn M (rawY M h.2.2.2) c
+      let k := columnCode M c
+      (h.1.testBit k || decide (0 ≤ v)) &&
+        (!h.2.1.testBit k || decide (0 < v))) = true := by tauto
+  have hd : demandReject (dualU M (rawY M h.2.2.2))
+      (dualV M (rawY M h.2.2.2)) (!h.2.2.1) = true := by tauto
   simp only [hintMayWork,Bool.and_eq_true,beq_iff_eq] at hk
   obtain ⟨hbad,hpos⟩ := hk
   have hcol (c : ColumnType M) (hm : c ∈ S) :
@@ -273,7 +281,7 @@ theorem hint_mask_sound (M : Model) (S : List (ColumnType M)) (h : DualHint)
       | true =>
         unfold demandReject at hd' ⊢
         simp only [Bool.or_false, Bool.or_true, Bool.and_true, Bool.and_eq_true] at hd' ⊢
-        exact ⟨hd'.1.1,hd'.1.2⟩
+        tauto
     | false =>
       have hnz : supportKey M S &&& h.2.1 ≠ 0 := by
         have hp : (supportKey M S &&& h.2.1 != 0) = true := by simpa [hn] using hpos
