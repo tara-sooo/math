@@ -1,0 +1,255 @@
+{
+  "scope": "finite C3 model, exact key-set equality; geometric entrance not certified",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab",
+  "rows": [
+    {
+      "profile": "D1xD3",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 522,
+        "field": 456,
+        "remaining": 66
+      },
+      "sha256": {
+        "retained": "2c30da7375f089973ec8119cc6c3699935d00a0b2123da5cf9953e2133c76d01",
+        "fieldExcluded": "af92b80c01977a257f3d37b5570d7b7e28c315685a96aec35108d9cdbf8ff1c9"
+      },
+      "forest_leaf_splits": {
+        "2+4": 42,
+        "3+3": 24
+      }
+    },
+    {
+      "profile": "D1xD4",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40440,
+        "deficit": 168,
+        "field": 168,
+        "remaining": 0
+      },
+      "sha256": {
+        "retained": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fieldExcluded": "c677544b0046bc2c343026ac9d99188da8fc56c1fa10d754e336eee8a1f700bb"
+      },
+      "forest_leaf_splits": {}
+    },
+    {
+      "profile": "D3xD13",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 522,
+        "field": 456,
+        "remaining": 66
+      },
+      "sha256": {
+        "retained": "2c30da7375f089973ec8119cc6c3699935d00a0b2123da5cf9953e2133c76d01",
+        "fieldExcluded": "af92b80c01977a257f3d37b5570d7b7e28c315685a96aec35108d9cdbf8ff1c9"
+      },
+      "forest_leaf_splits": {
+        "2+4": 42,
+        "3+3": 24
+      }
+    },
+    {
+      "profile": "D3xD14",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40440,
+        "deficit": 168,
+        "field": 168,
+        "remaining": 0
+      },
+      "sha256": {
+        "retained": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fieldExcluded": "c677544b0046bc2c343026ac9d99188da8fc56c1fa10d754e336eee8a1f700bb"
+      },
+      "forest_leaf_splits": {}
+    },
+    {
+      "profile": "D3xE5",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40440,
+        "deficit": 132,
+        "field": 132,
+        "remaining": 0
+      },
+      "sha256": {
+        "retained": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fieldExcluded": "4add9871640603b4e58b16b174cf4e55f0492da97ab45719279ecc78b00f14be"
+      },
+      "forest_leaf_splits": {}
+    },
+    {
+      "profile": "D3xE6",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 438,
+        "field": 372,
+        "remaining": 66
+      },
+      "sha256": {
+        "retained": "4819e8d3c84e19895ffb58fdd02edb15f3cf26ee82de55eaf92653908ac3b713",
+        "fieldExcluded": "679dcc9ef5ce32f5186d1914ba67a68ff09b947877b12a833b9e783a80a75507"
+      },
+      "forest_leaf_splits": {
+        "2+4": 42,
+        "3+3": 24
+      }
+    },
+    {
+      "profile": "D3xE7",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 306,
+        "field": 276,
+        "remaining": 30
+      },
+      "sha256": {
+        "retained": "bd13e9dc1ae65904e2453fc0b5d503eb71e53d7d7dfd61e8528aea8c83fd12b4",
+        "fieldExcluded": "3724da8317f461ba545312e9afb5e7cbb0ec90646b590bd4d265b93255d48908"
+      },
+      "forest_leaf_splits": {
+        "3+3": 24,
+        "2+4": 6
+      }
+    },
+    {
+      "profile": "E1xD13",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 252,
+        "field": 220,
+        "remaining": 32
+      },
+      "sha256": {
+        "retained": "e42e5125da6e1a1d920c480fea022d4be9f68a952f3efc3a0e5d06f9f0a7d0d0",
+        "fieldExcluded": "75d788973dc4bee9ae517287470c2428e769c9b77414548c12079917c5d095e0"
+      },
+      "forest_leaf_splits": {
+        "3+3": 16,
+        "2+4": 16
+      }
+    },
+    {
+      "profile": "E1xD14",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40440,
+        "deficit": 96,
+        "field": 96,
+        "remaining": 0
+      },
+      "sha256": {
+        "retained": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fieldExcluded": "8756f84434ecaacdd0846a3062114b72397f3c99866aa8685e5e0ce7dc1795bc"
+      },
+      "forest_leaf_splits": {}
+    },
+    {
+      "profile": "E1xE5",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40440,
+        "deficit": 88,
+        "field": 88,
+        "remaining": 0
+      },
+      "sha256": {
+        "retained": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fieldExcluded": "a00e97c7bcd102e6782ae568c317a61ab568594b83d1b6833b2477a1f048ada4"
+      },
+      "forest_leaf_splits": {}
+    },
+    {
+      "profile": "E1xE6",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 240,
+        "field": 208,
+        "remaining": 32
+      },
+      "sha256": {
+        "retained": "aecab7360fefc4a63c69aa8b5c8ef4637280827c030fa762d84e9114875093c2",
+        "fieldExcluded": "e7fb61f734b10e02a0cc6bf4eedf37c7e6b381b70524c1bbb1010cfa1d90d044"
+      },
+      "forest_leaf_splits": {
+        "3+3": 16,
+        "2+4": 16
+      }
+    },
+    {
+      "profile": "E1xE7",
+      "tally": {
+        "matchings": 10395,
+        "consistent": 1797,
+        "positive": 1101,
+        "signed": 70464,
+        "corner": 40752,
+        "deficit": 196,
+        "field": 176,
+        "remaining": 20
+      },
+      "sha256": {
+        "retained": "6aa0e43a30f93a1065fa4a34051da93a3e27c1022762a7d9008cfcd344f4e41d",
+        "fieldExcluded": "8a28342f5ef16367bcc2c6a7121ff62d46efeadec4ac84b787eea5d883926bde"
+      },
+      "forest_leaf_splits": {
+        "3+3": 16,
+        "2+4": 4
+      }
+    }
+  ],
+  "totals": {
+    "matchings": 124740,
+    "consistent": 21564,
+    "positive": 13212,
+    "signed": 845568,
+    "corner": 487464,
+    "deficit": 3128,
+    "field": 2816,
+    "remaining": 312
+  },
+  "source_commit": "46c58da7aea12d58f3f7bf0ff4b785abe1481644",
+  "execution": "Python in isolated browser execution environment; author ZIP data only"
+}
