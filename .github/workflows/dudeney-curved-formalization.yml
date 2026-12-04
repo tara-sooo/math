@@ -39,3 +39,6 @@ jobs:
         run: lake build +CurvedDudeney.Alpha +CurvedDudeney.Gamma +CurvedDudeney.Zeta +CurvedDudeney.Eta +CurvedDudeney.RoundTwo
       - name: Build and audit
         run: bash scripts/check.sh
+      - name: Probe optional Alpha Transport (not a required proof target)
+        continue-on-error: true
+        run: lake build +CurvedDudeney.Alpha.Transport
