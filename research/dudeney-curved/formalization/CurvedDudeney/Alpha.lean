@@ -1,6 +1,7 @@
 import CurvedDudeney.Contracts
 import CurvedDudeney.Alpha.Small
 import CurvedDudeney.Alpha.Topology
+import CurvedDudeney.Alpha.Transport
 
 namespace CurvedDudeney.Alpha
 

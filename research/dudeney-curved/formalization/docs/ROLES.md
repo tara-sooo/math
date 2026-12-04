@@ -17,7 +17,7 @@
 
 ## α — Jordan 位相と局所incidence
 所有: Alpha.lean, Alpha/*.lean, docs/ALPHA.md。IncidenceGeometry.lean の変更提案は共通レビュー。
-検証済み: Schoenflies の Jordan 曲線・領域への対応、境界延長、閉性/compact/inside/closure/frontier、jordanPieceTopology、smallExclusion (k<3)。Transport は別途コンパイルが必要。
+検証済み: Schoenflies の Jordan 曲線・領域への対応、境界延長、閉性/compact/inside/closure/frontier、jordanPieceTopology、smallExclusion (k<3)。Transport の初回候補の型エラーを統合側で修正し、必須 import に移行。最新CIで確認する。
 受取: Statement.lean の Dissection/Three/Arc、上流 Schoenflies、独立の補題 `Eta.upper : UpperBound`（αの証明に不要）。
 提供（既存または第2巡で証明）:
 ```lean

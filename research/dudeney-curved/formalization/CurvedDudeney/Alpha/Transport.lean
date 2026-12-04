@@ -77,7 +77,7 @@ theorem jordanPiece_image (H : Plane ≃ₜ Plane) {S : Set Plane} (h : IsJordan
     IsJordanPiece (H '' S) := by
   obtain ⟨C, ⟨f, hf, hi, rfl⟩, rfl⟩ := h
   refine ⟨H '' range f, ⟨H ∘ f, H.continuous.comp hf, H.injective.comp hi,
-    range_comp⟩, ?_⟩
+    range_comp H f⟩, ?_⟩
   rw [image_union, homeomorph_image_inside]
 
 /-- A prescribed arc on a Jordan loop can be sent onto a single straight
@@ -130,6 +130,7 @@ theorem straighten_arc {P A : Set Plane} {p q : Plane}
     have ht' : t / 2 ∈ I := ⟨by linarith [ht.1], by linarith [ht.2]⟩
     have hle : t / 2 ≤ 1 / 2 := by linarith [ht.2]
     have heq := (hH ⟨concatenate f g (t / 2), mem_image_of_mem _ ht'⟩).trans (he _ ht')
+    change H (concatenate f g (t / 2)) = concatenate u v (t / 2) at heq
     rw [concatenate_of_le hle, concatenate_of_le hle, show 2 * (t / 2) = t by ring] at heq
     exact heq
   refine ⟨H, ?_⟩

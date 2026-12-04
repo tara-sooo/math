@@ -1,5 +1,7 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Alpha.straighten_arc
+#print axioms CurvedDudeney.Alpha.jordanPiece_image
 #print axioms CurvedDudeney.Alpha.smallExclusion
 #print axioms CurvedDudeney.Alpha.jordanPieceTopology
 #print axioms CurvedDudeney.Beta.exclude_three_certified
