@@ -98,6 +98,56 @@ function resource(t,s){
  }
  return {valid,rank2,cyclicY,both}
 }
+
+function* match(xs){
+ if(!xs.length){yield [];return}
+ for(let i=1;i<xs.length;i++)for(const tail of match(xs.filter((_,j)=>j!==0&&j!==i)))yield [[xs[0],xs[i]],...tail]
+}
+function skeletonAudit(){
+ const out={};
+ for(const [fam,d0] of families){
+  let count=0,degreeOrders=[];
+  for(const d of perms(d0)){
+   const r=d.length,I=4-d.reduce((x,y)=>x+y,0),degrees=[...d,...Array(I).fill(3)];
+   const stubs=degrees.flatMap((n,i)=>Array(n).fill(i)),keys=new Set;
+   for(const m of match(stubs)){
+    if(m.some(([i,j])=>i===j))continue;
+    const a=m.map(([i,j])=>[Math.min(i,j),Math.max(i,j)]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+    if(fam==="F"&&eq(a,[[0,2],[1,3]]))continue;
+    let reached=new Set(Array.from({length:r},(_,i)=>i));
+    for(let k=0;k<degrees.length;k++)for(const [i,j] of a){if(reached.has(i))reached.add(j);if(reached.has(j))reached.add(i)}
+    if(reached.size===degrees.length)keys.add(JSON.stringify(a));
+   }
+   count+=keys.size;degreeOrders.push({d,I,graphs:[...keys].map(JSON.parse)})
+  }
+  out[fam]={count,degreeOrders}
+ }
+ ck(eq(Object.values(out).map(x=>x.count),[2,2,1,1,3,2]),"skeleton count");
+ return out
+}
+function fullEdges(r){let out=[];for(let i=0;i<4;i++)if(!r.p.includes(2*i+1))out.push({slot:2*i+1,uncutEnds:!r.p.includes(2*i)&&!r.p.includes((2*i+2)%8)});return out}
+function chartAudit(){
+ const expect={F1:[3,7],F2:[7],F3:[3,7],F4:[5],F11:[5],F8:[3,7],D11:[3,7],D12:[7],E1:[3,7],E2:[7],E3:[3,7],E4:[7],D6:[3,7],B1:[3,7]};
+ let direct={};
+ for(const [name,e] of Object.entries(expect)){const s=S.find(x=>x.name===name);let f=fullEdges(s);ck(eq(f.map(x=>x.slot),e),name+" full sides");direct[name]=f}
+ ck(eq(direct.F8.filter(x=>x.uncutEnds).map(x=>x.slot),[3]),"F8 uncut U");
+ for(const name of Object.keys(direct).filter(n=>n!=="F8"))ck(direct[name].every(x=>x.uncutEnds),name+" U ends");
+ ck(eq(S.find(x=>x.name==="F10").p,[0,2,5,5]),"F10 roots");
+ const f1=T.find(x=>x.name==="F1");ck(f1.p[0]===f1.p[1]&&f1.w[0]===f1.w[2],"F1 owner");
+ const charts=[
+ ["D1","D3",[1,4,5]],["D1","D4",[1,4,7]],["D3","D13",[1,4,5]],["D3","D14",[1,4,7]],
+ ["D3","E5",[0,3,5]],["D3","E6",[0,3,7]],["D3","E7",[2,3,7]],["E1","D13",[1,4,5]],["E1","D14",[1,4,7]],
+ ["E1","E5",[0,3,5]],["E1","E6",[0,3,7]],["E1","E7",[2,3,7]]];
+ const c3=charts.map(([t,s,p])=>{
+  let r=S.find(x=>x.name===s),d=p.map(x=>s.startsWith("E")&&x===3?2:1);
+  ck(key(4,p,d,[0,1,2],r.inner)===key(4,r.p,r.d,r.w,r.inner),"C3 chart "+t+s);
+  let v=sites(3,T.find(x=>x.name===t)).concat(sites(4,r));
+  ck(v.filter(([_,k])=>k.length===1).length===6&&v.filter(([_,k])=>k.length===3).length===2,"C3 true inventory");
+  return {type:t+"x"+s,slots:p,degrees:d,leaves:6,trivalent:2}
+ });
+ return {direct,c3}
+}
+
 function audit(){
  const topology={T:compare(3,T),S:compare(4,S)},pairs=[],flat=[0,0,0],scores={T:{},S:{}},resources={};
  for(const [N,rows,k] of [[3,T,"T"],[4,S,"S"]])for(const r of rows)scores[k][r.name]=score(N,r);
@@ -105,7 +155,7 @@ function audit(){
  let want=Object.entries(expected).flatMap(([t,ss])=>ss.split(" ").map(s=>t+"x"+s));
  ck(eq([...pairs].sort(),[...want].sort()),"pair mismatch");
  const totals=Object.fromEntries(["valid","rank2","cyclicY","both"].map(k=>[k,Object.values(resources).reduce((s,r)=>s+r[k],0)]));
- return {topology,scores,local_score_sets:Object.fromEntries(cache),pairs,flat,resources,totals,scope:"Conditional on six skeleton families and owner words; interval-cell H and integer grid checked independently; resource partitions include vertex parity and leaf-degree identity."}
+ return {skeleton:skeletonAudit(),chartChecks:chartAudit(),topology,scores,local_score_sets:Object.fromEntries(cache),pairs,flat,resources,totals,scope:"Conditional on six skeleton families and owner words; interval-cell H and integer grid checked independently; resource partitions include vertex parity and leaf-degree identity."}
 }
 if(typeof module!=="undefined")module.exports=audit;
 if(typeof require!=="undefined"&&require.main===module)console.log(JSON.stringify(audit(),null,2));
