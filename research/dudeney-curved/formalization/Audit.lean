@@ -13,6 +13,15 @@ import CurvedDudeney
 #print axioms CurvedDudeney.Zeta.projection_contradiction_of_directionControl
 #print axioms CurvedDudeney.Eta.upper
 #print axioms CurvedDudeney.sharedCheckerSound
+#print axioms CurvedDudeney.mem_actualOwners
+#print axioms CurvedDudeney.GeneratorPlan.mem
+#print axioms CurvedDudeney.TaggedRewrite.erase
+#print axioms CurvedDudeney.ProjectionProvenance.toActual
+#print axioms CurvedDudeney.projection_contradiction_certified
+#print axioms CurvedDudeney.Gamma.circular_of_ordered_root_fixed
+#print axioms CurvedDudeney.certifiedEvent_of_bridges
+#print axioms CurvedDudeney.certifiedRay_from_incidence
+#print axioms CurvedDudeney.assemble_v2
 #print axioms CurvedDudeney.dissection_iff
 #print axioms CurvedDudeney.exclude_three
 #print axioms CurvedDudeney.assemble
