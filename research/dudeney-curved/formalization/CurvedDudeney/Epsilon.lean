@@ -914,6 +914,104 @@ theorem pairCheck_sound (M : Model) (P : Pairing M)
         rw [if_pos hal] at hnext
         exact ih rem (p :: pref) hl hc hm hv hnext
 
+/-- Edges of the partial group graph, derived from chosen mate pairs. -/
+def groupEdges (M : Model) (ps : List (PairCode M)) : List (ℕ × ℕ) :=
+  ps.map (fun p => ((leafAt M p.1).group, (leafAt M p.2.1).group))
+
+def halfCheck (M : Model) (ps : List (PairCode M)) : Bool :=
+  ps.any (fun p => decide ((leafAt M p.1).group = 0 ∧
+    (leafAt M p.2.1).group = 0 ∧
+    (leafAt M p.1).row = (leafAt M p.2.1).row ∧ p.2.2 = true))
+
+def anchorCheck (M : Model) (ps : List (PairCode M)) : Bool :=
+  ps.any (fun p => decide ((leafAt M p.1).group < 2 ∧
+    (leafAt M p.1).group = (leafAt M p.2.1).group ∧ p.2.2 = false))
+
+/-- Finite reachability expansion. Deduplication is unnecessary for soundness. -/
+def reachStep (es : List (ℕ × ℕ)) (seen : List ℕ) : List ℕ :=
+  seen ++ es.flatMap (fun e =>
+    (if e.1 ∈ seen then [e.2] else []) ++
+    (if e.2 ∈ seen then [e.1] else []))
+
+def reached (es : List (ℕ × ℕ)) (root : ℕ) : ℕ → List ℕ
+  | 0 => [root]
+  | n+1 => reachStep es (reached es root n)
+
+theorem reached_sound (R : ℕ → ℕ → Prop)
+    (sym : ∀ a b, R a b → R b a) (es : List (ℕ × ℕ))
+    (hes : ∀ e ∈ es, R e.1 e.2) (root : ℕ) (fuel : ℕ)
+    (v : ℕ) (hv : v ∈ reached es root fuel) : Relation.ReflTransGen R root v := by
+  induction fuel generalizing v with
+  | zero =>
+    have hv' : v = root := by simpa [reached] using hv
+    subst v
+    exact Relation.ReflTransGen.refl
+  | succ fuel ih =>
+    simp only [reached,reachStep,List.mem_append,List.mem_flatMap] at hv
+    rcases hv with hv | ⟨e,he,hv⟩
+    · exact ih v hv
+    · rcases hv with hv | hv
+      · by_cases h : e.1 ∈ reached es root fuel
+        · have hv' : v = e.2 := by simpa [h] using hv
+          subst v
+          exact (ih e.1 h).tail (hes e he)
+        · simp [h] at hv
+      · by_cases h : e.2 ∈ reached es root fuel
+        · have hv' : v = e.1 := by simpa [h] using hv
+          subst v
+          exact (ih e.2 h).tail (sym _ _ (hes e he))
+        · simp [h] at hv
+
+theorem reach_symm (R : ℕ → ℕ → Prop)
+    (sym : ∀ a b, R a b → R b a) {a b : ℕ}
+    (h : Relation.ReflTransGen R a b) : Relation.ReflTransGen R b a := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ hs ih => exact (Relation.ReflTransGen.single (sym _ _ hs)).trans ih
+
+theorem groupEdge_symm (M : Model) (P : Pairing M) (a b : ℕ) :
+    GroupEdge P a b → GroupEdge P b a := by
+  rintro ⟨i,ha,hb⟩
+  exact ⟨P.mate i,hb,by simpa only [P.involution] using ha⟩
+
+theorem groupEdges_sound (M : Model) (P : Pairing M) (ps : List (PairCode M))
+    (hm : Matches M P ps) (e : ℕ × ℕ) (he : e ∈ groupEdges M ps) :
+    GroupEdge P e.1 e.2 := by
+  obtain ⟨p,hp,rfl⟩ := List.mem_map.mp he
+  exact ⟨p.1,rfl,by rw [(hm p hp).1]⟩
+
+def connectedCheck (M : Model) (ps : List (PairCode M)) : Bool :=
+  (List.range M.groups).all (fun g =>
+    decide (g ∈ reached (groupEdges M ps) 0 M.groups))
+
+def eventsCheck (M : Model) (ps : List (PairCode M)) : Bool :=
+  halfCheck M ps && anchorCheck M ps && connectedCheck M ps
+
+/-- Established events are sound on a prefix, without any assumption about
+the remaining pairs. This justifies pruning the entire branch. -/
+theorem eventsCheck_sound (M : Model) (P : Pairing M) (ps : List (PairCode M))
+    (hm : Matches M P ps) (h : eventsCheck M ps = true) : Events P := by
+  simp only [eventsCheck,Bool.and_eq_true] at h
+  have hh : halfCheck M ps = true := by tauto
+  have ha : anchorCheck M ps = true := by tauto
+  have hc : connectedCheck M ps = true := by tauto
+  refine ⟨?_,?_,?_⟩
+  · obtain ⟨p,hp,ht⟩ := List.any_eq_true.mp hh
+    obtain ⟨h1,h2,h3,h4⟩ := of_decide_eq_true ht
+    obtain ⟨hm1,hm2⟩ := hm p hp
+    exact ⟨p.1,h1,by rw [hm1]; exact h2,by rw [hm1]; exact h3,hm2.trans h4⟩
+  · obtain ⟨p,hp,ht⟩ := List.any_eq_true.mp ha
+    obtain ⟨h1,h2,h3⟩ := of_decide_eq_true ht
+    obtain ⟨hm1,hm2⟩ := hm p hp
+    exact ⟨p.1,h1,by rw [hm1]; exact h2,hm2.trans h3⟩
+  · intro a b ha hb
+    have hreach (g : ℕ) (hg : g < M.groups) : Relation.ReflTransGen (GroupEdge P) 0 g := by
+      have hg' := of_decide_eq_true (List.all_eq_true.mp hc g (List.mem_range.mpr hg))
+      exact reached_sound (GroupEdge P) (groupEdge_symm M P) (groupEdges M ps)
+        (groupEdges_sound M P ps hm) 0 M.groups g hg'
+    exact (reach_symm (GroupEdge P) (groupEdge_symm M P) (hreach a ha)).trans (hreach b hb)
+
+#print axioms eventsCheck_sound
 #print axioms pairCheck_sound
 #print axioms allowedPair_of_admissible
 #print axioms partitionPositive_of_admissible
