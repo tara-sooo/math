@@ -7,6 +7,41 @@ namespace CurvedDudeney
 open Set
 open scoped BigOperators
 
+structure WholeArcPartition {D : Three} {I : Incidence D} (F : Skeleton I) where
+  count : ℕ
+  arc : Fin count → IntrinsicArc D
+  selected : Fin count → Bool
+  selectedExact : ∀ a : IntrinsicArc D,
+    (∃ b ∈ F.selected, Beta.SameArc a b) ↔
+      ∃ i, selected i = true ∧ Beta.SameArc a (arc i)
+  cover : ∀ i : Fin 3, {p : Plane | ∃ j, (arc j).owner = i ∧
+    p ∈ (arc j).arc.carrier} = frontier (D.pieces i)
+  disjointInterior : ∀ i j, i ≠ j → (arc i).owner = (arc j).owner →
+    Disjoint (Beta.arcOpen (arc i).arc) (arc j).arc.carrier
+  residualOpen : ∀ i, selected i = false → ∀ p : IntrinsicPoint D,
+    p.owner = (arc i).owner → p.point ∈ Beta.arcOpen (arc i).arc →
+      ¬ Beta.Selected F p ∧ p ∉ F.residual
+  residualEnd : ∀ i b, selected i = false →
+    ∃ p : IntrinsicPoint D, p.owner = (arc i).owner ∧
+      p.point = Beta.arcEnd (arc i).arc b ∧ (p ∈ F.residual ∨ Beta.Selected F p)
+  wholeResidualMatch : ∀ c j, selected j = false →
+    ∃! k, selected k = false ∧ (arc k).owner ≠ (arc j).owner ∧
+      Beta.arcPhysical c (arc k) = Beta.arcPhysical c (arc j)
+
+def CertifiedWholeArcPartition : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      Nonempty (WholeArcPartition F)
+
+/-- Raw subdivision may extend the actual intrinsic partition but may
+not add new retained arcs. Carrier/owner equivalence permits harmless
+reparametrization. -/
+structure PartitionExtension {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : WholeArcPartition F) (B : FiniteBoundary F) where
+  ids : Fin W.count ≃ Fin B.count
+  sameArc : ∀ j, Beta.SameArc (W.arc j) (B.arc (ids j))
+  sameSelected : ∀ j, W.selected j = B.selected (ids j)
+
 /-- Real boundary germ of an actual arc at a specified endpoint. This is
 local carrier equality, NOT a direction condition on its remote chord. -/
 def PlacedArcGerm {D : Three} (c : Placement) (a : IntrinsicArc D)
@@ -176,6 +211,33 @@ structure RawAtomOrder {D : Three} {I : Incidence D} {F : Skeleton I}
   outerLine : ∀ c j i, i ∈ outerAtoms c j → ∀ b : Bool,
     ChordLine ((exteriorEdges c).get j).1 ((exteriorEdges c).get j).2
       (if b then (rawAtomEdge B P.forward c i).2 else (rawAtomEdge B P.forward c i).1)
+
+/-- Event-independent actual finite data, before any model, cover, metric
+or finite claim is constructed. -/
+structure ArcDiagramData {D : Three} {I : Incidence D} (F : Skeleton I) where
+  boundary : FiniteBoundary F
+  diagram : RetainedDiagram D
+  overlap : Overlap diagram
+  provenance : ArcDiagramProvenance boundary diagram overlap
+  atoms : RawAtomOrder provenance
+
+def CertifiedArcDiagram : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      Nonempty (ArcDiagramData F)
+
+def CertifiedArcDiagramFromPartition : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ W : WholeArcPartition F, ∃ A : ArcDiagramData F,
+        Nonempty (PartitionExtension W A.boundary)
+
+theorem certifiedArcDiagram_of_partition (W : CertifiedWholeArcPartition)
+    (A : CertifiedArcDiagramFromPartition) : CertifiedArcDiagram := by
+  intro D I J F S hF
+  obtain ⟨P⟩ := W D I J F S hF
+  obtain ⟨G,_⟩ := A D I J F S hF P
+  exact ⟨G⟩
 
 /-- Multiplicity is counted by actual corner edge ID, NOT by the
 simple adjacency relation used for connectivity. -/

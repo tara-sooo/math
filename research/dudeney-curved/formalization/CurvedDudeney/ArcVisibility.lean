@@ -32,7 +32,8 @@ theorem leafFreeArcOrbit_closedSlot {D : Three} {G : RetainedDiagram D}
   refine ⟨h,n,hn,?_⟩
   have hmod : (2*n)%2 = 0 := by omega
   have hdiv : (2*n)/2 = n := by omega
-  simpa only [alternatingWalk,hmod,if_pos,hdiv] using he
+  rw [alternatingWalk,if_pos hmod,hdiv]
+  exact he
 
 theorem arc_congruent_slot_component {D : Three} {I : Incidence D} {F : Skeleton I}
     {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
@@ -91,12 +92,10 @@ theorem arcComponentRank_eq {D : Three} {G : RetainedDiagram D} {x y : DiagramSi
   have hc (z : DiagramSite G) : sameComponent G x z ↔ sameComponent G y z :=
     ⟨fun hz => sameComponent_trans (sameComponent_symm h) hz,
      fun hz => sameComponent_trans h hz⟩
-  change (Finset.univ.filter (fun e : Fin G.edgeCount =>
-    sameComponent G x ⟨.source,G.site .source e true⟩)).card + 1 - _ =
-    (Finset.univ.filter (fun e : Fin G.edgeCount =>
-      sameComponent G y ⟨.source,G.site .source e true⟩)).card + 1 - _
-  unfold arcComponentRank
-  simp only [← sameComponent, hc]
+  have he (z : DiagramSite G) :
+      Relation.ReflTransGen (cornerLink G) x z ↔
+      Relation.ReflTransGen (cornerLink G) y z := hc z
+  simp only [arcComponentRank,he]
 
 /-- Residual (W) arcs are closed under congruence and actual whole
 overlap. Straight W arcs are included, without treating them as leaves. -/
@@ -115,6 +114,29 @@ theorem residualArc_leafFree {D : Three} {I : Incidence D} {F : Skeleton I}
       · exact (P.residualTwin _ _ ih).2
   intro n
   exact (P.residualTwin _ _ (hs n)).1
+
+/-- Actual touched sites and trace relation, prior to model naming.
+Each link is induced by a real leaf-to-leaf path with its own bit. -/
+def arcTouched {D : Three} {G : RetainedDiagram D} (O : Overlap G)
+    (x : DiagramSite G) : Prop :=
+  ∃ (e : Occurrence G) (b : Bool), O.twin e = e ∧ arcSlotSite (e,b) = x
+
+def arcTraceLink {D : Three} {G : RetainedDiagram D} (O : Overlap G)
+    (x y : DiagramSite G) : Prop :=
+  ∃ (path : EdgePath O) (b : Bool),
+    arcSlotSite (path.edge 0,b) = x ∧
+    arcSlotSite (path.edge path.length,path.bit path.length b) = y
+
+/-- The mod-two trace bound uses the actual full multigraph. Delta must
+construct the palette from trace classes (not from model Admissible).
+This target expresses the exact finite cardinal bound as a palette. -/
+def ArcTraceBound {D : Three} {G : RetainedDiagram D} (O : Overlap G) : Prop :=
+  ∀ x : DiagramSite G, ∃ palette : DiagramSite G → ℕ,
+    (∀ y, sameComponent G x y → arcTouched O y →
+      palette y < arcComponentRank G x + 1) ∧
+    ∀ y z, sameComponent G x y → sameComponent G x z →
+      arcTouched O y → arcTouched O z →
+      (palette y = palette z ↔ Relation.ReflTransGen (arcTraceLink O) y z)
 
 /-- R5 graph proof targets, on actual arcs BEFORE model generation.
 The first field is the forest exclusion for a closed nonbacktracking
@@ -151,7 +173,9 @@ theorem arc_zeroAlongEdge_of_leafTrees {D : Three} {I : Incidence D} {F : Skelet
   by_cases hex : LeafFreeArcOrbit O e
   · have hn (b : Bool) := V.periodicNotTree (e,b)
         (leafFreeArcOrbit_closedSlot O (e,b) hex)
-    exact ⟨fun h => (by omega : False).elim,fun h => (by omega : False).elim⟩
+    have h0 := hn false
+    have h1 := hn true
+    constructor <;> intro h <;> omega
   · have hreach : ∃ n, O.twin (alternatingWalk congruent O.twin e n) =
       alternatingWalk congruent O.twin e n := by
       by_contra h

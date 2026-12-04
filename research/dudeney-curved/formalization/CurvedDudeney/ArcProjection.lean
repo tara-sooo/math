@@ -12,7 +12,9 @@ def ChordKDirection (K : Subfield ℝ) (u v : Point) : Prop :=
 theorem ChordKDirection.reverse {K : Subfield ℝ} {u v : Point}
     (h : ChordKDirection K u v) : ChordKDirection K v u := by
   obtain ⟨t,a,b,hx,hy⟩ := h
-  exact ⟨-t,a,b,by linarith only [hx],by linarith only [hy]⟩
+  refine ⟨-t,a,b,?_,?_⟩
+  · rw [neg_mul,← hx]; ring
+  · rw [neg_mul,← hy]; ring
 
 theorem normalized_chord_direction {K : Subfield ℝ} {u v : Plane}
     (h : KDirection K (v-u)) :
@@ -152,8 +154,7 @@ theorem edgeSum_grouped {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
   | nil => rfl
   | cons a xs ih =>
     simp only [List.flatMap_cons,List.map_append,edgeSum_append,List.map_cons]
-    rw [h a (by simp),ih (fun b hb => h b (by simp [hb]))]
-    rfl
+    rw [h a (by simp),ih (fun b hb => h b (by simp [hb]))] <;> rfl
 
 theorem exterior_chord_direction (K : Subfield ℝ) (hs : Real.sqrt 3 ∈ K)
     (c : Placement) (j : Fin (exteriorEdges c).length) :
@@ -206,8 +207,10 @@ theorem raw_parent_balance {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} 
     | cons a as =>
       cases as with
       | nil =>
-        rw [he] at hc ⊢
-        exact endpointChain_single l hc
+        have hc' : EndpointChain (arcChord G P.forward c e).1
+            (arcChord G P.forward c e).2 [rawAtomEdge B P.forward c a] := by
+          simpa only [he,List.map_cons,List.map_nil] using A.parentChain c e
+        simpa only [he,List.map_cons,List.map_nil] using endpointChain_single l hc'
       | cons b bs =>
         rw [he] at hm
         simp at hm
@@ -273,7 +276,9 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
     intro e he
     have ho : G.owner e = i := by
       simpa only [beq_iff_eq] using (List.mem_filter.mp he).2
-    simp only [arcChord,ho,hf,hm e _ ho]
+    have h₁ := hm e (!P.forward .source i) ho
+    have h₂ := hm e (P.forward .source i) ho
+    simp only [arcChord,ho,hf,h₁,h₂]
   · have hn : P.forward .source i ≠ P.forward .target i := by
       intro hh
       exact hdet (hd.trans ((P.motionForward i).1 hh))
@@ -288,7 +293,9 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
     intro e he
     have ho : G.owner e = i := by
       simpa only [beq_iff_eq] using (List.mem_filter.mp he).2
-    simp only [arcChord,ho,hf,Bool.not_not,hm e _ ho]
+    have h₁ := hm e (!P.forward .source i) ho
+    have h₂ := hm e (P.forward .source i) ho
+    simp only [arcChord,ho,hf,Bool.not_not,h₁,h₂]
 
 theorem chordSum_congruent {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} {I : Incidence D}
     {F : Skeleton I} {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
@@ -301,8 +308,7 @@ theorem chordSum_congruent {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} 
     transport_preserves (directionAffine K G h 1) l _ (retainedCycle_closed G _ 1)
       (affineOfMotion_detSign K (D.motion 1) _),
     transport_preserves (directionAffine K G h 2) l _ (retainedCycle_closed G _ 2)
-      (affineOfMotion_detSign K (D.motion 2) _)]
-  rfl
+      (affineOfMotion_detSign K (D.motion 2) _)] <;> rfl
 
 theorem outerSum_contradiction (K : Subfield ℝ) (B : ℝ)
     (hB : B ∉ K) (hs : Real.sqrt 3 ∈ K)

@@ -1,0 +1,8 @@
+# 共通基盤第4版 — 第5巡反映と検証記録
+
+第3版固定 9edd680d0286730378f5255e9373f66936202380 は [専用CI 47393322969](https://github.com/tara-sooo/math/actions/runs/47393322969/job/145252168087) 全工程成功、8885 jobs、5149宣言の推移監査。禁止事項なし。η4定理、v4組立、εの高速検査器/297 hints/profile等価性/2例kernel benchを含む。全1750モデルの閉評価は未完成。旧担当枝・圧縮枝・一般化研究を変更しない。
+
+第4版変更:
+- 10156ceb42e1ffd131063c32f549b3358c3c9fcd: 実弧とraw atom、直接端点和射影、実弧版phase、v5組立。[CI 47408157716](https://github.com/tara-sooo/math/actions/runs/47408157716)。
+- 90108e411f287e02c115f20a67edfd0e292becf6: 実multigraph rank、closed slot orbit、W空の前提を明示したvisibility、実sector/degree/charge。[CI 47408625620](https://github.com/tara-sooo/math/actions/runs/47408625620)。
+- 最終採用の固定SHAは専用CI成功を確認後に記録する。現時点では新規型・証明のコンパイル候補。第3版の成功と第4版の成功を区別する。
