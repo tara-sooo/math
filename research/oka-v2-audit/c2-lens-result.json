@@ -1,0 +1,526 @@
+{
+  "scope": "b52 necessary point-set continuous exclusion only; archived trees checked by independent exact polygon clipping; physical transfer pending",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab",
+  "interval_scale": 100000000,
+  "bins": 128,
+  "closed_pairs": 545,
+  "unknown_individual_pairs": 223,
+  "closed_leaves": 29582,
+  "excluded_distinct_owner_assignments": 768,
+  "per_bin": [
+    {
+      "bin": 0,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 1,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 2,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 3,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 4,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 5,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 6,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 7,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 8,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 9,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 10,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 11,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 12,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 13,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 14,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 15,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 16,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 17,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 18,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 19,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 20,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 21,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 22,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 23,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 24,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 25,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 26,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 27,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 28,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 29,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 30,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 31,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 32,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 33,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 34,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 35,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 36,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 37,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 38,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 39,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 40,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 41,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 42,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 43,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 44,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 45,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 46,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 47,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 48,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 49,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 50,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 51,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 52,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 53,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 54,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 55,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 56,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 57,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 58,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 59,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 60,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 61,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 62,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 63,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 64,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 65,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 66,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 67,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 68,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 69,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 70,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 71,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 72,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 73,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 74,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 75,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 76,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 77,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 78,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 79,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 80,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 81,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 82,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 83,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 84,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 85,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 86,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 87,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 88,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 89,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 90,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 91,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 92,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 93,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 94,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 95,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 96,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 97,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 98,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 99,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 100,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 101,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 102,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 103,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 104,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 105,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 106,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 107,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 108,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 109,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 110,
+      "closed_pairs": 4
+    },
+    {
+      "bin": 111,
+      "closed_pairs": 5
+    },
+    {
+      "bin": 112,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 113,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 114,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 115,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 116,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 117,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 118,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 119,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 120,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 121,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 122,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 123,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 124,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 125,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 126,
+      "closed_pairs": 6
+    },
+    {
+      "bin": 127,
+      "closed_pairs": 6
+    }
+  ],
+  "source_commit": "ce75307aa6662b203ba0a148ca2c86e525007955",
+  "execution": "isolated Python 3; CLI entry replaced with direct call"
+}
