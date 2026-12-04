@@ -1,5 +1,9 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.cancel_involution
+#print axioms CurvedDudeney.Delta.rawTokenMate_allowed
+#print axioms CurvedDudeney.Delta.cancel_actual_raw
+
 #print axioms CurvedDudeney.Delta.firstExit_exists
 #print axioms CurvedDudeney.Delta.endpoint_exchange_fixed
 #print axioms CurvedDudeney.Delta.formalFourPath_exists

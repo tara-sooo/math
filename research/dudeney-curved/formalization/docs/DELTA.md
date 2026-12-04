@@ -103,3 +103,5 @@ Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc; new implementation imported
 - Need construct finite boundary partition, stabilizer and first exits, tagged formal diagram, pseudo-flat assignment, global score and charge, actual graph rank/tree/trace injection, actual ProfileInput/GeneratorPlan and all CertifiedFiniteWitness fields. No claim of full coverage.
 
 - RoundTwoArcs: first exit by minimum distance-level parameter and IVT, unique parameter and point, isometric transport, reverse arc, unique fixed parameter of decreasing endpoint exchange, noncollinear four-edge path for each arc. Pending CI; still need common radius and synchronized path choice for all matched arcs, actual stabilizer classification and finite partition.
+
+- RoundTwoRaw: raw path-index reversal from actual pairedPath, induced involution and TwinAllowed, cancellation of all internal raw subedges by finite list induction. Pending CI. RawProjectionData and actual split/outer-side merges still need construction.
