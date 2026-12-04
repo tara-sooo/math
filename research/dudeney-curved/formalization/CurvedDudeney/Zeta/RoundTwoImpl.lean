@@ -911,7 +911,6 @@ theorem MixedMotions.sign_third {D : Three} (M : MixedMotions D) :
   have h := M.sign_first
   unfold MixedMotions.sign at h
   rw [h]
-  norm_num
 
 theorem MixedMotions.chart_congruence {D : Three} {G : RetainedDiagram D}
     (M : MixedMotions D) (e : Fin G.edgeCount) (b : Bool) :
@@ -936,7 +935,7 @@ theorem MixedMotions.chart_congruence {D : Three} {G : RetainedDiagram D}
     rw [M.sign_third]
     rw [M.opposite] at hk
     push_cast at hk
-    exact M.chart.action2 x y k (by linarith only [hk])
+    exact M.chart.action2 x y k (by change y = motionPhase (D.motion M.third) - (motionHand (D.motion M.first) : ℝ) * x + 2 * (k : ℝ); linarith only [hk])
 
 /-- Construct the first-round RaySteps structure from the actual angular
 action of the original isometries and the overlap coordinates. -/
@@ -1098,7 +1097,7 @@ def PhysicalPhaseProvider : Prop :=
   ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
     ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
       ∀ W : CertifiedFiniteWitness F, Events W.witness.pairing →
-        ∃ H : OrientedIncidence W, ∃ M : MixedMotions D, Nonempty (ChartLeafData W M)
+        OrientedIncidence W ∧ ∃ M : MixedMotions D, Nonempty (ChartLeafData W M)
 
 theorem certifiedPhaseData_of_physical (P : PhysicalPhaseProvider) : CertifiedPhaseData := by
   intro D I J F S hF W hE
