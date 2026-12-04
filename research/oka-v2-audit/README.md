@@ -74,11 +74,8 @@ F00: with all actual terminal flags in true tree components, open C/I paths lift
 
 C3 forest: under the true inventory (6 leaves, 2 trivalent vertices), the component Y containing all three T leaves is a tree by l=2+b-2 beta. A tree has one ribbon contour, so the second visible contour belongs to a different component. Since all six leaves lie on these two contours, summing the identity forces both components to be trees. Thus every terminal flag enters F00; invisible cycles are not ruled out until F00. This reasoning is contingent on actual port/flag and inventory supply; it is not an inference from arbitrary abstract keys.
 
-## Next tasks
+## Round 4: all remaining routes and dependency audit
 
-1. Remaining C2 profiles: D3xB3, D3xC1, E1xA6, E1xB3.
-2. Remaining direct-flat-free profiles: F1xD5, E1xC1.
-3. Remaining one-flat profiles: D1xD7, D2xD5, D2xD11, D2xD12, D2xE1, D2xE3, D3xD10, E1xD10, F1xA5, F1xB2.
-4. Final cross-audit of every dependency, including the cited no-reflection theorem, at a fixed version. Formalization and kernel checking are separate future tasks.
+See [round-04-review.md](round-04-review.md), [ledger.json](ledger.json), and [round4-final-result.json](round4-final-result.json). Cumulative **52/52 paper-route reviews; 0/52 formal certifications**. Some historical upstream calculations were replayed, rather than independently implemented. The original 302-node graph has 297 reachable nodes and no declared dangling IDs or cycles. Two omitted field-forward dependencies in the C2 lens cover nodes have been identified and a proposed correction tested. All 529 indexed source files match byte length, SHA-256 and Git blob hash. The bundled historical completion ledger still says NOT PASS; no independent formal certification is inferred. No decisive mathematical defect identified in the reviewed routes.
 
-See ledger.json for 52 individual rows. No changes to main, existing Dudeney research branches, or existing Lean workflows.
+Remaining higher-assurance tasks: independently reimplement all historical upstream filters, cross-check every reachable proof lemma at the fixed version, formalize actual geometric interfaces and terminal implications in Lean. The cited no-reflection theorem's statement was checked but the theorem was not independently reproved. No changes to main, existing Dudeney research branches, or Lean workflows.
