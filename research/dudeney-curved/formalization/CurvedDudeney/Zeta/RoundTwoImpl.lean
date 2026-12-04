@@ -1343,4 +1343,172 @@ theorem internal_group_offset {D : Three} {I : Incidence D} {F : Skeleton I}
     push_cast
     ring
 
+
+/-- Actual geometric alignment required for the equal-row Half offset.
+Unlike a phase equation, this is simply positive proportionality of
+the two actual leaf vectors in the source placement. -/
+def ExteriorAligned {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) : Prop :=
+  ∀ i j : Fin W.witness.model.leaves.length,
+    (leafAt W.witness.model i).group = 0 →
+    (leafAt W.witness.model j).group = 0 →
+    (leafAt W.witness.model i).row = (leafAt W.witness.model j).row →
+    ∃ t : ℝ, 0 < t ∧ leafRay W j = t • leafRay W i
+
+def PassLeafLink {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) : Prop :=
+  ∀ c p, p ∈ W.witness.diagram.passCarrier c →
+    ∃ i : Fin W.witness.model.leaves.length, (W.witness.edgeOf i).1 = c ∧
+      ∃ r : ℝ, p.2-p.1 = r • leafRay W i
+
+/-- Canonical base phases: the horizontal exterior chart shifts, and one
+actual encoded leaf for each nonempty internal direction group. -/
+def groupPhase {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D) (a : ℕ) : ℝ := by
+  classical
+  exact if a = 0 then M.chart.t else if a = 1 then M.chart.s else
+    if h : ∃ i : Fin W.witness.model.leaves.length,
+        (leafAt W.witness.model i).group = a then
+      M.chartRay (W.witness.edgeOf (Classical.choose h)) (W.witness.encodeFlip (Classical.choose h))
+    else 0
+
+theorem groupOffset_exists {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D)
+    (i : Fin W.witness.model.leaves.length) :
+    ∃ q : ℚ, M.chartRay (W.witness.edgeOf i) (W.witness.encodeFlip i) =
+      groupPhase W M (leafAt W.witness.model i).group + (q : ℝ) := by
+  classical
+  let a := (leafAt W.witness.model i).group
+  change ∃ q : ℚ, _ = groupPhase W M a + (q : ℝ)
+  by_cases h0 : a = 0
+  · have hrow := GeneratorPlan.rowGroup W.plan i
+    have hrow' : (leafAt W.witness.model i).row < 7 := by
+      change (leafAt W.witness.model i).group = 0 at h0
+      rcases hrow with h | h | h <;> omega
+    have hs := leaf_group_source W i h0
+    obtain ⟨q,hq⟩ := exterior_leaf_phase W i hrow'
+    refine ⟨q,?_⟩
+    unfold groupPhase MixedMotions.chartRay
+    rw [if_pos h0,hs]
+    change physicalPhase (leafRay W i) + M.chart.t = M.chart.t + (q : ℝ)
+    rw [hq]
+    ring
+  · by_cases h1 : a = 1
+    · have hrow := GeneratorPlan.rowGroup W.plan i
+      have hrow' : (leafAt W.witness.model i).row < 7 := by
+        change (leafAt W.witness.model i).group = 1 at h1
+        rcases hrow with h | h | h <;> omega
+      have hs := leaf_group_target W i h1
+      obtain ⟨q,hq⟩ := exterior_leaf_phase W i hrow'
+      refine ⟨(M.chart.epsilon : ℚ)*q,?_⟩
+      unfold groupPhase MixedMotions.chartRay
+      rw [if_neg h0,if_pos h1,hs]
+      change (M.chart.epsilon : ℝ)*physicalPhase (leafRay W i)+M.chart.s =
+        M.chart.s + (((M.chart.epsilon : ℚ)*q : ℚ) : ℝ)
+      rw [hq]
+      push_cast
+      ring
+    · have he : ∃ j : Fin W.witness.model.leaves.length,
+          (leafAt W.witness.model j).group = a := ⟨i,rfl⟩
+      have hg := Classical.choose_spec he
+      have h2 : 2 ≤ (leafAt W.witness.model (Classical.choose he)).group := by omega
+      obtain ⟨q,hq⟩ := internal_group_offset W M (Classical.choose he) i hg h2
+      refine ⟨q,?_⟩
+      unfold groupPhase
+      rw [if_neg h0,if_neg h1,dif_pos he]
+      exact hq
+
+def groupOffset {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D)
+    (i : Fin W.witness.model.leaves.length) : ℚ :=
+  Classical.choose (groupOffset_exists W M i)
+
+theorem groupOffset_eq {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D)
+    (i : Fin W.witness.model.leaves.length) :
+    M.chartRay (W.witness.edgeOf i) (W.witness.encodeFlip i) =
+      groupPhase W M (leafAt W.witness.model i).group + (groupOffset W M i : ℝ) :=
+  Classical.choose_spec (groupOffset_exists W M i)
+
+theorem groupOffset_half {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (M : MixedMotions D) (H : ExteriorAligned W)
+    (i j : Fin W.witness.model.leaves.length)
+    (hi : (leafAt W.witness.model i).group = 0)
+    (hj : (leafAt W.witness.model j).group = 0)
+    (hr : (leafAt W.witness.model i).row = (leafAt W.witness.model j).row) :
+    groupOffset W M j = groupOffset W M i := by
+  obtain ⟨t,ht,he⟩ := H i j hi hj hr
+  have hp : physicalPhase (leafRay W j) = physicalPhase (leafRay W i) := by
+    rw [he,physicalPhase_smul_pos _ _ ht]
+  have hchart : M.chartRay (W.witness.edgeOf j) (W.witness.encodeFlip j) =
+      M.chartRay (W.witness.edgeOf i) (W.witness.encodeFlip i) := by
+    unfold MixedMotions.chartRay
+    rw [leaf_group_source W i hi,leaf_group_source W j hj]
+    change physicalPhase (leafRay W j) + M.chart.t = physicalPhase (leafRay W i) + M.chart.t
+    rw [hp]
+  have h1 := groupOffset_eq W M i
+  have h2 := groupOffset_eq W M j
+  rw [hi] at h1
+  rw [hj,hchart] at h2
+  have hq : (groupOffset W M j : ℝ) = (groupOffset W M i : ℝ) := by linarith only [h1,h2]
+  exact_mod_cast hq
+
+/-- No phase variables or offsets are assumed here. They are constructed
+from the actual group/row geometry and the actual chart. -/
+def chartLeafData {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D)
+    (H : ExteriorAligned W) (P : PassLeafLink W) : ChartLeafData W M where
+  phase := groupPhase W M
+  offset := groupOffset W M
+  start i := ⟨0,by simpa using groupOffset_eq W M i⟩
+  halfOffset i hi hj hr := groupOffset_half M H i _ hi hj hr
+  sourceBase := ⟨0,by simp [groupPhase]⟩
+  targetBase := ⟨0,by simp [groupPhase]⟩
+  passLink := P
+
+/-- Outstanding incidence statements are low-level physical statements.
+No rationality, pairing equation or field obstruction is assumed. -/
+def PhysicalIncidenceProvider : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ W : CertifiedFiniteWitness F,
+        OrientedIncidence W ∧ ExteriorAligned W ∧ PassLeafLink W
+
+theorem physicalPhaseProvider_of_incidence (P : PhysicalIncidenceProvider) :
+    PhysicalPhaseProvider := by
+  intro D I J F S hF W hE
+  obtain ⟨H,E,L⟩ := P D I J F S hF W
+  obtain ⟨M⟩ := mixedMotions_of_anchor H hE.2.1
+  exact ⟨H,M,⟨chartLeafData W M E L⟩⟩
+
+theorem certifiedPhaseData (P : PhysicalIncidenceProvider) : CertifiedPhaseData :=
+  certifiedPhaseData_of_physical (physicalPhaseProvider_of_incidence P)
+
+/-- Common CertifiedProjectionData quantifies over arbitrary phase records.
+To use it without changing the shared contract, a realization of that
+record is an additional explicit proof input. -/
+def RealizationProvider : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ (W : CertifiedFiniteWitness F) (A : ActualLeafPhases W.witness),
+        RationalPhase A.steps.delta →
+        (∀ a : ℕ, a < W.witness.model.groups → RationalPhase (A.phase a)) →
+        Nonempty (PhaseRealization W A)
+
+theorem certifiedProjectionData (R : RealizationProvider) (P : ProjectionProvider) :
+    CertifiedProjectionData := by
+  intro D I J F S hF W A hd hg
+  obtain ⟨A'⟩ := R D I J F S hF W A hd hg
+  exact projectionData_of_realization P A' hd hg
+
+theorem certifiedEvent (H : PhysicalIncidenceProvider) (R : RealizationProvider)
+    (P : ProjectionProvider) : CertifiedEventContradiction :=
+  certifiedEvent_of_bridges (certifiedPhaseData H) (certifiedProjectionData R P)
+
+/-- The direct version avoids the universally quantified realization
+problem: it preserves the very certificate constructed in the phase step. -/
+theorem certifiedEvent_of_incidence (H : PhysicalIncidenceProvider)
+    (P : ProjectionProvider) : CertifiedEventContradiction :=
+  certifiedEvent_of_physicalBridges (physicalPhaseProvider_of_incidence H) P
+
 end CurvedDudeney.Zeta
