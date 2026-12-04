@@ -4,7 +4,7 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Alpha
 open Set
-open scoped BigOperators
+open scoped BigOperators Classical
 
 def firstEndpoints {X : Set Plane} {P : Fin 3 → Set Plane} (T : TwoCuts X P) :
     Finset Plane := by
@@ -158,7 +158,7 @@ theorem outer_owner_count {D : Three} {c : Placement}
     · exact Or.inr (Or.inr hi)
   rw [hcard]
   by_cases ha : A <;> by_cases hb : B <;> by_cases hc : C <;>
-    simp_all [hfirst,hsecond]
+    simp_all
 
 /-- Interior second-cut endpoints, and only those endpoints, are actual
 three-owner contacts. -/

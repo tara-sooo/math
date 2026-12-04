@@ -1,6 +1,9 @@
 import CurvedDudeney
-import CurvedDudeney.Alpha.Budget
+import CurvedDudeney.Alpha.Incidence
 
+#print axioms CurvedDudeney.Alpha.sourceTriples_le_one
+#print axioms CurvedDudeney.Alpha.actualIncidence_cutExtraction
+#print axioms CurvedDudeney.Alpha.actualIncidenceGeometry_of_sectors
 #print axioms CurvedDudeney.Alpha.outer_owner_count
 #print axioms CurvedDudeney.Alpha.actualIncidence_budget
 #print axioms CurvedDudeney.Alpha.interiorTriple_iff_secondEndpoint

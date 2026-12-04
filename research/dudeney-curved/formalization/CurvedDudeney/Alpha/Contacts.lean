@@ -174,7 +174,7 @@ theorem interiorTriple_mem_second_endpoints {D : Three} {c : Placement} {x : Pla
     x = T.second.cut.arc.start ∨ x = T.second.cut.arc.finish := by
   classical
   have hu : actualOwners D c x = Finset.univ :=
-    Finset.eq_univ_of_card (by simpa using h.2)
+    Finset.eq_univ_of_card _ (by simpa using h.2)
   have hm (i : Fin 3) : x ∈ D.placed c i :=
     frontierPlacedSubset D c i ((mem_actualOwners D c x i).mp (by rw [hu]; exact Finset.mem_univ _))
   obtain ⟨hF,hS⟩ := twoCuts_intersections T
