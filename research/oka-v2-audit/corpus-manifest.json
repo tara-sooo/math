@@ -1,0 +1,1003 @@
+{
+  "errors": [],
+  "records": [
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24715058",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:599df03ea4b8085adff334e66154faf8",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第1報：固定点障害 ―.pdf",
+          "path": "report-01-v1-24715058/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第1報：固定点障害 ―.pdf",
+          "sha256": "b45ef20a3084fe688245261cd7969f3c95b128081cf11b32b136dd4879d3dfd1",
+          "size": 231486,
+          "url": "https://zenodo.org/records/24715058/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC1%E5%A0%B1%EF%BC%9A%E5%9B%BA%E5%AE%9A%E7%82%B9%E9%9A%9C%E5%AE%B3%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-01-v1-24715058/record.json",
+      "modified": "2026-12-04T13:25:48.262717+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24715058,
+      "report": 1,
+      "title": "第1報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 固定点障害",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24716402",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:f1754662f6ce57f3a2ff18b33af527bd",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第2報：平行移動部分群の制約 ―.pdf",
+          "path": "report-02-v1-24716402/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第2報：平行移動部分群の制約 ―.pdf",
+          "sha256": "af3775f9713f66167f88d5b5b3291258d0fd5e91873e98c9f7aeba418131a447",
+          "size": 132165,
+          "url": "https://zenodo.org/records/24716402/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC2%E5%A0%B1%EF%BC%9A%E5%B9%B3%E8%A1%8C%E7%A7%BB%E5%8B%95%E9%83%A8%E5%88%86%E7%BE%A4%E3%81%AE%E5%88%B6%E7%B4%84%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-02-v1-24716402/record.json",
+      "modified": "2026-12-04T13:26:22.628486+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24716402,
+      "report": 2,
+      "title": "第2報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 平行移動部分群の制約",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24717435",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:5a220a91de8fe3058bc2656117f4c62d",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第3報：相対回転の代数的制約 ―.pdf",
+          "path": "report-03-v1-24717435/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第3報：相対回転の代数的制約 ―.pdf",
+          "sha256": "86d2659a5c51adffe5f407971642882836faa2b4026ad485add09a1bace6eef6",
+          "size": 280358,
+          "url": "https://zenodo.org/records/24717435/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC3%E5%A0%B1%EF%BC%9A%E7%9B%B8%E5%AF%BE%E5%9B%9E%E8%BB%A2%E3%81%AE%E4%BB%A3%E6%95%B0%E7%9A%84%E5%88%B6%E7%B4%84%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-03-v1-24717435/record.json",
+      "modified": "2026-12-04T13:26:44.157256+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24717435,
+      "report": 3,
+      "title": "第3報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 相対回転の代数的制約",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24718206",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:1b8c89d9860dfc6ec214e220c93c77f5",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第4報：平行移動部分群と幅の制約 ―.pdf",
+          "path": "report-04-v1-24718206/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第4報：平行移動部分群と幅の制約 ―.pdf",
+          "sha256": "e881c744dc599dc4e70236fb2f704c2989c55611eef21f45dd317226a5e5ec46",
+          "size": 153182,
+          "url": "https://zenodo.org/records/24718206/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC4%E5%A0%B1%EF%BC%9A%E5%B9%B3%E8%A1%8C%E7%A7%BB%E5%8B%95%E9%83%A8%E5%88%86%E7%BE%A4%E3%81%A8%E5%B9%85%E3%81%AE%E5%88%B6%E7%B4%84%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-04-v1-24718206/record.json",
+      "modified": "2026-12-04T13:27:02.198287+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24718206,
+      "report": 4,
+      "title": "第4報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 平行移動部分群と幅の制約",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24718633",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:6f845ce2cbf4d733d27ec1f80dbc9ec6",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第5報：辺対応経路と部品の隣接関係 ―.pdf",
+          "path": "report-05-v1-24718633/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第5報：辺対応経路と部品の隣接関係 ―.pdf",
+          "sha256": "aa407987d60599d3b40e10c121bdce95149fb147408c277ac29692e61e88dc7a",
+          "size": 147997,
+          "url": "https://zenodo.org/records/24718633/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC5%E5%A0%B1%EF%BC%9A%E8%BE%BA%E5%AF%BE%E5%BF%9C%E7%B5%8C%E8%B7%AF%E3%81%A8%E9%83%A8%E5%93%81%E3%81%AE%E9%9A%A3%E6%8E%A5%E9%96%A2%E4%BF%82%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-05-v1-24718633/record.json",
+      "modified": "2026-12-04T13:27:21.055854+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24718633,
+      "report": 5,
+      "title": "第5報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 辺対応経路と部品の隣接関係",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24719516",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:596874aec4a603251ab2a64b264ea8de",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第6報：有向辺対応と平角接合による制約 ―.pdf",
+          "path": "report-06-v1-24719516/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第6報：有向辺対応と平角接合による制約 ―.pdf",
+          "sha256": "084a63bf9fbb21bfc26e5f7e4bc56324153696991784417afbfaeedd5687da45",
+          "size": 179225,
+          "url": "https://zenodo.org/records/24719516/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC6%E5%A0%B1%EF%BC%9A%E6%9C%89%E5%90%91%E8%BE%BA%E5%AF%BE%E5%BF%9C%E3%81%A8%E5%B9%B3%E8%A7%92%E6%8E%A5%E5%90%88%E3%81%AB%E3%82%88%E3%82%8B%E5%88%B6%E7%B4%84%20%E2%80%95.pdf?download=1"
+        },
+        {
+          "checksum": "md5:cd985ace29f0ee5bfdc0c67e2161f404",
+          "name": "第6報_有向辺対応と平角接合による制約_検証コード.zip",
+          "path": "report-06-v1-24719516/第6報_有向辺対応と平角接合による制約_検証コード.zip",
+          "sha256": "9d647d263ba56719748f552f5d11435e04982e0ae2f140453a7ccb69dcb820c7",
+          "size": 13216,
+          "url": "https://zenodo.org/records/24719516/files/%E7%AC%AC6%E5%A0%B1_%E6%9C%89%E5%90%91%E8%BE%BA%E5%AF%BE%E5%BF%9C%E3%81%A8%E5%B9%B3%E8%A7%92%E6%8E%A5%E5%90%88%E3%81%AB%E3%82%88%E3%82%8B%E5%88%B6%E7%B4%84_%E6%A4%9C%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89.zip?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-06-v1-24719516/record.json",
+      "modified": "2026-12-04T13:27:39.652679+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24719516,
+      "report": 6,
+      "title": "第6報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 有向辺対応と平角接合による制約",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24720083",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:d9033e619f5dfd2c942c12b3b424da88",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第7報：最小多項式の偶奇障害 ―.pdf",
+          "path": "report-07-v1-24720083/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第7報：最小多項式の偶奇障害 ―.pdf",
+          "sha256": "12a90b66622eff979924947545b8f0f251aa3afdcdab506da732970a2f82dca7",
+          "size": 156611,
+          "url": "https://zenodo.org/records/24720083/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC7%E5%A0%B1%EF%BC%9A%E6%9C%80%E5%B0%8F%E5%A4%9A%E9%A0%85%E5%BC%8F%E3%81%AE%E5%81%B6%E5%A5%87%E9%9A%9C%E5%AE%B3%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-07-v1-24720083/record.json",
+      "modified": "2026-12-04T13:28:01.257451+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24720083,
+      "report": 7,
+      "title": "第7報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 最小多項式の偶奇障害",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24721179",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:1b6904aa83d974140668217ac4d17564",
+          "name": "第8報_有向辺対応条件の一般化_検証コード.zip",
+          "path": "report-08-v1-24721179/第8報_有向辺対応条件の一般化_検証コード.zip",
+          "sha256": "99811dc3fb4d08cdb0eec5cc91fd039138dce3e335eb55fcbeab9c7b922efed0",
+          "size": 10545,
+          "url": "https://zenodo.org/records/24721179/files/%E7%AC%AC8%E5%A0%B1_%E6%9C%89%E5%90%91%E8%BE%BA%E5%AF%BE%E5%BF%9C%E6%9D%A1%E4%BB%B6%E3%81%AE%E4%B8%80%E8%88%AC%E5%8C%96_%E6%A4%9C%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89.zip?download=1"
+        },
+        {
+          "checksum": "md5:b7f37fa3efb0abaf32d1594b4e736c1e",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第8報：有向辺対応条件の一般化 ―.pdf",
+          "path": "report-08-v1-24721179/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第8報：有向辺対応条件の一般化 ―.pdf",
+          "sha256": "7d6d4a357eff7c5b9faca97d8ad307a00d7e6b0a23c37d833d27aa82adc8f4e6",
+          "size": 144541,
+          "url": "https://zenodo.org/records/24721179/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC8%E5%A0%B1%EF%BC%9A%E6%9C%89%E5%90%91%E8%BE%BA%E5%AF%BE%E5%BF%9C%E6%9D%A1%E4%BB%B6%E3%81%AE%E4%B8%80%E8%88%AC%E5%8C%96%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-08-v1-24721179/record.json",
+      "modified": "2026-12-04T13:28:21.658068+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24721179,
+      "report": 8,
+      "title": "第8報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 有向辺対応条件の一般化",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24721826",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:89fa413aaf3f17105fac36a616b3ffd8",
+          "name": "第9報_共通アフィン群と必要条件の限界_検証コード.zip",
+          "path": "report-09-v1-24721826/第9報_共通アフィン群と必要条件の限界_検証コード.zip",
+          "sha256": "0457d493d72d9a6d4fdccefd5757c7e7ce202689fb713e44bc447c4596eca5ba",
+          "size": 81968,
+          "url": "https://zenodo.org/records/24721826/files/%E7%AC%AC9%E5%A0%B1_%E5%85%B1%E9%80%9A%E3%82%A2%E3%83%95%E3%82%A3%E3%83%B3%E7%BE%A4%E3%81%A8%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%81%AE%E9%99%90%E7%95%8C_%E6%A4%9C%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89.zip?download=1"
+        },
+        {
+          "checksum": "md5:d93fa0cbacacaa46b2f43aaf8cf7a28e",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第9報：共通アフィン群と必要条件の限界 ―.pdf",
+          "path": "report-09-v1-24721826/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第9報：共通アフィン群と必要条件の限界 ―.pdf",
+          "sha256": "6306691ea97e48c47cb30a30233f8a7834d35fd85db3b945c70fab95d5588656",
+          "size": 181315,
+          "url": "https://zenodo.org/records/24721826/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC9%E5%A0%B1%EF%BC%9A%E5%85%B1%E9%80%9A%E3%82%A2%E3%83%95%E3%82%A3%E3%83%B3%E7%BE%A4%E3%81%A8%E5%BF%85%E8%A6%81%E6%9D%A1%E4%BB%B6%E3%81%AE%E9%99%90%E7%95%8C%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-09-v1-24721826/record.json",
+      "modified": "2026-12-04T13:28:39.075753+00:00",
+      "publication_date": "2026-12-01",
+      "record_id": 24721826,
+      "report": 9,
+      "title": "第9報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 共通アフィン群と必要条件の限界",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24722354",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:c157660219e42f16623b04f0f37b918d",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第10報：頂点所属と直径による制約 ―.pdf",
+          "path": "report-10-v1-24722354/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第10報：頂点所属と直径による制約 ―.pdf",
+          "sha256": "70b6b9441b031bf5f0e573437f9c3dbd6706ad26282aa0e1d25ea70da49f5243",
+          "size": 253268,
+          "url": "https://zenodo.org/records/24722354/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC10%E5%A0%B1%EF%BC%9A%E9%A0%82%E7%82%B9%E6%89%80%E5%B1%9E%E3%81%A8%E7%9B%B4%E5%BE%84%E3%81%AB%E3%82%88%E3%82%8B%E5%88%B6%E7%B4%84%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-10-v1-24722354/record.json",
+      "modified": "2026-12-04T13:28:56.254595+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24722354,
+      "report": 10,
+      "title": "第10報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 頂点所属と直径による制約",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24722840",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:df8ccb0e9cac5a3390e71d24b7583c6e",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第11報：動径モーメントと重心像の分離 ―.pdf",
+          "path": "report-11-v1-24722840/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第11報：動径モーメントと重心像の分離 ―.pdf",
+          "sha256": "4dca0be948cd1669800610634c1806aa7ac8cb3b205fe6efde9a998a1941d424",
+          "size": 143448,
+          "url": "https://zenodo.org/records/24722840/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC11%E5%A0%B1%EF%BC%9A%E5%8B%95%E5%BE%84%E3%83%A2%E3%83%BC%E3%83%A1%E3%83%B3%E3%83%88%E3%81%A8%E9%87%8D%E5%BF%83%E5%83%8F%E3%81%AE%E5%88%86%E9%9B%A2%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-11-v1-24722840/record.json",
+      "modified": "2026-12-04T13:29:14.666840+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24722840,
+      "report": 11,
+      "title": "第11報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 動径モーメントと重心像の分離",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24744741",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:9ea4e41def14858d1aedc7e663e22e95",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第12報：切断グラフの位相的構造 ―.pdf",
+          "path": "report-12-v1-24744741/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第12報：切断グラフの位相的構造 ―.pdf",
+          "sha256": "8e39e3c4d716b1380ebc28f972d2bcd53ecf9d2f423687a67bc2efcf7a1ba7a0",
+          "size": 208514,
+          "url": "https://zenodo.org/records/24744741/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC12%E5%A0%B1%EF%BC%9A%E5%88%87%E6%96%AD%E3%82%B0%E3%83%A9%E3%83%95%E3%81%AE%E4%BD%8D%E7%9B%B8%E7%9A%84%E6%A7%8B%E9%80%A0%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-12-v1-24744741/record.json",
+      "modified": "2026-12-02T10:00:10.799630+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24744741,
+      "report": 12,
+      "title": "第12報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 切断グラフの位相的構造",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24745306",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:5a27bfdcbde30af963654cd58b357aa3",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第13報：最大辺の偶奇制約と平角接合 ―.pdf",
+          "path": "report-13-v1-24745306/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第13報：最大辺の偶奇制約と平角接合 ―.pdf",
+          "sha256": "f1625a68f9bf768dd62bb54be40938c395f48d99c147791202116e69eb1d3045",
+          "size": 122028,
+          "url": "https://zenodo.org/records/24745306/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC13%E5%A0%B1%EF%BC%9A%E6%9C%80%E5%A4%A7%E8%BE%BA%E3%81%AE%E5%81%B6%E5%A5%87%E5%88%B6%E7%B4%84%E3%81%A8%E5%B9%B3%E8%A7%92%E6%8E%A5%E5%90%88%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-13-v1-24745306/record.json",
+      "modified": "2026-12-04T13:30:06.809228+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24745306,
+      "report": 13,
+      "title": "第13報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 最大辺の偶奇制約と平角接合",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24745513",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:4aa75809db8816aa6c25df7790599601",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第14報：無理数倍回転における二平角構造の排除 ―.pdf",
+          "path": "report-14-v1-24745513/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第14報：無理数倍回転における二平角構造の排除 ―.pdf",
+          "sha256": "0a3000f476792d7117803c7ee4f2045d5bc36f75c98a2ea2e72896237217dd05",
+          "size": 135572,
+          "url": "https://zenodo.org/records/24745513/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC14%E5%A0%B1%EF%BC%9A%E7%84%A1%E7%90%86%E6%95%B0%E5%80%8D%E5%9B%9E%E8%BB%A2%E3%81%AB%E3%81%8A%E3%81%91%E3%82%8B%E4%BA%8C%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E6%8E%92%E9%99%A4%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-14-v1-24745513/record.json",
+      "modified": "2026-12-04T13:30:23.950292+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24745513,
+      "report": 14,
+      "title": "第14報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 無理数倍回転における二平角構造の排除",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24745679",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:2e8d8c52bb0164cad45e21b1443b19d9",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第15報：方向軌道と二平角構造の一般化 ―.pdf",
+          "path": "report-15-v1-24745679/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第15報：方向軌道と二平角構造の一般化 ―.pdf",
+          "sha256": "ad560b9acab890a7238a29d6bfa8167c7c264efe7f4539f131a364d09b49e19f",
+          "size": 177486,
+          "url": "https://zenodo.org/records/24745679/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC15%E5%A0%B1%EF%BC%9A%E6%96%B9%E5%90%91%E8%BB%8C%E9%81%93%E3%81%A8%E4%BA%8C%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E4%B8%80%E8%88%AC%E5%8C%96%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-15-v1-24745679/record.json",
+      "modified": "2026-12-04T13:30:39.777858+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24745679,
+      "report": 15,
+      "title": "第15報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 方向軌道と二平角構造の一般化",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24745840",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:fb70efaf295fe3d0a22cb7cf001344b0",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第16報：直角経路と辺長同期による二平角構造の排除 ―.pdf",
+          "path": "report-16-v1-24745840/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第16報：直角経路と辺長同期による二平角構造の排除 ―.pdf",
+          "sha256": "c7feff34ce4e8bb3d8a2d8a35df1b27717bcfd7812bb2f484044d9396344df38",
+          "size": 169002,
+          "url": "https://zenodo.org/records/24745840/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC16%E5%A0%B1%EF%BC%9A%E7%9B%B4%E8%A7%92%E7%B5%8C%E8%B7%AF%E3%81%A8%E8%BE%BA%E9%95%B7%E5%90%8C%E6%9C%9F%E3%81%AB%E3%82%88%E3%82%8B%E4%BA%8C%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E6%8E%92%E9%99%A4%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-16-v1-24745840/record.json",
+      "modified": "2026-12-04T13:30:56.469370+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24745840,
+      "report": 16,
+      "title": "第16報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 直角経路と辺長同期による二平角構造の排除",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24746072",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:e82ed94522785db274f06bc446668f0a",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第17報：最大直線鎖と端点対応の有限帰着 ―.pdf",
+          "path": "report-17-v1-24746072/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第17報：最大直線鎖と端点対応の有限帰着 ―.pdf",
+          "sha256": "a3a77053e54fbf68a6aca4ebe80c1a38f9936477fa9af0ca75d772384f24a9b3",
+          "size": 181746,
+          "url": "https://zenodo.org/records/24746072/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC17%E5%A0%B1%EF%BC%9A%E6%9C%80%E5%A4%A7%E7%9B%B4%E7%B7%9A%E9%8E%96%E3%81%A8%E7%AB%AF%E7%82%B9%E5%AF%BE%E5%BF%9C%E3%81%AE%E6%9C%89%E9%99%90%E5%B8%B0%E7%9D%80%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-17-v1-24746072/record.json",
+      "modified": "2026-12-04T13:31:14.714405+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24746072,
+      "report": 17,
+      "title": "第17報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 最大直線鎖と端点対応の有限帰着",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24746347",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:4823bb19478636b44eb799ce3b459256",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第18報：輪郭角度制約と代数的反証の基礎 ―.pdf",
+          "path": "report-18-v1-24746347/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第18報：輪郭角度制約と代数的反証の基礎 ―.pdf",
+          "sha256": "af884dbe9c5b3da84b2f4990982f249e0aad7e4742db59278cc56b397538b1a7",
+          "size": 150173,
+          "url": "https://zenodo.org/records/24746347/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC18%E5%A0%B1%EF%BC%9A%E8%BC%AA%E9%83%AD%E8%A7%92%E5%BA%A6%E5%88%B6%E7%B4%84%E3%81%A8%E4%BB%A3%E6%95%B0%E7%9A%84%E5%8F%8D%E8%A8%BC%E3%81%AE%E5%9F%BA%E7%A4%8E%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-18-v1-24746347/record.json",
+      "modified": "2026-12-04T13:31:40.002431+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24746347,
+      "report": 18,
+      "title": "第18報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 輪郭角度制約と代数的反証の基礎",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24746679",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:f131e240699d30b6429a7e471053ab7e",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第19報：切断構造の分類と個別反証候補の生成 ―.pdf",
+          "path": "report-19-v1-24746679/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第19報：切断構造の分類と個別反証候補の生成 ―.pdf",
+          "sha256": "4b624ceda068c877092c5bf04fc9a42587df46920e7523a5cca23bf356763045",
+          "size": 160995,
+          "url": "https://zenodo.org/records/24746679/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC19%E5%A0%B1%EF%BC%9A%E5%88%87%E6%96%AD%E6%A7%8B%E9%80%A0%E3%81%AE%E5%88%86%E9%A1%9E%E3%81%A8%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%E5%80%99%E8%A3%9C%E3%81%AE%E7%94%9F%E6%88%90%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-19-v1-24746679/record.json",
+      "modified": "2026-12-04T13:31:59.483842+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24746679,
+      "report": 19,
+      "title": "第19報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 切断構造の分類と個別反証候補の生成",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24747056",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:fe2286835919d177c8a002a4447fab82",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第20報：混合平角構造の個別反証（I）― 再計算用付属資料.zip",
+          "path": "report-20-v1-24747056/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第20報：混合平角構造の個別反証（I）― 再計算用付属資料.zip",
+          "sha256": "7988bdd8ae31a803245ae9935d6ed012df092b947fbd3da3d4172403c8fa8e59",
+          "size": 39250,
+          "url": "https://zenodo.org/records/24747056/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC20%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88I%EF%BC%89%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:1d8350e18b700bf39e1a47b11961cea3",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第20報：混合平角構造の個別反証（I） ―.pdf",
+          "path": "report-20-v1-24747056/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第20報：混合平角構造の個別反証（I） ―.pdf",
+          "sha256": "6333544e620ccabcef6400d0bb5ba301010f4f4e3d07c4862756694bbf8619ad",
+          "size": 169118,
+          "url": "https://zenodo.org/records/24747056/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC20%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88I%EF%BC%89%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-20-v1-24747056/record.json",
+      "modified": "2026-12-04T13:32:18.098522+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24747056,
+      "report": 20,
+      "title": "第20報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 混合平角構造の個別反証(I)",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24747418",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:fe32c46ab13c4fe734feae4617fd729c",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第21報：混合平角構造の個別反証（II）― 再計算用付属資料.zip",
+          "path": "report-21-v1-24747418/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第21報：混合平角構造の個別反証（II）― 再計算用付属資料.zip",
+          "sha256": "c3164a53729ae47b731809d011669d9ac01ad5a5d3387b494f8b372ccf303888",
+          "size": 16442,
+          "url": "https://zenodo.org/records/24747418/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC21%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88II%EF%BC%89%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:45e187692965f87ab64f7caa26ca0e23",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第21報：混合平角構造の個別反証（II） ―.pdf",
+          "path": "report-21-v1-24747418/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第21報：混合平角構造の個別反証（II） ―.pdf",
+          "sha256": "b28dc5579d0f6ba6f936409f51f4abec859b17f2d0122603a48ee9854c9719e0",
+          "size": 209783,
+          "url": "https://zenodo.org/records/24747418/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC21%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88II%EF%BC%89%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-21-v1-24747418/record.json",
+      "modified": "2026-12-04T13:32:41.242083+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24747418,
+      "report": 21,
+      "title": "第21報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 混合平角構造の個別反証(II)",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24747787",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:602497a576f3ba433d3353a9b6c8d1db",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第22報：混合平角構造の個別反証（III） ―.pdf",
+          "path": "report-22-v1-24747787/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第22報：混合平角構造の個別反証（III） ―.pdf",
+          "sha256": "4043d056ed390f9be470349553ddbb64e35472092571655ea517d43f4aa50226",
+          "size": 163763,
+          "url": "https://zenodo.org/records/24747787/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC22%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88III%EF%BC%89%20%E2%80%95.pdf?download=1"
+        },
+        {
+          "checksum": "md5:cd48929d7641650686d46c71cb23b9da",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第22報：混合平角構造の個別反証（III）― 再計算用付属資料.zip",
+          "path": "report-22-v1-24747787/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第22報：混合平角構造の個別反証（III）― 再計算用付属資料.zip",
+          "sha256": "b90d61a3bd9404d2a41d6b64cacc1212cc6a228f0d56e43510ba2f00b830b2b5",
+          "size": 13263,
+          "url": "https://zenodo.org/records/24747787/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC22%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88III%EF%BC%89%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-22-v1-24747787/record.json",
+      "modified": "2026-12-04T13:33:02.954172+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24747787,
+      "report": 22,
+      "title": "第22報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 混合平角構造の個別反証(III)",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24749989",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:31c84a74ab341b684cb1df89fce7455f",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第23報：混合平角構造の個別反証（IV）― 再計算用付属資料.zip",
+          "path": "report-23-v1-24749989/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第23報：混合平角構造の個別反証（IV）― 再計算用付属資料.zip",
+          "sha256": "5c67fdb510d3a7c063600cd1bcdbbf209c6a077bc68074d125bff501203fae1a",
+          "size": 8095,
+          "url": "https://zenodo.org/records/24749989/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC23%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88IV%EF%BC%89%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:29682ddb2ec57873f4f623db54b7218b",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第23報：混合平角構造の個別反証（IV） ―.pdf",
+          "path": "report-23-v1-24749989/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第23報：混合平角構造の個別反証（IV） ―.pdf",
+          "sha256": "c951c3dbc7ad061c3cba1f0280e5f1641f2b5d2fa98f48af9738a1d2e1d43b41",
+          "size": 184144,
+          "url": "https://zenodo.org/records/24749989/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC23%E5%A0%B1%EF%BC%9A%E6%B7%B7%E5%90%88%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0%E3%81%AE%E5%80%8B%E5%88%A5%E5%8F%8D%E8%A8%BC%EF%BC%88IV%EF%BC%89%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-23-v1-24749989/record.json",
+      "modified": "2026-12-04T13:33:21.057842+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24749989,
+      "report": 23,
+      "title": "第23報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 混合平角構造の個別反証(IV)",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24751423",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:c6024253f7c3b8469f0add1cd17ce049",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第24報：既出反証条件による構造の一括排除 ― 再計算用付属資料.zip",
+          "path": "report-24-v1-24751423/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第24報：既出反証条件による構造の一括排除 ― 再計算用付属資料.zip",
+          "sha256": "57a40d97796d0e668b06c86c30b7974246d725e903fec51a8fc3427f375dbfa4",
+          "size": 8126,
+          "url": "https://zenodo.org/records/24751423/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC24%E5%A0%B1%EF%BC%9A%E6%97%A2%E5%87%BA%E5%8F%8D%E8%A8%BC%E6%9D%A1%E4%BB%B6%E3%81%AB%E3%82%88%E3%82%8B%E6%A7%8B%E9%80%A0%E3%81%AE%E4%B8%80%E6%8B%AC%E6%8E%92%E9%99%A4%20%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:a80953f7672275b0e98a02f42fd0d3d6",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第24報：既出反証条件による構造の一括排除 ―.pdf",
+          "path": "report-24-v1-24751423/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第24報：既出反証条件による構造の一括排除 ―.pdf",
+          "sha256": "6fc9ce865ea1a812b3cbb1526b8f2e4be29e490367fe89ebd26233db383e115e",
+          "size": 167930,
+          "url": "https://zenodo.org/records/24751423/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC24%E5%A0%B1%EF%BC%9A%E6%97%A2%E5%87%BA%E5%8F%8D%E8%A8%BC%E6%9D%A1%E4%BB%B6%E3%81%AB%E3%82%88%E3%82%8B%E6%A7%8B%E9%80%A0%E3%81%AE%E4%B8%80%E6%8B%AC%E6%8E%92%E9%99%A4%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-24-v1-24751423/record.json",
+      "modified": "2026-12-04T13:33:39.340618+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24751423,
+      "report": 24,
+      "title": "第24報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 既出反証条件による構造の一括排除",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24753175",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:2970ad3211b9a8160b3de87236b0aaaa",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第25報：孤立平角構造D3×D10の終端反証 ―.pdf",
+          "path": "report-25-v1-24753175/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第25報：孤立平角構造D3×D10の終端反証 ―.pdf",
+          "sha256": "bc2027e923b935d94c4579152d423558c7a377d474f760850543c29a7064485f",
+          "size": 130950,
+          "url": "https://zenodo.org/records/24753175/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC25%E5%A0%B1%EF%BC%9A%E5%AD%A4%E7%AB%8B%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0D3%C3%97D10%E3%81%AE%E7%B5%82%E7%AB%AF%E5%8F%8D%E8%A8%BC%20%E2%80%95.pdf?download=1"
+        },
+        {
+          "checksum": "md5:98634e3fdb9615e41b5eaaaac12b7102",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第25報：孤立平角構造D3×D10の終端反証 ― 再計算用付属資料.zip⁠",
+          "path": "report-25-v1-24753175/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第25報：孤立平角構造D3×D10の終端反証 ― 再計算用付属資料.zip⁠",
+          "sha256": "abe2f5087371f87327d35cbc1e14ccdcd2df0ad62380bb3bb4f27148833a7076",
+          "size": 8165,
+          "url": "https://zenodo.org/records/24753175/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC25%E5%A0%B1%EF%BC%9A%E5%AD%A4%E7%AB%8B%E5%B9%B3%E8%A7%92%E6%A7%8B%E9%80%A0D3%C3%97D10%E3%81%AE%E7%B5%82%E7%AB%AF%E5%8F%8D%E8%A8%BC%20%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip%E2%81%A0?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-25-v1-24753175/record.json",
+      "modified": "2026-12-04T13:33:57.215136+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24753175,
+      "report": 25,
+      "title": "第25報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 孤立平角構造D3×D10の終端反証 ―",
+      "version": null
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24753731",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:ed482ad0c4800137f933e2db724fc9ec",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第26報：個別有限構造の終端反証と全52構造の照合 ― 再計算用付属資料.zip",
+          "path": "report-26-v1-24753731/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第26報：個別有限構造の終端反証と全52構造の照合 ― 再計算用付属資料.zip",
+          "sha256": "bcd9d2c5e13ac4b73577b3205244ffdaa630135f43d473247203624abeba914b",
+          "size": 16115,
+          "url": "https://zenodo.org/records/24753731/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC26%E5%A0%B1%EF%BC%9A%E5%80%8B%E5%88%A5%E6%9C%89%E9%99%90%E6%A7%8B%E9%80%A0%E3%81%AE%E7%B5%82%E7%AB%AF%E5%8F%8D%E8%A8%BC%E3%81%A8%E5%85%A852%E6%A7%8B%E9%80%A0%E3%81%AE%E7%85%A7%E5%90%88%20%E2%80%95%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:34d67369f534d4aefef42938a1194b83",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第26報：個別有限構造の終端反証と全52構造の照合 ―.pdf",
+          "path": "report-26-v1-24753731/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第26報：個別有限構造の終端反証と全52構造の照合 ―.pdf",
+          "sha256": "3570a2edef21c0d21f28a0089c4cc31f0df9833ec7754bd65c4f30b8df6f1884",
+          "size": 180181,
+          "url": "https://zenodo.org/records/24753731/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC26%E5%A0%B1%EF%BC%9A%E5%80%8B%E5%88%A5%E6%9C%89%E9%99%90%E6%A7%8B%E9%80%A0%E3%81%AE%E7%B5%82%E7%AB%AF%E5%8F%8D%E8%A8%BC%E3%81%A8%E5%85%A852%E6%A7%8B%E9%80%A0%E3%81%AE%E7%85%A7%E5%90%88%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-26-v1-24753731/record.json",
+      "modified": "2026-12-04T13:34:15.229055+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24753731,
+      "report": 26,
+      "title": "第26報 | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 個別有限構造の終端反証と全52構造の照合",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24754201",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:3cc43d9fd2f5cef99cbaefac312a7695",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第27報：一般帰着の基礎と符号付き端点対応 ―.pdf",
+          "path": "report-27-v1-24754201/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第27報：一般帰着の基礎と符号付き端点対応 ―.pdf",
+          "sha256": "daee162d5a7412cb16d0be7b446ab07761f24a266eaffefcaa9374820601a32f",
+          "size": 156160,
+          "url": "https://zenodo.org/records/24754201/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC27%E5%A0%B1%EF%BC%9A%E4%B8%80%E8%88%AC%E5%B8%B0%E7%9D%80%E3%81%AE%E5%9F%BA%E7%A4%8E%E3%81%A8%E7%AC%A6%E5%8F%B7%E4%BB%98%E3%81%8D%E7%AB%AF%E7%82%B9%E5%AF%BE%E5%BF%9C%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-27-v1-24754201/record.json",
+      "modified": "2026-12-04T13:36:25.129096+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24754201,
+      "report": 27,
+      "title": "第27報(第1版) | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 一般帰着の基礎と符号付き端点対応 ―",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24825873",
+      "edition": 2,
+      "files": [
+        {
+          "checksum": "md5:2e7074876edc0f3dca95251cea938ea0",
+          "name": "第27報 再計算用付属資料.zip",
+          "path": "report-27-v2-24825873/第27報 再計算用付属資料.zip",
+          "sha256": "9cc741889bcc0af35f32e0b1a2aec46c6afa56260fd17ef05fbbf1eac87b945e",
+          "size": 23918,
+          "url": "https://zenodo.org/records/24825873/files/%E7%AC%AC27%E5%A0%B1%20%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        },
+        {
+          "checksum": "md5:0da7b204760fc89e942a46faa50580b8",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第27報：全52構造への一般帰着と共通反証補題 ―.pdf",
+          "path": "report-27-v2-24825873/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第27報：全52構造への一般帰着と共通反証補題 ―.pdf",
+          "sha256": "11703e4b44451ed9cfeb389df171dcab61d393c20e37f1f1c7e431525c62e87c",
+          "size": 364170,
+          "url": "https://zenodo.org/records/24825873/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC27%E5%A0%B1%EF%BC%9A%E5%85%A852%E6%A7%8B%E9%80%A0%E3%81%B8%E3%81%AE%E4%B8%80%E8%88%AC%E5%B8%B0%E7%9D%80%E3%81%A8%E5%85%B1%E9%80%9A%E5%8F%8D%E8%A8%BC%E8%A3%9C%E9%A1%8C%20%E2%80%95.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-27-v2-24825873/record.json",
+      "modified": "2026-12-04T13:34:49.111928+00:00",
+      "publication_date": "2026-12-04",
+      "record_id": 24825873,
+      "report": 27,
+      "title": "第27報(第2版) | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 全52構造への一般帰着と共通反証補題",
+      "version": "2.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24754411",
+      "edition": 1,
+      "files": [
+        {
+          "checksum": "md5:65dc2b9f444223bf14528616678f9dd9",
+          "name": "正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第28報：全52構造の分類と有限反証の総括.pdf",
+          "path": "report-28-v1-24754411/正三角形から正方形への3分割・再配置の不可能性（鏡映あり）― 第28報：全52構造の分類と有限反証の総括.pdf",
+          "sha256": "0e7c98f15e1c0893b5c51060ac2fefd4b68366bfe0e5ff569d4ea42c3b8e7149",
+          "size": 172757,
+          "url": "https://zenodo.org/records/24754411/files/%E6%AD%A3%E4%B8%89%E8%A7%92%E5%BD%A2%E3%81%8B%E3%82%89%E6%AD%A3%E6%96%B9%E5%BD%A2%E3%81%B8%E3%81%AE3%E5%88%86%E5%89%B2%E3%83%BB%E5%86%8D%E9%85%8D%E7%BD%AE%E3%81%AE%E4%B8%8D%E5%8F%AF%E8%83%BD%E6%80%A7%EF%BC%88%E9%8F%A1%E6%98%A0%E3%81%82%E3%82%8A%EF%BC%89%E2%80%95%20%E7%AC%AC28%E5%A0%B1%EF%BC%9A%E5%85%A852%E6%A7%8B%E9%80%A0%E3%81%AE%E5%88%86%E9%A1%9E%E3%81%A8%E6%9C%89%E9%99%90%E5%8F%8D%E8%A8%BC%E3%81%AE%E7%B7%8F%E6%8B%AC.pdf?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-28-v1-24754411/record.json",
+      "modified": "2026-12-04T13:35:58.578813+00:00",
+      "publication_date": "2026-12-02",
+      "record_id": 24754411,
+      "report": 28,
+      "title": "第28報(第1版) | 正三角形から正方形への3分割・再配置の不可能性(鏡映あり)― 全52構造の分類と有限反証の総括 ―",
+      "version": "1.0"
+    },
+    {
+      "creators": [
+        {
+          "affiliation": null,
+          "name": "Oka, Shunnosuke"
+        }
+      ],
+      "doi": "10.5281/zenodo.24826794",
+      "edition": 2,
+      "files": [
+        {
+          "checksum": "md5:5f61251e52677d303dfef9ee5179f6b0",
+          "name": "第28報（第2版） 全52構造の分類と有限反証の総括.pdf",
+          "path": "report-28-v2-24826794/第28報（第2版） 全52構造の分類と有限反証の総括.pdf",
+          "sha256": "ee6f9bd6dbc61247afe04e166a350c1f3c78026917846a0c36773249beaaadd7",
+          "size": 430848,
+          "url": "https://zenodo.org/records/24826794/files/%E7%AC%AC28%E5%A0%B1%EF%BC%88%E7%AC%AC2%E7%89%88%EF%BC%89%20%E5%85%A852%E6%A7%8B%E9%80%A0%E3%81%AE%E5%88%86%E9%A1%9E%E3%81%A8%E6%9C%89%E9%99%90%E5%8F%8D%E8%A8%BC%E3%81%AE%E7%B7%8F%E6%8B%AC.pdf?download=1"
+        },
+        {
+          "checksum": "md5:dfb4dad57bbad7f1853acb43873437ab",
+          "name": "第28報（第2版）：再計算用付属資料.zip",
+          "path": "report-28-v2-24826794/第28報（第2版）：再計算用付属資料.zip",
+          "sha256": "cd13edc16df9260ae8c974895634cc88fe2a1b02a98046f97a24313b473716f2",
+          "size": 7068213,
+          "url": "https://zenodo.org/records/24826794/files/%E7%AC%AC28%E5%A0%B1%EF%BC%88%E7%AC%AC2%E7%89%88%EF%BC%89%EF%BC%9A%E5%86%8D%E8%A8%88%E7%AE%97%E7%94%A8%E4%BB%98%E5%B1%9E%E8%B3%87%E6%96%99.zip?download=1"
+        }
+      ],
+      "license": {
+        "id": "cc-by-4.0"
+      },
+      "metadata_path": "report-28-v2-24826794/record.json",
+      "modified": "2026-12-04T13:35:28.660700+00:00",
+      "publication_date": "2026-12-04",
+      "record_id": 24826794,
+      "report": 28,
+      "title": "第28報(第2版) | 正三角形と正方形の共通分割における全52構造の分類と有限反証の総括",
+      "version": "2.0"
+    }
+  ],
+  "schema_version": 1,
+  "source": "https://zenodo.org/records/24826794"
+}
