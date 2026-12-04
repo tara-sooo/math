@@ -1542,13 +1542,13 @@ theorem passCarrier_retainedEdge {D : Three} {I : Incidence D} {F : Skeleton I}
   · rw [hv]
     cases c
     · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e false).1] using hstart
-    · rw [(W.witness.diagram.coordinates e false).2, hstart, ho]
-      rfl
+    · simpa only [Beta.placementMotion, (W.witness.diagram.coordinates e false).2, ho] using
+        congrArg (D.motion (W.boundary.arc p).owner) hstart
   · rw [hw]
     cases c
     · simpa [Beta.placementMotion, (W.witness.diagram.coordinates e true).1] using hfinish
-    · rw [(W.witness.diagram.coordinates e true).2, hfinish, ho]
-      rfl
+    · simpa only [Beta.placementMotion, (W.witness.diagram.coordinates e true).2, ho] using
+        congrArg (D.motion (W.boundary.arc p).owner) hfinish
 
 /-- If the actual occurrence of a pass carrier is an overlap leaf, the
 witness's exhaustive leaf enumeration supplies its direction directly.
@@ -1582,7 +1582,8 @@ theorem physicalPhase_motion_iff (f : Plane ≃ᵢ Plane) (v : Plane)
   · intro h
     have he : (motionHand f : ℝ)*physicalPhase v =
         physicalPhase (linearPart f v) - motionPhase f - 2*(k : ℝ) := by
-      linarith only [hk]
+      rw [hk]
+      ring
     have h' := rational_sub (rational_sub h hm) h2k
     rw [← he] at h'
     have h'' := rational_int_mul (motionHand f) h'
