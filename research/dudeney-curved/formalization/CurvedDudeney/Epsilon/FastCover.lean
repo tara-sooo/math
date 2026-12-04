@@ -146,7 +146,9 @@ theorem fiber_in_catalog (M : Model) (C : Cover M) (P : Pairing M)
     intro i
     simp [B,p]
   have haB : a ∈ B := (hf a).mpr ⟨by simp [all],rfl⟩
-  have hn : B.Nodup := (List.nodup_finRange _).filter _
+  have hn : B.Nodup := by
+    dsimp [B,all]
+    exact (by simp : (List.finRange M.degrees.length).Nodup).filter _
   have hw : subsetWeight (chargeAt M) B = 0 := by
     rw [sumList_finset _ _ hn]
     change blockCharge M B = 0
@@ -196,7 +198,7 @@ theorem maskOf_disjoint {n : ℕ} (xs ys : List (Fin n))
     | true =>
       obtain ⟨j,hj,hj'⟩ := (maskOf_bit ys k).mp hy
       have he : i = j := Fin.ext (hk.trans hj'.symm)
-      exact False.elim (h i hi (he ▸ hj))
+      exact False.elim (h i hi (he.symm ▸ hj))
 
 theorem mask_mem_iff {n : ℕ} (xs : List (Fin n)) (i : Fin n) :
     (maskOf xs).testBit i.val = true ↔ i ∈ xs := by
@@ -274,7 +276,7 @@ theorem coverScan_sound (M : Model) (C : Cover M) (P : Pairing M)
       have hrem (i : Fin M.degrees.length) :
           i ∈ rem ↔ i ∈ a :: xs ∧ C.block i ≠ C.block a := by
         have hb : B.mask.testBit i.val = true ↔ i ∈ S := mask_mem_iff S i
-        simp only [rem,List.mem_filter,Bool.not_eq_true',List.mem_cons]
+        simp only [rem,List.mem_filter,Bool.not_eq_true,List.mem_cons]
         have he : B.mask.testBit i.val = false ↔ C.block i ≠ C.block a := by
           rw [← hS i]
           cases h : B.mask.testBit i.val <;> simp_all
