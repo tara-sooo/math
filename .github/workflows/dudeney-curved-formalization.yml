@@ -8,6 +8,9 @@ on:
       - research/dudeney-curved/formalization/**
       - .github/workflows/dudeney-curved-formalization.yml
   workflow_dispatch:
+concurrency:
+  group: curved-dudeney-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -38,6 +41,9 @@ jobs:
       - name: Compile epsilon round-two checker and profile reflection
         if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
         run: lake build +CurvedDudeney.Epsilon.FastCheck +CurvedDudeney.Epsilon.CertifiedHints +CurvedDudeney.Epsilon.RoundTwoProfileData
+      - name: Kernel-check every epsilon model group
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-r2-epsilon'
+        run: /usr/bin/time -v lake build +CurvedDudeney.Epsilon.RoundTwoImpl
       - name: Compile first-party contracts and raw kernel tests
         run: lake build +CurvedDudeney.Alpha +CurvedDudeney.Gamma +CurvedDudeney.Zeta +CurvedDudeney.Eta +CurvedDudeney.RoundTwo
       - name: Build and audit

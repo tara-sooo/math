@@ -53,17 +53,141 @@ def certifiedHints (r : ℕ) : List DualHint :=
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem hints7_checked : r2Hints7.all (hintCheck 7) = true := by decide
+theorem hints7_0_checked : r2Hints7_0.all (hintCheck 7) = true := by decide
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem hints8_checked : r2Hints8.all (hintCheck 8) = true := by decide
+theorem hints7_1_checked : r2Hints7_1.all (hintCheck 7) = true := by decide
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem hints9_checked : r2Hints9.all (hintCheck 9) = true := by decide
+theorem hints7_2_checked : r2Hints7_2.all (hintCheck 7) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints7_3_checked : r2Hints7_3.all (hintCheck 7) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints7_4_checked : r2Hints7_4.all (hintCheck 7) = true := by decide
+
+theorem hints7_checked : r2Hints7.all (hintCheck 7) = true := by
+  simp only [r2Hints7,List.all_append,Bool.true_and,hints7_0_checked,hints7_1_checked,hints7_2_checked,hints7_3_checked,hints7_4_checked]
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_0_checked : r2Hints8_0.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_1_checked : r2Hints8_1.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_2_checked : r2Hints8_2.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_3_checked : r2Hints8_3.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_4_checked : r2Hints8_4.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_5_checked : r2Hints8_5.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_6_checked : r2Hints8_6.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_7_checked : r2Hints8_7.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_8_checked : r2Hints8_8.all (hintCheck 8) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints8_9_checked : r2Hints8_9.all (hintCheck 8) = true := by decide
+
+theorem hints8_checked : r2Hints8.all (hintCheck 8) = true := by
+  simp only [r2Hints8,List.all_append,Bool.true_and,hints8_0_checked,hints8_1_checked,hints8_2_checked,hints8_3_checked,hints8_4_checked,hints8_5_checked,hints8_6_checked,hints8_7_checked,hints8_8_checked,hints8_9_checked]
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_0_checked : r2Hints9_0.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_1_checked : r2Hints9_1.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_2_checked : r2Hints9_2.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_3_checked : r2Hints9_3.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_4_checked : r2Hints9_4.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_5_checked : r2Hints9_5.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_6_checked : r2Hints9_6.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_7_checked : r2Hints9_7.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_8_checked : r2Hints9_8.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_9_checked : r2Hints9_9.all (hintCheck 9) = true := by decide
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+set_option profiler true in
+theorem hints9_10_checked : r2Hints9_10.all (hintCheck 9) = true := by decide
+
+theorem hints9_checked : r2Hints9.all (hintCheck 9) = true := by
+  simp only [r2Hints9,List.all_append,Bool.true_and,hints9_0_checked,hints9_1_checked,hints9_2_checked,hints9_3_checked,hints9_4_checked,hints9_5_checked,hints9_6_checked,hints9_7_checked,hints9_8_checked,hints9_9_checked,hints9_10_checked]
 
 theorem certifiedHints_valid (r : ℕ) :
     (certifiedHints r).all (hintCheck r) = true := by

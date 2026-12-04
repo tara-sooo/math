@@ -14,3 +14,5 @@ import CurvedDudeney.Epsilon.Compact
 import CurvedDudeney.Epsilon.FastCover
 import CurvedDudeney.Epsilon.FastCheck
 import CurvedDudeney.Epsilon.FastBench
+import CurvedDudeney.Epsilon.CertifiedHints
+import CurvedDudeney.Epsilon.RoundTwoImpl
