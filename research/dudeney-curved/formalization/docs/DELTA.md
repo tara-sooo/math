@@ -14,12 +14,16 @@ original proposition, not an asserted theorem. No common source modified.
   model labels. ActualPath_slots tracks the very same path and encoded endpoint
   bits. This is only the reindexing portion of the event readout, not a proof
   that the labels agree with actual boundary rows/direction groups.
+* Trace: local kernel argument using the three-corner and double-contact
+  conditions; the cardinality bound from an injective Boolean encoding.
+  These lemmas do not yet construct the actual global trace encoding.
 * Generator: finite list recursion for words, port profiles, owner assignments,
   pass counts, separate/joined runs, reusable/fresh endpoints, pass patterns,
   distinct chords and flag filters. Shared Model/Leaf and SideWord are used.
   No optional dihedral reduction or deduplication is applied. This may be slower
   than the canonical 294-model reference; no count or checker equivalence claimed.
-  Local membership lemmas for word alphabets and run recursion are supplied.
+  Local membership lemmas for word alphabets, accepted owner labelings,
+  existing/fresh endpoints, individual run patterns and run recursion are supplied.
   The generator is not yet the integrated epsilon checker input.
 
 ## Required strengthening proposals (do not replace the shared types unilaterally)
