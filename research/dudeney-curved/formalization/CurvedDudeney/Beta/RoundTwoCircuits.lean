@@ -129,4 +129,24 @@ theorem rank_from_active_triples (v e gaps ports paired active full : ℕ)
     hpos hdeg hport hinj hactive hfull
   omega
 
+/-- For the intended mark-cut material construction all internal gaps are
+in the open material arcs and therefore unmarked there. The present
+CoreGeometry charge fields cannot coexist with these two properties and
+the positive internal gap count of CertifiedCore. -/
+theorem coreGeometry_conflict_at_mark_cuts {D : Three} {I : Incidence D}
+    {F : Skeleton I} {R : SimpleRay F} {C : CertifiedCore R}
+    (H : CoreGeometry C)
+    (hcut : ∀ v c x, x ∈ arcOpen (C.graph.arc v).arc →
+      x ∉ I.marks c (C.graph.arc v).owner)
+    (hopen : ∀ f ∈ C.circuits.gapRepresentative,
+      C.graph.color f.1 = C.graph.color (C.circuits.gapMate f).1 →
+        flagPoint C.graph f ∈ arcOpen (C.graph.arc (flagVertex C.graph f)).arc) :
+    False := by
+  classical
+  have hpos : 0 < C.circuits.internalCount := C.countsMatch ▸ C.counts.positive
+  unfold EndpointCircuits.internalCount at hpos
+  obtain ⟨f,hf⟩ := Finset.card_pos.mp hpos
+  have h := Finset.mem_filter.mp hf
+  exact localCharge_conflict H hcut f h.1 h.2 (hopen f h.1 h.2)
+
 end CurvedDudeney.Beta
