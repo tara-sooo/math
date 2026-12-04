@@ -77,9 +77,9 @@ theorem consecutiveCut_interior_disjoint {s : Finset ℝ} {u v p q : ℝ}
 def subParameter (u v : ArcParameter) (h : u < v) (t : ArcParameter) : ArcParameter :=
   ⟨u.val + (v.val-u.val)*t.val, by
     constructor
-    · have hmul := mul_nonneg (sub_nonneg.mpr (le_of_lt h)) t.property.1
+    · have hmul := mul_nonneg (sub_nonneg.mpr (show u.val ≤ v.val from le_of_lt h)) t.property.1
       linarith [u.property.1]
-    · have hmul := mul_nonneg (sub_nonneg.mpr (le_of_lt h)) (sub_nonneg.mpr t.property.2)
+    · have hmul := mul_nonneg (sub_nonneg.mpr (show u.val ≤ v.val from le_of_lt h)) (sub_nonneg.mpr t.property.2)
       nlinarith [v.property.2]⟩
 
 theorem subParameter_injective (u v : ArcParameter) (h : u < v) :
@@ -120,10 +120,10 @@ theorem subArc_carrier_iff (a : Arc) (u v : ArcParameter) (h : u < v) (x : Plane
   · rintro ⟨t,rfl⟩
     refine ⟨subParameter u v h t,?_,?_,rfl⟩
     · change u.val ≤ u.val+(v.val-u.val)*t.val
-      have hm := mul_nonneg (sub_nonneg.mpr (le_of_lt h)) t.property.1
+      have hm := mul_nonneg (sub_nonneg.mpr (show u.val ≤ v.val from le_of_lt h)) t.property.1
       linarith
     · change u.val+(v.val-u.val)*t.val ≤ v.val
-      have hm := mul_nonneg (sub_nonneg.mpr (le_of_lt h)) (sub_nonneg.mpr t.property.2)
+      have hm := mul_nonneg (sub_nonneg.mpr (show u.val ≤ v.val from le_of_lt h)) (sub_nonneg.mpr t.property.2)
       nlinarith
   · rintro ⟨t,ht₁,ht₂,rfl⟩
     have hv : 0 < v.val-u.val := sub_pos.mpr h
@@ -168,7 +168,7 @@ def arcCutParameters (a : Arc) (marks : Set Plane) : Set ℝ :=
 theorem arcCutParameters_finite (a : Arc) (marks : Set Plane) (h : marks.Finite) :
     (arcCutParameters a marks).Finite := by
   unfold arcCutParameters
-  apply Set.Finite.union (Set.finite_insert _ (Set.finite_singleton _))
+  apply Set.Finite.union (Set.finite_insert.mpr (Set.finite_singleton _))
   have hf : (a.point ⁻¹' marks).Finite := h.preimage a.injective.injOn
   apply (hf.image Subtype.val).subset
   rintro t ⟨p,hp,hm⟩
