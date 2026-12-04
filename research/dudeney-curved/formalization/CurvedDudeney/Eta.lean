@@ -530,8 +530,8 @@ def translate (t : Plane) : Plane ≃ᵢ Plane where
   toEquiv :=
     { toFun := fun p => p + t
       invFun := fun p => p - t
-      left_inv := by intro p; abel
-      right_inv := by intro p; abel }
+      left_inv := by intro p; simp
+      right_inv := by intro p; simp }
   isometry_toFun := Isometry.of_dist_eq (by
     intro p z
     rw [dist_eq_norm, dist_eq_norm]
@@ -542,8 +542,8 @@ def halfTurn (t : Plane) : Plane ≃ᵢ Plane where
   toEquiv :=
     { toFun := fun p => t - p
       invFun := fun p => t - p
-      left_inv := by intro p; abel
-      right_inv := by intro p; abel }
+      left_inv := by intro p; simp
+      right_inv := by intro p; simp }
   isometry_toFun := Isometry.of_dist_eq (by
     intro p z
     rw [dist_eq_norm, dist_eq_norm]
@@ -615,7 +615,7 @@ theorem shift2_form (p : Plane) :
 theorem piece2_match (p : Plane) :
     p ∈ targetPiece 2 ↔ p - point (-2*e) h ∈ sourcePiece 2 := by
   let z := p - point (-2*e) h
-  have hx : z 0 = p 0 + 2*e := by simp [z]; ring
+  have hx : z 0 = p 0 + 2*e := by simp [z]
   have hy : z 1 = p 1 - h := by simp [z]
   have hb' : B z = B p - 6 := shift2_form p
   change p ∈ targetPiece 2 ↔ z ∈ sourcePiece 2
@@ -717,12 +717,18 @@ tolerance. Compactness follows from the exact coordinate bounds. -/
 
 theorem lo_interior (a b c : ℝ) (p : Plane) (hp : lin a b p < c) :
     p ∈ interior (lo a b c) := by
-  have hs : {x : Plane | lin a b x < c} ⊆ lo a b c := fun _ hx => le_of_lt hx
+  have hs : {x : Plane | lin a b x < c} ⊆ lo a b c := by
+    intro x hx
+    change lin a b x ≤ c
+    exact le_of_lt hx
   exact interior_maximal hs (isOpen_lt (lin_continuous a b) continuous_const) hp
 
 theorem hi_interior (a b c : ℝ) (p : Plane) (hp : c < lin a b p) :
     p ∈ interior (hi a b c) := by
-  have hs : {x : Plane | c < lin a b x} ⊆ hi a b c := fun _ hx => le_of_lt hx
+  have hs : {x : Plane | c < lin a b x} ⊆ hi a b c := by
+    intro x hx
+    change c ≤ lin a b x
+    exact le_of_lt hx
   exact interior_maximal hs (isOpen_lt continuous_const (lin_continuous a b)) hp
 
 theorem tri_interior (p : Plane) (ha : 0 < A p) (hb : -3 < B p) (hc : C p < 3) :
@@ -740,25 +746,46 @@ theorem source_nondegenerate (i : Fin 4) : (interior (sourcePiece i)).Nonempty :
     change point (3/10) (3/10) ∈ interior (rawTriangle ∩ (hi 0 1 0 ∩ lo 1 0 d))
     rw [interior_inter, interior_inter]
     refine ⟨tri_interior _ ?_ ?_ ?_, hi_interior _ _ _ _ ?_, lo_interior _ _ _ _ ?_⟩
+    all_goals
+      try unfold A
+      try unfold B
+      try unfold C
+      simp only [lin, point_zero, point_one]
+      nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
+        q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
   · refine ⟨point (6/5) (1/5), ?_⟩
     change point (6/5) (1/5) ∈ interior (rawTriangle ∩ (hi 0 1 0 ∩ hi 1 0 d))
     rw [interior_inter, interior_inter]
     refine ⟨tri_interior _ ?_ ?_ ?_, hi_interior _ _ _ _ ?_, hi_interior _ _ _ _ ?_⟩
+    all_goals
+      try unfold A
+      try unfold B
+      try unfold C
+      simp only [lin, point_zero, point_one]
+      nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
+        q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
   · refine ⟨point 1 (-3/10), ?_⟩
     change point 1 (-3/10) ∈ interior (rawTriangle ∩ (lo 0 1 0 ∩ hi 1 0 e))
     rw [interior_inter, interior_inter]
     refine ⟨tri_interior _ ?_ ?_ ?_, lo_interior _ _ _ _ ?_, hi_interior _ _ _ _ ?_⟩
+    all_goals
+      try unfold A
+      try unfold B
+      try unfold C
+      simp only [lin, point_zero, point_one]
+      nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
+        q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
   · refine ⟨point (2/5) (-2/5), ?_⟩
     change point (2/5) (-2/5) ∈ interior (rawTriangle ∩ (lo 0 1 0 ∩ lo 1 0 e))
     rw [interior_inter, interior_inter]
     refine ⟨tri_interior _ ?_ ?_ ?_, lo_interior _ _ _ _ ?_, lo_interior _ _ _ _ ?_⟩
-  all_goals
-    try unfold A
-    try unfold B
-    try unfold C
-    simp only [lin, point_zero, point_one]
-    nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
-      q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
+    all_goals
+      try unfold A
+      try unfold B
+      try unfold C
+      simp only [lin, point_zero, point_one]
+      nlinarith only [ha₁, ha₂, hc₁, hc₂, h_bounds.1, h_bounds.2,
+        q_bounds.1, q_bounds.2, d_bounds.1, d_bounds.2, e_bounds.1, e_bounds.2]
 
 theorem dist_sq_coords (p z : Plane) :
     dist p z ^ 2 = (p 0-z 0)^2 + (p 1-z 1)^2 := by
@@ -781,9 +808,10 @@ theorem rawTriangle_compact : IsCompact rawTriangle := by
   have he := dist_sq_coords p 0
   simp at he
   change dist p 0 ≤ 4
+  rw [dist_zero_right]
   by_contra! H
   have hh := mul_nonneg (sub_nonneg.mpr H.le)
-    (show 0 ≤ dist p 0+4 by positivity)
+    (show 0 ≤ ‖p‖+4 by positivity)
   nlinarith only [he, hx, hy, hh]
 
 theorem source_compact (i : Fin 4) : IsCompact (sourcePiece i) :=
@@ -928,12 +956,10 @@ theorem sourceFrame_triangle : sourceFrame ⁻¹' rawTriangle = triangle := by
   constructor
   · rintro ⟨ha,hb,hc⟩
     refine ⟨nonneg_of_mul_nonneg_right ha h_pos, ?_, ?_⟩
-    · apply (mul_le_mul_left h_pos).mp
-      rw [h0]
-      linarith
-    · apply (mul_le_mul_left h_pos).mp
-      rw [h2]
-      linarith
+    · have hh : 0 ≤ h*(h*p 0-p 1) := by nlinarith only [hc,h0]
+      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hh h_pos)
+    · have hh : 0 ≤ h*(h*(2-p 0)-p 1) := by nlinarith only [hb,h2]
+      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hh h_pos)
   · rintro ⟨ha,hb,hc⟩
     have hb' := mul_le_mul_of_nonneg_left hb h_pos.le
     have hc' := mul_le_mul_of_nonneg_left hc h_pos.le
@@ -954,11 +980,11 @@ theorem targetFrame_square : targetFrame ⁻¹' rawSquare = square equalAreaSide
   · rintro ⟨ha,hb,hc,hd⟩
     have ha' : 0 ≤ equalAreaSide*p 0 := by linarith
     refine ⟨nonneg_of_mul_nonneg_right ha' s_pos, ?_, nonneg_of_mul_nonneg_right hc s_pos, ?_⟩
-    · apply (mul_le_mul_left s_pos).mp
-      rw [hh]
-      linarith [d_add_e]
-    · apply (mul_le_mul_left s_pos).mp
-      rwa [hh]
+    · have hz : 0 ≤ equalAreaSide*(equalAreaSide-p 0) := by
+        nlinarith only [hb, hh, d_add_e]
+      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hz s_pos)
+    · have hz : 0 ≤ equalAreaSide*(equalAreaSide-p 1) := by nlinarith only [hd,hh]
+      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hz s_pos)
   · rintro ⟨ha,hb,hc,hd⟩
     have hb' := mul_le_mul_of_nonneg_left hb s_pos.le
     have hd' := mul_le_mul_of_nonneg_left hd s_pos.le
