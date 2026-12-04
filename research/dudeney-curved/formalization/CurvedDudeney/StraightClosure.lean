@@ -5,6 +5,29 @@ noncomputable section
 namespace CurvedDudeney
 open Set
 
+/-- Coherent, actual local sector construction; Alpha must establish it
+from the two-cut geometry, including cyclic order and positive traversal. -/
+def LocalSectorConstruction : Prop :=
+  ∀ (D : Three) (c : Placement) (x : Plane), (actualOwners D c x).Nonempty →
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ r : ℝ, 0 < r → r < ρ → Nonempty (SectorFamily D c x r)
+
+/-- A point-only exterior contact is marked; the unmarked occurrence
+has a nondegenerate exterior interval. This local geometric fact is
+not implied by the revised skeleton field alone. -/
+def UnmarkedExteriorStraight {D : Three} (I : Incidence D) : Prop :=
+  ∀ (c : Placement) (p : IntrinsicPoint D),
+    p.point ∉ I.marks c p.owner →
+    physical c p ∈ frontier (outerRegion c) → Beta.ExteriorStraight c p
+
+/-- Each piece has an actual exterior straight interval in the triangle,
+by its unique sole-owner triangle tip and compactness of other owners. -/
+def OwnerExteriorStraight (D : Three) : Prop :=
+  ∀ i : Fin 3, ∃ p : IntrinsicPoint D, p.owner = i ∧ Beta.ExteriorStraight .source p
+
+def ExteriorIntervalSupply : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    UnmarkedExteriorStraight I ∧ OwnerExteriorStraight D
+
 /-- Straightness of a specified ONE-sided germ, invariant under local
 reparametrization. Beta.StraightGerm only asserts some straight germ. -/
 def LocallyStraightGerm (a : Arc) : Prop :=

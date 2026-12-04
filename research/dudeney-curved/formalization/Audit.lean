@@ -1,5 +1,14 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Alpha.actualIncidence_cutExtraction
+#print axioms CurvedDudeney.Alpha.actualIncidenceGeometry_of_sectors
+#print axioms CurvedDudeney.Alpha.certifiedCutExtraction_of_sectors
+#print axioms CurvedDudeney.Delta.finite_jordan_partition
+#print axioms CurvedDudeney.Delta.ordinary_match_off_saturation
+#print axioms CurvedDudeney.Delta.finite_intrinsic_boundary_all
+#print axioms CurvedDudeney.Delta.whole_match_orderIso
+#print axioms CurvedDudeney.Delta.firstExit_whole_match_reversed
+
 #print axioms CurvedDudeney.Eta.jordan_dissection_volume
 #print axioms CurvedDudeney.Eta.squareSideRigidity
 #print axioms CurvedDudeney.Eta.smallScaleRigidity
