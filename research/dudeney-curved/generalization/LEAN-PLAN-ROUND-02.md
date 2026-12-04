@@ -114,7 +114,7 @@ The target geometry area formulas and actual measure-preserving API for Euclidea
 
 Use the already planned arbitrary CC adapter, from the actual pinned theorem:
 
-- Schoenflies.JordanClosed.jordan_curve_theorem (namespace Schoenflies; file JordanClosed.lean) returns IsSeparating with two open components and common boundary.
+- Schoenflies.jordan_curve_theorem (file JordanClosed.lean) returns IsSeparating with two open components and common boundary.
 - Schoenflies.crosscut_theorem in the same file consumes IsCrosscut C P p q and IsCutPair C p q A₁ A₂. The former has a polygonal field; use the R2 §1.1 chart of the union P∪A₁ to make P a model straight side. Pull back closure/component labels. Do not pass a wild P directly as an IsCrosscut.
 - Schoenflies.jordan_schoenflies_of_homeomorph (JordanSchoenflies.lean) takes a homeomorphism of curve subtypes and extends it to a plane self-homeomorphism. This is exactly the needed chart.
 - Schoenflies.IsJordanCurve.of_two_arcs and IsArcBetween.concatenate appear in INVENTORY. Use the former for simple loops, the latter for compatible arc joins; inspect signatures when implementing.
