@@ -735,7 +735,7 @@ theorem partitionPositive_of_admissible (M : Model) (C : Cover M) (P : Pairing M
   let i : Fin M.degrees.length := ⟨v,hvl⟩
   obtain ⟨B,hB,hi⟩ := hcov i
   obtain ⟨a,hf⟩ := hfib B hB
-  have hhas : blockHas B v = true := List.any_eq_true.mpr ⟨i,hi,rfl⟩
+  have hhas : blockHas B v = true := List.any_eq_true.mpr ⟨i,hi,beq_iff_eq.mpr rfl⟩
   have hl := (fiber_has M C a B hf v hvl).mp hhas
   have hr' : 1 < blockRank M B := by
     rw [fiber_rank M C a B hf, ← hl]
@@ -785,7 +785,7 @@ theorem allowedPair_of_admissible (M : Model) (C : Cover M) (P : Pairing M)
   let vi : Fin M.degrees.length := ⟨v,hv⟩
   obtain ⟨B,hB,hvi⟩ := hcov vi
   obtain ⟨a,hf⟩ := hfib B hB
-  have ha' : blockHas B v = true := List.any_eq_true.mpr ⟨vi,hvi,rfl⟩
+  have ha' : blockHas B v = true := List.any_eq_true.mpr ⟨vi,hvi,beq_iff_eq.mpr rfl⟩
   have hl := (fiber_has M C a B hf v hv).mp ha'
   have he : C.blockAt v = C.blockAt w ∧
       (C.h (C.blockAt v) = 1 → v ≠ w) := ha.2.2.2.2.1 i bit
