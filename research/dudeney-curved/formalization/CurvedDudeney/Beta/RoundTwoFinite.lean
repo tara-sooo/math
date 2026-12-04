@@ -167,7 +167,7 @@ theorem intervalParameter_strictMono (l r : ArcParameter) (h : l < r) :
     (l : ℝ) + (t : ℝ) * ((r : ℝ) - (l : ℝ))
   have hst' : (s : ℝ) < (t : ℝ) := hst
   have hd : 0 < (r : ℝ) - (l : ℝ) := sub_pos.mpr h
-  exact add_lt_add_left (mul_lt_mul_of_pos_right hst' hd) _
+  linarith only [mul_lt_mul_of_pos_right hst' hd]
 
 theorem intervalParameter_continuous (l r : ArcParameter) (h : l < r) :
     Continuous (intervalParameter l r h) := by
