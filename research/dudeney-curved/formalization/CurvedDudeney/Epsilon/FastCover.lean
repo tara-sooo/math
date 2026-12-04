@@ -188,7 +188,7 @@ theorem fiber_in_catalog (M : Model) (C : Cover M) (P : Pairing M)
   cases hB : B with
   | nil => rw [hB] at haB; simp at haB
   | cons b bs =>
-    simp only [List.isEmpty_cons,Bool.not_false,Bool.true_and]
+    change blockGood M (b :: bs) = true
     exact hB ▸ hgood
 
 /-- Stream all partitions. The catalog is progressively restricted to the

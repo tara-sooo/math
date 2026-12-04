@@ -14,12 +14,12 @@ def r2Bench938 : Model := ⟨[1,2,1,2,1,3,1,1,2,1,2,3], [-4,-6,-4,-6,-4,-12,3,3,
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem fastBenchSmall : fastCheckModel r2Bench938 = true := by decide
+theorem fastBenchSmall : fastCheckModel r2Bench938 = true := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem fastBench0 : fastCheckModel r2Bench0 = true := by decide
+theorem fastBench0 : fastCheckModel r2Bench0 = true := by decide +kernel
 
 #print axioms fastBenchSmall
 #print axioms fastBench0

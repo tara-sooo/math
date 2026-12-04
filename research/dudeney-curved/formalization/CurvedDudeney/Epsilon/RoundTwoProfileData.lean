@@ -39,62 +39,62 @@ def r2TriangleProfiles : List Delta.Profile := [r2Triangle0,
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-theorem r2TriangleStarts_eq : Delta.sideOptions true = r2TriangleStarts := by decide
+theorem r2TriangleStarts_eq : Delta.sideOptions true = r2TriangleStarts := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk0_eq : profilesStarting true r2TriangleStart0 = [r2Triangle0,r2Triangle1,r2Triangle2,r2Triangle3,r2Triangle4] := by decide
+theorem r2TriangleChunk0_eq : profilesStarting true r2TriangleStart0 = [r2Triangle0,r2Triangle1,r2Triangle2,r2Triangle3,r2Triangle4] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk1_eq : profilesStarting true r2TriangleStart1 = [r2Triangle5] := by decide
+theorem r2TriangleChunk1_eq : profilesStarting true r2TriangleStart1 = [r2Triangle5] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk2_eq : profilesStarting true r2TriangleStart2 = [r2Triangle6] := by decide
+theorem r2TriangleChunk2_eq : profilesStarting true r2TriangleStart2 = [r2Triangle6] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk3_eq : profilesStarting true r2TriangleStart3 = [] := by decide
+theorem r2TriangleChunk3_eq : profilesStarting true r2TriangleStart3 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk4_eq : profilesStarting true r2TriangleStart4 = [] := by decide
+theorem r2TriangleChunk4_eq : profilesStarting true r2TriangleStart4 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk5_eq : profilesStarting true r2TriangleStart5 = [] := by decide
+theorem r2TriangleChunk5_eq : profilesStarting true r2TriangleStart5 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk6_eq : profilesStarting true r2TriangleStart6 = [] := by decide
+theorem r2TriangleChunk6_eq : profilesStarting true r2TriangleStart6 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk7_eq : profilesStarting true r2TriangleStart7 = [] := by decide
+theorem r2TriangleChunk7_eq : profilesStarting true r2TriangleStart7 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk8_eq : profilesStarting true r2TriangleStart8 = [] := by decide
+theorem r2TriangleChunk8_eq : profilesStarting true r2TriangleStart8 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk9_eq : profilesStarting true r2TriangleStart9 = [] := by decide
+theorem r2TriangleChunk9_eq : profilesStarting true r2TriangleStart9 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2TriangleChunk10_eq : profilesStarting true r2TriangleStart10 = [] := by decide
+theorem r2TriangleChunk10_eq : profilesStarting true r2TriangleStart10 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
@@ -566,122 +566,122 @@ def r2SquareProfiles : List Delta.Profile := [r2Square0,
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-theorem r2SquareStarts_eq : Delta.sideOptions false = r2SquareStarts := by decide
+theorem r2SquareStarts_eq : Delta.sideOptions false = r2SquareStarts := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk0_eq : profilesStarting false r2SquareStart0 = [r2Square0,r2Square1,r2Square2,r2Square3,r2Square4,r2Square5,r2Square6,r2Square7,r2Square8,r2Square9,r2Square10,r2Square11,r2Square12,r2Square13,r2Square14,r2Square15,r2Square16,r2Square17,r2Square18,r2Square19,r2Square20,r2Square21,r2Square22,r2Square23,r2Square24,r2Square25,r2Square26,r2Square27,r2Square28,r2Square29,r2Square30,r2Square31,r2Square32,r2Square33,r2Square34,r2Square35,r2Square36,r2Square37,r2Square38,r2Square39,r2Square40,r2Square41,r2Square42,r2Square43,r2Square44,r2Square45,r2Square46,r2Square47] := by decide
+theorem r2SquareChunk0_eq : profilesStarting false r2SquareStart0 = [r2Square0,r2Square1,r2Square2,r2Square3,r2Square4,r2Square5,r2Square6,r2Square7,r2Square8,r2Square9,r2Square10,r2Square11,r2Square12,r2Square13,r2Square14,r2Square15,r2Square16,r2Square17,r2Square18,r2Square19,r2Square20,r2Square21,r2Square22,r2Square23,r2Square24,r2Square25,r2Square26,r2Square27,r2Square28,r2Square29,r2Square30,r2Square31,r2Square32,r2Square33,r2Square34,r2Square35,r2Square36,r2Square37,r2Square38,r2Square39,r2Square40,r2Square41,r2Square42,r2Square43,r2Square44,r2Square45,r2Square46,r2Square47] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk1_eq : profilesStarting false r2SquareStart1 = [r2Square48,r2Square49,r2Square50,r2Square51,r2Square52,r2Square53,r2Square54,r2Square55,r2Square56,r2Square57,r2Square58,r2Square59,r2Square60,r2Square61,r2Square62,r2Square63,r2Square64,r2Square65,r2Square66,r2Square67,r2Square68,r2Square69,r2Square70,r2Square71,r2Square72,r2Square73,r2Square74,r2Square75,r2Square76,r2Square77,r2Square78,r2Square79,r2Square80,r2Square81,r2Square82,r2Square83,r2Square84,r2Square85,r2Square86,r2Square87,r2Square88,r2Square89] := by decide
+theorem r2SquareChunk1_eq : profilesStarting false r2SquareStart1 = [r2Square48,r2Square49,r2Square50,r2Square51,r2Square52,r2Square53,r2Square54,r2Square55,r2Square56,r2Square57,r2Square58,r2Square59,r2Square60,r2Square61,r2Square62,r2Square63,r2Square64,r2Square65,r2Square66,r2Square67,r2Square68,r2Square69,r2Square70,r2Square71,r2Square72,r2Square73,r2Square74,r2Square75,r2Square76,r2Square77,r2Square78,r2Square79,r2Square80,r2Square81,r2Square82,r2Square83,r2Square84,r2Square85,r2Square86,r2Square87,r2Square88,r2Square89] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk2_eq : profilesStarting false r2SquareStart2 = [r2Square90,r2Square91,r2Square92,r2Square93,r2Square94,r2Square95,r2Square96,r2Square97,r2Square98,r2Square99,r2Square100,r2Square101] := by decide
+theorem r2SquareChunk2_eq : profilesStarting false r2SquareStart2 = [r2Square90,r2Square91,r2Square92,r2Square93,r2Square94,r2Square95,r2Square96,r2Square97,r2Square98,r2Square99,r2Square100,r2Square101] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk3_eq : profilesStarting false r2SquareStart3 = [r2Square102,r2Square103,r2Square104,r2Square105,r2Square106,r2Square107,r2Square108,r2Square109,r2Square110,r2Square111,r2Square112,r2Square113] := by decide
+theorem r2SquareChunk3_eq : profilesStarting false r2SquareStart3 = [r2Square102,r2Square103,r2Square104,r2Square105,r2Square106,r2Square107,r2Square108,r2Square109,r2Square110,r2Square111,r2Square112,r2Square113] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk4_eq : profilesStarting false r2SquareStart4 = [r2Square114] := by decide
+theorem r2SquareChunk4_eq : profilesStarting false r2SquareStart4 = [r2Square114] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk5_eq : profilesStarting false r2SquareStart5 = [r2Square115] := by decide
+theorem r2SquareChunk5_eq : profilesStarting false r2SquareStart5 = [r2Square115] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk6_eq : profilesStarting false r2SquareStart6 = [] := by decide
+theorem r2SquareChunk6_eq : profilesStarting false r2SquareStart6 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk7_eq : profilesStarting false r2SquareStart7 = [r2Square116] := by decide
+theorem r2SquareChunk7_eq : profilesStarting false r2SquareStart7 = [r2Square116] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk8_eq : profilesStarting false r2SquareStart8 = [] := by decide
+theorem r2SquareChunk8_eq : profilesStarting false r2SquareStart8 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk9_eq : profilesStarting false r2SquareStart9 = [] := by decide
+theorem r2SquareChunk9_eq : profilesStarting false r2SquareStart9 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk10_eq : profilesStarting false r2SquareStart10 = [] := by decide
+theorem r2SquareChunk10_eq : profilesStarting false r2SquareStart10 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk11_eq : profilesStarting false r2SquareStart11 = [] := by decide
+theorem r2SquareChunk11_eq : profilesStarting false r2SquareStart11 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk12_eq : profilesStarting false r2SquareStart12 = [r2Square117,r2Square118,r2Square119,r2Square120,r2Square121,r2Square122,r2Square123,r2Square124,r2Square125,r2Square126,r2Square127,r2Square128,r2Square129,r2Square130,r2Square131,r2Square132,r2Square133] := by decide
+theorem r2SquareChunk12_eq : profilesStarting false r2SquareStart12 = [r2Square117,r2Square118,r2Square119,r2Square120,r2Square121,r2Square122,r2Square123,r2Square124,r2Square125,r2Square126,r2Square127,r2Square128,r2Square129,r2Square130,r2Square131,r2Square132,r2Square133] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk13_eq : profilesStarting false r2SquareStart13 = [r2Square134,r2Square135,r2Square136,r2Square137,r2Square138,r2Square139] := by decide
+theorem r2SquareChunk13_eq : profilesStarting false r2SquareStart13 = [r2Square134,r2Square135,r2Square136,r2Square137,r2Square138,r2Square139] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk14_eq : profilesStarting false r2SquareStart14 = [r2Square140] := by decide
+theorem r2SquareChunk14_eq : profilesStarting false r2SquareStart14 = [r2Square140] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk15_eq : profilesStarting false r2SquareStart15 = [r2Square141] := by decide
+theorem r2SquareChunk15_eq : profilesStarting false r2SquareStart15 = [r2Square141] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk16_eq : profilesStarting false r2SquareStart16 = [] := by decide
+theorem r2SquareChunk16_eq : profilesStarting false r2SquareStart16 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk17_eq : profilesStarting false r2SquareStart17 = [] := by decide
+theorem r2SquareChunk17_eq : profilesStarting false r2SquareStart17 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk18_eq : profilesStarting false r2SquareStart18 = [] := by decide
+theorem r2SquareChunk18_eq : profilesStarting false r2SquareStart18 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk19_eq : profilesStarting false r2SquareStart19 = [] := by decide
+theorem r2SquareChunk19_eq : profilesStarting false r2SquareStart19 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk20_eq : profilesStarting false r2SquareStart20 = [] := by decide
+theorem r2SquareChunk20_eq : profilesStarting false r2SquareStart20 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk21_eq : profilesStarting false r2SquareStart21 = [] := by decide
+theorem r2SquareChunk21_eq : profilesStarting false r2SquareStart21 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 set_option profiler true in
-theorem r2SquareChunk22_eq : profilesStarting false r2SquareStart22 = [] := by decide
+theorem r2SquareChunk22_eq : profilesStarting false r2SquareStart22 = [] := by decide +kernel
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in

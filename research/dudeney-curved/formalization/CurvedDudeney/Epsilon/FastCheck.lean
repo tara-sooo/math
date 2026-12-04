@@ -1,5 +1,5 @@
 import CurvedDudeney.Epsilon.FastCover
-import CurvedDudeney.Epsilon.CertifiedHints
+import CurvedDudeney.Epsilon.CoverDual
 
 set_option autoImplicit false
 namespace CurvedDudeney.Epsilon
@@ -96,8 +96,9 @@ def finishCover (M : Model) (wf : M.WellFormed)
     (blocks : List (SearchBlock M)) : Bool :=
   let masks := optionMasks M blocks
   !fastPartitionPositive M blocks ||
+    coverDualReject M wf (allowedCached M masks) ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => fastPaletteReject M blocks ps || certifiedReject M wf ps)
+      (fun ps => certifiedReject M wf ps || fastPaletteReject M blocks ps)
       M.leaves.length (pivotOrder M masks) []
 
 theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
@@ -119,24 +120,30 @@ theorem finishCover_sound (M : Model) (C : Cover M) (P : Pairing M)
   have hp : fastPartitionPositive M blocks = true := by
     rw [fastPartitionPositive_eq]
     exact partitionPositive_of_admissible M C P ha bs hf hc
+  have hallow : ∀ i, allowedCached M masks i (P.mate i) (P.reverseEnds i) = true := by
+    intro i
+    apply allowedCached_of_allowed
+    rw [fastAllowedPair_eq]
+    exact allowedPair_of_admissible M C P ha bs hf hc i
   change (!fastPartitionPositive M blocks ||
+    coverDualReject M ha.1 (allowedCached M masks) ||
     pairCheck (allowedCached M masks) (eventsCheck M)
-      (fun ps => fastPaletteReject M blocks ps || certifiedReject M ha.1 ps)
+      (fun ps => certifiedReject M ha.1 ps || fastPaletteReject M blocks ps)
       M.leaves.length (pivotOrder M masks) []) = true at h
-  simp only [hp,Bool.not_true,Bool.false_or] at h
+  simp only [hp,Bool.not_true,Bool.false_or,Bool.or_eq_true] at h
+  rcases h with hd | h
+  · exact False.elim (coverDualReject_sound M P ha.1 (allowedCached M masks) hallow hd hm)
   apply pairCheck_sound M P (allowedCached M masks) (eventsCheck M)
-    (fun ps => fastPaletteReject M blocks ps || certifiedReject M ha.1 ps)
+    (fun ps => certifiedReject M ha.1 ps || fastPaletteReject M blocks ps)
     (Events P)
-    (fun i => allowedCached_of_allowed M blocks i (P.mate i) (P.reverseEnds i) (by
-      rw [fastAllowedPair_eq]
-      exact allowedPair_of_admissible M C P ha bs hf hc i))
+    hallow
     (fun ps hmatch he => eventsCheck_sound M P ps hmatch he)
     (fun ps henc hf' => by
       simp only [Bool.or_eq_true] at hf'
-      rcases hf' with hbad | hdual
+      rcases hf' with hdual | hbad
+      · exact False.elim (certifiedReject_sound M P ha.1 ps henc hdual hm)
       · rw [fastPaletteReject_eq] at hbad
-        exact False.elim (paletteReject_sound M C P ha bs hf ps henc hbad)
-      · exact False.elim (certifiedReject_sound M P ha.1 ps henc hdual hm))
+        exact False.elim (paletteReject_sound M C P ha bs hf ps henc hbad))
     M.leaves.length (pivotOrder M masks) []
     (by rw [(pivotOrder_perm M masks).length_eq]; simp)
     (fun i _ => pivotOrder_mem M masks (P.mate i))
