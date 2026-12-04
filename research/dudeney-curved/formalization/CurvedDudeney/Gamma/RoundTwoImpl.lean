@@ -640,10 +640,12 @@ theorem motionDet_trans (f g : Plane ≃ᵢ Plane) :
   ring
 
 theorem motionDet_refl : motionDet (IsometryEquiv.refl Plane) = 1 := by
-  change ((EuclideanSpace.single 0 (1:ℝ) - (0:Plane)) 0 *
-    (EuclideanSpace.single 1 (1:ℝ) - (0:Plane)) 1 -
-    (EuclideanSpace.single 0 (1:ℝ) - (0:Plane)) 1 *
-    (EuclideanSpace.single 1 (1:ℝ) - (0:Plane)) 0) = 1
+  rw [motionDet_coef]
+  have h (i j : Fin 2) : motionCoef (IsometryEquiv.refl Plane) i j =
+      (Zeta.unitVec j) i := by
+    change ((Zeta.unitVec j - (0 : Plane)) : Plane) i = _
+    rw [sub_zero]
+  simp only [h, Zeta.unitVec]
   norm_num [PiLp.single_apply]
 
 theorem motion_orthogonal (f : Plane ≃ᵢ Plane) :
