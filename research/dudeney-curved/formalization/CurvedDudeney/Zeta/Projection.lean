@@ -142,7 +142,9 @@ theorem projection_contradiction (K : Subfield ℝ) (B : ℝ)
   have pB : project l B = 1 := by simp [project, hB1]
   let half : K := (2 : K)⁻¹
   let s : K := ⟨Real.sqrt 3, hs⟩
-  have hh : (half : ℝ) = 1 / 2 := by norm_num [half]
+  have hh : (half : ℝ) = 1 / 2 := by
+    change (2 : ℝ)⁻¹ = 1 / 2
+    norm_num
   have hhalf : project l (B / 2) = 1 / 2 := by
     calc
       project l (B / 2) = project l ((half : ℝ) * B) := by rw [hh]; ring_nf
@@ -156,8 +158,6 @@ theorem projection_contradiction (K : Subfield ℝ) (B : ℝ)
     ((hcongr l).trans (edgeRewrite_sound l htarget))
   simp [edgeSum, triangleEdges, squareEdges, projectedDet, projectedPoint, det,
     p1, pB, hhalf, hheight] at he
-  have hp : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
-  linarith
 
 /-- A normalized affine coordinate representation. The determinant constraint
 is kept separate so reflections are treated explicitly. -/
@@ -212,6 +212,7 @@ theorem cyclic_affine_sum {K : Subfield ℝ} (A : AffineK K) (l : ℝ →ₗ[K] 
     (es : List DirectedEdge) (hc : CycleClosed es) :
     edgeSum l (es.map fun e => (A.apply e.1,A.apply e.2)) =
       A.determinant * edgeSum l es := by
+  change (es.map Prod.fst).Perm (es.map Prod.snd) at hc
   have hp := (hc.map (A.potential l)).sum_eq
   simp only [List.map_map, Function.comp_def] at hp
   rw [affine_sum, ← hp]
@@ -266,7 +267,9 @@ theorem projection_contradiction_cycles (K : Subfield ℝ) (B : ℝ)
     False := by
   apply projection_contradiction K B hB hs _ _ hsource htarget
   intro l
-  simp only [joinCycles, edgeSum_append,
-    transport_preserves (A _) l (es _) (hc _) (hd _)]
+  simp only [joinCycles, edgeSum_append]
+  rw [transport_preserves (A 0) l (es 0) (hc 0) (hd 0),
+    transport_preserves (A 1) l (es 1) (hc 1) (hd 1),
+    transport_preserves (A 2) l (es 2) (hc 2) (hd 2)]
 
 end CurvedDudeney.Zeta
