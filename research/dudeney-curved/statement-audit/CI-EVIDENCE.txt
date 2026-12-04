@@ -1,0 +1,68 @@
+CI run: https://github.com/tara-sooo/math/actions/runs/47266366049
+Job: https://github.com/tara-sooo/math/actions/runs/47266366049/job/144817849024
+Compiled commit: d265629c7fa155a9c7483eb3a062151dad57ed5f
+Statement.lean blob: 43f51a3a015e46725f7eb3f82d172f9cec7facf8
+Mathlib: 0df444a360eaa60ab8c11dca51a86af692955474
+Job status: completed
+Job conclusion: success
+Steps (GitHub API):
+[
+  {
+    "name": "Set up job",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 1
+  },
+  {
+    "name": "Run actions/checkout@v4",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 2
+  },
+  {
+    "name": "Install pinned Lean toolchain",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 3
+  },
+  {
+    "name": "Get pinned Mathlib and precompiled cache",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 4
+  },
+  {
+    "name": "Compile the actual statement",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 5
+  },
+  {
+    "name": "Post Run actions/checkout@v4",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 10
+  },
+  {
+    "name": "Complete job",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 11
+  }
+]
+
+Raw log excerpts (ANSI color codes stripped):
+2026-12-04T04:24:46.3884052Z test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "0df444a360eaa60ab8c11dca51a86af692955474"
+2026-12-04T04:25:26.7853206Z info: mathlib: checking out revision '0df444a360eaa60ab8c11dca51a86af692955474'
+2026-12-04T04:26:23.4935870Z ##[group]Run bash research/dudeney-curved/statement-audit/check-statement.sh
+2026-12-04T04:26:23.4936489Z bash research/dudeney-curved/statement-audit/check-statement.sh
+2026-12-04T04:26:23.4971536Z shell: /usr/bin/bash -e {0}
+2026-12-04T04:26:23.4971819Z ##[endgroup]
+2026-12-04T04:26:23.5540264Z Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+2026-12-04T04:26:23.6002006Z Lake version 5.0.0-src+819816b (Lean version 4.33.1)
+2026-12-04T04:26:28.8279599Z Post job cleanup.
+2026-12-04T04:26:28.9188571Z [command]/usr/bin/git version
+2026-12-04T04:26:28.9240557Z git version 2.56.1
+2026-12-04T04:26:28.9290759Z Temporarily overriding HOME='/home/runner/work/_temp/6e0575f4-a651-4827-9a4e-6aa5ef1c2d44' before making global git config changes
+
+Compiler printed no diagnostic. The command was invoked by check-statement.sh with set -euo pipefail. The successful job step verifies the actual file, not just a different root target.
