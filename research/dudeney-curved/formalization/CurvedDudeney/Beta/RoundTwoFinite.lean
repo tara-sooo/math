@@ -345,9 +345,11 @@ theorem intervalGap_size_finite (a : Arc) {K : Set ℝ}
       intervalGap_separate
     apply (finite_large_interval_images a lo hi hsep δ hd).subset
     intro g hg
+    change gapEndpointDistance a hK g = δ at hg
     exact ⟨lo g,hi g,le_rfl,g.proper.le,g.proper.le,le_rfl,le_of_eq hg.symm⟩
   · apply Set.finite_empty.subset
     intro g hg
+    change gapEndpointDistance a hK g = δ at hg
     exact (hd (hg ▸ gapEndpointDistance_pos a hK g)).elim
 
 /-- A conditional finite actual gap family: only ordinary transport
@@ -458,7 +460,7 @@ theorem MaterialIntervalInput.partitionDisjoint_of_order {D : Three} {v e : ℕ}
   have heq : s = t := (A.arc (A.endpoint k b)).arc.injective (he.trans hf.symm)
   subst t
   rcases hsep k j b d hne hc hw with h | h
-  · exact (not_lt_of_ge (ht.1.trans h)) hs.2
+  · exact (not_lt_of_ge (h.trans ht.1)) hs.2
   · exact (not_lt_of_ge (ht.2.trans h)) hs.1
 
 
