@@ -13,10 +13,10 @@ Each injective triple contributes a finite set, by the radial K3,3 argument. -/
 def tripleOwners {k : ℕ} (P : Fin k → Set Plane) : Set Plane :=
   {x | ∃ a : Fin 3 → Fin k, Function.Injective a ∧ ∀ i, x ∈ P (a i)}
 
-theorem tripleOwners_null {k : ℕ} (P : Fin k → Set Plane)
+theorem tripleOwners_finite {k : ℕ} (P : Fin k → Set Plane)
     (hP : ∀ i, IsJordanPiece (P i))
     (hd : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j)))) :
-    volume (tripleOwners P) = 0 := by
+    (tripleOwners P).Finite := by
   classical
   let S : (Fin 3 → Fin k) → Set Plane := fun a =>
     if Function.Injective a then ⋂ i, P (a i) else ∅
@@ -31,13 +31,19 @@ theorem tripleOwners_null {k : ℕ} (P : Fin k → Set Plane)
       · exact ⟨a, hi, by simpa [S, hi] using ha⟩
       · simp [S, hi] at ha
   rw [he]
-  apply measure_iUnion_null
+  apply Set.finite_iUnion
   intro a
   by_cases ha : Function.Injective a
   · have hf := triple_contact_finite (P ∘ a) (fun i => hP (a i))
       (fun i j hij => hd (fun he => hij (ha he)))
-    simpa [S, ha, Function.comp_apply] using hf.measure_zero (volume : Measure Plane)
+    simpa [S, ha, Function.comp_apply] using hf
   · simp [S, ha]
+
+theorem tripleOwners_null {k : ℕ} (P : Fin k → Set Plane)
+    (hP : ∀ i, IsJordanPiece (P i))
+    (hd : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j)))) :
+    volume (tripleOwners P) = 0 :=
+  (tripleOwners_finite P hP hd).measure_zero volume
 
 /-- Closed owners are locally exclusive: a sole owner of an interior point
 of the covered set contains a whole ambient neighborhood of that point. -/
@@ -79,7 +85,7 @@ def halfWeight (P : Set Plane) (x : Plane) : ℝ≥0∞ :=
 theorem halfWeight_interior {P : Set Plane} {x : Plane} (hx : x ∈ interior P) :
     halfWeight P x = 1 := by
   rw [halfWeight, indicator_of_mem (interior_subset hx), indicator_of_mem hx]
-  norm_num
+  exact ENNReal.add_halves 1
 
 theorem halfWeight_boundary {P : Set Plane} {x : Plane}
     (hx : x ∈ P) (hn : x ∉ interior P) : halfWeight P x = 1/2 := by
@@ -123,7 +129,7 @@ theorem halfWeight_sum_point {k : ℕ} (P : Fin k → Set Plane) {T : Set Plane}
         intro hm
         exact Set.disjoint_left.mp
           (Alpha.interior_disjoint_closed
-            (Alpha.jordanPieceTopology _ (hP l)).2.2.2.1 (hd hl.symm)) hj hm
+            (Alpha.jordanPieceTopology _ (hP l)).2.2.2.1 (hd (Ne.symm hl))) hj hm
       rw [Finset.sum_eq_single j (fun l _ hl => hz l hl) (by simp)]
       exact halfWeight_interior hj
     · have hnot (j : Fin k) : x ∉ interior (P j) := fun hj => hInt ⟨j,hj⟩
@@ -152,9 +158,9 @@ theorem halfWeight_sum_point {k : ℕ} (P : Fin k → Set Plane) {T : Set Plane}
           intro l _ hl
           have hn : l ≠ i ∧ l ≠ j := by simpa using hl
           exact hz l hn.1 hn.2)
-      rw [← hsum, Finset.sum_insert (by simpa using hji.symm), Finset.sum_singleton,
+      rw [← hsum, Finset.sum_insert (by simpa using Ne.symm hji), Finset.sum_singleton,
         halfWeight_boundary hi (hnot i), halfWeight_boundary hj (hnot j)]
-      norm_num
+      exact ENNReal.add_halves 1
   · rw [indicator_of_notMem hx]
     apply Finset.sum_eq_zero
     intro i _
