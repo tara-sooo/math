@@ -38,8 +38,8 @@ theorem column_mem_possible (M : Model) (P : Pairing M) (wf : M.WellFormed)
   refine ⟨i,by simp,?_⟩
   apply List.mem_filterMap.mpr
   refine ⟨P.mate i,by simp,?_⟩
-  simp only [hn,hb,Bool.and_self,if_true,Option.some.injEq]
-  exact hcol
+  rw [hn,hb]
+  exact congrArg some hcol
 
 theorem supportKey_subset_bit (M : Model) (S T : List (ColumnType M))
     (h : ∀ c ∈ S, c ∈ T) (k : ℕ)

@@ -15,14 +15,14 @@ def fastAllowedPair (M : Model) (bs : List (SearchBlock M))
 theorem fastAllowedPair_eq (M : Model) (bs : List (SearchBlock M))
     (i j : Fin M.leaves.length) (rev : Bool) :
     fastAllowedPair M bs i j rev = allowedPair M (bs.map SearchBlock.sites) i j rev := by
-  simp [fastAllowedPair,allowedPair,List.any_map,maskHas_eq,SearchBlock.rank_eq]
+  simp [fastAllowedPair,allowedPair,List.any_map,Function.comp_def,maskHas_eq,SearchBlock.rank_eq]
 
 def fastPartitionPositive (M : Model) (bs : List (SearchBlock M)) : Bool :=
   bs.any (fun B => decide (1 < B.rank) && touchesBlock M B.sites)
 
 theorem fastPartitionPositive_eq (M : Model) (bs : List (SearchBlock M)) :
     fastPartitionPositive M bs = partitionPositive M (bs.map SearchBlock.sites) := by
-  simp [fastPartitionPositive,partitionPositive,List.any_map,SearchBlock.rank_eq]
+  simp [fastPartitionPositive,partitionPositive,List.any_map,Function.comp_def,SearchBlock.rank_eq]
 
 def fastPaletteReject (M : Model) (bs : List (SearchBlock M))
     (ps : List (PairCode M)) : Bool :=
@@ -33,7 +33,7 @@ def fastPaletteReject (M : Model) (bs : List (SearchBlock M))
 
 theorem fastPaletteReject_eq (M : Model) (bs : List (SearchBlock M)) (ps : List (PairCode M)) :
     fastPaletteReject M bs ps = paletteReject M (bs.map SearchBlock.sites) ps := by
-  simp [fastPaletteReject,paletteReject,List.any_map,SearchBlock.rank_eq]
+  simp [fastPaletteReject,paletteReject,List.any_map,Function.comp_def,SearchBlock.rank_eq]
 
 /-- Store the allowed bits for each leaf pair. All actual pairings
 remain admitted; cache entries are computed from the original test. -/
@@ -51,7 +51,7 @@ theorem codeMask_bit (xs : List ℕ) (k : ℕ) (h : k ∈ xs) :
   | nil => simp at h
   | cons a xs ih =>
     rcases List.mem_cons.mp h with rfl | h
-    · simp [Nat.testBit_or,Nat.testBit_two_pow]
+    · simp [Nat.testBit_or]
     · simp [Nat.testBit_or,ih h]
 
 def optionMasks (M : Model) (bs : List (SearchBlock M)) :
@@ -68,7 +68,7 @@ theorem allowedCached_of_allowed (M : Model) (bs : List (SearchBlock M))
     allowedCached M (optionMasks M bs) i j rev = true := by
   have hi : i.val < (optionMasks M bs).length := by simp [optionMasks]
   unfold allowedCached
-  rw [getElem!_pos _ _ hi]
+  rw [getElem!_pos (optionMasks M bs) i.val hi]
   simp only [optionMasks,List.getElem_ofFn]
   unfold optionMask
   apply codeMask_bit
