@@ -93,7 +93,7 @@ def dag(nodes):
  for r in d['rows']:reach(r['id'])
  return dict(nodes=len(nodes),reachable=len(reachable),missing=missing,cycles=cycle,unused=sorted(set(nodes)-reachable))
 before=dag(nodes)
-patch=['R-D1A4.direct.terminal','R-D3A6.direct.terminal']
+patch=['R-D1A4.local.cover','R-D3A6.local.cover']
 for p in patch:nodes[p]=nodes[p]+['F01.imp']
 after=dag(nodes)
 assert not before['missing'] and not before['cycles'] and not after['missing'] and not after['cycles']
