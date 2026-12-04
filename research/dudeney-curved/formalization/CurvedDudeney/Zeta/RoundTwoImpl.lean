@@ -480,12 +480,10 @@ theorem motionHand_unit (f : Plane ≃ᵢ Plane) :
   split <;> simp
 
 theorem motionHand_det (f : Plane ≃ᵢ Plane) : (motionHand f : ℝ) = motionDet f := by
-  rcases motionDet_unit f with h | h <;> simp [motionHand, h]
+  rcases motionDet_unit f with h | h <;> norm_num [motionHand, h]
 
 theorem norm_unitVec (i : Fin 2) : ‖unitVec i‖ = 1 := by
-  have h := EuclideanSpace.real_norm_sq_eq (unitVec i)
-  rw [Fin.sum_univ_two] at h
-  fin_cases i <;> simp [unitVec] at h <;> nlinarith [norm_nonneg (unitVec 0), norm_nonneg (unitVec 1)]
+  simp [unitVec]
 
 theorem linearPart_components (f : Plane ≃ᵢ Plane) (v : Plane) (j : Fin 2) :
     linearPart f v j =
@@ -540,9 +538,10 @@ theorem linearPart_columns (f : Plane ≃ᵢ Plane) :
     b = Real.sin (motionPhase f * Real.pi) ∧
     c = -(motionHand f : ℝ) * Real.sin (motionPhase f * Real.pi) ∧
     d = (motionHand f : ℝ) * Real.cos (motionPhase f * Real.pi)
-  refine ⟨hv.1,hv.2,?_,?_⟩
-  · rw [hc, ← hv.2]
-  · rw [hd, ← hv.1]
+  have hcos : a = Real.cos (motionPhase f * Real.pi) := hv.1
+  have hsin : b = Real.sin (motionPhase f * Real.pi) := hv.2
+  exact ⟨hcos,hsin,hc.trans (congrArg (fun x => -(motionHand f : ℝ)*x) hsin),
+    hd.trans (congrArg (fun x => (motionHand f : ℝ)*x) hcos)⟩
 
 /-- The angular action of every actual isometry, including reflection. -/
 theorem physicalPhase_motion (f : Plane ≃ᵢ Plane) (v : Plane) (hv : v ≠ 0) :
@@ -560,15 +559,15 @@ theorem physicalPhase_motion (f : Plane ≃ᵢ Plane) (v : Plane) (hv : v ≠ 0)
   · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
     rcases motionHand_unit f with h | h
     · simp [h,add_mul,Real.cos_add] at h0 ⊢
-      linarith only [h0]
+      nlinarith only [h0]
     · simp [h,add_mul,Real.cos_add,Real.cos_neg,Real.sin_neg] at h0 ⊢
-      linarith only [h0]
+      nlinarith only [h0]
   · apply mul_left_cancel₀ (norm_ne_zero_iff.mpr hv)
     rcases motionHand_unit f with h | h
     · simp [h,add_mul,Real.sin_add] at h1 ⊢
-      linarith only [h1]
+      nlinarith only [h1]
     · simp [h,add_mul,Real.sin_add,Real.cos_neg,Real.sin_neg] at h1 ⊢
-      linarith only [h1]
+      nlinarith only [h1]
 
 /-- Actual source-to-target congruence has its physical phase equation. -/
 theorem slotPhase_congruence {D : Three} {G : RetainedDiagram D}
