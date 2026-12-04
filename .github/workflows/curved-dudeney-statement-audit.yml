@@ -1,0 +1,37 @@
+name: Curved Dudeney statement audit
+on:
+  push:
+    branches:
+      - research/dudeney-curved-statement-independent-audit
+    paths:
+      - 'research/dudeney-curved/statement-audit/**'
+      - '.github/workflows/curved-dudeney-statement-audit.yml'
+permissions:
+  contents: read
+jobs:
+  statement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lean-toolchain
+            lakefile.toml
+            research/dudeney-curved/statement-audit
+          sparse-checkout-cone-mode: false
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          rm elan-init.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned Mathlib and precompiled cache
+        run: |
+          lean --version
+          lake --version
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "0df444a360eaa60ab8c11dca51a86af692955474"
+          lake exe cache get
+      - name: Compile the actual statement
+        run: bash research/dudeney-curved/statement-audit/check-statement.sh
