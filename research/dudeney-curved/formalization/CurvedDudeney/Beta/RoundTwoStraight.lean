@@ -122,12 +122,12 @@ theorem line_reparam (p q x y : Plane) (s t : ℝ)
 /-- Maximal extension of a nondegenerate straight segment in a compact set.
 The result is maximal among all straight segments, not only among the
 parametrizations of the chosen supporting line. -/
-theorem maximal_segment_in_compact (K : Set Plane) (hK : IsCompact K)
+theorem maximal_segment_contains_extensions (K : Set Plane) (hK : IsCompact K)
     (x y : Plane) (hxy : x ≠ y) (hsub : segment ℝ x y ⊆ K) :
     ∃ u v : Plane, u ≠ v ∧ segment ℝ x y ⊆ segment ℝ u v ∧
       segment ℝ u v ⊆ K ∧ ∀ p q : Plane,
-        segment ℝ u v ⊆ segment ℝ p q → segment ℝ p q ⊆ K →
-        segment ℝ p q = segment ℝ u v := by
+        segment ℝ x y ⊆ segment ℝ p q → segment ℝ p q ⊆ K →
+        segment ℝ p q ⊆ segment ℝ u v := by
   obtain ⟨l,r,hl,hr,hcomp⟩ := line_component_interval K hK x y hxy hsub
   let L : ℝ →ᵃ[ℝ] Plane := AffineMap.lineMap x y
   let S := (L : ℝ → Plane) ⁻¹' K
@@ -143,8 +143,8 @@ theorem maximal_segment_in_compact (K : Set Plane) (hK : IsCompact K)
     exact image_subset_iff.mpr (connectedComponentIn_subset S 0)
   refine ⟨L l,L r,hL.ne hlr.ne,hcontain,hKseg,?_⟩
   intro p q hpq hKpq
-  have hx : x ∈ segment ℝ p q := hpq (hcontain (left_mem_segment ℝ x y))
-  have hy : y ∈ segment ℝ p q := hpq (hcontain (right_mem_segment ℝ x y))
+  have hx : x ∈ segment ℝ p q := hpq (left_mem_segment ℝ x y)
+  have hy : y ∈ segment ℝ p q := hpq (right_mem_segment ℝ x y)
   rw [segment_eq_image_lineMap] at hx hy
   obtain ⟨s,_,hs⟩ := hx
   obtain ⟨t,_,ht⟩ := hy
@@ -165,18 +165,31 @@ theorem maximal_segment_in_compact (K : Set Plane) (hK : IsCompact K)
   have h0AB : (0 : ℝ) ∈ segment ℝ a b := by
     have hx' : x ∈ L '' segment ℝ a b := by
       rw [hAB]
-      exact hpq (hcontain (left_mem_segment ℝ x y))
+      exact hpq (left_mem_segment ℝ x y)
     obtain ⟨z,hz,he⟩ := hx'
     have hz0 : z = 0 := hL (he.trans (by simp [L]))
     exact hz0 ▸ hz
   have hABT : segment ℝ a b ⊆ connectedComponentIn S 0 :=
     (by rw [segment_eq_uIcc]; exact isPreconnected_uIcc :
       IsPreconnected (segment ℝ a b)).subset_connectedComponentIn h0AB hSAB
-  refine Subset.antisymm ?_ hpq
   rw [← hAB,← hseg]
   apply image_mono
   rw [← hcomp]
   exact hABT
+
+
+/-- The usual maximal segment formulation follows from the stronger
+common-subsegment extension property. -/
+theorem maximal_segment_in_compact (K : Set Plane) (hK : IsCompact K)
+    (x y : Plane) (hxy : x ≠ y) (hsub : segment ℝ x y ⊆ K) :
+    ∃ u v : Plane, u ≠ v ∧ segment ℝ x y ⊆ segment ℝ u v ∧
+      segment ℝ u v ⊆ K ∧ ∀ p q : Plane,
+        segment ℝ u v ⊆ segment ℝ p q → segment ℝ p q ⊆ K →
+        segment ℝ p q = segment ℝ u v := by
+  obtain ⟨u,v,huv,hinc,hbound,hmax⟩ :=
+    maximal_segment_contains_extensions K hK x y hxy hsub
+  exact ⟨u,v,huv,hinc,hbound,fun p q hpq hKpq =>
+    Subset.antisymm (hmax p q (hinc.trans hpq) hKpq) hpq⟩
 
 /-- An actual straight arc always extends to a maximal straight arc on
 its owner's frontier. No rectifiability or Jordan parametrization is
@@ -221,5 +234,39 @@ theorem marked_straight_reachable {D : Three} {I : Incidence D}
     obtain ⟨c,hc⟩ := hm
     exact ⟨c,p.point,by rw [hbo,ho]; exact hc,hsub hp⟩
   exact ⟨b,⟨hb,b,hb,hm',Relation.ReflTransGen.refl⟩,hbo.trans ho,hsub hp⟩
+
+
+/-- Two maximal straight carriers on the same owner cannot have a
+nondegenerate overlap unless they are equal. This uses the actual
+compact boundary and does not require a chosen circle parametrization. -/
+theorem maximalStraight_same_of_overlap {D : Three} {a b : IntrinsicArc D}
+    (ha : MaximalStraight a) (hb : MaximalStraight b) (ho : a.owner = b.owner)
+    (x y : Plane) (hxy : x ≠ y) (hxa : x ∈ a.arc.carrier)
+    (hya : y ∈ a.arc.carrier) (hxb : x ∈ b.arc.carrier) (hyb : y ∈ b.arc.carrier) :
+    SameArc a b := by
+  have ca : Convex ℝ a.arc.carrier := by rw [ha.1]; exact convex_segment _ _ _
+  have cb : Convex ℝ b.arc.carrier := by rw [hb.1]; exact convex_segment _ _ _
+  have hsa := ca.segment_subset hxa hya
+  have hsb := cb.segment_subset hxb hyb
+  obtain ⟨u,v,huv,_,hbound,hmax⟩ :=
+    maximal_segment_contains_extensions (frontier (D.pieces a.owner))
+      (piece_frontier_compact D a.owner) x y hxy (hsa.trans a.boundary)
+  let c : IntrinsicArc D := ⟨a.owner,segmentArc u v huv,
+    by rw [segmentArc_carrier]; exact hbound⟩
+  have hca : a.arc.carrier ⊆ c.arc.carrier := by
+    change a.arc.carrier ⊆ (segmentArc u v huv).carrier
+    rw [ha.1,segmentArc_carrier]
+    apply hmax
+    · rw [← ha.1]; exact hsa
+    · rw [← ha.1]; exact a.boundary
+  have hcb : b.arc.carrier ⊆ c.arc.carrier := by
+    change b.arc.carrier ⊆ (segmentArc u v huv).carrier
+    rw [hb.1,segmentArc_carrier]
+    apply hmax
+    · rw [← hb.1]; exact hsb
+    · rw [← hb.1,ho]; exact b.boundary
+  exact ⟨ho,(ha.2 c rfl (segmentArc_straight u v huv) hca).trans
+    (hb.2 c ho (segmentArc_straight u v huv) hcb).symm⟩
+
 
 end CurvedDudeney.Beta
