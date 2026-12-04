@@ -322,6 +322,108 @@ theorem pairLists_complete (M : Model) (P : Pairing M)
         obtain ⟨q, hq, hqi⟩ := hcov i ((hrem i).mpr ⟨hir,hia,hib⟩)
         exact ⟨q, by simp [hq], hqi⟩
 
+/-- Demand row sums, using exactly the shared normalization in Finite.lean. -/
+def dualU (M : Model) (y : Fin M.rows → ℤ) : ℤ :=
+  ∑ r : Fin M.rows, if r.val < 3 then y r else 0
+
+def dualV (M : Model) (y : Fin M.rows → ℤ) : ℤ :=
+  ∑ r : Fin M.rows, if 3 ≤ r.val ∧ r.val < 7 then y r else 0
+
+theorem demand_split (M : Model) (y : Fin M.rows → ℤ) :
+    DualDemand y = (dualU M y : ℝ) * UnitSquareSide + (dualV M y : ℝ) := by
+  classical
+  unfold DualDemand dualU dualV
+  push_cast
+  rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro r _
+  by_cases h : r.val < 3
+  · have h' : ¬3 ≤ r.val := by omega
+    simp [demand,h,h']
+  · by_cases h7 : r.val < 7
+    · have h3 : 3 ≤ r.val := by omega
+      simp [demand,h,h7,h3]
+    · simp [demand,h,h7]
+
+/-- Signed row pairs contain all the information used by a metric dual.
+Repeated columns do not matter, and both endpoint orders are harmless. -/
+abbrev ColumnType (M : Model) := (Fin M.rows × ℤ) × (Fin M.rows × ℤ)
+
+def columnType (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (i : Fin M.leaves.length) : ColumnType M :=
+  ((rowIndex M wf i, (leafAt M i).sign),
+    (rowIndex M wf (P.mate i), (leafAt M (P.mate i)).sign))
+
+def evalColumn (M : Model) (y : Fin M.rows → ℤ) (c : ColumnType M) : ℤ :=
+  c.1.2 * y c.1.1 + c.2.2 * y c.2.1
+
+def columnSupport (M : Model) (P : Pairing M) (wf : M.WellFormed) :
+    List (ColumnType M) :=
+  List.ofFn (columnType M P wf)
+
+/-- A certificate is checked against actual signed row types, never a hash.
+The memoized list may deduplicate/reorder, provided its membership is exact. -/
+def checkSupport (M : Model) (y : Fin M.rows → ℤ) (S : List (ColumnType M)) : Bool :=
+  (List.ofFn y).all (fun z => decide (-1 ≤ z ∧ z ≤ 1)) &&
+  S.all (fun c => decide (0 ≤ evalColumn M y c)) &&
+  demandReject (dualU M y) (dualV M y)
+    (S.any (fun c => decide (0 < evalColumn M y c)))
+
+def checkDual (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (y : Fin M.rows → ℤ) : Bool :=
+  checkSupport M y (columnSupport M P wf)
+
+theorem checkSupport_sound (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (y : Fin M.rows → ℤ) (S : List (ColumnType M))
+    (hS : ∀ c, c ∈ S ↔ c ∈ columnSupport M P wf)
+    (h : checkSupport M y S = true) : DualCertificate P y := by
+  simp only [checkSupport, Bool.and_eq_true] at h
+  have hT : (List.ofFn y).all (fun z => decide (-1 ≤ z ∧ z ≤ 1)) = true := by tauto
+  have hC : S.all (fun c => decide (0 ≤ evalColumn M y c)) = true := by tauto
+  have hD : demandReject (dualU M y) (dualV M y)
+      (S.any (fun c => decide (0 < evalColumn M y c))) = true := by tauto
+  have hmem (i : Fin M.leaves.length) : columnType M P wf i ∈ S :=
+    (hS _).mpr (List.mem_ofFn.mpr ⟨i,rfl⟩)
+  refine ⟨⟨?_,?_⟩,?_⟩
+  · intro r
+    have hh := List.all_eq_true.mp hT (y r) (List.mem_ofFn.mpr ⟨r,rfl⟩)
+    exact of_decide_eq_true hh
+  · intro i a b ha hb
+    have hh := of_decide_eq_true (List.all_eq_true.mp hC _ (hmem i))
+    have ha' : rowIndex M wf i = a := Fin.ext ha
+    have hb' : rowIndex M wf (P.mate i) = b := Fin.ext hb
+    simpa [evalColumn, columnType, ha', hb'] using hh
+  · have hh := demandReject_sound _ _ _ hD
+    rw [← demand_split M y] at hh
+    rcases hh with hn | ⟨hz,hp⟩
+    · exact Or.inl hn
+    · right
+      refine ⟨hz,?_⟩
+      obtain ⟨c,hc,hp⟩ := List.any_eq_true.mp hp
+      have hc' : c ∈ columnSupport M P wf := (hS c).mp hc
+      obtain ⟨i,hi⟩ := List.mem_ofFn.mp hc'
+      have hi' : 0 < evalColumn M y (columnType M P wf i) := by
+        rw [hi]
+        exact of_decide_eq_true hp
+      exact ⟨i, rowIndex M wf i, rowIndex M wf (P.mate i), rfl, rfl, hi'⟩
+
+theorem checkDual_sound (M : Model) (P : Pairing M) (wf : M.WellFormed)
+    (y : Fin M.rows → ℤ) (h : checkDual M P wf y = true) :
+    ¬ PositiveMetric P :=
+  dualSound M P y wf (checkSupport_sound M P wf y _ (fun _ => Iff.rfl) h)
+
+/-- Tests exercise the sign comparison through kernel reduction. -/
+theorem demandReject_negative_test : demandReject (-1) 1 false = true := by decide
+theorem demandReject_zero_test : demandReject 0 0 true = true := by decide
+theorem demandReject_zero_no_strict_test : demandReject 0 0 false = false := by decide
+theorem demandReject_positive_test : demandReject 1 (-1) true = false := by decide
+
+#print axioms checkSupport_sound
+#print axioms checkDual_sound
+#print axioms demandReject_negative_test
+#print axioms demandReject_zero_test
+#print axioms demandReject_zero_no_strict_test
+#print axioms demandReject_positive_test
 #print axioms dualSound
 #print axioms demandReject_sound
 #print axioms coverVectors_complete
