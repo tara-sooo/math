@@ -155,8 +155,8 @@ def verify(root, manifest):
 def summarize(manifest):
     files = [f for r in manifest["records"] for f in r["files"]]
     return {"records":len(manifest["records"]),"reports":len({r["report"] for r in manifest["records"]}),
-            "files":len(files),"pdfs":sum(f["name"].lower().endswith(".pdf") for f in files),
-            "zips":sum(f["name"].lower().endswith(".zip") for f in files),
+            "files":len(files),"pdfs":sum(f["name"].rstrip("\u2060\u200b\ufeff").lower().endswith(".pdf") for f in files),
+            "zips":sum(f["name"].rstrip("\u2060\u200b\ufeff").lower().endswith(".zip") for f in files),
             "bytes":sum(f["size"] for f in files),"errors":manifest.get("errors",[])}
 
 def verify_pin(manifest, pin_path):
