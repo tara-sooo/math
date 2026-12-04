@@ -1156,7 +1156,7 @@ theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
   have hpre : IsPreconnected ray := by
     have hh : Convex ℝ (Ici (1 : ℝ)) := convex_Ici _
     exact hh.isPreconnected.image _ (by fun_prop)
-  have hxray : x ∈ ray := ⟨1, (show (1 : ℝ) ∈ Ici 1 by change (1 : ℝ) ≤ 1; norm_num), by apply plane_ext <;> simp <;> ring⟩
+  have hxray : x ∈ ray := ⟨1, (show (1 : ℝ) ∈ Ici 1 by change (1 : ℝ) ≤ 1; norm_num), by apply plane_ext <;> simp⟩
   have hsub : ray ⊆ (frontier S)ᶜ := fun _ hy hf => hray hy (hfr hf)
   have hrc := hpre.subset_connectedComponentIn hxray hsub
   intro hbounded
@@ -1174,11 +1174,11 @@ theorem exterior_component_unbounded {S : Set Plane} (hc : Convex ℝ S)
   have hball := hR (hrc hmem)
   change dist (a+t • (x-a)) a ≤ R at hball
   have he : a+t • (x-a)-a = t • (x-a) := by
-    apply plane_ext <;> simp <;> ring
+    apply plane_ext <;> simp
   rw [dist_eq_norm, he, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ t)] at hball
   have htcalc : t*‖x-a‖ = ‖x-a‖+|R| := by
     dsimp [t]
-    field_simp [ne_of_gt hn] <;> ring
+    field_simp [ne_of_gt hn]
   rw [htcalc] at hball
   linarith [le_abs_self R]
 
