@@ -174,11 +174,12 @@ theorem halfWeight_sum_integral {k : ℕ} (P : Fin k → Set Plane) {T : Set Pla
     (cover : (⋃ i, P i) = T)
     (hd : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j)))) :
     (∑ i, ∫⁻ x, halfWeight (P i) x) = volume T := by
-  have h3 := tripleOwners_null P hP hd
   have ha : ∀ᵐ x ∂(volume : Measure Plane), x ∉ frontier T := by
-    simpa only [ae_iff, Classical.not_not] using hnull
+    rw [ae_iff]
+    change volume {x : Plane | ¬ x ∉ frontier T} = 0
+    simpa only [Classical.not_not, Set.setOf_mem_eq] using hnull
   have hb : ∀ᵐ x ∂(volume : Measure Plane), x ∉ tripleOwners P := by
-    simpa only [ae_iff, Classical.not_not] using h3
+    exact (tripleOwners_finite P hP hd).countable.ae_notMem volume
   have he : (fun x => ∑ i, halfWeight (P i) x) =ᵐ[volume]
       T.indicator (fun _ => (1 : ℝ≥0∞)) := by
     filter_upwards [ha,hb] with x hx hx3
@@ -217,7 +218,14 @@ theorem halfWeight_integral_motion (g : Plane ≃ᵢ Plane) {P : Set Plane}
       change g.toHomeomorph x ∈ interior (g.toHomeomorph '' P) ↔ _
       rw [← g.toHomeomorph.image_interior]
       simp
-    simp [halfWeight, indicator_apply,h1,h2]
+    classical
+    by_cases hx : x ∈ interior P
+    · exact (halfWeight_interior (h2.mpr hx)).trans (halfWeight_interior hx).symm
+    · by_cases hp : x ∈ P
+      · exact (halfWeight_boundary (h1.mpr hp) (fun hn => hx (h2.mp hn))).trans
+          (halfWeight_boundary hp hx).symm
+      · exact (halfWeight_outside (fun hn => hp (h1.mp hn))).trans
+          (halfWeight_outside hp).symm
   have hm := (motion_measurePreserving g).lintegral_comp (measurable_halfWeight hI)
   simpa only [he] using hm.symm
 
