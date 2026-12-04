@@ -1,0 +1,18 @@
+{
+  "scope": "archived A5 terminal predicates only, not independent upstream orbit generation or physical entrance",
+  "archive_md5": "dfb4dad57bbad7f1853acb43873437ab",
+  "unique_keys": 868,
+  "counts": {
+    "ground": 401,
+    "forest": 446,
+    "cyclic": 21
+  },
+  "forest_leaf_splits": {
+    "2+2+3": 446
+  },
+  "ground_min_abs_minor": {
+    "1": 401
+  },
+  "source_commit": "fc409cdcfcb6395f17e19b53c78fe698f411cfba",
+  "execution": "isolated Python; only import of shared URL/MD5 and command-line wrapper substituted"
+}
