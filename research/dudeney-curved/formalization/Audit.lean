@@ -1,5 +1,15 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Delta.residual_contact_closed
+#print axioms CurvedDudeney.Delta.genuinePass_total_le_three
+#print axioms CurvedDudeney.Delta.pass_bound_of_scores
+#print axioms CurvedDudeney.Delta.coverFromComponents_correct
+#print axioms CurvedDudeney.Delta.congruent_slot_component
+#print axioms CurvedDudeney.Delta.actualMetric_from_rows
+#print axioms CurvedDudeney.Delta.witnessFromActualRows
+#print axioms CurvedDudeney.Delta.raw_rewrite_from_local
+#print axioms CurvedDudeney.Delta.rank_visible_from_actual
+
 #print axioms CurvedDudeney.Alpha.straighten_arc
 #print axioms CurvedDudeney.Alpha.jordanPiece_image
 #print axioms CurvedDudeney.Alpha.smallExclusion

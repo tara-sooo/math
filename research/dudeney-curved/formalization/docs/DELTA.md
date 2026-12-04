@@ -93,3 +93,11 @@ original proposition, not an asserted theorem. No common source modified.
 Build: the fixed-base workflow triggers for the Delta branch and runs the
 repository check script (full library build and transitive declaration audit).
 Local Lean toolchain and direct GitHub network unavailable in this session.
+
+## Round 2 checkpoint
+Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc; new implementation imported by CurvedDudeney.lean and named audit. New source is pending CI. No shared mathematical definitions or pins changed. The two required provider theorems remain open.
+- RoundTwoGeometry: saturation closure and exclusion of marks, genuine-pass subset/card bound <=3, angle-score pair cancellation and final numerical <=2 implication (actual global score estimates remain), actual-cycle rank propagation using the shared event-independent projection theorem.
+- RoundTwoCover: component relation on actual tags, congruent endpoint component membership and overlap tag equality under matching artificial status, representative cover by least named index.
+- RoundTwoMetric: actual lengths positive and paired sums from single-leaf row identities; construct common FiniteWitness using same diagram, induced pairing, generator plan, cover, names and lengths. Actual row sums and admissibility remain geometric obligations.
+- RoundTwoProjection: context closure of tagged rewrites; finite raw twin-pair cancellation and local flat-chain split/merge; compose them with inventories, without Events or checker assumptions. Still need actual RawProjectionData, twin enumeration and flat-chain inventory, outer-side and erasure equalities. The precise ROLES signature for projectionProvenance is not proved.
+- Need construct finite boundary partition, stabilizer and first exits, tagged formal diagram, pseudo-flat assignment, global score and charge, actual graph rank/tree/trace injection, actual ProfileInput/GeneratorPlan and all CertifiedFiniteWitness fields. No claim of full coverage.
