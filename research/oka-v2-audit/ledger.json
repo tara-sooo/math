@@ -1,5 +1,5 @@
 {
-  "scope": "52 names from report 27 table 4, not independently regenerated",
+  "scope": "52 names independently regenerated from skeleton, owner words and exact angle-cell score constraints; paper-route review distinct from formal certification",
   "updated": "2026-12-04",
   "counts": {
     "two-flat": 3,
@@ -31,38 +31,42 @@
     {
       "id": "D1xB1",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xD3",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xD4",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xD6",
       "route": "one-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xD7",
@@ -76,47 +80,52 @@
     {
       "id": "D1xF1",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xF2",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xF3",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xF4",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D1xF11",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D2xA5",
@@ -238,65 +247,72 @@
     {
       "id": "D3xD13",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xD14",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xE5",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xE6",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xE7",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xF8",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "D3xF10",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xA6",
@@ -337,65 +353,72 @@
     {
       "id": "E1xD13",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xD14",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xE5",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xE6",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xE7",
       "route": "C3",
-      "physical_entrance": "pending",
+      "physical_entrance": "paper_route_reviewed",
       "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "c3-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c3-result.json",
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xF8",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "E1xF10",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xA5",
@@ -420,63 +443,71 @@
       "route": "direct-flatfree",
       "physical_entrance": "pending",
       "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
+      "terminal_predicates": "local_area_formula_reviewed_upstream_pending",
       "whole_row": "not_certified",
-      "evidence": null
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xD11",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xD12",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xE1",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xE2",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xE3",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     },
     {
       "id": "F1xE4",
       "route": "direct-flatfree",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "not_required_direct_argument",
+      "terminal_predicates": "paper_reviewed",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": null,
+      "paper_evidence": "round-02-paper-audit.md"
     }
-  ]
+  ],
+  "paper_routes_reviewed": 29
 }
