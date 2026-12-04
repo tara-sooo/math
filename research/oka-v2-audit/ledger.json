@@ -13,20 +13,27 @@
     {
       "id": "D1xA3",
       "route": "two-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "a3-width-result.json",
+      "additional_evidence": [],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D1xA4",
       "route": "C2",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c2-relaxed-result.json",
+      "additional_evidence": [
+        "c2-fixtures-result.json",
+        "c2-lens-result.json"
+      ],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D1xB1",
@@ -130,20 +137,29 @@
     {
       "id": "D2xA5",
       "route": "two-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
       "terminal_predicates": "checked_in_model",
-      "whole_row": "not_certified",
-      "evidence": "a5-terminal-result.json"
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "a5-coverage-result.json",
+      "additional_evidence": [
+        "a5-terminal-result.json",
+        "two-flat-phase-result.json"
+      ],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D2xB2",
       "route": "two-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "b2-coverage-result.json",
+      "additional_evidence": [
+        "two-flat-phase-result.json"
+      ],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D2xD5",
@@ -184,11 +200,13 @@
     {
       "id": "D2xE2",
       "route": "one-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "e24-result.json",
+      "additional_evidence": [],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D2xE3",
@@ -202,20 +220,27 @@
     {
       "id": "D2xE4",
       "route": "one-flat",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "e24-result.json",
+      "additional_evidence": [],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D3xA6",
       "route": "C2",
-      "physical_entrance": "pending",
-      "finite_enumeration": "pending",
-      "terminal_predicates": "pending",
-      "whole_row": "not_certified",
-      "evidence": null
+      "physical_entrance": "paper_route_reviewed",
+      "finite_enumeration": "exact_key_sets_match",
+      "terminal_predicates": "checked_in_model",
+      "whole_row": "paper_route_reviewed_not_formal",
+      "evidence": "c2-relaxed-result.json",
+      "additional_evidence": [
+        "c2-fixtures-result.json",
+        "c2-lens-result.json"
+      ],
+      "paper_evidence": "round-03-hard-routes.md"
     },
     {
       "id": "D3xB3",
@@ -509,5 +534,5 @@
       "paper_evidence": "round-02-paper-audit.md"
     }
   ],
-  "paper_routes_reviewed": 29
+  "paper_routes_reviewed": 36
 }
