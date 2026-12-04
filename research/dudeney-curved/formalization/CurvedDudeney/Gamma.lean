@@ -118,9 +118,9 @@ theorem branching_degree_list (ds : List ℕ)
 compositions at one point commute everywhere. No determinant premise
 is hidden here: the rotation-shaped coordinate expressions are inputs. -/
 theorem rotation_coordinates_commute (A B : Plane → Plane)
-    (a b c d ax ay bx by : ℝ) (p : Plane)
+    (a b c d ax ay bx by₀ : ℝ) (p : Plane)
     (ha : ∀ x, A x 0 = a*x 0-b*x 1+ax ∧ A x 1 = b*x 0+a*x 1+ay)
-    (hb : ∀ x, B x 0 = c*x 0-d*x 1+bx ∧ B x 1 = d*x 0+c*x 1+by)
+    (hb : ∀ x, B x 0 = c*x 0-d*x 1+bx ∧ B x 1 = d*x 0+c*x 1+by₀)
     (hp : A (B p) = B (A p)) :
     Function.Commute A B := by
   intro x
