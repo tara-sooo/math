@@ -239,4 +239,87 @@ theorem ActualLeafPhases.rational {D : Three} {models : List Model}
       ∀ a : ℕ, a < W.model.groups → RationalPhase (A.phase a) :=
   A.equations.rational W.admissible.1 hE
 
+
+/-- The chart parameters of R3 §7, after ordering the two motions of equal
+handedness first. All angles are in units of π. -/
+structure ChartParameters where
+  epsilon : ℤ
+  epsilonUnit : epsilon = 1 ∨ epsilon = -1
+  alpha0 : ℝ
+  alpha1 : ℝ
+  alpha2 : ℝ
+
+def ChartParameters.t (C : ChartParameters) : ℝ :=
+  (C.epsilon * C.alpha0 - C.epsilon * C.alpha2) / 2
+
+def ChartParameters.s (C : ChartParameters) : ℝ := C.t - C.epsilon * C.alpha0
+
+def ChartParameters.delta (C : ChartParameters) : ℝ :=
+  C.epsilon * (C.alpha1 - C.alpha0)
+
+theorem ChartParameters.action0 (C : ChartParameters) (x y : ℝ) (k : ℤ)
+    (h : y = C.alpha0 + (C.epsilon : ℝ) * x + 2 * (k : ℝ)) :
+    RayRelation C.delta 1 (x + C.t) ((C.epsilon : ℝ) * y + C.s) := by
+  refine ⟨0,C.epsilon * k,?_⟩
+  rw [h]
+  push_cast
+  rcases C.epsilonUnit with he | he
+  · simp [ChartParameters.s, he]; ring
+  · simp [ChartParameters.s, he]; ring
+
+theorem ChartParameters.action1 (C : ChartParameters) (x y : ℝ) (k : ℤ)
+    (h : y = C.alpha1 + (C.epsilon : ℝ) * x + 2 * (k : ℝ)) :
+    RayRelation C.delta 1 (x + C.t) ((C.epsilon : ℝ) * y + C.s) := by
+  refine ⟨1,C.epsilon * k,?_⟩
+  rw [h]
+  push_cast
+  rcases C.epsilonUnit with he | he
+  · simp [ChartParameters.s, ChartParameters.delta, he]; ring
+  · simp [ChartParameters.s, ChartParameters.delta, he]; ring
+
+theorem ChartParameters.action2 (C : ChartParameters) (x y : ℝ) (k : ℤ)
+    (h : y = C.alpha2 - (C.epsilon : ℝ) * x + 2 * (k : ℝ)) :
+    RayRelation C.delta (-1) (x + C.t) ((C.epsilon : ℝ) * y + C.s) := by
+  refine ⟨0,C.epsilon * k,?_⟩
+  rw [h]
+  push_cast
+  rcases C.epsilonUnit with he | he
+  · simp [ChartParameters.s, ChartParameters.t, he]; ring
+  · simp [ChartParameters.s, ChartParameters.t, he]; ring
+
+theorem RayRelation.symm_unit {delta : ℝ} {eta : ℤ} {x y : ℝ}
+    (h : RayRelation delta eta x y) (he : eta = 1 ∨ eta = -1) :
+    RayRelation delta eta y x := by
+  rcases he with rfl | rfl
+  · exact h.symm_one
+  · obtain ⟨n,k,h⟩ := h
+    refine ⟨n,k,?_⟩
+    push_cast at h ⊢
+    linarith
+
+theorem ChartParameters.rational_angles (C : ChartParameters)
+    (ht : RationalPhase C.t) (hs : RationalPhase C.s) (hd : RationalPhase C.delta) :
+    RationalPhase C.alpha0 ∧ RationalPhase C.alpha1 ∧ RationalPhase C.alpha2 := by
+  obtain ⟨t,ht⟩ := ht
+  obtain ⟨s,hs⟩ := hs
+  obtain ⟨d,hd⟩ := hd
+  refine ⟨⟨(C.epsilon : ℚ) * (t-s), ?_⟩,
+    ⟨(C.epsilon : ℚ) * (t-s+d), ?_⟩,
+    ⟨(C.epsilon : ℚ) * (-t-s), ?_⟩⟩
+  · push_cast
+    rw [← ht, ← hs]
+    rcases C.epsilonUnit with he | he
+    · simp [ChartParameters.s, he]; ring
+    · simp [ChartParameters.s, he]; ring
+  · push_cast
+    rw [← ht, ← hs, ← hd]
+    rcases C.epsilonUnit with he | he
+    · simp [ChartParameters.s, ChartParameters.delta, he]; ring
+    · simp [ChartParameters.s, ChartParameters.delta, he]; ring
+  · push_cast
+    rw [← ht, ← hs]
+    rcases C.epsilonUnit with he | he
+    · simp [ChartParameters.s, ChartParameters.t, he]; ring
+    · simp [ChartParameters.s, ChartParameters.t, he]; ring
+
 end CurvedDudeney.Zeta
