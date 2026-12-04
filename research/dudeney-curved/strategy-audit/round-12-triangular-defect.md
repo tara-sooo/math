@@ -136,6 +136,15 @@ If B=1 and its branch component has S terminals in this family, all its terminal
 
 S1/S2 give new actual outer constraints with no length-word bound. They do not prove global absence of an exterior direction match, and do not exclude the remaining eight pairs of the four-square-failure family. Field-compatible mixed/preserving survivors outside that family also remain.
 
+
+### 6.1 A further owner-pair obstruction independent of straight arithmetic
+
+Give every retained material arc its radial sign as in section 3. Every actual match flips it. If the unordered owner pairs occurring in the core form a path on the three owners (at most two distinct pairs), give the common middle owner label sign + and the other two label sign -. Each match flips this label sign too. Hence the product of radial sign and label sign is constant on the connected core. In particular each owner has one constant radial sign throughout its retained arcs, and both active triple charges must belong to the middle owner (the only one with both distinct partner labels). The two charged radial signs therefore agree. Previous P4 forces their marked triple positions to be in DIFFERENT placements.
+
+Contrapositive: whenever both active triple positions are in the SAME placement, ALL THREE unordered owner pairs must occur as positive-length retained matches, somewhere in the two placements. Furthermore at least one owner must carry retained arcs of both radial signs: otherwise the three pairs would give an impossible two-coloring of the triangle of labels. Thus that owner has at least two distinct maximal contiguous retained circular arcs (radial sign constant on each, by previous no-bend result). This does not imply the two supporting centers differ.
+
+In source II the source internal adjacency consists of the middle owner connected to each of the other two, with no seam of the other pair. Actual recurrence involves all three labels (J3), and every retained material arc has a source partner, so both middle-owner pairs occur in the source core. Both active positions must be in S. The third pair is therefore required as a positive-length TARGET core seam. This eliminates the subcase in which the source outer-owner pair has no retained seam in S, even if the direction-match field condition S2 is satisfied. These restrictions depend on the actual owner pairs, not simply abstract reduced graph topology.
+
 ## 7. Further attempted routes, actual limitations
 
 - Chord replacement of entire material arcs without the orbit grid gives two local triangular mismatch defects at the internal gaps, but may create crossings or overlaps at original tangent junctions. The orbit-grid construction moves them to ordinary interior seams and handles embedding. It is NOT a valid three-piece straightening by itself.
