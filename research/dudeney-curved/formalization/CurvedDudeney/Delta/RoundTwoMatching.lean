@@ -109,25 +109,25 @@ theorem finite_intrinsic_boundary_all {D : Three} {I : Incidence D} {F : Skeleto
 closed unit interval. -/
 def arcExtension (a : Arc) (t : ℝ) : Plane := by
   classical
-  exact if h : t ∈ unitInterval.I then a.point ⟨t,h⟩ else 0
+  exact if h : t ∈ unitInterval then a.point ⟨t,h⟩ else 0
 
-theorem arcExtension_eq (a : Arc) (t : ℝ) (h : t ∈ unitInterval.I) :
+theorem arcExtension_eq (a : Arc) (t : ℝ) (h : t ∈ unitInterval) :
     arcExtension a t = a.point ⟨t,h⟩ := dif_pos h
 
-theorem arcExtension_continuousOn (a : Arc) : ContinuousOn (arcExtension a) unitInterval.I := by
+theorem arcExtension_continuousOn (a : Arc) : ContinuousOn (arcExtension a) unitInterval := by
   rw [continuousOn_iff_continuous_restrict]
-  have h : Set.restrict unitInterval.I (arcExtension a) = a.point := by
+  have h : Set.restrict unitInterval (arcExtension a) = a.point := by
     funext t
     exact arcExtension_eq a t.val t.property
   rw [h]
   exact a.continuous
 
-theorem arcExtension_injOn (a : Arc) : InjOn (arcExtension a) unitInterval.I := by
+theorem arcExtension_injOn (a : Arc) : InjOn (arcExtension a) unitInterval := by
   intro x hx y hy he
   rw [arcExtension_eq a x hx,arcExtension_eq a y hy] at he
   exact congrArg Subtype.val (a.injective he)
 
-theorem arcExtension_image (a : Arc) : arcExtension a '' unitInterval.I = a.carrier := by
+theorem arcExtension_image (a : Arc) : arcExtension a '' unitInterval = a.carrier := by
   ext x
   constructor
   · rintro ⟨t,ht,rfl⟩
@@ -186,10 +186,7 @@ theorem firstExit_whole_match_reversed (a b : Arc) (r : ℝ) (g : Plane ≃ᵢ P
     (hmatch : g '' a.carrier = b.carrier) (hstart : g a.start = b.finish)
     (X : FirstExit a r) (Y : FirstExit (reverseArc b) r) :
     g X.point = Y.point := by
-  apply firstExit_whole_match a (reverseArc b) r g
-  · rwa [reverseArc_carrier]
-  · rwa [reverseArc_start]
-  · exact X
-  · exact Y
+  exact firstExit_whole_match a (reverseArc b) r g
+    (by rwa [reverseArc_carrier]) (by rwa [reverseArc_start]) X Y
 
 end CurvedDudeney.Delta
