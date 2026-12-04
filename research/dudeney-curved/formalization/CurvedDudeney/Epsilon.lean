@@ -134,5 +134,186 @@ theorem finiteClaim_of_certificates (models : List Model)
   · exact he
   · exact False.elim (dualSound M P y ha.1 hy hm)
 
+
+/-- The exact normalized side ratio lies strictly between the two rational endpoints. -/
+theorem side_ratio_bounds : (3 : ℝ) / 2 < UnitSquareSide ∧ UnitSquareSide < 2 := by
+  have hs : 0 ≤ Real.sqrt (3 : ℝ) := Real.sqrt_nonneg _
+  have hs2 : (Real.sqrt (3 : ℝ)) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have ha : 0 < equalAreaSide := by
+    unfold equalAreaSide
+    positivity
+  have ha2 : equalAreaSide ^ 2 = Real.sqrt (3 : ℝ) := by
+    unfold equalAreaSide
+    exact Real.sq_sqrt hs
+  have hslo : 1 < Real.sqrt (3 : ℝ) := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 1 + Real.sqrt (3 : ℝ) by positivity)]
+  have hshi : Real.sqrt (3 : ℝ) < 16 / 9 := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr h)
+      (show 0 ≤ Real.sqrt (3 : ℝ) + 16 / 9 by positivity)]
+  have hlo : 1 < equalAreaSide := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 1 + equalAreaSide by positivity)]
+  have hhi : equalAreaSide < 4 / 3 := by
+    by_contra! h
+    nlinarith [mul_nonneg (sub_nonneg.mpr h)
+      (show 0 ≤ equalAreaSide + 4 / 3 by positivity)]
+  unfold UnitSquareSide
+  exact ⟨(lt_div_iff₀ ha).2 (by linarith), (div_lt_iff₀ ha).2 (by linarith)⟩
+
+/-- No rational sign-change point with these integer bounds lies in (3/2,2). -/
+theorem endpoint_compatible (u v : ℤ) (hu : -3 ≤ u ∧ u ≤ 3)
+    (hv : -4 ≤ v ∧ v ≤ 4) :
+    (0 ≤ 3*u+2*v ∧ 0 ≤ 2*u+v) ∨
+    (3*u+2*v ≤ 0 ∧ 2*u+v ≤ 0) := by omega
+
+/-- Integer-only test of the two possible rejection modes. -/
+def demandReject (u v : ℤ) (strictColumn : Bool) : Bool :=
+  decide (3*u+2*v ≤ 0) && decide (2*u+v ≤ 0) &&
+    (decide (3*u+2*v < 0) || decide (2*u+v < 0) || strictColumn)
+
+theorem demandReject_sound (u v : ℤ) (strictColumn : Bool)
+    (h : demandReject u v strictColumn = true) :
+    (u : ℝ) * UnitSquareSide + (v : ℝ) < 0 ∨
+    (u : ℝ) * UnitSquareSide + (v : ℝ) = 0 ∧ strictColumn = true := by
+  simp only [demandReject, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+  have hx : 3*u+2*v ≤ 0 := by tauto
+  have hy : 2*u+v ≤ 0 := by tauto
+  have hz : 3*u+2*v < 0 ∨ 2*u+v < 0 ∨ strictColumn = true := by tauto
+  have hx' : 3*(u : ℝ)+2*(v : ℝ) ≤ 0 := by exact_mod_cast hx
+  have hy' : 2*(u : ℝ)+(v : ℝ) ≤ 0 := by exact_mod_cast hy
+  have hB := side_ratio_bounds
+  have hp : 0 < 2 - UnitSquareSide := by linarith
+  have hq : 0 < 2 * UnitSquareSide - 3 := by linarith
+  have he : (u : ℝ)*UnitSquareSide+(v : ℝ) =
+      (2-UnitSquareSide)*(3*(u : ℝ)+2*(v : ℝ)) +
+      (2*UnitSquareSide-3)*(2*(u : ℝ)+(v : ℝ)) := by ring
+  have h1 := mul_nonpos_of_nonneg_of_nonpos hp.le hx'
+  have h2 := mul_nonpos_of_nonneg_of_nonpos hq.le hy'
+  rcases hz with hz | hz | hz
+  · have hz' : 3*(u : ℝ)+2*(v : ℝ) < 0 := by exact_mod_cast hz
+    have hn := mul_neg_of_pos_of_neg hp hz'
+    exact Or.inl (by linarith)
+  · have hz' : 2*(u : ℝ)+(v : ℝ) < 0 := by exact_mod_cast hz
+    have hn := mul_neg_of_pos_of_neg hq hz'
+    exact Or.inl (by linarith)
+  · by_cases hn : (u : ℝ)*UnitSquareSide+(v : ℝ) < 0
+    · exact Or.inl hn
+    · exact Or.inr ⟨by linarith, hz⟩
+
+/-- A simple reference enumerator for vectors; no quotient of labels is assumed. -/
+def vectors {α : Type} (alphabet : List α) : ℕ → List (List α)
+  | 0 => [[]]
+  | n+1 => alphabet.flatMap (fun a => (vectors alphabet n).map (fun xs => a :: xs))
+
+theorem vectors_complete {α : Type} (alphabet : List α) (xs : List α)
+    (h : ∀ a ∈ xs, a ∈ alphabet) :
+    xs ∈ vectors alphabet xs.length := by
+  induction xs with
+  | nil => simp [vectors]
+  | cons a xs ih =>
+    have ha : a ∈ alphabet := h a (by simp)
+    have hs : ∀ b ∈ xs, b ∈ alphabet := fun b hb => h b (by simp [hb])
+    simp only [List.length_cons, vectors, List.mem_flatMap, List.mem_map]
+    exact ⟨a, ha, xs, ih hs, rfl⟩
+
+def coverVectors (n : ℕ) : List (List ℕ) := vectors (List.range n) n
+
+/-- Every label map of the shared Cover occurs in the reference enumeration. -/
+theorem coverVectors_complete (M : Model) (C : Cover M) :
+    ∃ xs ∈ coverVectors M.degrees.length,
+      xs = List.ofFn (fun i : Fin M.degrees.length => (C.block i).val) := by
+  let xs := List.ofFn (fun i : Fin M.degrees.length => (C.block i).val)
+  have hlen : xs.length = M.degrees.length := by simp [xs]
+  have hm : ∀ a ∈ xs, a ∈ List.range M.degrees.length := by
+    intro a ha
+    have hh : ∃ i : Fin M.degrees.length, (C.block i).val = a := by
+      simpa [xs, List.mem_ofFn] using ha
+    obtain ⟨i, hi⟩ := hh
+    exact List.mem_range.mpr (hi ▸ (C.block i).isLt)
+  have hc := vectors_complete (List.range M.degrees.length) xs hm
+  rw [hlen] at hc
+  exact ⟨xs, hc, rfl⟩
+
+/-- The recursion removes both chosen endpoints. Both endpoint bits are tried. -/
+def pairLists {α : Type} [DecidableEq α] :
+    ℕ → List α → List (List (α × α × Bool))
+  | 0, xs => if xs.isEmpty then [[]] else []
+  | _+1, [] => [[]]
+  | fuel+1, a :: xs =>
+      xs.flatMap (fun b => [false,true].flatMap (fun rev =>
+        (pairLists fuel (xs.filter (fun i => i != a && i != b))).map
+          (fun ps => (a,b,rev) :: ps)))
+
+/-- Every partial list closed under an actual involution has an encoding among
+the recursive choices. Every listed edge matches the actual mate and bit,
+and every remaining leaf is represented. -/
+theorem pairLists_complete (M : Model) (P : Pairing M)
+    (fuel : ℕ) (xs : List (Fin M.leaves.length))
+    (hlen : xs.length ≤ fuel)
+    (closed : ∀ i ∈ xs, P.mate i ∈ xs) :
+    ∃ ps ∈ pairLists fuel xs,
+      (∀ p ∈ ps, P.mate p.1 = p.2.1 ∧ P.reverseEnds p.1 = p.2.2) ∧
+      (∀ i ∈ xs, ∃ p ∈ ps, p.1 = i ∨ p.2.1 = i) := by
+  induction fuel generalizing xs with
+  | zero =>
+    cases xs with
+    | nil => exact ⟨[], by simp [pairLists], by simp, by simp⟩
+    | cons a xs => simp at hlen
+  | succ fuel ih =>
+    cases xs with
+    | nil => exact ⟨[], by simp [pairLists], by simp, by simp⟩
+    | cons a rest =>
+      let b := P.mate a
+      have hb : b ∈ rest := by
+        have h := closed a (by simp)
+        simpa [b, P.noFixed] using h
+      let rem := rest.filter (fun i => i != a && i != b)
+      have hrem (i : Fin M.leaves.length) :
+          i ∈ rem ↔ i ∈ rest ∧ i ≠ a ∧ i ≠ b := by
+        simp [rem, and_assoc]
+      have hc : ∀ i ∈ rem, P.mate i ∈ rem := by
+        intro i hi
+        obtain ⟨hir, hia, hib⟩ := (hrem i).mp hi
+        have hma : P.mate i ≠ a := by
+          intro h
+          apply hib
+          calc
+            i = P.mate (P.mate i) := (P.involution i).symm
+            _ = b := congrArg P.mate h
+        have hmb : P.mate i ≠ b := by
+          intro h
+          apply hia
+          calc
+            i = P.mate (P.mate i) := (P.involution i).symm
+            _ = P.mate b := congrArg P.mate h
+            _ = a := P.involution a
+        have hm := closed i (by simp [hir])
+        exact (hrem _).mpr ⟨by simpa [hma] using hm, hma, hmb⟩
+      have hl : rem.length ≤ fuel := by
+        have hh : rem.length ≤ rest.length := List.length_filter_le ..
+        simp at hlen
+        omega
+      obtain ⟨ps, hps, hm, hcov⟩ := ih rem hl hc
+      let p := (a,b,P.reverseEnds a)
+      refine ⟨p :: ps, ?_, ?_, ?_⟩
+      · simp only [pairLists, List.mem_flatMap, List.mem_map]
+        refine ⟨b, hb, P.reverseEnds a, ?_, ps, hps, rfl⟩
+        cases P.reverseEnds a <;> simp
+      · intro q hq
+        rcases List.mem_cons.mp hq with hq | hq
+        · subst q
+          exact ⟨rfl,rfl⟩
+        · exact hm q hq
+      · intro i hi
+        by_cases hia : i = a
+        · exact ⟨p, by simp, Or.inl hia.symm⟩
+        by_cases hib : i = b
+        · exact ⟨p, by simp, Or.inr hib.symm⟩
+        have hir : i ∈ rest := by simpa [hia] using hi
+        obtain ⟨q, hq, hqi⟩ := hcov i ((hrem i).mpr ⟨hir,hia,hib⟩)
+        exact ⟨q, by simp [hq], hqi⟩
+
 end
 end CurvedDudeney.Epsilon
