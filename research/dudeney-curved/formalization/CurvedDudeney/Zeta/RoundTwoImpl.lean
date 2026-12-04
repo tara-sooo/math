@@ -808,4 +808,334 @@ theorem anchor_mixed {D : Three} {I : Incidence D} {F : Skeleton I}
   rw [hprod] at hp
   norm_num at hp
 
+
+theorem FullTurn.trans {x y z : ℝ} (h : FullTurn x y) (h' : FullTurn y z) :
+    FullTurn x z := by
+  obtain ⟨k,hk⟩ := h
+  obtain ⟨l,hl⟩ := h'
+  refine ⟨k+l,?_⟩
+  rw [hl,hk]
+  push_cast
+  ring
+
+theorem FullTurn.add {x y : ℝ} (h : FullTurn x y) (a : ℝ) :
+    FullTurn (x+a) (y+a) := by
+  obtain ⟨k,hk⟩ := h
+  exact ⟨k,by rw [hk]; ring⟩
+
+theorem FullTurn.toRelation {x y : ℝ} (h : FullTurn x y) (delta : ℝ) :
+    RayRelation delta 1 x y := by
+  obtain ⟨k,hk⟩ := h
+  exact ⟨0,k,by simpa using hk⟩
+
+theorem rational_add {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
+    RationalPhase (x+y) := by
+  obtain ⟨q,hq⟩ := hx
+  obtain ⟨r,hr⟩ := hy
+  exact ⟨q+r,by rw [hq,hr]; push_cast; rfl⟩
+
+theorem rational_sub {x y : ℝ} (hx : RationalPhase x) (hy : RationalPhase y) :
+    RationalPhase (x-y) := by
+  obtain ⟨q,hq⟩ := hx
+  obtain ⟨r,hr⟩ := hy
+  exact ⟨q-r,by rw [hq,hr]; push_cast; rfl⟩
+
+theorem rational_int_mul (n : ℤ) {x : ℝ} (hx : RationalPhase x) :
+    RationalPhase ((n : ℝ)*x) := by
+  obtain ⟨q,hq⟩ := hx
+  exact ⟨(n : ℚ)*q,by rw [hq]; push_cast; rfl⟩
+
+/-- The order refers to actual piece indices, not relabelled isometries. -/
+structure MixedMotions (D : Three) where
+  first : Fin 3
+  second : Fin 3
+  third : Fin 3
+  covers : ∀ i, i = first ∨ i = second ∨ i = third
+  same : motionHand (D.motion second) = motionHand (D.motion first)
+  opposite : motionHand (D.motion third) = -motionHand (D.motion first)
+
+private theorem opposite_hand {f g : Plane ≃ᵢ Plane}
+    (h : motionHand f ≠ motionHand g) : motionHand g = -motionHand f := by
+  rcases motionHand_unit f with hf | hf <;> rcases motionHand_unit g with hg | hg <;> omega
+
+theorem mixedMotions_of_anchor {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W) (ha : Anchor W.witness.pairing) :
+    Nonempty (MixedMotions D) := by
+  have hm := anchor_mixed H ha
+  by_cases h01 : motionHand (D.motion 0) = motionHand (D.motion 1)
+  · by_cases h02 : motionHand (D.motion 0) = motionHand (D.motion 2)
+    · exfalso
+      apply hm
+      intro i
+      fin_cases i <;> first | rfl | exact h01.symm | exact h02.symm
+    · exact ⟨⟨0,1,2,by intro i; fin_cases i <;> decide,h01.symm,opposite_hand h02⟩⟩
+  · by_cases h02 : motionHand (D.motion 0) = motionHand (D.motion 2)
+    · exact ⟨⟨0,2,1,by intro i; fin_cases i <;> decide,h02.symm,opposite_hand h01⟩⟩
+    · have h1 := opposite_hand h01
+      have h2 := opposite_hand h02
+      refine ⟨⟨1,2,0,by intro i; fin_cases i <;> decide,h2.trans h1.symm,?_⟩⟩
+      omega
+
+def MixedMotions.chart {D : Three} (M : MixedMotions D) : ChartParameters :=
+  ⟨motionHand (D.motion M.first), motionHand_unit _,
+    motionPhase (D.motion M.first), motionPhase (D.motion M.second),
+    motionPhase (D.motion M.third)⟩
+
+def MixedMotions.chartRay {D : Three} {G : RetainedDiagram D} (M : MixedMotions D)
+    (e : Occurrence G) (b : Bool) : ℝ :=
+  match e.1 with
+  | .source => physicalPhase (slotRay e b) + M.chart.t
+  | .target => (M.chart.epsilon : ℝ) * physicalPhase (slotRay e b) + M.chart.s
+
+def MixedMotions.sign {D : Three} (M : MixedMotions D) (i : Fin 3) : ℤ :=
+  M.chart.epsilon * motionHand (D.motion i)
+
+theorem MixedMotions.sign_unit {D : Three} (M : MixedMotions D) (i : Fin 3) :
+    M.sign i = 1 ∨ M.sign i = -1 := by
+  rcases M.chart.epsilonUnit with h | h <;>
+    rcases motionHand_unit (D.motion i) with hi | hi <;> simp [MixedMotions.sign,h,hi]
+
+theorem MixedMotions.sign_first {D : Three} (M : MixedMotions D) :
+    M.sign M.first = 1 := by
+  change motionHand (D.motion M.first) * motionHand (D.motion M.first) = 1
+  rcases motionHand_unit (D.motion M.first) with h | h <;> simp [h]
+
+theorem MixedMotions.sign_second {D : Three} (M : MixedMotions D) :
+    M.sign M.second = 1 := by
+  unfold MixedMotions.sign
+  rw [M.same]
+  exact M.sign_first
+
+theorem MixedMotions.sign_third {D : Three} (M : MixedMotions D) :
+    M.sign M.third = -1 := by
+  unfold MixedMotions.sign
+  rw [M.opposite,mul_neg]
+  have h := M.sign_first
+  unfold MixedMotions.sign at h
+  rw [h]
+  norm_num
+
+theorem MixedMotions.chart_congruence {D : Three} {G : RetainedDiagram D}
+    (M : MixedMotions D) (e : Fin G.edgeCount) (b : Bool) :
+    RayRelation M.chart.delta (M.sign (G.owner e))
+      (M.chartRay (G := G) (.source,e) b) (M.chartRay (G := G) (.target,e) b) := by
+  let x := physicalPhase (slotRay (G := G) (.source,e) b)
+  let y := physicalPhase (slotRay (G := G) (.target,e) b)
+  obtain ⟨k,hk⟩ := slotPhase_congruence (G := G) e b
+  change y = motionPhase (D.motion (G.owner e)) +
+    (motionHand (D.motion (G.owner e)) : ℝ) * x + 2*(k : ℝ) at hk
+  change RayRelation M.chart.delta (M.sign (G.owner e))
+    (x+M.chart.t) ((M.chart.epsilon : ℝ)*y+M.chart.s)
+  rcases M.covers (G.owner e) with h | h | h
+  · rw [h] at hk ⊢
+    rw [M.sign_first]
+    exact M.chart.action0 x y k hk
+  · rw [h] at hk ⊢
+    rw [M.sign_second]
+    rw [M.same] at hk
+    exact M.chart.action1 x y k hk
+  · rw [h] at hk ⊢
+    rw [M.sign_third]
+    rw [M.opposite] at hk
+    push_cast at hk
+    exact M.chart.action2 x y k (by linarith only [hk])
+
+/-- Construct the first-round RaySteps structure from the actual angular
+action of the original isometries and the overlap coordinates. -/
+def MixedMotions.steps {D : Three} {G : RetainedDiagram D} (M : MixedMotions D)
+    (O : Overlap G) : RaySteps O where
+  delta := M.chart.delta
+  ray := M.chartRay
+  sign := M.sign
+  signUnit := M.sign_unit
+  congruence := by
+    rintro ⟨c,e⟩ b
+    cases c
+    · exact M.chart_congruence e b
+    · exact (M.chart_congruence e b).symm_unit (M.sign_unit (G.owner e))
+  overlap := by
+    intro e b h
+    have hr := slotRay_overlap O e b h
+    have he : M.chartRay (O.twin e) (if O.flip e then !b else b) = M.chartRay e b := by
+      unfold MixedMotions.chartRay
+      rw [O.samePlacement e,hr]
+    rw [he]
+    exact RayRelation.refl _ _
+
+theorem MixedMotions.chart_otherEnd {D : Three} {G : RetainedDiagram D}
+    (M : MixedMotions D) (e : Occurrence G) (b : Bool) :
+    FullTurn (M.chartRay e b + 1) (M.chartRay e (!b)) := by
+  obtain ⟨k,hk⟩ := physicalPhase_neg (slotRay e b) (slotRay_nonzero e b)
+  rw [← slotRay_otherEnd e b] at hk
+  rcases e with ⟨c,e⟩
+  cases c
+  · refine ⟨k,?_⟩
+    change physicalPhase (slotRay (G := G) (.source,e) (!b)) + M.chart.t =
+      physicalPhase (slotRay (G := G) (.source,e) b) + M.chart.t + 1 + 2*(k : ℝ)
+    rw [hk]
+    ring
+  · rcases M.chart.epsilonUnit with he | he
+    · refine ⟨k,?_⟩
+      change (M.chart.epsilon : ℝ)*physicalPhase (slotRay (G := G) (.target,e) (!b)) + M.chart.s =
+        (M.chart.epsilon : ℝ)*physicalPhase (slotRay (G := G) (.target,e) b) + M.chart.s + 1 + 2*(k : ℝ)
+      rw [hk,he]
+      push_cast
+      ring
+    · refine ⟨-k-1,?_⟩
+      change (M.chart.epsilon : ℝ)*physicalPhase (slotRay (G := G) (.target,e) (!b)) + M.chart.s =
+        (M.chart.epsilon : ℝ)*physicalPhase (slotRay (G := G) (.target,e) b) + M.chart.s + 1 + 2*((-k-1 : ℤ) : ℝ)
+      rw [hk,he]
+      push_cast
+      ring
+
+/-- Remaining geometric chart labels. The stronger FullTurn relation
+does not allow arbitrary multiples of delta in identifying a physical
+leaf with its row or run. The pass link uses the actual carrier and an
+actual leaf, without requiring the length coefficient to be in K. -/
+structure ChartLeafData {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (M : MixedMotions D) where
+  phase : ℕ → ℝ
+  offset : Fin W.witness.model.leaves.length → ℚ
+  start : ∀ i, FullTurn (phase (leafAt W.witness.model i).group + (offset i : ℝ))
+    (M.chartRay (W.witness.edgeOf i) (W.witness.encodeFlip i))
+  halfOffset : ∀ i, (leafAt W.witness.model i).group = 0 →
+    (leafAt W.witness.model (W.witness.pairing.mate i)).group = 0 →
+    (leafAt W.witness.model i).row = (leafAt W.witness.model (W.witness.pairing.mate i)).row →
+    offset (W.witness.pairing.mate i) = offset i
+  sourceBase : FullTurn (phase 0) M.chart.t
+  targetBase : FullTurn (phase 1) M.chart.s
+  passLink : ∀ c p, p ∈ W.witness.diagram.passCarrier c →
+    ∃ i : Fin W.witness.model.leaves.length, (W.witness.edgeOf i).1 = c ∧
+      ∃ r : ℝ, p.2-p.1 = r • slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i)
+
+def ChartLeafData.toActual {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {M : MixedMotions D}
+    (L : ChartLeafData W M) (H : OrientedIncidence W) : ActualLeafPhases W.witness where
+  steps := M.steps W.witness.overlap
+  phase := L.phase
+  offset := L.offset
+  leaf := by
+    intro i b
+    cases b
+    · simpa [MixedMotions.steps] using (L.start i).toRelation M.chart.delta
+    · have hs := (L.start i).add 1
+      have ht := M.chart_otherEnd (W.witness.edgeOf i) (W.witness.encodeFlip i)
+      have hr := (hs.trans ht).toRelation M.chart.delta
+      cases h : W.witness.encodeFlip i <;> simpa [MixedMotions.steps,h] using hr
+  halfOffset := L.halfOffset
+  reverseSame := by
+    intro i hg hr
+    rw [← pathHand_eq_pathSign]
+    exact (same_group_pathHand H M.chart.epsilon M.chart.epsilonUnit i hg).trans (by simp [hr])
+  forwardSame := by
+    intro i hg hr
+    rw [← pathHand_eq_pathSign]
+    exact (same_group_pathHand H M.chart.epsilon M.chart.epsilonUnit i hg).trans (by simp [hr])
+
+/-- Rational chart labels force the angles of all three ORIGINAL motions,
+not merely of the two generators of an abstract phase group. -/
+theorem ChartLeafData.motion_rational {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {M : MixedMotions D} (L : ChartLeafData W M)
+    (hd : RationalPhase M.chart.delta)
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a)) :
+    ∀ i, RationalPhase (motionPhase (D.motion i)) := by
+  have hgroups : 2 ≤ W.witness.model.groups := W.witness.admissible.1.2.2.1
+  have ht := L.sourceBase.rational (hg 0 (by omega))
+  have hs := L.targetBase.rational (hg 1 (by omega))
+  obtain ⟨h0,h1,h2⟩ := M.chart.rational_angles ht hs hd
+  intro i
+  rcases M.covers i with h | h | h
+  · rw [h]; exact h0
+  · rw [h]; exact h1
+  · rw [h]; exact h2
+
+theorem ChartLeafData.leaf_rational {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {M : MixedMotions D} (L : ChartLeafData W M)
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a))
+    (i : Fin W.witness.model.leaves.length) :
+    RationalPhase (physicalPhase (slotRay (W.witness.edgeOf i) (W.witness.encodeFlip i))) := by
+  have hgroups : 2 ≤ W.witness.model.groups := W.witness.admissible.1.2.2.1
+  have hi : (leafAt W.witness.model i).group < W.witness.model.groups :=
+    (W.witness.admissible.1.2.2.2 _ (List.get_mem _ _)).2.2.2.2
+  have hq : RationalPhase (L.offset i : ℝ) := ⟨_,rfl⟩
+  have hr := (L.start i).rational (rational_add (hg _ hi) hq)
+  have ht := L.sourceBase.rational (hg 0 (by omega))
+  have hs := L.targetBase.rational (hg 1 (by omega))
+  cases he : (W.witness.edgeOf i).1
+  · have hr' := rational_sub hr ht
+    simp [MixedMotions.chartRay,he] at hr'
+    exact hr'
+  · have hr' := rational_sub hr hs
+    simp [MixedMotions.chartRay,he] at hr'
+    have heps := rational_int_mul M.chart.epsilon hr'
+    rcases M.chart.epsilonUnit with h | h <;> simpa [h] using heps
+
+theorem KDirection.smul {K : Subfield ℝ} {v : Plane}
+    (h : KDirection K v) (r : ℝ) : KDirection K (r • v) := by
+  obtain ⟨t,w,he,hn,hm⟩ := h
+  exact ⟨r*t,w,by rw [he,smul_smul],hn,hm⟩
+
+theorem ChartLeafData.control {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {M : MixedMotions D} (L : ChartLeafData W M)
+    (hd : RationalPhase M.chart.delta)
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (L.phase a)) :
+    DirectionControl realCyclotomic W.witness.diagram := by
+  constructor
+  · intro i v hv j
+    exact motion_mem_of_rational (D.motion i) (L.motion_rational hd hg i) v hv j
+  · intro c p hp
+    obtain ⟨i,_,r,hr⟩ := L.passLink c p hp
+    rw [hr]
+    exact (physicalPhase_direction _ (L.leaf_rational hg i)).smul r
+
+/-- The event-free provider used by Delta and Zeta. -/
+def ProjectionProvider : Prop :=
+  ∀ {D : Three} {I : Incidence D} {F : Skeleton I}
+    {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
+    (P : RetainedProvenance B G O) (K : Subfield ℝ) (h : DirectionControl K G),
+    Nonempty (ProjectionProvenance P K h)
+
+/-- Extra physical data required by the current common phase contract. -/
+def PhysicalPhaseProvider : Prop :=
+  ∀ (D : Three) (I : Incidence D), IncidenceGeometry I →
+    ∀ (F : Skeleton I), Beta.SkeletonCertificate F → FiniteResidual F →
+      ∀ W : CertifiedFiniteWitness F, Events W.witness.pairing →
+        ∃ H : OrientedIncidence W, ∃ M : MixedMotions D, Nonempty (ChartLeafData W M)
+
+theorem certifiedPhaseData_of_physical (P : PhysicalPhaseProvider) : CertifiedPhaseData := by
+  intro D I J F S hF W hE
+  obtain ⟨H,M,⟨L⟩⟩ := P D I J F S hF W hE
+  exact ⟨L.toActual H⟩
+
+/-- Unlike the bare common phase type, this realization binds all the
+phase values to the original motions and actual leaf/run directions. -/
+structure PhaseRealization {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) (A : ActualLeafPhases W.witness) where
+  orientation : OrientedIncidence W
+  mixed : MixedMotions D
+  labels : ChartLeafData W mixed
+  same : A = labels.toActual orientation
+
+theorem projectionData_of_realization {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} {A : ActualLeafPhases W.witness}
+    (P : ProjectionProvider) (R : PhaseRealization W A)
+    (hd : RationalPhase A.steps.delta)
+    (hg : ∀ a : ℕ, a < W.witness.model.groups → RationalPhase (A.phase a)) :
+    ∃ h : DirectionControl realCyclotomic W.witness.diagram,
+      Nonempty (ProjectionProvenance W.provenance realCyclotomic h) := by
+  rw [R.same] at hd hg
+  let h := R.labels.control hd hg
+  exact ⟨h,P W.provenance realCyclotomic h⟩
+
+/-- Direct composition retains the SAME realized phase certificate.
+The Delta provider has no Events premise. -/
+theorem certifiedEvent_of_physicalBridges (phase : PhysicalPhaseProvider)
+    (projection : ProjectionProvider) : CertifiedEventContradiction := by
+  intro D I J F S hF W hE
+  obtain ⟨H,M,⟨L⟩⟩ := phase D I J F S hF W hE
+  obtain ⟨hd,hg⟩ := (L.toActual H).rational hE
+  let h := L.control hd hg
+  obtain ⟨P⟩ := projection W.provenance realCyclotomic h
+  exact projection_contradiction_certified realCyclotomic_obstruction P
+
 end CurvedDudeney.Zeta
