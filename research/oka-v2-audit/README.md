@@ -9,6 +9,17 @@
 - Report 28 accompanying archive: same record, file 第28報（第2版）：再計算用付属資料.zip, MD5 dfb4dad57bbad7f1853acb43873437ab. Both records designate CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Third-party works inside the archive retain their respective rights. We do not redistribute the archive or original code here. The verifiers download or read the pinned archive as input data only and do not run its code.
 - Earlier reports and original Demaine–Kamata–Uehara paper are references, not automatically verified.
 
+## Full series corpus
+
+`download_corpus.py` obtains all files from the explicit 30 versioned Zenodo records (28 reports plus second editions of 27 and 28). It does not infer record IDs from their numeric order or follow "latest" aliases. The record list is from the description of report 28 v2. Each record has its own directory, with the original filenames, complete `record.json`, and an overall manifest. All files are verified against Zenodo's checksum/size and the committed `corpus-manifest.json` (SHA-256); a valid cached file is reused on reruns. The corpus and any generated combined ZIP are local inputs, not committed third-party copies.
+
+```sh
+python3 download_corpus.py --bundle oka-series.zip
+python3 download_corpus.py --verify-only
+```
+
+Executed 2026-12-04: all 30 records, 42 source files (30 PDFs, 12 ZIPs), 12,946,232 bytes; no missing files or checksum discrepancies. All 30 record metadata entries designate CC BY 4.0; individual third-party rights are not independently audited. Report 25's ZIP filename ends with U+2060 (word joiner); the exact name is preserved and only the extension count normalizes it. The combined archive was created and passed CRC verification, with 73 entries (42 files + 30 metadata JSONs + one manifest), 12,462,252 bytes. Offline verification against the committed pin passed. See `corpus-run.json`. No upstream code was executed. Python 3.9+ (uses Path.is_relative_to).
+
 ## Reproduce
 
 Python 3 standard library, no external packages. From this directory:
