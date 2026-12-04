@@ -1,4 +1,5 @@
 import CurvedDudeney.Contracts
+import CurvedDudeney.IncidenceGeometry
 
 set_option autoImplicit false
 noncomputable section
@@ -48,6 +49,11 @@ def ResidualContact {D : Three} {I : Incidence D} (F : Skeleton I)
   ¬ Selected F p ∧ ¬ Selected F q ∧ p.owner ≠ q.owner ∧
     ∃ c, physical c p = physical c q
 
+/-- Actual exterior intervals, not point-only contacts of a middle owner. -/
+def ExteriorStraight {D : Three} (c : Placement) (p : IntrinsicPoint D) : Prop :=
+  ∃ a : IntrinsicArc D, a.owner = p.owner ∧ a.arc.IsStraight ∧
+    p.point ∈ a.arc.carrier ∧ arcPhysical c a ⊆ frontier (outerRegion c)
+
 /-- Carrier equality, not equality of parametrizations, identifies a selected
 maximal interval. Point contacts at marked sites are included in saturation. -/
 structure SkeletonCertificate {D : Three} {I : Incidence D}
@@ -64,9 +70,7 @@ structure SkeletonCertificate {D : Three} {I : Incidence D}
   ordinaryClosed : ∀ c p q, Ordinary I c p q → (Selected F p ↔ Selected F q)
   noStraight : ∀ p ∈ F.residual, ¬ StraightGerm p
   outerCovered : ∀ (c : Placement) (p : IntrinsicPoint D),
-    physical c p ∈ frontier (match c with
-      | .source => triangle
-      | .target => square equalAreaSide) → Selected F p
+    ExteriorStraight c p → Selected F p
 
 def CertifiedBuildSkeleton : Prop :=
   ∀ (D : Three) (I : Incidence D), ∃ F : Skeleton I, SkeletonCertificate F

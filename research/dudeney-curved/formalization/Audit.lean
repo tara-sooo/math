@@ -1,5 +1,34 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Eta.jordan_dissection_volume
+#print axioms CurvedDudeney.Eta.squareSideRigidity
+#print axioms CurvedDudeney.Eta.smallScaleRigidity
+#print axioms CurvedDudeney.Alpha.diskEquivalence
+#print axioms CurvedDudeney.Alpha.actualIncidence_budget
+#print axioms CurvedDudeney.Alpha.allOwners_localSectors
+#print axioms CurvedDudeney.Beta.intervalGap_finite_of_transport
+#print axioms CurvedDudeney.Gamma.actual_cut_normals_impossible
+#print axioms CurvedDudeney.Delta.locked_bundle_survives
+#print axioms CurvedDudeney.Delta.cancel_actual_raw
+#print axioms CurvedDudeney.Epsilon.fastSharedCheckerSound
+#print axioms CurvedDudeney.Epsilon.hints7_checked
+#print axioms CurvedDudeney.Epsilon.hints8_checked
+#print axioms CurvedDudeney.Epsilon.hints9_checked
+#print axioms CurvedDudeney.Epsilon.fastProfiles_true_eq
+#print axioms CurvedDudeney.Epsilon.fastProfiles_false_eq
+#print axioms CurvedDudeney.Epsilon.fastBenchSmall
+#print axioms CurvedDudeney.Epsilon.fastBench0
+#print axioms CurvedDudeney.Zeta.certifiedEvent_of_passPaths
+#print axioms CurvedDudeney.BundledRewrite.erase
+#print axioms CurvedDudeney.PortInventory.marked_positive_even
+#print axioms CurvedDudeney.residual_misses_closed_unmarked
+#print axioms CurvedDudeney.finiteResidual_v4
+#print axioms CurvedDudeney.exclude_three_v4
+#print axioms CurvedDudeney.assemble_v4
+#print axioms CurvedDudeney.assemble_arbitrary_v4
+#print axioms CurvedDudeney.assemble_v4_with_rigidity
+#print axioms CurvedDudeney.certifiedEvent_v4
+
 #print axioms CurvedDudeney.Alpha.straighten_arc
 #print axioms CurvedDudeney.Alpha.jordanPiece_image
 #print axioms CurvedDudeney.Alpha.smallExclusion

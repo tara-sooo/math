@@ -159,6 +159,55 @@ def RawProjectionData.FlatAllowed {D : Three} {I : Incidence D} {F : Skeleton I}
         ∀ t ∈ a ++ b, B.twin c t.1 = t.1 ∧
           Beta.arcPhysical c (B.raw c t.1) ⊆ {p | OnExteriorRow c r p}))
 
+/-- Extension of the old rewrite calculus. Old singleton proofs remain
+usable via legacy. Bundle cancellation has a separate actual authorization. -/
+inductive BundledRewrite {R : Type} (K : Subfield ℝ)
+    (fa : List R → List R → Zeta.Point → Zeta.Point → Zeta.Point → Prop)
+    (ta : R → R → Zeta.Point → Zeta.Point → Prop)
+    (ba : List R → List R → Zeta.Point → Zeta.Point → Prop) :
+    List (TaggedEdge R) → List (TaggedEdge R) → Prop
+  | legacy {es fs} : TaggedRewrite K fa ta es fs → BundledRewrite K fa ta ba es fs
+  | trans {es fs gs} : BundledRewrite K fa ta ba es fs →
+      BundledRewrite K fa ta ba fs gs → BundledRewrite K fa ta ba es gs
+  | twinBundle (pre post : List (TaggedEdge R)) (a b : List R) (v w : Zeta.Point) :
+      ba a b v w →
+      BundledRewrite K fa ta ba
+        (pre ++ ⟨a,(v,w)⟩ :: ⟨b,(w,v)⟩ :: post) (pre ++ post)
+
+theorem BundledRewrite.erase {R : Type} {K : Subfield ℝ}
+    {fa : List R → List R → Zeta.Point → Zeta.Point → Zeta.Point → Prop}
+    {ta : R → R → Zeta.Point → Zeta.Point → Prop}
+    {ba : List R → List R → Zeta.Point → Zeta.Point → Prop}
+    {es fs : List (TaggedEdge R)} (h : BundledRewrite K fa ta ba es fs) :
+    Zeta.EdgeRewrite K (es.map TaggedEdge.edge) (fs.map TaggedEdge.edge) := by
+  induction h with
+  | legacy h => exact h.erase
+  | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
+  | twinBundle pre post a b v w _ =>
+    simpa only [List.map_append, List.map_cons, TaggedEdge.edge] using
+      (Zeta.EdgeRewrite.twin (K := K) (pre.map TaggedEdge.edge)
+        (post.map TaggedEdge.edge) v w)
+
+/-- Actual raw mate reverses both raw occurrence and index. -/
+def RawProjectionData.tokenMate {D : Three} {I : Incidence D} {F : Skeleton I}
+    {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
+    {P : RetainedProvenance B G O} {c : Placement} (A : RawProjectionData P c)
+    (a : RawToken B c) : RawToken B c :=
+  (B.twin c a.1, (A.path a.1).length - 1 - a.2)
+
+/-- Authorize a whole opposing bundle without requiring its ordinary
+internal direction to lie in K. Each tag is a distinct valid occurrence,
+and the reverse order is the actual raw matching, not coordinate search. -/
+def RawProjectionData.BundleAllowed {D : Three} {I : Incidence D} {F : Skeleton I}
+    {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}
+    {P : RetainedProvenance B G O} {c : Placement} (A : RawProjectionData P c)
+    (a b : List (RawToken B c)) (v w : Zeta.Point) : Prop :=
+  a ≠ [] ∧ a.Nodup ∧ b.Nodup ∧ List.Disjoint a b ∧
+    A.IsTaggedPath a v w ∧ A.IsTaggedPath b w v ∧
+    b = a.reverse.map A.tokenMate ∧
+    (∀ t ∈ a, t.2 < (A.path t.1).length ∧ B.twin c t.1 ≠ t.1) ∧
+    (∀ t ∈ b, t.2 < (A.path t.1).length ∧ B.twin c t.1 ≠ t.1)
+
 /-- The same finite diagram provides both raw rewrites. There is no Events
 premise. Source and target erasures are the actual motion transports of
 the positively oriented original retained occurrences. -/
@@ -177,9 +226,9 @@ structure ProjectionProvenance {D : Three} {I : Incidence D} {F : Skeleton I}
       (Zeta.retainedCycle G (P.forward .source) i))
   sourceOuterErasure : sourceOuter.map TaggedEdge.edge = Zeta.triangleEdges UnitSquareSide
   targetOuterErasure : targetOuter.map TaggedEdge.edge = Zeta.squareEdges
-  sourceRewrite : TaggedRewrite K source.FlatAllowed source.TwinAllowed
+  sourceRewrite : BundledRewrite K source.FlatAllowed source.TwinAllowed source.BundleAllowed
     source.tagged sourceOuter
-  targetRewrite : TaggedRewrite K target.FlatAllowed target.TwinAllowed
+  targetRewrite : BundledRewrite K target.FlatAllowed target.TwinAllowed target.BundleAllowed
     target.tagged targetOuter
 
 /-- Construct Zeta's actual projection certificate from the event-independent

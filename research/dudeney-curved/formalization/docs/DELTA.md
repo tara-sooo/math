@@ -93,3 +93,48 @@ original proposition, not an asserted theorem. No common source modified.
 Build: the fixed-base workflow triggers for the Delta branch and runs the
 repository check script (full library build and transitive declaration audit).
 Local Lean toolchain and direct GitHub network unavailable in this session.
+
+## Round 2 checkpoint
+Fixed base 952f0374fccf760e4f55b4827eb86d8782cd85cc; new implementation imported by CurvedDudeney.lean and named audit. New source is pending CI. No shared mathematical definitions or pins changed. The two required provider theorems remain open.
+- RoundTwoGeometry: saturation closure and exclusion of marks, genuine-pass subset/card bound <=3, angle-score pair cancellation and final numerical <=2 implication (actual global score estimates remain), actual-cycle rank propagation using the shared event-independent projection theorem.
+- RoundTwoCover: component relation on actual tags, congruent endpoint component membership and overlap tag equality under matching artificial status, representative cover by least named index.
+- RoundTwoMetric: actual lengths positive and paired sums from single-leaf row identities; construct common FiniteWitness using same diagram, induced pairing, generator plan, cover, names and lengths. Actual row sums and admissibility remain geometric obligations.
+- RoundTwoProjection: context closure of tagged rewrites; finite raw twin-pair cancellation and local flat-chain split/merge; compose them with inventories, without Events or checker assumptions. Still need actual RawProjectionData, twin enumeration and flat-chain inventory, outer-side and erasure equalities. The precise ROLES signature for projectionProvenance is not proved.
+- Need construct finite boundary partition, stabilizer and first exits, tagged formal diagram, pseudo-flat assignment, global score and charge, actual graph rank/tree/trace injection, actual ProfileInput/GeneratorPlan and all CertifiedFiniteWitness fields. No claim of full coverage.
+
+- RoundTwoArcs: first exit by minimum distance-level parameter and IVT, unique parameter and point, isometric transport, reverse arc, unique fixed parameter of decreasing endpoint exchange, noncollinear four-edge path for each arc. Pending CI; still need common radius and synchronized path choice for all matched arcs, actual stabilizer classification and finite partition.
+
+- RoundTwoRaw: raw path-index reversal from actual pairedPath, induced involution and TwinAllowed, cancellation of all internal raw subedges by finite list induction. Pending CI. RawProjectionData and actual split/outer-side merges still need construction.
+
+- RoundTwoCharge: partial inverse of a tagged named-site injection (namedInjective, namesInRange, allNames, coverActual), incidence-weight formula from a local sector sum, exact cancellation of real shifted angle weights throughout each actual component. Remaining: derive the integer charge and local sector sum including virtual bends and genuine passes; identify degrees and charges with the generated model.
+
+- Common finite radius and finite residual/selected endpoint cutpoint set; actual interval ordering/partition still open. Projection contract review: FiniteBoundary allows extra ordinary internal straight subdivisions, but FlatAllowed requires a genuine pass or exterior row and TaggedRewrite.twin cancels only singleton tags. For a multi-tag bundle with a locked tag the theorem locked_bundle_survives proves it cannot disappear. Need enforce minimal raw refinement (remove ordinary twin subdivisions before tagging) or allow whole paired bundles with certified reverse raw tags; no unilateral contract change. This is a proof-interface obstruction, not a counterexample dissection.
+
+- RoundTwoPartition: exact finite cuts of a parametrized arc via consecutive parameter intervals (closed cover, disjoint interiors, no marks inside), affine subarc construction, synchronization of first exits under actual monotone reparametrized isometry. The actual Jordan frontier decomposition and proof that each selected maximal carrier is an entire partition member, full matching and stabilizer closure are still open. Pending CI.
+
+- RoundTwoTags: finite quotient construction of actual/virtual corner-slot tags. Real points are identified by actual coordinate equality; virtual slots only by actual slotLink path, with coordinate and artificial-status readouts and surjectivity. This does not build the complete diagram or determine the geometric status of each slot. Pending CI.
+
+### Round-two integration proposal: certified twin bundles
+
+Keep the existing raw subdivision per placement, including ordinary matched cuts. Minimal refinement alone cannot be an implicit premise of the exact provider signature: the universally quantified B and P admit arbitrary extra subdivisions. Instead extend the common rewrite with a whole-bundle cancellation (or explicitly strengthen the contract to require minimal refinement and prove that it exists). Recommended bundle rule:
+
+```lean
+-- In the future shared TaggedProjection API; not a definition change here.
+-- A : RawProjectionData P c
+BundleAllowed (a b : List (RawToken B c)) (v w : Zeta.Point) : Prop :=
+  a ≠ [] ∧ a.Nodup ∧ b.Nodup ∧ List.Disjoint a b ∧
+  A.IsTaggedPath a v w ∧ A.IsTaggedPath b w v ∧
+  b = a.reverse.map (rawTokenMate A) ∧
+  (∀ t ∈ a, t.2 < (A.path t.1).length ∧ B.twin c t.1 ≠ t.1)
+-- Replace the two edges ⟨a,(v,w)⟩, ⟨b,(w,v)⟩ by [] in context.
+```
+
+For a complete raw chain the reverse-index involution proves the token-level opposite orientation. After erasing tags, the new rule is exactly Zeta.EdgeRewrite.twin, so its determinant cancellation is unconditional in K; it does not require any ordinary straight direction to lie in K. Distinct raw tags and complete reverse matching, not equality of endpoint coordinates alone, authorize cancellation. For a pass, split the retained carrier only at the genuine owner-change triple (KDirection from h); keep any ordinary internal subdivision as a bundle. For the exterior, merge the ordered complete side chain using the outer-side K directions. A remaining obligation is to prove that selected-carrier endpoints where the opposite owner changes are actual genuine passes, and that all internal runs partition into these reverse bundles. The bundle rule neither establishes these facts nor allows splitting at arbitrary non-K directions. No common mathematical type has been edited on this branch. The proposed rule is independent of Events, FiniteClaim and CertifiedCoverage.
+
+- RoundTwoBoundary: finite partition of an actual Jordan frontier at existing finite cutpoints, using upstream two_arcs, with an explicit distinct pair of anchors from the cutpoint set. Actual regular closed placements and pointwise existence/uniqueness of ordinary matching off saturation, including preservation of the nonselected/nonresidual status. Need derive anchors for each owner, selected-carrier exactness, connectedness argument for whole residual matches, raw straight refinement. Pending CI.
+
+- RoundTwoMatching: one actual triangle corner per owner by the audited diameter bound and exact cover; both endpoints of an actual selected carrier give the required distinct anchors; no extra anchor assumptions in finite_intrinsic_boundary_all. Derive monotone order isomorphism from actual rigid whole matching using pinned upstream ArcMatch, and synchronize first exits for both endpoint orders. Still need derive whole residual matching and split the endpoint-exchanging stabilizer classes, and transport middle vertices coherently. Pending CI.
+
+### Round-two repair checkpoint
+
+CI run [47366636102](https://github.com/tara-sooo/math/actions/runs/47366636102) compiled RoundTwoMetric, RoundTwoCover, RoundTwoProjection, RoundTwoCharge, RoundTwoArcs, RoundTwoPartition and RoundTwoTags. Its full build failed on Geometry's three tactic-sequencing lints and Raw's recursive termination elaboration; it did not run the full audit. Commit ecc53243231aebc0c61bcc6a3c096a20c17ab5b7 removes those lints and replaces the cancellation recursion with bounded natural-number induction. Full compilation and audit remain to be confirmed. RoundTwoBoundary and RoundTwoMatching are additional unverified source. The shared contract proposal above remains for integration, not a change to the common interface.
