@@ -1,6 +1,9 @@
 import CurvedDudeney
-import CurvedDudeney.Alpha.Germs
+import CurvedDudeney.Alpha.Budget
 
+#print axioms CurvedDudeney.Alpha.outer_owner_count
+#print axioms CurvedDudeney.Alpha.actualIncidence_budget
+#print axioms CurvedDudeney.Alpha.interiorTriple_iff_secondEndpoint
 #print axioms CurvedDudeney.Alpha.boundaryGerms_exists
 #print axioms CurvedDudeney.Alpha.boundaryGerms_firstExits
 #print axioms CurvedDudeney.Alpha.actualTwoCuts
