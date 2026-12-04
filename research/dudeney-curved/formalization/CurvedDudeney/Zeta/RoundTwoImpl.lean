@@ -623,4 +623,188 @@ theorem directionControl_of_physicalPhases {D : Three} {G : RetainedDiagram D}
   ⟨fun i v hv j => motion_mem_of_rational (D.motion i) (hm i) v hv j,
     fun c p h => physicalPhase_direction _ (hp c p h)⟩
 
+
+/-- Three concrete orientation identities still needed from positive
+boundary traversal. They concern the same tagged diagram and slots, not
+the desired sign of a completed leaf path. -/
+structure OrientedIncidence {D : Three} {I : Incidence D} {F : Skeleton I}
+    (W : CertifiedFiniteWitness F) : Prop where
+  motion : ∀ i, motionHand (D.motion i) =
+    if W.provenance.forward .source i = W.provenance.forward .target i then 1 else -1
+  twin : ∀ e, W.witness.overlap.twin e ≠ e →
+    W.witness.overlap.flip e =
+      (W.provenance.forward e.1 (W.witness.diagram.owner e.2) ==
+       W.provenance.forward e.1 (W.witness.diagram.owner (W.witness.overlap.twin e).2))
+  leaf : ∀ i, W.witness.encodeFlip i =
+    !W.provenance.forward (W.witness.edgeOf i).1
+      (W.witness.diagram.owner (W.witness.edgeOf i).2)
+
+def slotWeight {D : Three} {G : RetainedDiagram D}
+    (forward : Placement → Fin 3 → Bool) (e : Occurrence G) (b : Bool) : ℤ :=
+  if b = forward e.1 (G.owner e.2) then -1 else 1
+
+def chartWeight {D : Three} {G : RetainedDiagram D}
+    (forward : Placement → Fin 3 → Bool) (eps : ℤ)
+    (e : Occurrence G) (b : Bool) : ℤ :=
+  (if e.1 = .source then 1 else eps) * slotWeight forward e b
+
+theorem chartWeight_unit {D : Three} {G : RetainedDiagram D}
+    (forward : Placement → Fin 3 → Bool) (eps : ℤ)
+    (he : eps = 1 ∨ eps = -1) (e : Occurrence G) (b : Bool) :
+    chartWeight forward eps e b = 1 ∨ chartWeight forward eps e b = -1 := by
+  rcases e with ⟨c,e⟩
+  cases c <;> rcases he with rfl | rfl <;>
+    by_cases h : b = forward _ (G.owner e) <;> simp [chartWeight,slotWeight,h]
+
+private theorem chartWeight_congruent {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (eps : ℤ) (he : eps = 1 ∨ eps = -1)
+    (e : Occurrence W.witness.diagram) (b : Bool) :
+    chartWeight W.provenance.forward eps (congruent e) b =
+      (eps * motionHand (D.motion (W.witness.diagram.owner e.2))) *
+        chartWeight W.provenance.forward eps e b := by
+  rcases e with ⟨c,e⟩
+  have hm := H.motion (W.witness.diagram.owner e)
+  change chartWeight W.provenance.forward eps (congruent (c,e)) b =
+    (eps * motionHand (D.motion (W.witness.diagram.owner e))) *
+      chartWeight W.provenance.forward eps (c,e) b
+  rw [hm]
+  cases c <;> cases b <;> rcases he with rfl | rfl <;>
+    cases hs : W.provenance.forward .source (W.witness.diagram.owner e) <;>
+    cases ht : W.provenance.forward .target (W.witness.diagram.owner e) <;>
+    simp [chartWeight,slotWeight,congruent,Placement.other,hs,ht]
+
+private theorem chartWeight_overlap {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (eps : ℤ) (e : Occurrence W.witness.diagram) (b : Bool)
+    (hn : W.witness.overlap.twin e ≠ e) :
+    chartWeight W.provenance.forward eps (W.witness.overlap.twin e)
+      (if W.witness.overlap.flip e then !b else b) =
+        -chartWeight W.provenance.forward eps e b := by
+  unfold chartWeight slotWeight
+  rw [W.witness.overlap.samePlacement e, H.twin e hn]
+  cases hs : W.provenance.forward e.1 (W.witness.diagram.owner e.2) <;>
+    cases ht : W.provenance.forward e.1 (W.witness.diagram.owner (W.witness.overlap.twin e).2) <;>
+    cases b <;> simp [hs,ht]
+
+def pathHand {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (sign : Fin 3 → ℤ) (P : EdgePath O) : ℕ → ℤ
+  | 0 => 1
+  | j+1 => (if j % 2 = 0 then sign (G.owner (P.edge j).2) else 1) * pathHand sign P j
+
+theorem pathHand_eq_pathSign {D : Three} {G : RetainedDiagram D} {O : Overlap G}
+    (A : RaySteps O) (P : EdgePath O) (j : ℕ) :
+    pathHand A.sign P j = A.pathSign P j := by
+  induction j with
+  | zero => rfl
+  | succ j ih => simp only [pathHand,RaySteps.pathSign,ih]
+
+def overlapWeight (j : ℕ) : ℤ := if 2 ≤ j % 4 then -1 else 1
+
+private theorem overlapWeight_even (j : ℕ) (h : j % 2 = 0) :
+    overlapWeight (j+1) = overlapWeight j := by
+  unfold overlapWeight
+  by_cases h' : 2 ≤ j % 4
+  · rw [if_pos h', if_pos (by omega : 2 ≤ (j+1) % 4)]
+  · rw [if_neg h', if_neg (by omega : ¬ 2 ≤ (j+1) % 4)]
+
+private theorem overlapWeight_odd (j : ℕ) (h : j % 2 ≠ 0) :
+    overlapWeight (j+1) = -overlapWeight j := by
+  unfold overlapWeight
+  by_cases h' : 2 ≤ j % 4
+  · rw [if_pos h', if_neg (by omega : ¬ 2 ≤ (j+1) % 4)]
+    norm_num
+  · rw [if_neg h', if_pos (by omega : 2 ≤ (j+1) % 4)]
+
+/-- Accumulated determinant sign, with the alternating overlap reversal
+counted independently. In particular no sign is assigned from a pairing bit. -/
+theorem path_weight {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (eps : ℤ) (he : eps = 1 ∨ eps = -1)
+    (P : EdgePath W.witness.overlap) (j : ℕ) (b : Bool) (hj : j ≤ P.length) :
+    chartWeight W.provenance.forward eps (P.edge j) (P.bit j b) =
+      overlapWeight j * pathHand (fun i => eps * motionHand (D.motion i)) P j *
+        chartWeight W.provenance.forward eps (P.edge 0) b := by
+  induction j with
+  | zero => rw [P.initialBit]; simp [overlapWeight,pathHand]
+  | succ j ih =>
+    have hlt : j < P.length := by omega
+    have hp := ih (by omega)
+    by_cases h : j % 2 = 0
+    · simp only [P.step j hlt,P.bitStep j b hlt,if_pos h,pathHand,overlapWeight_even j h]
+      rw [chartWeight_congruent H eps he, hp]
+      ring
+    · simp only [P.step j hlt,P.bitStep j b hlt,if_neg h,pathHand,overlapWeight_odd j h,one_mul]
+      rw [chartWeight_overlap H eps _ _ (P.interiorNotLeaf j (by omega) hlt),hp]
+      ring
+
+/-- On a positively encoded leaf, the chart weight is exactly the
+placement weight, with a minus sign at the finish slot. -/
+theorem encoded_weight {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (eps : ℤ) (i : Fin W.witness.model.leaves.length) (b : Bool) :
+    chartWeight W.provenance.forward eps (W.witness.edgeOf i)
+      (if W.witness.encodeFlip i then !b else b) =
+      (if (W.witness.edgeOf i).1 = .source then 1 else eps) * (if b then -1 else 1) := by
+  rw [H.leaf i]
+  cases h : W.provenance.forward (W.witness.edgeOf i).1
+      (W.witness.diagram.owner (W.witness.edgeOf i).2) <;> cases b <;>
+    simp [chartWeight,slotWeight,h]
+
+/-- Same-group leaf paths return to the same placement. Their actual
+path determinant is +1 for reversal and -1 for preservation of the bit. -/
+theorem same_group_pathHand {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (eps : ℤ) (he : eps = 1 ∨ eps = -1) (i : Fin W.witness.model.leaves.length)
+    (hg : (leafAt W.witness.model i).group =
+      (leafAt W.witness.model (W.witness.pairing.mate i)).group) :
+    pathHand (fun j => eps * motionHand (D.motion j)) (W.witness.path i)
+      (W.witness.path i).length = if W.witness.pairing.reverseEnds i then 1 else -1 := by
+  let P := W.witness.path i
+  let b : Bool := if W.witness.encodeFlip i then !false else false
+  have hp := path_weight H eps he P P.length b le_rfl
+  have hs := W.witness.pathSlots i false
+  change P.bit P.length b = _ at hs
+  change chartWeight W.provenance.forward eps (P.edge P.length) (P.bit P.length b) = _ at hp
+  rw [hs] at hp
+  have hstart : P.edge 0 = W.witness.edgeOf i := W.witness.pathStart i
+  have hfinish : P.edge P.length = W.witness.edgeOf (W.witness.pairing.mate i) := W.witness.pathFinish i
+  rw [hstart,hfinish] at hp
+  have hw0 := encoded_weight H eps i false
+  change chartWeight W.provenance.forward eps (W.witness.edgeOf i) b = _ at hw0
+  have hw1 := encoded_weight H eps (W.witness.pairing.mate i)
+    (if W.witness.pairing.reverseEnds i then !false else false)
+  rw [hw0,hw1] at hp
+  have hc := same_group_placement W i _ hg
+  rw [← hc] at hp
+  have hmod : P.length % 4 = 3 := same_group_path_mod_four W i hg
+  simp only [overlapWeight,hmod,show 2 ≤ (3 : ℕ) by decide,if_true] at hp
+  cases hr : W.witness.pairing.reverseEnds i <;>
+    cases hp' : (W.witness.edgeOf i).1 <;> rcases he with rfl | rfl <;>
+    simp [hr,hp'] at hp ⊢ <;> linarith only [hp]
+
+/-- Anchor rules out three motions of identical handedness, using actual
+slot transport rather than a presumed mixed chart. -/
+theorem anchor_mixed {D : Three} {I : Incidence D} {F : Skeleton I}
+    {W : CertifiedFiniteWitness F} (H : OrientedIncidence W)
+    (ha : Anchor W.witness.pairing) :
+    ¬ ∀ j : Fin 3, motionHand (D.motion j) = motionHand (D.motion 0) := by
+  intro hall
+  let eps := motionHand (D.motion 0)
+  have he : eps = 1 ∨ eps = -1 := motionHand_unit _
+  obtain ⟨i,_,hg,hr⟩ := ha
+  have hp := same_group_pathHand H eps he i hg
+  rw [hr] at hp
+  have hs (j : Fin 3) : eps * motionHand (D.motion j) = 1 := by
+    rw [hall j]
+    change eps * eps = 1
+    rcases he with h | h <;> simp [h]
+  have hprod (j : ℕ) : pathHand (fun j => eps * motionHand (D.motion j))
+      (W.witness.path i) j = 1 := by
+    induction j with
+    | zero => rfl
+    | succ j ih => simp [pathHand,hs,ih]
+  rw [hprod] at hp
+  norm_num at hp
+
 end CurvedDudeney.Zeta
