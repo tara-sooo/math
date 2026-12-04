@@ -22,6 +22,7 @@ import CurvedDudeney
 #print axioms CurvedDudeney.certifiedEventArcs_of_physical
 #print axioms CurvedDudeney.certifiedEventArcs_of_geometry
 #print axioms CurvedDudeney.exclude_three_v5
+#print axioms CurvedDudeney.certifiedArcDiagram_of_partition
 #print axioms CurvedDudeney.assemble_v5
 #print axioms CurvedDudeney.assemble_arbitrary_v5
 #print axioms CurvedDudeney.assemble_v5_with_rigidity

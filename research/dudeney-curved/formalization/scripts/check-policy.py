@@ -41,6 +41,7 @@ if len(sys.argv)>1:
     expected += ["CurvedDudeney.certifiedPhysicalPhase_of_geometry","CurvedDudeney.PhysicalPhaseCertificate.direction","CurvedDudeney.certifiedEvent_from_physical"]
     expected += ["CurvedDudeney.Zeta.normalized_chord_direction","CurvedDudeney.Zeta.endpointChain_collinear","CurvedDudeney.Zeta.cancel_atom_twins","CurvedDudeney.Zeta.raw_to_retained","CurvedDudeney.Zeta.raw_to_exterior","CurvedDudeney.Zeta.chordSum_congruent","CurvedDudeney.Zeta.outerSum_contradiction","CurvedDudeney.Zeta.projection_contradiction_arcs","CurvedDudeney.Zeta.ArcPhase.same_group_pathHand","CurvedDudeney.Zeta.ArcPhase.chartLeafData","CurvedDudeney.Zeta.ArcPhase.PhysicalArcPhaseCertificate.direction","CurvedDudeney.certifiedEventArcs_of_physical","CurvedDudeney.certifiedEventArcs_of_geometry","CurvedDudeney.exclude_three_v5","CurvedDudeney.assemble_v5","CurvedDudeney.assemble_arbitrary_v5","CurvedDudeney.assemble_v5_with_rigidity"]
     expected += ["CurvedDudeney.Delta.leafFreeArcOrbit_closedSlot","CurvedDudeney.Delta.arc_walk_component","CurvedDudeney.Delta.arcComponentRank_eq","CurvedDudeney.Delta.residualArc_leafFree","CurvedDudeney.Delta.arc_zeroAlongEdge_of_leafTrees","CurvedDudeney.Delta.allSelected_of_allTreeArcs","CurvedDudeney.Delta.rank_visible_arcs"]
+    expected += ['CurvedDudeney.certifiedArcDiagram_of_partition']
     if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
         raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}

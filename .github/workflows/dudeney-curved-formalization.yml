@@ -36,7 +36,7 @@ jobs:
       - name: Check actual audited statement
         run: lake env lean CurvedDudeney/Statement.lean
       - name: Compile round-four actual arc contracts and role results
-        run: lake build +CurvedDudeney.RoundFour +CurvedDudeney.RoundThree +CurvedDudeney.Alpha.Incidence +CurvedDudeney.Alpha.GermMatch +CurvedDudeney.Beta.RoundTwoCircuits +CurvedDudeney.Gamma.ExchangeR2 +CurvedDudeney.Gamma.RootTimesR2 +CurvedDudeney.Gamma.TerminalR2 +CurvedDudeney.Delta.RoundTwoCharge +CurvedDudeney.Delta.RoundTwoGeometry +CurvedDudeney.Delta.RoundTwoMetric +CurvedDudeney.Delta.RoundTwoMatching +CurvedDudeney.Delta.RoundTwoRaw +CurvedDudeney.Delta.RoundTwoTags
+        run: lake build +CurvedDudeney.RoundFour +CurvedDudeney.ArcVisibility +CurvedDudeney.RoundThree +CurvedDudeney.Alpha.Incidence +CurvedDudeney.Alpha.GermMatch +CurvedDudeney.Beta.RoundTwoCircuits +CurvedDudeney.Gamma.ExchangeR2 +CurvedDudeney.Gamma.RootTimesR2 +CurvedDudeney.Gamma.TerminalR2 +CurvedDudeney.Delta.RoundTwoCharge +CurvedDudeney.Delta.RoundTwoGeometry +CurvedDudeney.Delta.RoundTwoMetric +CurvedDudeney.Delta.RoundTwoMatching +CurvedDudeney.Delta.RoundTwoRaw +CurvedDudeney.Delta.RoundTwoTags
       - name: Compile verified epsilon checker and profile equalities
         run: lake build +CurvedDudeney.Epsilon.RoundTwoCheckBase +CurvedDudeney.Epsilon.RoundTwoProfileData
       - name: Kernel benchmark (separate memory-heavy target)

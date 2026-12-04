@@ -69,7 +69,7 @@ theorem endpointChain_collinear {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
     edgeSum l es = projectedDet l u v := by
   have hp := endpointChain_potential l C (projectedDet l u)
     (fun e he => chordLine_potential l h (hl e he).1 (hl e he).2)
-  have hz : projectedDet l u u = 0 := by simp [projectedDet,det]
+  have hz : projectedDet l u u = 0 := by simp only [projectedDet,det]; ring
   rw [hz,sub_zero] at hp
   exact hp
 
@@ -141,7 +141,7 @@ theorem cancel_atom_twins {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
 theorem edgeSum_perm {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
     {es fs : List DirectedEdge} (h : es.Perm fs) :
     edgeSum l es = edgeSum l fs :=
-  (h.map (fun e => projectedDet l e.1 e.2)).sum_eq
+  (h.map (fun e : DirectedEdge => projectedDet l e.1 e.2)).sum_eq
 
 /-- Finite sum regrouping over a list partition of actual indices. -/
 theorem edgeSum_grouped {K : Subfield ℝ} (l : ℝ →ₗ[K] K)
@@ -165,8 +165,8 @@ theorem exterior_chord_direction (K : Subfield ℝ) (hs : Real.sqrt 3 ∈ K)
     change Fin 3 at j
     fin_cases j
     · exact ⟨UnitSquareSide,1,0,by simp [exteriorEdges,triangleEdges],by simp [exteriorEdges,triangleEdges]⟩
-    · refine ⟨UnitSquareSide/2,-1,s,?_,?_⟩ <;> simp [exteriorEdges,triangleEdges,s] <;> ring
-    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> simp [exteriorEdges,triangleEdges,s] <;> ring
+    · refine ⟨UnitSquareSide/2,-1,s,?_,?_⟩ <;> (simp [exteriorEdges,triangleEdges,s]; ring)
+    · refine ⟨UnitSquareSide/2,-1,-s,?_,?_⟩ <;> (simp [exteriorEdges,triangleEdges,s]; ring)
   | target =>
     change Fin 4 at j
     fin_cases j
@@ -201,7 +201,6 @@ theorem raw_parent_balance {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} 
     obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha
     exact ⟨A.parentLine c e hm i hi false,A.parentLine c e hm i hi true⟩
   · have hn := A.parentNonempty c e
-    have hc := A.parentChain c e
     cases he : A.parentAtoms c e with
     | nil => exact (hn he).elim
     | cons a as =>
@@ -210,7 +209,7 @@ theorem raw_parent_balance {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} 
         have hc' : EndpointChain (arcChord G P.forward c e).1
             (arcChord G P.forward c e).2 [rawAtomEdge B P.forward c a] := by
           simpa only [he,List.map_cons,List.map_nil] using A.parentChain c e
-        simpa only [he,List.map_cons,List.map_nil] using endpointChain_single l hc'
+        exact endpointChain_single l hc'
       | cons b bs =>
         rw [he] at hm
         simp at hm
@@ -258,7 +257,9 @@ theorem ownerChordCycle_target {K : Subfield ℝ} {D : Three} {I : Incidence D}
       (directionAffine K G h i).transport (retainedCycle G (P.forward .source) i) := by
   classical
   let A := directionAffine K G h i
-  have hd : A.determinant = motionDet (D.motion i) := rfl
+  have hd : A.determinant = motionDet (D.motion i) := by
+    simp [A,directionAffine,AffineK.determinant,affineOfMotion,CurvedDudeney.motionDet,unitVec]
+    <;> ring
   have hm (e : Fin G.edgeCount) (b : Bool) (he : G.owner e = i) :
       A.apply (normalizedPoint (G.placedVertex .source e b)) =
         normalizedPoint (G.placedVertex .target e b) := by
@@ -308,7 +309,16 @@ theorem chordSum_congruent {K : Subfield ℝ} (l : ℝ →ₗ[K] K) {D : Three} 
     transport_preserves (directionAffine K G h 1) l _ (retainedCycle_closed G _ 1)
       (affineOfMotion_detSign K (D.motion 1) _),
     transport_preserves (directionAffine K G h 2) l _ (retainedCycle_closed G _ 2)
-      (affineOfMotion_detSign K (D.motion 2) _)] <;> rfl
+      (affineOfMotion_detSign K (D.motion 2) _)]
+  have he (i : Fin 3) : ownerChordCycle G P.forward .source i =
+      retainedCycle G (P.forward .source) i := by
+    unfold ownerChordCycle retainedCycle ownerArcIndices
+    apply map_eq_on
+    intro e hm
+    have ho : G.owner e = i := by
+      simpa only [beq_iff_eq] using (List.mem_filter.mp hm).2
+    simp only [arcChord,ho]
+  simp only [he]
 
 theorem outerSum_contradiction (K : Subfield ℝ) (B : ℝ)
     (hB : B ∉ K) (hs : Real.sqrt 3 ∈ K)
