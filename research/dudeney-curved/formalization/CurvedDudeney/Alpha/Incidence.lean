@@ -133,6 +133,7 @@ points as exterior junctions. The two intervening connected outer arcs
 cannot carry three different corner owners. -/
 theorem sourceTriples_le_one (D : Three) (T : TwoCuts triangle (D.placed .source)) :
     (actualTripleFinset (D := D) (c := .source) T).card ≤ 1 := by
+  classical
   by_contra hn
   have hc := actualTripleFinset_card_le_two (D := D) (c := .source) T
   have hc' : (actualTripleFinset (D := D) (c := .source) T).card = 2 := by omega
@@ -168,8 +169,8 @@ theorem sourceTriples_le_one (D : Three) (T : TwoCuts triangle (D.placed .source
     rw [hJ] at hmem
     exact hS hx (by simpa only [firstEndpoints,Finset.mem_insert,Finset.mem_singleton,
       mem_insert_iff,mem_singleton_iff] using hmem)
-  obtain ⟨i,hi⟩ := outer_arc_one_owner hU hUs (hnot U sdiff_subset_compl)
-  obtain ⟨j,hj⟩ := outer_arc_one_owner hV hVs (hnot V sdiff_subset_compl)
+  obtain ⟨i,hi⟩ := outer_arc_one_owner (D := D) (c := .source) hU hUs (hnot U sdiff_subset_compl)
+  obtain ⟨j,hj⟩ := outer_arc_one_owner (D := D) (c := .source) hV hVs (hnot V sdiff_subset_compl)
   have hcorner (k : Fin 3) : triangleCorner k ∈ U ∪ V := by
     have hz := triangleCorner_frontier D k
     have hne : triangleCorner k ∉ ({p,q} : Set Plane) := by
