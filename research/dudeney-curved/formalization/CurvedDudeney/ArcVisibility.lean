@@ -5,6 +5,10 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Delta
 
+local instance : Fintype Placement where
+  elems := {.source, .target}
+  complete := by intro c; cases c <;> simp
+
 /-- The existing C/I involutions on actual flags; each flag refers to a
 real corner ID (start = preceding corner). -/
 abbrev ArcSlot {D : Three} (G : RetainedDiagram D) := Occurrence G × Bool
@@ -63,14 +67,25 @@ theorem arc_slotI_site {D : Three} {I : Incidence D} {F : Skeleton I}
     arcSlotSite (slotI O s) = arcSlotSite s := by
   rcases s with ⟨⟨c,e⟩,b⟩
   by_cases he : O.twin (c,e) = (c,e)
-  · simp [arcSlotSite,slotI,he,O.fixedBit _ he]
+  · have hslot : slotI O ((c,e),b) = ((c,e),b) := by
+      apply Prod.ext
+      · exact he
+      · change (if O.flip (c,e) then !b else b) = b
+        simp [O.fixedBit _ he]
+    exact congrArg arcSlotSite hslot
   · let f := (O.twin (c,e)).2
     have ht : O.twin (c,e) = (c,f) := Prod.ext (O.samePlacement (c,e)) rfl
     have hx := O.coords (c,e) b he
     rw [ht] at hx
     have hs := (P.actualSiteEq c e f b _).2 hx
-    simp only [arcSlotSite,slotI,ht]
-    exact congrArg (fun t => (⟨c,t⟩ : DiagramSite G)) hs.symm
+    let b' := if O.flip (c,e) then !b else b
+    have hslot : slotI O ((c,e),b) = ((c,f),b') :=
+      congrArg (fun z : Occurrence G => (z,b')) ht
+    calc
+      arcSlotSite (slotI O ((c,e),b)) = arcSlotSite ((c,f),b') :=
+        congrArg arcSlotSite hslot
+      _ = arcSlotSite ((c,e),b) :=
+        congrArg (fun t => (⟨c,t⟩ : DiagramSite G)) hs.symm
 
 theorem arc_walk_component {D : Three} {I : Incidence D} {F : Skeleton I}
     {B : FiniteBoundary F} {G : RetainedDiagram D} {O : Overlap G}

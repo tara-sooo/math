@@ -539,7 +539,7 @@ theorem ChartLeafData.control_of_passPaths {D : Three} {I : Incidence D} {F : Sk
     exact motion_mem_of_rational (D.motion i) (hm i) v hv j
   · rintro c ⟨v,w⟩ hp
     obtain ⟨e,_,hv,hw⟩ := passCarrier_retainedEdge W c v w hp
-    obtain ⟨i,j,hj,he⟩ := reach c e (by rw [hv,hw]; exact hp)
+    obtain ⟨i,j,hj,he⟩ := reach c e (by rw [← hv,← hw]; exact hp)
     have hstart : RationalPhase (physicalPhase
         (slotRay ((W.witness.path i).edge 0) (W.witness.encodeFlip i))) := by
       rw [W.witness.pathStart]
