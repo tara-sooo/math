@@ -152,7 +152,7 @@ Sections 5–6 prove the theorem.
 
 These exclusions apply after the residual reductions to arbitrary Jordan pieces, not only to a subclass of polygonal pieces assumed in the initial statement. They remove every degree-at-most-two side graph, irrespective of how its intervals are matched. At least one of the seven full exterior sides must therefore have >=3 refined intervals in any residual counterexample. The proof uses only a path/cycle structure theorem, parity and charge, and a signed mixed-area invariant, with the small color-distribution split forced by counts. It does not generate or check a list of covers, candidate models or pairings.
 
-For m=6 the remaining degree profiles are particularly small: either one T side has three intervals, the other two have two, and the S degrees are (2,1,1,1); or T degrees are (2,2,2) and the S degrees are (3,1,1,1). This follows from the total degree 12, the lower bounds on T and S degrees, and L_S>=5. These are necessary degree profiles, not claims of realizability. The m=7 profiles have only four degree incidences in excess of the baseline (2,2,2;1,1,1,1). The remaining challenge is to handle branching vertices without enumeration, ideally by extending the monochromatic cancellation argument to ordered higher-degree rows and then combining it with the unique non-grid angle cycle. Neither this extension nor a proof eliminating all such profiles is supplied here.
+For m=6 the remaining degree profiles are particularly small: either one T side has three intervals, the other two have two, and the S degrees are (2,1,1,1); or T degrees are (2,2,2) and the S degrees are (3,1,1,1). This follows from the total degree 12, the lower bounds on T and S degrees, and L_S>=5. These are necessary degree profiles, not claims of realizability; sections 10 and 12 below eliminate both. The m=7 profiles have only four degree incidences in excess of the baseline (2,2,2;1,1,1,1). The remaining challenge is to handle branching vertices without enumeration, ideally by extending the monochromatic cancellation argument to ordered higher-degree rows and then combining it with the unique non-grid angle cycle. Neither this extension nor a proof eliminating all such profiles is supplied here.
 
 The inherited geometric diagram extraction (two crosscuts, saturation/finite residual, synchronization, polygonality) has not been replaced by a direct Jordan-region invariant. In particular, this note does not prove the full lower bound or a new unconditional four-piece theorem. The old complete computational route remains separate.
 
@@ -205,8 +205,42 @@ Now L_T=7 gives j_T+k_T=4, while L_S=5 gives j_S-s+k_S=1. Using j_S>=2, j_S=2 im
 * j_T=3,k_T=1 and A's singleton is added: H has one branch, which must be T to balance the unit charge of the original S singleton. Y has the other branch, an S branch; V is branch-free, so the two split tips lie in Y. Again Y has T charge 3 and S charge 4.
 * j_T=3,k_T=1 and A's singleton is original: the other A flat, in Y, is added. The Y tree requires at least two branches (one for its three T tips, one for its added leaf). D=2, so both branches are in Y, one T and one S. V is branch-free, so the two split S tips lie in Y. Its T charge is 2+1=3 (three tips and T branch), and its S charge is 1+2+1=4.
 
-All three alternatives contradict charge equality. Thus for m=6 the only remaining degree profile is (3,2,2;2,1,1,1), and exactly one full S side crosses to T. This is a necessary condition on hypothetical residual counterexamples, not an existence result.
+All three alternatives contradict charge equality. Thus the only six-pair profile not excluded at this stage is (3,2,2;2,1,1,1), with exactly one full S side crossing to T. Section 12 eliminates this last case.
 
 ## 11. Connection to the current Lean repository
 
 The existing formalization README and source interfaces were inspected on branch research/dudeney-curved-formalization, under research/dudeney-curved/formalization. The inspected Statement.lean blob 43f51a3a015e46725f7eb3f82d172f9cec7facf8 is the audited original statement. RoundFour.lean (blob 536bce8909e63ab0315c15ac28adb0c22e8572d8) provides exclude_three_v5 and assemble_v5 / assemble_arbitrary_v5 / assemble_v5_with_rigidity using certified providers. The README records the completed Eta.upper, Eta.jordan_dissection_volume, Eta.squareSideRigidity and Eta.smallScaleRigidity. Keep these interfaces and results. ArcProjection.lean (blob 4538bffa10bdfa1cb2a5102dc7d4dd825fd4cf47) already has raw_parent_balance, raw_to_retained, raw_to_exterior, chordSum_congruent and projection_contradiction_arcs; the new ordered-wedge calculation would sit after a synchronized exterior interval provider, not replace those theorems merely by name. PhysicalPhaseContracts.lean contains CertifiedPhysicalPhaseData and certifiedEvent_from_physical. The earlier finite checker is not needed in the new partial exclusion but cannot yet be removed from the full assembly: the complete high-degree contradiction and the audit's intermediate mathematical providers are still required. No existing Lean files or branches were changed, and no kernel check of the new arguments was performed.
+
+## 12. Complete exclusion of m=6
+
+The last six-pair profile left by section 10 is (3,2,2;2,1,1,1), with exactly one full S side crossing to T. Continue with A the three-interval T side, B,C the two-interval T sides, D0 the two-interval S side, and F the full S side that crosses. The other two full S sides are paired with one another, necessarily opposite. They identify the two tips of F, and separately the two tips of D0. Denote the classes of these two pairs of tips by U and V, respectively (a priori they can coincide). The equations in section 10.2 give j_S=3,s=2,k_S=0; in particular D0's middle is original. Also j_T>=3 implies at most 4-j_T<=1 T branch. The only possible added flat is on A.
+
+### 12.1. D0 cannot be a singleton loop
+
+If D0's two intervals pair to each other, its middle is a singleton exceptional class. Its two tips form an endpoint class V containing precisely those two tips: the matches of their D0 intervals and of the two opposite full S sides both stay within this pair of tips. This component has no T exterior vertex unless V is in H, the only corner component with two exterior classes.
+
+If V is a tree component, it has at most two leaves (its unsplit S tips), so no branch. Its T charge is zero and S charge is positive. If V belongs to H, H has precisely the two exterior classes V and the D0 singleton. Its S charge is at least 2 (two S tips and the original S flat), whereas its T charge is at most one, contributed by the at most one T branch. Both possibilities violate charge equality. Thus D0 does not self-pair.
+
+### 12.2. F pairs to the middle interval of A
+
+The two flats on A lie in U with the two tips of F. Since the middle interval is already paired across, A cannot have a singleton flat: its two unused intervals are nonadjacent. D0 cannot have one by section 12.1. At least one singleton is required, so one of B,C, say B, is a loop. Both these T middles are original; C cannot also be a loop.
+
+Remove the full S sides with their matched intervals, and remove B and its loop. The remaining graph has three degree-two vertices A,C,D0, with residual demands 2-a,2,a respectively. The only possible loop is A, pairing its two nonadjacent outer intervals. Such a loop leaves C,D0 as a double cycle, impossible since their demands are unequal. With no loops the graph is a triangle. Its edge between A and D0 has length ((2-a)+a-2)/2=0, contrary to strict positivity. This excludes the middle-interval cross.
+
+### 12.3. F pairs to an interval touching a T tip
+
+This exhausts all other positions of the F cross. Its T partner interval has one T tip and one flat endpoint, both matched to the two tips of F. Since these S tips are equivalent, both T endpoints lie in Y. In particular U=Y, and V is distinct from Y: Y and H cannot together contain all four S tips. Hence H contains no S tips, and V is the fourth exterior class, besides Y,H1,H2.
+
+The V tree must contain at least one T flat (original or added). Otherwise its only possible leaves are its two S tips, since D0's middle is original and there are no added S cuts. Thus it has at most two leaves and no branch, giving zero T charge and positive S charge.
+
+There are five flats in total (four T and one S), at least one in Y from the cross and at least one in V by the preceding weaker assertion. Consequently H1,H2 together have at most three flats. Both are nonempty odd-sized flat-only classes, so both are singletons. Neither can be on D0 by section 12.1. They cannot both be original T flats; thus one is added and one original, on distinct T sides (a three-interval side has at most one singleton because two singleton pairs cannot share an interval).
+
+If F pairs to an outer interval on A, the two singleton sides must be A and one of B,C: both B,C are original, so cannot both be singleton. The remaining degree-two T side must pair both of its intervals to D0, as all other intervals have paired. Their total length is 2 on T and a on S, impossible.
+
+If F pairs to an interval on B (the C case is identical), B's middle belongs to Y and cannot be a singleton. Therefore A and C are the singleton sides. The remaining interval on B has both endpoints in Y; after removing the two singleton pairs, it and the remaining interval on A must pair to the two intervals of D0 (otherwise D0 self-pairs, already excluded). But both D0 intervals touch a tip in V distinct from Y. Neither can pair to B's remaining interval. Contradiction.
+
+All six-pair profiles have now been eliminated by structural arguments, without enumerating matchings.
+
+## 13. Updated residual target
+
+Combining sections 4–6, 10 and 12, a hypothetical counterexample in the final mixed-sign regime must have m=7 and at least one degree >=3 in the exterior side graph. In fact m=7 forces 14 exterior intervals and c=5 exterior endpoint classes. The previous degree and branch constraints, mixed-area identity, single angle-cycle theorem, and singleton restrictions all remain in force. The analysis does not yet eliminate those seven-pair graphs or replace the earlier finite-residual/synchronization extraction. The conditional theorem for m=6 is strictly stronger than the initial degree-two theorem; no general lower-bound completion is asserted.
