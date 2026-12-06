@@ -128,7 +128,7 @@ Eliminate b_S and sigma_C, put z=b_T-K_T. The result is
 
     F_T-F_S+2z = t_C/3+3s_C/2-2+2beta.                       (C)
 
-In particular z<=1. A split tip count cancels EXACTLY; no assumption s=0 is needed. For arbitrary polygon pairs the same proof, with total excess b_X=sum_{deg>=3}(deg-2) and tip angles theta, gives RHS sum_T(theta/pi)+sum_S(2-theta/pi)-2+2beta. See ROUND-03 for the general invariant.
+In particular z<=1. A split tip count cancels EXACTLY; no assumption s=0 is needed. For arbitrary polygon pairs under the analogous finite synchronized incidence hypotheses, with total excess b_X=sum_{deg>=3}(deg-2), split-tip counts sigma_X and tip angles theta, the same calculation gives F_T-F_S+2(b_T-K_T+sigma_T) = sum_T(theta/pi)+sum_S(2-theta/pi)-2+2beta. In Dudeney sigma_T=0, so the displayed (C) is unchanged. See ROUND-03 for the general invariant.
 
 ## 5. Finite strip words instead of surface classification
 
