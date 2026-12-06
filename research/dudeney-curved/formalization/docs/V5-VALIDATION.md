@@ -1,3 +1,5 @@
 # v5 validation
 
 Baseline 8509c389cb7720d36a5f81702d9fdb00ebf4b394 passed dedicated CI 47490098734 (8890 jobs, 5584 declarations). v5 introduces seven modules under EnumerationFree, RoundFive, a separate proof dependency audit, pin checks, and revised roles. All existing source files except aggregate import/audit/policy are preserved. v5 success requires the exact common commit's dedicated CI to finish successfully. Until then the new source is a candidate, not a certified starting point. The new provider record is not an unconditional solution.
+
+- Initial run [47717822256](https://github.com/tara-sooo/math/actions/runs/47717822256/job/146298169225) passed pins and Statement but failed FiniteGraph and LinearAlgebra. LinearAlgebra: root finrank lemma names and Subspace dual annihilator lemma name. FiniteGraph: dependent ite rewrite, unused argument, subtype equivalence proof and dependent card rewrite. Fixed against pinned Mathlib and actual logs; no mathematical statement weakened. Coordinate matrix refinement 3a45f93d6b6825ad2c61f592eec5a9fa5ed04c38 also retained. New CI required.

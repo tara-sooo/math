@@ -52,7 +52,10 @@ theorem component_balance (G : BipartiteCorners E L R) (w : E → ℝ)
   rw [sum_vertexWeight, sum_vertexWeight]
   apply Finset.sum_congr rfl
   intro e _
-  rw [h e]
+  by_cases he : G.left e ∈ S
+  · simp [he,(h e).mp he]
+  · have hn : G.right e ∉ T := fun hr => he ((h e).mpr hr)
+    simp [he,hn]
 
 /-- A finite block degree sum, expressed in real weights so it is
 also usable for shifted angles. -/
@@ -119,7 +122,7 @@ theorem six_or_seven (m LT LS D s k : ℕ)
     m = 6 ∨ m = 7 := by omega
 
 theorem strip_count_preserving (m c A B : ℕ)
-    (hm : 4 ≤ m) (hr : c+4 = m+2*A+B)
+    (_hm : 4 ≤ m) (hr : c+4 = m+2*A+B)
     (hc : c ≤ m) (hp : c%2 = m%2) :
     c+4=m ∨ c+2=m ∨ c=m := by omega
 
@@ -149,7 +152,9 @@ theorem paired_card_even {X : Type} [Fintype X]
       invFun := fun y => if y.2 then p y.1.val else y.1.val
       left_inv := by
         intro x
-        split <;> simp [hp]
+        by_cases h : (key x).val < (key (p x)).val
+        · simp [h]
+        · simp [h,hp x]
       right_inv := by
         rintro ⟨⟨x,hx⟩,b⟩
         cases b
@@ -157,9 +162,11 @@ theorem paired_card_even {X : Type} [Fintype X]
         · have hn : ¬ (key (p x)).val < (key (p (p x))).val := by
             rw [hp x]
             omega
-          simp [hn,hp] }
+          simp [hn]
+          exact Subtype.ext (hp x) }
   refine ⟨Fintype.card S,?_⟩
-  rw [Fintype.card_congr e,Fintype.card_prod]
-  simp [Nat.mul_comm]
+  calc
+    Fintype.card X = Fintype.card (S × Bool) := Fintype.card_congr e
+    _ = 2*Fintype.card S := by simp [Nat.mul_comm]
 
 end CurvedDudeney.EnumerationFree

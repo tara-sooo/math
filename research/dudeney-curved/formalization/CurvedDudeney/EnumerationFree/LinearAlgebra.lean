@@ -23,9 +23,9 @@ theorem finite_vector_completeness
     change d1 (d0 u) = 0
     exact congrArg (fun f : U →ₗ[K] W => f u) hz
   have h0 := d0.finrank_range_add_finrank_ker
-  rw [LinearMap.ker_eq_bot.mpr hi, Submodule.finrank_bot, add_zero] at h0
+  rw [LinearMap.ker_eq_bot.mpr hi, finrank_bot, add_zero] at h0
   have h1 := d1.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hs, Submodule.finrank_top] at h1
+  rw [LinearMap.range_eq_top.mpr hs, finrank_top] at h1
   exact Submodule.eq_of_le_of_finrank_le hle (by omega)
 
 /-- Independence of 1 and an external scalar, over the given subfield. -/
@@ -101,10 +101,10 @@ theorem separate_finite_system {m n : Type} [Fintype m] [Fintype n]
     rw [← hy]
     exact hzero
   have hb0 : b0 ∈ W :=
-    (Submodule.forall_mem_dualAnnihilator_apply_eq_zero_iff W b0).mp
+    (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff W b0).mp
       (fun φ hφ => (hann φ hφ).1)
   have hb1 : b1 ∈ W :=
-    (Submodule.forall_mem_dualAnnihilator_apply_eq_zero_iff W b1).mp
+    (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff W b1).mp
       (fun φ hφ => (hann φ hφ).2)
   exact ⟨hb0,hb1⟩
 
