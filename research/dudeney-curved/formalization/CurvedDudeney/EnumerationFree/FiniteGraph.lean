@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
-open scoped BigOperators
+open scoped BigOperators Classical
 
 /-- Edges are independent IDs, so parallel edges are not collapsed. -/
 structure BipartiteCorners (E L R : Type) where
@@ -40,7 +40,7 @@ theorem sum_vertexWeight {V : Type} [Fintype V]
   · rw [if_neg he]
     apply Finset.sum_eq_zero
     intro b hb
-    have hn : atVertex e ≠ b := fun h => he (h ▸ hb)
+    have hn : atVertex e ≠ b := fun h => he (h.symm ▸ hb)
     simp [hn]
 
 theorem component_balance (G : BipartiteCorners E L R) (w : E → ℝ)

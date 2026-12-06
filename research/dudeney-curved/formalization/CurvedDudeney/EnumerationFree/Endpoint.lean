@@ -4,7 +4,7 @@ import Mathlib.Data.ZMod.Basic
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
-open scoped BigOperators
+open scoped BigOperators Classical
 
 section EndpointRules
 variable {D : Three} {I : Incidence D} {F : Skeleton I}

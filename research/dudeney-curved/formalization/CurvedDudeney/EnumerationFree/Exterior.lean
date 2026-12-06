@@ -6,7 +6,7 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
 open Set
-open scoped BigOperators
+open scoped BigOperators Classical
 
 def sidePlacement (r : Fin 7) : Placement := if r.val<3 then .source else .target
 def sideDemand (r : Fin 7) : ℝ := if r.val<3 then 2 else equalAreaSide
@@ -112,11 +112,6 @@ def siteOf (i : Fin (2*E.m)) : DiagramSite S.diagram :=
 
 def partnerVertex (i : Fin (2*E.m)) (b : Bool) : Fin (2*E.m) :=
   if b != E.reverseEnds i then E.next (E.mate i) else E.mate i
-
-def endpointLink (i j : Fin (2*E.m)) : Prop :=
-  (∃ b : Bool, i=(if b then E.next j else j) ∧ i=E.partnerVertex (E.mate j) (b != E.reverseEnds j)) ∨
-  (∃ k b, i=(if b then E.next k else k) ∧ j=E.partnerVertex k b) ∨
-  (∃ k b, j=(if b then E.next k else k) ∧ i=E.partnerVertex k b)
 
 -- Only actual pair-induced flag links generate the endpoint classes.
 def endpointRelation (i j : Fin (2*E.m)) : Prop :=

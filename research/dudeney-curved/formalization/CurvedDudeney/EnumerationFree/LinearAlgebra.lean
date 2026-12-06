@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Classical
 
 /-- Finite-dimensional exactness from injectivity, surjectivity,
 zero composite and the dimension identity. No geometric hypothesis. -/
@@ -41,7 +41,10 @@ theorem separate_scalar (K : Subfield ℝ) (a : ℝ) (ha : a ∉ K)
     have he : a = -(u : ℝ) / (v : ℝ) := by
       apply (eq_div_iff hv').2
       linarith only [h]
-    exact (ha (he ▸ K.div_mem (K.neg_mem u.property) v.property)).elim
+    exfalso
+    apply ha
+    rw [he]
+    exact K.div_mem (K.neg_mem u.property) v.property
 
 def realVector {K : Subfield ℝ} {n : Type} (x : n → K) : n → ℝ :=
   fun i => (x i : ℝ)
@@ -66,10 +69,10 @@ theorem separate_finite_system {m n : Type} [Fintype m] [Fintype n]
   let W := LinearMap.range M.mulVecLin
   have hann (φ : Module.Dual K (m → K)) (hφ : φ ∈ W.dualAnnihilator) :
       φ b0 = 0 ∧ φ b1 = 0 := by
-    obtain ⟨y,hy⟩ := (Matrix.dotProductEquiv K m).surjective φ
+    obtain ⟨y,hy⟩ := (dotProductEquiv K m).surjective φ
     have hnull : y ᵥ* M = 0 := by
       funext j
-      have hz := (Submodule.mem_dualAnnihilator _ _).mp hφ
+      have hz := (Submodule.mem_dualAnnihilator φ).mp hφ
         (M.mulVecLin (Pi.single j 1)) ⟨Pi.single j 1,rfl⟩
       rw [← hy] at hz
       change y ⬝ᵥ (M *ᵥ Pi.single j 1) = 0 at hz
@@ -87,8 +90,13 @@ theorem separate_finite_system {m n : Type} [Fintype m] [Fintype n]
     rw [h] at he
     have hsep : (↑(y ⬝ᵥ b0) : ℝ) + a * (↑(y ⬝ᵥ b1) : ℝ) = 0 := by
       rw [real_dot,real_dot]
-      simpa only [dotProduct,realVector,mul_add,Finset.sum_add_distrib,Finset.mul_sum,
-        mul_left_comm] using he
+      calc
+        _ = realVector y ⬝ᵥ (fun i => (b0 i : ℝ)+a*(b1 i : ℝ)) := by
+          simp only [dotProduct,realVector,Finset.mul_sum,← Finset.sum_add_distrib]
+          apply Finset.sum_congr rfl
+          intro i _
+          ring
+        _ = 0 := he
     have hzero := separate_scalar K a ha _ _ hsep
     rw [← hy]
     exact hzero

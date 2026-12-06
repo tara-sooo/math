@@ -5,7 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
 open Set
-open scoped BigOperators
+open scoped BigOperators Classical
 
 /-- Open selected carrier occurrence before synchronization. The point
 is intrinsic; the placement is part of its ID. No measure on W is used. -/

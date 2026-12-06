@@ -3,7 +3,7 @@ import CurvedDudeney.EnumerationFree.StripWords
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Classical
 
 abbrev Coord := ℝ × ℝ
 abbrev CoordEdge := Coord × Coord
@@ -261,9 +261,9 @@ def d1 {D : Three} {I : Incidence D} {F : Skeleton I}
     {C : CornerComponents E} {Q : EndpointClasses C} (B : VectorFrames Q) :
     PairVectors E.m →ₗ[ℝ] FaceSums :=
   LinearMap.pi fun c => ∑ e : Fin E.m,
-    (if faceIndex (E.leaf (E.pairCount.symm (e,false))).val.1=c
+    (if faceIndex ((E.leaf (E.pairCount.symm (e,false))).val.1)=c
       then LinearMap.proj e else 0) -
-    (if faceIndex (E.leaf (E.pairCount.symm (e,true))).val.1=c
+    (if faceIndex ((E.leaf (E.pairCount.symm (e,true))).val.1)=c
       then (B.pairLinear e).val.mulVecLin.comp (LinearMap.proj e) else 0)
 
 theorem vector_dimension (n : ℕ) : Module.finrank ℝ (Fin n → Vec2)=2*n := by

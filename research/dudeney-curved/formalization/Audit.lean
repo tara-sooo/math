@@ -1,5 +1,39 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.EnumerationFree.component_balance
+#print axioms CurvedDudeney.EnumerationFree.component_degree_sum
+#print axioms CurvedDudeney.EnumerationFree.leaf_excess_identity
+#print axioms CurvedDudeney.EnumerationFree.universal_angle_charge
+#print axioms CurvedDudeney.EnumerationFree.dudeney_angle_charge
+#print axioms CurvedDudeney.EnumerationFree.six_or_seven
+#print axioms CurvedDudeney.EnumerationFree.paired_card_even
+#print axioms CurvedDudeney.EnumerationFree.finite_vector_completeness
+#print axioms CurvedDudeney.EnumerationFree.separate_finite_system
+#print axioms CurvedDudeney.EnumerationFree.scale_not_realCyclotomic
+#print axioms CurvedDudeney.EnumerationFree.side_det_telescope
+#print axioms CurvedDudeney.EnumerationFree.syncPartner_involutive
+#print axioms CurvedDudeney.EnumerationFree.syncPartner_ne
+#print axioms CurvedDudeney.EnumerationFree.exterior_six_or_seven
+#print axioms CurvedDudeney.EnumerationFree.corner_universal_charge
+#print axioms CurvedDudeney.EnumerationFree.heis_commutator
+#print axioms CurvedDudeney.EnumerationFree.word_heis_commutator
+#print axioms CurvedDudeney.EnumerationFree.independent_bridge
+#print axioms CurvedDudeney.EnumerationFree.strip_relation
+#print axioms CurvedDudeney.EnumerationFree.detSum_closed_affine
+#print axioms CurvedDudeney.EnumerationFree.collapsedSides_area
+#print axioms CurvedDudeney.EnumerationFree.first_area_from_system
+#print axioms CurvedDudeney.EnumerationFree.vector_exactness
+#print axioms CurvedDudeney.EnumerationFree.second_area_from_system
+#print axioms CurvedDudeney.EnumerationFree.endpoint_type_even
+#print axioms CurvedDudeney.EnumerationFree.angle_parity
+#print axioms CurvedDudeney.EnumerationFree.preserving_count_middle
+#print axioms CurvedDudeney.EnumerationFree.halfTurn_tip_parity
+#print axioms CurvedDudeney.EnumerationFree.finite_contradiction
+#print axioms CurvedDudeney.EnumerationFree.exclude_three_enumerationFree
+#print axioms CurvedDudeney.EnumerationFree.assemble_enumerationFree
+#print axioms CurvedDudeney.EnumerationFree.assemble_arbitrary_enumerationFree
+#print axioms CurvedDudeney.EnumerationFree.assemble_enumerationFree_with_rigidity
+
 #print axioms CurvedDudeney.Delta.leafFreeArcOrbit_closedSlot
 #print axioms CurvedDudeney.Delta.arc_walk_component
 #print axioms CurvedDudeney.Delta.arcComponentRank_eq

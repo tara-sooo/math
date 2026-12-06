@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.EnumerationFree
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Classical
 
 abbrev Word := FreeGroup (Fin 2)
 abbrev LinearGroup := (Matrix (Fin 2) (Fin 2) ℝ)ˣ
