@@ -21,6 +21,7 @@ import CurvedDudeney
 #print axioms CurvedDudeney.EnumerationFree.strip_relation
 #print axioms CurvedDudeney.EnumerationFree.detSum_closed_affine
 #print axioms CurvedDudeney.EnumerationFree.collapsedSides_area
+#print axioms CurvedDudeney.EnumerationFree.first_area_from_actual_system
 #print axioms CurvedDudeney.EnumerationFree.first_area_from_system
 #print axioms CurvedDudeney.EnumerationFree.vector_exactness
 #print axioms CurvedDudeney.EnumerationFree.second_area_from_system

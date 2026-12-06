@@ -87,7 +87,7 @@ StripWords.lean の RibbonIncidence, EndpointClasses, ComplementBlocks, StripWor
 Epsilon.certifiedFirstArea : EF.CertifiedFirstArea
 Epsilon.certifiedIdentityArea : EF.CertifiedIdentityArea
 ```
-第一: 実同期化された各所有者端点、移動の平行移動成分、外周長さの変数から有限行列を構成。actualSolves と任意の b0 解の decode を証明。反射で正向きを入れ替え、外周各辺を同じ直線に置く。符号付き長さ・零長さ許容、解を新たなJordan領域と主張しない。第二: identity holonomy の frame を実 endpoint class で構成。d0/d1 の零合成、非自明T-T回転と cross から単射・全射、sidePairMatrix の実解、符号付き長さから閉vector、全potential解の decode を証明。旧 Zeta.exists_projection や任意実線形射影に依存しない。完了: 上記2 provider の具体行列・実解・復号証明、両面積矛盾の接続。第一者推移依存監査に旧検査器や射影が入らないこと。
+第一: Coordinates.lean の CoordinateColumn/CoordinateRow と coordinateMatrix を使用（実物理サイト、piece平行移動、各外周interval長さを列、affine congruence、外周差、7 tipを行とする固定構成）。CoordinateChart の実係数・向き・tip、ActualCoordinateEncoding の実解 actualSolves と任意の b0 解の decode を証明。反射で正向きを入れ替え、外周各辺を同じ直線に置く。符号付き長さ・零長さ許容、解を新たなJordan領域と主張しない。第二: identity holonomy の frame を実 endpoint class で構成。d0/d1 の零合成、非自明T-T回転と cross から単射・全射、sidePairMatrix の実解、符号付き長さから閉vector、全potential解の decode を証明。旧 Zeta.exists_projection や任意実線形射影に依存しない。完了: 上記2 provider の具体行列・実解・復号証明、両面積矛盾の接続。第一者推移依存監査に旧検査器や射影が入らないこと。
 
 ## ζ — 外周端点・6/7ペア構造排除（§6.1, §7.1/3, §8–9）
 所有: Zeta/EnumerationFree/*.lean, docs/ZETA-v5.md。既存位相・円分係数・端点位相のうち列挙に依存しない補題、Delta.Alternating と実長さを再利用。EF.endpoint_type_even、EF.singleton_adjacent_pair、EF.angle_parity、EF.halfTurn_tip_parity、EF.preserving_count_middle を使用。

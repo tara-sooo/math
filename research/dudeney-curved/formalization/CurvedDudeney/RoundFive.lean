@@ -1,4 +1,4 @@
-import CurvedDudeney.EnumerationFree.Endpoint
+import CurvedDudeney.EnumerationFree.Coordinates
 import CurvedDudeney.Alpha.Small
 import CurvedDudeney.Eta
 import CurvedDudeney.Eta.RoundTwoImpl
@@ -35,7 +35,7 @@ def CertifiedMixedInfinite : Prop :=
 
 def CertifiedFirstArea : Prop :=
   ∀ A : ActualFiniteInstance, RationalMotionCoefficients A.holonomy →
-    Nonempty (FirstAreaEncoding Zeta.realCyclotomic)
+    Nonempty (ActualCoordinateEncoding A.holonomy)
 
 def CertifiedPreservingCount : Prop :=
   ∀ A : ActualFiniteInstance, PreservingData A.holonomy →
@@ -123,7 +123,7 @@ theorem finite_contradiction (P : Providers) (A : ActualFiniteInstance) : False 
   · obtain ⟨M⟩ := h
     exact P.mixed A M
   · obtain ⟨L⟩ := P.firstArea A h
-    exact first_area_from_system Zeta.realCyclotomic scale_not_realCyclotomic L
+    exact first_area_from_actual_system A.holonomy L
   · obtain ⟨R⟩ := h
     have hm := exterior_six_or_seven A.budget
     have hm4 : 4≤A.exterior.m := by omega
@@ -149,9 +149,9 @@ theorem finite_contradiction (P : Providers) (A : ActualFiniteInstance) : False 
         · exact P.six.branchTarget A H T R h6 r (by omega) hr
     · obtain ⟨V⟩ := P.sevenRigidity A h7
       have hb := V.fullBound
-      have cases : fullSquareCount A.exterior=0 ∨
+      have hcases : fullSquareCount A.exterior=0 ∨
           fullSquareCount A.exterior=1 ∨ fullSquareCount A.exterior=2 := by omega
-      rcases cases with h0 | h1 | h2
+      rcases hcases with h0 | h1 | h2
       · exact P.seven.noFull A H T R h7 V h0
       · exact P.seven.oneFull A H T R h7 V h1
       · by_cases hx : FullSquaresCross A
