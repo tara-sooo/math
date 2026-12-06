@@ -1,102 +1,119 @@
-# Lean formalization connection plan — enumeration-free proof
+# Lean formalization plan — Round 03 strip-word proof
 
-2026-12-06 JST. Design only; no Lean code is modified or claimed compiled. Use the pinned common formalization base [8509c389cb7720d36a5f81702d9fdb00ebf4b394](https://github.com/tara-sooo/math/tree/8509c389cb7720d36a5f81702d9fdb00ebf4b394/research/dudeney-curved/formalization), not an unpinned moving worker branch. The existing branches, providers and verified artifacts remain untouched.
+2026-12-07 JST. Design only; no Lean source or other branch is modified, and no new declaration is claimed compiled. The Round 02 plan remains in git history at e1fe3fa0672dd827cb7f2713096e89fef6ade46f. Use COMPRESSED-PROOF.md as the mathematical source and AUDIT.md for the exact dependency boundary.
 
-## 1. Target and existing assembly
+## 1. Existing target and reuse
 
-Keep the audited Statement.lean unchanged, including arbitrary Jordan disks, exact covers, disjoint interiors, unrestricted isometries, and the arbitrary-scale and rigidity conclusions. Preserve Eta.upper, Eta.jordan_dissection_volume, Eta.squareSideRigidity, Eta.smallScaleRigidity, Alpha.smallExclusion and the statement-level bridges.
+Reference base: [8509c389cb7720d36a5f81702d9fdb00ebf4b394](https://github.com/tara-sooo/math/tree/8509c389cb7720d36a5f81702d9fdb00ebf4b394/research/dudeney-curved/formalization). Preserve the audited Statement.lean, Eta.upper, Eta.jordan_dissection_volume, Eta.squareSideRigidity, Eta.smallScaleRigidity, Alpha.smallExclusion, and the statement-level bridges. Do not weaken the arbitrary Jordan-piece predicate, the exact covers, the disjoint interiors, or the isometries permitting reflections.
 
-At the pinned base CurvedDudeney/RoundFour.lean defines exclude_three_v5 taking seven explicit providers:
-- CertifiedCutExtraction;
-- CertifiedSkeletonConstruction;
-- CertifiedTwoBadFromInfinite;
-- CertifiedStraightTerminal;
-- CertifiedCoverageArcs;
-- FiniteClaim sharedModels Admissible;
-- CertifiedEventContradictionArcs.
+At the pinned base, CurvedDudeney/RoundFour.lean's exclude_three_v5 accepts seven explicit providers: CertifiedCutExtraction, CertifiedSkeletonConstruction, CertifiedTwoBadFromInfinite, CertifiedStraightTerminal, CertifiedCoverageArcs, FiniteClaim sharedModels Admissible, and CertifiedEventContradictionArcs. The first four supply geometry and finite residual; the last three rely on a listed-model architecture. Keep the geometric results where available, but replace the listed model, universal finite claim and event-algebra contradiction with the theorem for the actual synchronized diagram. No provider asserting the ultimate contradiction may be introduced as an axiom.
 
-The first four produce geometric data and finiteResidual_v4. The last three currently use a listed finite witness, universal model exclusion and event algebra. The new route does not require the listed model or the universal finite claim. Its replacement must be a theorem derived from the actual synchronized retained-arc diagram, not a new axiom that asserts the desired contradiction.
+The reference assembly is conditional on its providers; their names are not proof that all providers are implemented. This plan makes no assertion about the current heads of active formalization branches.
 
-The existing assembly is conditional on its providers. The pin is a reference for interfaces; this plan does not assert that all geometric providers were implemented at that pin. In particular, the new proof is not a kernel-checked replacement for the old conditional assembly.
+## 2. New dependency layers
 
-## 2. Interface decomposition
+Names below are proposed design names, not claims of existing Lean identifiers.
 
-Proposed module names below are design names, not existing declarations. Keep the low-level records for actual intrinsic owners, physical site identity, directed endpoints, local angle, raw atoms and shared twins. Do not use endpoint-coordinate equality as a substitute for whole-arc identity. Use the actual owner cycle to prove order and cancellation.
+### A. Actual geometric supply
 
-### Layer A — geometric providers (reuse and extend)
+Reuse the existing low-level intrinsic owner, actual physical site, retained arc and endpoint data. Keep multigraph edge identifiers: distinct corner occurrences joining the same sites are distinct edges. Use actual Jordan arc equality for shared twins, never chord equality.
 
-Reuse cut extraction, skeleton construction, two-bad-from-infinite and straight-terminal providers. Reuse finiteResidual_v4, the R5 retained arcs, true first-exit angles, orientation signs and raw-atom endpoint cancellation. Split CertifiedCoverageArcs into:
-1. actual arc/angle provenance not containing GeneratorPlan, listed model, cover or pairing enumeration;
-2. finite exterior first return with actual relative isometry words and at least one positive cross pair;
-3. all-pass synchronization, including through occurrences, added cuts, genuine-pass trace and whole internal twins.
+Prove or reuse, in this order:
+1. Finite seam/crosscut extraction for <=3 pieces, local cyclic and exterior chain links, the junction degree excess, the weighted boundary area normalization, tip exclusivity and no opposite square tips in one owner.
+2. Selected maximal straight carriers with finite diameter packing and ordinary matches.
+3. Residual gap lemma: proper closed saturation, exceptional gaps, finite positive diameter classes, period-four arc-stabilizer lemma, finite material arc partitions and the even marked-port argument.
+4. Two bad triples contradict the finite straight corner graph and two inward normal segments. Reuse the corresponding existing R4 providers if implemented. Derive actual finite retained arcs with whole W matches.
+5. Common-radius first-exit angles and induced boundary order. Formalization may reuse the older R2 single-family orientation adapter if a direct boundary-orientation theorem is unavailable; the mathematical proof does not require simultaneous redrawings.
 
-Prove the analytic Connected theorem and synchronization with explicit dependency direction: finite residual -> true retained arcs -> full Connected -> finite all-pass synchronization. Exterior Connected/first return already has its separate residual-free supply. Do not use synchronized rank or the exterior contradiction to construct synchronization.
+Keep arbitrary-curve finiteness isolated from finite exterior and strip-word algebra. Only the genuine local arc incidence is assumed in the abstract downstream modules; prove its supply from the original geometry.
 
-The main certificate should include finite physical exterior occurrences, their side and polygon, successor, positive lengths, matching involution and actual endpoint transport, plus the synchronized corner multigraph (edge IDs retained, not collapsed simple adjacency), its charge and degree identities. It is a certificate of the geometry, not a candidate model.
+### B. Finite synchronization without full Connected
 
-### Layer B — surface and group interface
+Use the actual finite C/I carrier state system. The selected straight state intervals have ordinary finite Lebesgue length; curved residual arcs do not enter that measure. Formalize:
+- genuine-pass score, f<=2 and tight f=2 junction profile;
+- degree-one alternating point paths, disjoint iterates for infinite exterior starts, and interval domains of finite itineraries;
+- first failure at a through state, k<=f and free interval pairing with positive lengths;
+- count all selected occurrences in both placements; after splitting the f through points physically every internal atom has a twin, so k=f mod2;
+- the two possible infinite B paths: if an exterior whole path ends at an unmatched leaf, the first-return limit or backtrack contradicts infinitude; otherwise the two carrier colors and the pre-sync one-branch corner graph force the normal-crossing obstruction.
 
-Separate geometry from algebra:
-- actual capped boundary-annulus surface, orientation character and map to the theta graph;
-- exterior regular neighborhood, Euler/boundary formula, and complement genus deficit;
-- explicit surface-presentation interface, only the cases used in INTEGRATED-PROOF B/C (disks, one Möbius band plus disks, complementary annulus, and the filled torus);
-- relative linear holonomy representation through a free group on two generators and surjectivity.
+After cutting all finite through paths, obtain actual whole internal twins and prove each added exterior cut is connected to a branch. Derive positive cross transfer by the independent tip-arrival capacity argument. No run rows, run-bank inventory, full Connected event, finite model coverage or search should appear in the new synchronization interface.
 
-A useful formalization strategy is to certify a finite ribbon/band decomposition and prove the small required presentation statements by cellular path reduction or van Kampen. This may avoid requiring a general classification API for all topological surfaces, but the link from actual Jordan seam strips to the ribbon surface and each presentation still requires proof. Merely adding a record field with a presentation axiom is not completion.
+### C. Finite graph charge and endpoint combinatorics
 
-The algebraic proofs can be developed independently over explicit group words: abelianization into Z x Z, determinant commutator formula in the integral Heisenberg group, and the finite dihedral rotation parity. They do not require a general twisted-cohomology, duality or local-coefficient library. The mixed-infinite exclusion still needs the short endpoint argument of the pinned follow-up.
+A synchronized diagram should expose:
+- finite physical exterior vertices tagged by placement, each with two flags, its side order, tip/flat label and original/added status;
+- fixed-point-free matching of intervals and actual endpoint bijection/rotation bit;
+- positive lengths and seven side-sum equations;
+- corner multigraph, actual sector weights, owner and placement incidence;
+- cut-to-branch connectivity.
 
-### Layer C — two projection obstructions
+Prove degree rank identity with parallel edges, component charge identity, and the repeated two-normal argument excluding high rank. Derive beta_Y=0, every beta<=1 and m−4 tree components. The universal charge equation is central:
 
-Reuse Zeta affine-of-motion and determinant telescoping from the existing ArcPhase/Projection API where appropriate. The first obstruction uses a totally real cyclotomic field with a linear projection fixing 1 and killing a=3^(1/4). After synchronization there is no geometric parent-chord issue across a pass: use raw atoms, whole twins, and each side's finite sum. The second obstruction is on the glued two-face torus with trivial endpoint holonomy, using an explicit affine potential and the commuting-action fixed-point lemma. Formalize the projected vector transport and the potential, not an assumed cohomological vanishing statement.
+    F_T−F_S+2(b_T−K_T) = t/3+3s/2−2+2beta.
 
-The mixed-area Q-ref, reversing multiplier refinements, algebraic norm bound and exact order 12 are unnecessary. Some real cyclotomic algebra remains: do not remove the field/projection lemmas simply because Q-ref is gone.
+For a reusable polygon interface use degree excess, general tip angles, and +2 sigma_T on the left for split source tips. The Dudeney proof has sigma_T=0. Keep endpoint classes and corner components distinct; invisible unicyclic components are allowed.
 
-### Layer D — endgame, without a finite search
+For preserving pairs use the actual two-cycle successor sigma and involution pi; cycles of sigma*pi are the endpoint classes. Establish join/split under transposition and the exactly-one-join localization/barrier lemma. The proof can be done with finite permutation orbit theory; it does not require proving that the pairing is planar or importing a sphere-separation theorem.
 
-Introduce a general finite exterior-occurrence interface, not Fin 12 or Fin 14 candidate tables. A side may have a positive number of intervals; bounds follow from actual geometry. Use separate vertex types for physical boundary vertices, their flags, endpoint equivalence classes, and corner-graph components. The involution on interval occurrences is fixed-point-free; its induced endpoint links form a degree-two multigraph. Prove membership transfer, singleton rule and the three-vertex class rule.
+### D. Finite strip-word interface
 
-Formalize elementary side-length lemmas once:
-- full S side cannot pair to a proper S subinterval; two length-a intervals cannot lie on one length-2 side;
-- if all S tips are unsplit, two full S sides cannot be adjacent (sole owner at common tip and opposite-tip exclusion);
-- length of two incident intervals at a flat is <= its side length, strict if they are not the whole side;
-- opposite full S sides internally paired identify tips of each other side;
-- a tip-only tree class of two S tips is impossible by leaf capacity and charge;
-- single-cross balance in the free abelian group of endpoint classes;
-- cyclic reversed pairing parity: c ≡ r+1 mod 2, from the signs of the cyclic successor and the matching involution.
+Do not build a general theory of closed surfaces or invoke a closed-surface classification theorem. The paper constructs a very restricted finite rectangle gluing. A viable Lean representation is a ribbon graph with flags, their side/endpoint bit involutions, and formal path words. The proof obligations are:
+- from actual synchronized whole-arc incidence, construct vertex disks and strips combinatorially and prove their circuit correspondence;
+- contract spanning trees in corner blocks, identifying a tree's single boundary and a rank-one block's two-sided/twisted boundary circuits;
+- identify closed occurrence cycles and their endpoint-bit return, construct the complementary block adjacency graph of maximum degree two;
+- prove connectedness implies every complement chain meets N, and tree disks already touch exterior, so the only complement types are disk, annulus, Möbius strip;
+- derive c=m−4+2A+B by counting free boundary circuits;
+- define words by owner edges of the theta graph and level switches; show the image generates F2 using connected physical level graphs;
+- prove generation by N words and bridge/core words, with disk triviality, Möbius square relation, annular bridge conjugacy and sign. This can be direct formal word/path reduction on the finite strip cell data. A general van Kampen library is an alternative, not required by the abstract word target;
+- show determinant equals orientation transport, the closed internal slot circuit fixes a nonzero chord ray and is two-sided, and the endpoint angle formula follows from the flag switches.
 
-Prove a corner graph counting API with actual multigraph degrees. Derive trees/unicyclic rank bound and exterior-class saturation, then singleton existence and no two added singleton classes from the pinned analytic proofs. No polygonality or non-grid-angle-cycle proof is necessary.
+Do not treat any of these as unproved fields of a new CertifiedSurface theorem. A record may collect the derived facts, but the corresponding geometric and combinatorial supply must be verified. In particular the topology has been compressed, not assumed away.
 
-For six pairs: derive the three possible degree profiles from the baseline and L_S>=5; use the path/cycle bipartite balance lemma and the two branching cases of ROUND-01 §§5,10,12 with ROUND-02 §8 replacing the mixed-area step. Avoid the obsolete wedge/cycle invariant and any numeric LP. For seven pairs: derive all four S tips unsplit, k=D-1 and flat counts (3,1,1,1,1); derive the z=b_T-K_T charge equations. The final theorem follows from ROUND-02 §§3–6 by the number of full S sides, then their forced incidences. Use ordinary logical cases, omega/linarith/nlinarith for count or scalar inequalities as appropriate, and prove the combinatorial lemmas for arbitrary supplied actual diagram. Do not generate all possible permutations, enumerate all covers, or rely on decide/native_decide over pairing models.
+### E. Finite linear algebra and free-group obstructions
 
-## 3. Replacement assembly sketch
+Develop independently of wild geometry on the abstract diagram.
 
-The existing theorem statement and public results remain the end targets. A possible interface shape (pseudocode, not typechecked) is:
+1. Finite-system separation over a subfield K: use row reduction or finite-dimensional range/left kernel duality, not a basis of the whole real vector space. Prove Mx=b0+a b1 solvable over R implies both separated RHS solvable over K for a outside K. For the first obstruction use the normalized finite coordinate and translation variables and actual rational-angle motion matrices. Show cosines/sines of rational angles generate a totally real number field using the recurrence P_n(z+z^-1)=z^n+z^-n, root reality and field embeddings. Eisenstein X^4−3 excludes the scale. If existing cyclotomic lemmas are easier to reuse, they may supply this single exclusion; the new proof does not need an arbitrary projection. Reuse the existing determinant telescoping and affine-motion API where appropriate. Prove side total preservation/collapse, NOT subinterval preservation or positivity of the separated coordinates.
 
-    cut -> skeleton -> finiteResidual_v4
-      -> actualArcProvenance -> exteriorFirstReturn -> synchronize
-      -> boundarySurfaceData -> mixedInfiniteExcluded
-      -> exteriorPreserving -> genusOne -> twoHalfTurns
-      -> endpointRigidity -> excludeSixOrSeven -> False
+2. Mixed infinite order: two-generator dihedral linear image, unique reflection R in rational-angle exterior transports, rotation parity character. Apply the strip word count and cancel 2 in Z² for the one-Möbius case. Then the three forced endpoint inventories and fixed-side length proof from §6.1.
 
-A future exclude_three_enumeration_free should take only still-unproved geometric/topological providers, with the actual endgame proved in Lean. Preserve the small-k and arbitrary-scale lifting structure of assemble_v5_with_rigidity. Do not describe the new assembly as unconditional while provider arguments remain. Reuse the current implementation when its interface matches; keep legacy finite-check infrastructure available without importing it into the new final proof's dependency chain.
+3. Preserving regime: permutation c<=m and parity, strip c>=m−4; disk generation excludes c=m−4, transposition localization and unified charge exclude c=m. No surface genus lemma is needed.
 
-## 4. Implementation order and audit gates
+4. Second obstruction: finite real vector spaces of endpoint potentials, paired vectors and face sums. Construct frames from trivial endpoint holonomy; d0 is injective, d1 onto by the nontrivial T-T rotation and a cross edge. Rank-nullity at c=m−2 yields range d0=ker d1. Apply finite-system separation over Q to the integer side-pair matrix, retaining T totals and killing S totals; oriented determinant cancellation in potentials gives contradiction. No torus, fundamental group of torus, universal cover, local-coefficient cohomology, or direction field is needed for this step.
 
-1. Independently formalize the abstract endpoint/length and corner charge endgame. This is the most separable new module and should be checked first under explicit hypotheses; it does not depend on the surface proofs.
-2. Formalize the free-group/presentation algebra and parity lemmas; verify the group presentation signs and generating maps.
-3. Establish the surface construction, complement/presentation facts and torus potential on actual return data.
-4. Connect the existing R2/R4/R5 geometric providers to the synchronized certificate and analytic Connected, keeping all actual incidence provenance.
-5. Construct the complete provider chain and assemble the original public theorem. Use the pinned Lean/mathlib/Schoenflies manifest of the existing base; no dependency update without explicit separate decision.
+5. Exactly two exceptional classes follow from the annular corner property and the strip count. Boundary-word sum and bridge sign determine their free abelianizations. For uniform infinite rotations, use a nonzero integral character and an explicit integral Heisenberg homomorphism on F2, with determinant commutator lemma. For mixed signs use the commutator subgroup of rotations in U12 extended by one reflection, contained in U6; order4 impossible. Do not prove an exact order12 classification or affine multiplier formulas.
 
-A future verification run should use the existing scripts/check.sh and source forbidden-word scan, inspect transitive Lean.collectAxioms for every imported CurvedDudeney declaration and the final theorem, and check that no computational finite-claim declaration is in the new proof dependency closure. Distinguish ordinary finite counting/permutation sign reasoning from enumerating candidate dissection diagrams. Report the exact pin, actual commands, results and any remaining provider obligations. No build, new Lean source, or CI execution was performed for this plan.
+### F. Terminal proof
 
-## 5. Sources and status
+Formalize general local endpoint-class rules first: matching preserves unordered class pairs; deleting entire pairs preserves even multiplicities of every class-pair type; singleton iff reversed adjacent match; 3-vertex endpoint-link graph is a triangle. Full-side length and bipartite irrational-balance lemmas are independent of case size.
 
-- [INTEGRATED-PROOF.md](INTEGRATED-PROOF.md): exact non-enumerative dependency route, including presentation compressions.
-- [ROUND-02.md](ROUND-02.md): full new paper terminal exclusion.
-- [ROUND-01.md](ROUND-01.md): inherited endpoint inventory and six-pair proof with replacement specified in Round 02.
-- Pinned [formalization README](https://github.com/tara-sooo/math/blob/8509c389cb7720d36a5f81702d9fdb00ebf4b394/research/dudeney-curved/formalization/README.md) and [RoundFour.lean](https://github.com/tara-sooo/math/blob/8509c389cb7720d36a5f81702d9fdb00ebf4b394/research/dudeney-curved/formalization/CurvedDudeney/RoundFour.lean) were read.
-- Pinned [R5 Lean handoff](https://github.com/tara-sooo/math/blob/7c6333b9a859903d23d6d8aa7310a9a4ff391139/research/dudeney-curved/proof-compression/round-05/LEAN-HANDOFF.md) was read.
+Use §8's exhaustive m=6 side-degree alternatives and §9's m=7 full-S-side alternatives. The universal charge eliminates split-tip subprofiles. Preserve the exact hypotheses at each case: e.g. p=3 implies all T flats original; p=4 added T flat is on the sole degree-three side; all S tips unsplit only for m=7 or tight junction profiles. The unique no-full-side last case uses the unmatched UU type. Do not use a stored list of all pairings or native_decide over an enumerated candidate family. Finite graph/perm identities and decidable arithmetic for particular derived scalar facts are appropriate.
 
-The integrated paper route uses earlier proven lemmas, not a fresh independent line-by-line reproof of them. Substantial geometric and surface formalization remains. No preexisting Lean branch, source file or theorem statement is changed by this research.
+## 3. Assembly contract and checkpoints
+
+Suggested theorem chain (schematic, not an existing signature):
+
+    actual_three_piece_geometry
+      -> finite_retained_incidence
+      -> synchronized_incidence
+      -> rank_one_corner_and_charge
+      -> strip_words_and_endpoint_rules
+      -> preserving_return_or_contradiction
+      -> two_half_turn_endpoint_classes_or_contradiction
+      -> terminal_exterior_impossible.
+
+The final theorem should consume only the actual original hypotheses, with separately proved geometric supply and word interface; no FiniteClaim sharedModels Admissible, CertifiedCoverageArcs using listed witness, CertifiedEventContradictionArcs, or replacement unproved contradiction axiom.
+
+Checkpoints:
+- abstract finite charge, permutation localization, exactness, free-group and terminal modules can be developed/tested independently on records;
+- the geometry supply is a separate proof obligation, including the genuine arbitrary-Jordan crosscut and common radius statements;
+- verify the strip interface is a theorem of the actual synchronized record before assembling;
+- audit transitive imports and theorem axioms; ensure no finite checker premises or external polygonal lower-bound theorem entered;
+- verify the original public statements, upper bound and scale rigidity are unchanged;
+- run Lean on the eventual new research/formalization branch only, after explicit permission to modify it. No build is performed in this round.
+
+## 4. Remaining formalization risks
+
+The largest tasks are still actual arbitrary-curve finite residual/synchronization supply and orientation, not the final numerical inequalities. The finite strip-word presentation needs careful multigraph/flag incidence and basepoint handling. The old proof's field projection should not be reused blindly for identity holonomy; the second obstruction now only needs rational side equations and real rank-nullity. The first obstruction still needs an algebraic scale exclusion. None of these are marked completed merely by specifying an interface.
+
+The new manuscript is a paper proof, not a kernel certificate. The plan deliberately separates mathematical compression from the actual cost of Lean implementation.
