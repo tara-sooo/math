@@ -1,4 +1,4 @@
-import CurvedDudeney.Gamma.EnumerationFree.FiniteStage
+import CurvedDudeney.Gamma.EnumerationFree.SevenRigidity
 import Lean.Util.CollectAxioms
 
 #print axioms CurvedDudeney.Gamma.congruent_vertex_transport
@@ -12,6 +12,24 @@ import Lean.Util.CollectAxioms
 #print axioms CurvedDudeney.Gamma.seven_split_impossible
 #print axioms CurvedDudeney.Gamma.three_tip_tree_exhausts
 #print axioms CurvedDudeney.Gamma.cycle_tip_exhausts
+
+#print axioms CurvedDudeney.Gamma.seven_component_distribution
+#print axioms CurvedDudeney.Gamma.added_le_exteriorCuts
+#print axioms CurvedDudeney.Gamma.added_le_passes
+#print axioms CurvedDudeney.Gamma.two_added_unsplit
+#print axioms CurvedDudeney.Gamma.full_square_bound_of_no_consecutive
+#print axioms CurvedDudeney.Gamma.sum_fiber_card
+#print axioms CurvedDudeney.Gamma.corner_extCount_total
+#print axioms CurvedDudeney.Gamma.exterior_source_side
+#print axioms CurvedDudeney.Gamma.exterior_tip_card
+#print axioms CurvedDudeney.Gamma.corner_source_tip_total
+#print axioms CurvedDudeney.Gamma.corner_square_tip_total
+#print axioms CurvedDudeney.Gamma.corner_source_tip_exact
+#print axioms CurvedDudeney.Gamma.corner_split_total
+#print axioms CurvedDudeney.Gamma.corner_split_le_tips
+#print axioms CurvedDudeney.Gamma.corner_added_total
+#print axioms CurvedDudeney.Gamma.corner_added_branch
+#print axioms CurvedDudeney.Gamma.seven_rigidity_of_branch_bound
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in
