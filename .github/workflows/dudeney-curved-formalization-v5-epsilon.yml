@@ -38,10 +38,21 @@ jobs:
         run: |
           python3 scripts/check-v5-pins.py
           python3 scripts/check-policy.py
+      - name: Compile and audit pair lengths independently
+        run: |
+          set -o pipefail
+          lake build +CurvedDudeney.Epsilon.EnumerationFree.PairLengths
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/AuditPairLengths.lean | tee /tmp/epsilon-pairs-audit.log
+          grep -q EPSILON_V5_PAIR_AXIOM_AUDIT_OK /tmp/epsilon-pairs-audit.log
       - name: Compile epsilon proof modules
-        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.LengthBudget +CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.Surjectivity +CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
       - name: Transitive axiom audit
         run: |
           set -o pipefail
           lake env lean CurvedDudeney/Epsilon/EnumerationFree/Audit.lean | tee /tmp/epsilon-audit.log
           grep -q EPSILON_V5_AXIOM_AUDIT_OK /tmp/epsilon-audit.log
+      - name: Transitive dependency audit
+        run: |
+          set -o pipefail
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/AuditDependencies.lean | tee /tmp/epsilon-dependencies.log
+          grep -q EPSILON_V5_DEPENDENCY_AUDIT_OK /tmp/epsilon-dependencies.log

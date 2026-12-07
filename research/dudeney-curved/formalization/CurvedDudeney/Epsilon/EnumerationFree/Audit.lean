@@ -1,4 +1,4 @@
-import CurvedDudeney.Epsilon.EnumerationFree.LengthBudget
+import CurvedDudeney.Epsilon.EnumerationFree.Surjectivity
 import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
 
 #print axioms CurvedDudeney.Epsilon.sum_two_occurrences
@@ -11,6 +11,8 @@ import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
 #print axioms CurvedDudeney.Epsilon.vector_zeroComposite
 #print axioms CurvedDudeney.Epsilon.vector_d0_injective
 
+#print axioms CurvedDudeney.Epsilon.vector_d1_surjective
+#print axioms CurvedDudeney.Epsilon.vector_exactness_of_anchor
 #print axioms CurvedDudeney.Epsilon.source_pair_exists
 #print axioms CurvedDudeney.Epsilon.weighted_side_sum
 
