@@ -1,5 +1,5 @@
 import CurvedDudeney.Eta.EnumerationFree.StraightCorners
-import CurvedDudeney.ArcPacking
+import CurvedDudeney.Beta.EnumerationFree
 
 set_option autoImplicit false
 noncomputable section
@@ -349,5 +349,124 @@ theorem straightCorner_of_marked_nonflat_rays {D : Three} {I : Incidence D}
 #print axioms nonflat_rays_forbid_through
 #print axioms straightCorner_of_marked_nonflat_rays
 
+
+/-- The actual physical carrier is the image under the owner's placement. -/
+theorem arcPhysical_eq_image {D : Three} (c : Placement) (a : IntrinsicArc D) :
+    Beta.arcPhysical c a = Beta.placementMotion D c a.owner '' a.arc.carrier := by
+  cases c
+  · simp [Beta.arcPhysical,Beta.placementMotion]
+  · rfl
+
+/-- At an ordinary contact, a selected ray has a selected continuation
+on the other owner, by positive-length overlap, not just point saturation. -/
+theorem selected_segment_ordinary_extension {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : Beta.SkeletonCertificate F)
+    {c : Placement} {p q : IntrinsicPoint D} (H : Ordinary I c p q)
+    (a : IntrinsicArc D) (ha : a∈F.selected) (hoa : a.owner=p.owner)
+    (y : Plane) (hy : p.point≠y) (hs : segment ℝ p.point y ⊆ a.arc.carrier) :
+    ∃ z : Plane, p.point≠z ∧ z∈segment ℝ p.point y ∧
+      ∃ b∈F.selected, b.owner=q.owner ∧
+        segment ℝ q.point (Beta.ordinaryTransport D c p.owner q.owner z) ⊆ b.arc.carrier := by
+  obtain ⟨U,hU,hpU,hchart⟩ := Beta.ordinary_chart_at J H
+  obtain ⟨ρ,hρ,hball⟩ := Metric.isOpen_iff.mp hU p.point hpU
+  obtain ⟨z,hz,hsub⟩ := Alpha.small_frontier_segment hy
+    (Subset.rfl : segment ℝ p.point y ⊆ segment ℝ p.point y) hρ
+  have hzseg := (hsub (right_mem_segment ℝ _ _)).1
+  let g := Beta.ordinaryTransport D c p.owner q.owner
+  have hg : g p.point = q.point := Beta.ordinaryTransport_point H
+  have hmap : g '' segment ℝ p.point z = segment ℝ q.point (g z) := by
+    rw [← hg]
+    exact image_segment ℝ g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap _ _
+  have hQ : segment ℝ q.point (g z) ⊆ frontier (D.pieces q.owner) := by
+    rw [← hmap]
+    rintro _ ⟨w,hw,rfl⟩
+    have hwa : w∈a.arc.carrier := hs (hsub hw).1
+    let t : IntrinsicPoint D := ⟨a.owner,w,a.boundary hwa⟩
+    obtain ⟨s,hso,hsp,_⟩ := hchart t hoa (hball (hsub hw).2)
+    change s.point = g w at hsp
+    rw [← hsp,← hso]
+    exact s.onBoundary
+  obtain ⟨b,hob,hmb,hB⟩ := maximalStraight_extension D q.owner
+    (fun he => hz (g.injective (hg.trans he))) hQ
+  have hma := S.maximal a ha
+  have him (w : Plane) (hw : w∈segment ℝ p.point z) :
+      Beta.placementMotion D c p.owner w ∈ Beta.arcPhysical c a ∧
+      Beta.placementMotion D c p.owner w ∈ Beta.arcPhysical c b := by
+    rw [arcPhysical_eq_image,arcPhysical_eq_image,hoa,hob]
+    refine ⟨⟨w,hs (hsub hw).1,rfl⟩,⟨g w,hB (by rw [← hmap]; exact mem_image_of_mem g hw),?_⟩⟩
+    exact Beta.ordinaryTransport_actual D c p.owner q.owner w
+  have hx := him p.point (left_mem_segment ℝ _ _)
+  have hx' := him z (right_mem_segment ℝ _ _)
+  have hov : Beta.StraightOverlap a b :=
+    ⟨hma,hmb,by rw [hoa,hob]; exact H.1,c,_,_,
+      fun he => hz ((Beta.placementMotion D c p.owner).injective he),
+      hx.1,hx.2,hx'.1,hx'.2⟩
+  obtain ⟨d,hd,hdm,hdpath⟩ := (S.selectedExact a hma).mp ⟨a,ha,rfl,rfl⟩
+  obtain ⟨b',hb',hbb'⟩ := (S.selectedExact b hmb).mpr ⟨d,hd,hdm,hdpath.tail hov⟩
+  exact ⟨z,hz,hzseg,b',hb',hbb'.1.symm.trans hob,by rw [← hbb'.2]; exact hB⟩
+
+/-- Shrinking both actual rays preserves their nonflat directions. -/
+theorem nonflat_shrink {x y z u v : Plane} (hu : x≠u) (hv : x≠v)
+    (hU : u∈segment ℝ x y) (hV : v∈segment ℝ x z)
+    (hd : segment ℝ x y ∩ segment ℝ x z ⊆ {x})
+    (hflat : x∉segment ℝ y z) :
+    (segment ℝ x u ∩ segment ℝ x v ⊆ {x}) ∧ x∉segment ℝ u v := by
+  refine ⟨?_,?_⟩
+  · intro w hw
+    exact hd ⟨(convex_segment (𝕜 := ℝ) x y).segment_subset (left_mem_segment ℝ _ _) hU hw.1,
+      (convex_segment (𝕜 := ℝ) x z).segment_subset (left_mem_segment ℝ _ _) hV hw.2⟩
+  · intro h
+    have h₁ := rooted_member_sameRay hU
+    have h₂ := rooted_member_sameRay hV
+    have h₃ : SameRay ℝ (-(u-x)) (v-x) := by
+      rw [neg_sub]
+      exact mem_segment_iff_sameRay.mp h
+    have h₄ := ray_trans_nonzero h₁.neg.symm h₃ (neg_ne_zero.mpr (sub_ne_zero.mpr hu.symm))
+    have h₅ := ray_trans_nonzero h₄ h₂ (sub_ne_zero.mpr hv.symm)
+    rw [neg_sub] at h₅
+    exact hflat (mem_segment_iff_sameRay.mpr h₅)
+
+/-- Ordinary contact transfers the actual selected nonflat corner,
+including selection of both maximal carriers. -/
+theorem ordinary_straightCorner {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : Beta.SkeletonCertificate F)
+    {c : Placement} {p q : IntrinsicPoint D} (H : Ordinary I c p q)
+    (hp : StraightCorner F p) : StraightCorner F q := by
+  obtain ⟨y,z,hy,hz,_,_,hd,hflat,⟨a,ha,hoa,hA⟩,⟨b,hb,hob,hB⟩⟩ :=
+    straightCorner_intrinsic_selected_rays S hp
+  obtain ⟨u,hu,huy,a',ha',hoa',hA'⟩ :=
+    selected_segment_ordinary_extension J S H a ha hoa y hy (by rw [hA])
+  obtain ⟨v,hv,hvz,b',hb',hob',hB'⟩ :=
+    selected_segment_ordinary_extension J S H b hb hob z hz (by rw [hB])
+  obtain ⟨hsmall,hflat'⟩ := nonflat_shrink hu hv huy hvz hd hflat
+  let g := Beta.ordinaryTransport D c p.owner q.owner
+  have hg : g p.point = q.point := Beta.ordinaryTransport_point H
+  have hgu : q.point ≠ g u := fun he => hu (g.injective (hg.trans he))
+  have hgv : q.point ≠ g v := fun he => hv (g.injective (hg.trans he))
+  have imageSeg (x y : Plane) : g '' segment ℝ x y = segment ℝ (g x) (g y) :=
+    image_segment ℝ g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap x y
+  have hd' : segment ℝ q.point (g u) ∩ segment ℝ q.point (g v) ⊆ {q.point} := by
+    rw [← hg,← imageSeg,← imageSeg]
+    rintro w ⟨⟨a,ha,he⟩,⟨b,hb,hf⟩⟩
+    have hab := g.injective (he.trans hf.symm)
+    subst b
+    have he' : a=p.point := hsmall ⟨ha,hb⟩
+    exact he.symm.trans (congrArg g he')
+  have hflat'' : q.point∉segment ℝ (g u) (g v) := by
+    rw [← hg,← imageSeg]
+    rintro ⟨a,ha,he⟩
+    exact hflat' ((g.injective he) ▸ ha)
+  exact straightCorner_of_selected_rays S q hgu hgv
+    (not_sameRay_of_disjoint_rooted hgu hgv hd') hflat''
+    a' b' ha' hb' hoa' hob' hA' hB'
+
+theorem ordinary_straightCorner_iff {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : Beta.SkeletonCertificate F)
+    {c : Placement} {p q : IntrinsicPoint D} (H : Ordinary I c p q) :
+    StraightCorner F p ↔ StraightCorner F q :=
+  ⟨ordinary_straightCorner J S H, ordinary_straightCorner J S (Beta.ordinary_symm H)⟩
+
+#print axioms selected_segment_ordinary_extension
+#print axioms ordinary_straightCorner_iff
 
 end CurvedDudeney.Eta
