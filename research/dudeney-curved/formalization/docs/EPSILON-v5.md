@@ -9,10 +9,11 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## Implemented
 - PairLengths.lean: finite pair sum reindexing, actual side-pair real solution, separation over an arbitrary real subfield excluding the side scale, and decoding the separated row as a signed occurrence sum.
+- Frames.lean: unit matrix action, fixed vector exclusion for a nonidentity rotation, surjectivity of the identity-minus-rotation endomorphism, explicit evaluation of d0 and d1, paired endpoint potential relation, face telescoping, zero composite, existence of an actual cross pair and d0 injectivity from a source-source pair with trivial fixed space.
 - Audit.lean: transitive kernel axiom audit of all declarations in epsilon v5 modules. Allowed: propext, Classical.choice, Quot.sound.
 - Separate branch-specific CI; no shared files or dependency pins modified.
 
 ## Provider status
 - certifiedFirstArea: open. Construct chart and prove row equations, reconstruct signed chains and owner/twin permutation from actual synchronized diagram.
-- certifiedIdentityArea: open. Side-pair length system implemented; frame construction, zero composite, injectivity, surjectivity and determinant decoding remain.
+- certifiedIdentityArea: open. Side-pair length system implemented; frame construction, source-source nonidentity rotation from physical lengths/tangents, d1 surjectivity and determinant decoding remain. The zero composite and d0 injectivity (with explicit frame and fixed-space hypotheses) now have proof code.
 - Shared finite separation, vector exactness and both area contradictions already supplied in the fixed base.
