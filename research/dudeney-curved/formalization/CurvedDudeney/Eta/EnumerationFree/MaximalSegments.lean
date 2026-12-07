@@ -108,6 +108,8 @@ theorem compact_segment_maximal_extension {C : Set Plane} (hC : IsCompact C)
   have huv : u ≠ v := by
     intro he
     rw [he,segment_same] at hxc hyc
+    change x = v at hxc
+    change y = v at hyc
     exact hxy (hxc.trans hyc.symm)
   refine ⟨u,v,huv,hcontained,hcarrier,?_⟩
   intro a b hab habC
@@ -165,5 +167,187 @@ theorem marked_segment_has_selected_extension {D : Three} {I : Incidence D}
 #print axioms compact_segment_maximal_extension
 #print axioms maximalStraight_extension
 #print axioms marked_segment_has_selected_extension
+
+theorem rooted_member_sameRay {x y z : Plane} (h : z ∈ segment ℝ x y) :
+    SameRay ℝ (z-x) (y-x) := by
+  rw [segment_eq_image'] at h
+  obtain ⟨t,ht,rfl⟩ := h
+  have he : (x+t • (y-x))-x=t • (y-x) := by abel
+  rw [he]
+  exact SameRay.sameRay_nonneg_smul_left _ ht.1
+
+theorem ray_trans_nonzero {x y z : Plane} (h : SameRay ℝ x y)
+    (h' : SameRay ℝ y z) (hy : y ≠ 0) : SameRay ℝ x z :=
+  h.trans h' (fun he => (hy he).elim)
+
+theorem sameRay_of_common_rooted_point {x y z w : Plane}
+    (hy : w ∈ segment ℝ x y) (hz : w ∈ segment ℝ x z) (hw : w ≠ x) :
+    SameRay ℝ (y-x) (z-x) :=
+  ray_trans_nonzero (rooted_member_sameRay hy).symm (rooted_member_sameRay hz)
+    (sub_ne_zero.mpr hw)
+
+theorem sameRay_of_rooted_segment_germ {x y z : Plane}
+    (hy : x ≠ y) (hz : x ≠ z)
+    (H : SameGermAt x (Alpha.straightSegmentArc x y hy)
+      (Alpha.straightSegmentArc x z hz)) : SameRay ℝ (y-x) (z-x) := by
+  obtain ⟨ρ,hρ,he⟩ := H
+  have ha : (Alpha.straightSegmentArc x y hy).start=x := by
+    change x+(0:ℝ) • (y-x)=x
+    simp
+  obtain ⟨w,hw,hwB,hne⟩ := Alpha.germ_nonstart_in_ball _ ha hρ
+  have hz' := (he.le ⟨hw,hwB⟩).1
+  rw [Alpha.straightSegmentArc_carrier] at hw hz'
+  exact sameRay_of_common_rooted_point hw hz' hne
+
+theorem not_sameRay_of_disjoint_rooted {x y z : Plane}
+    (hy : x ≠ y) (hz : x ≠ z)
+    (hd : segment ℝ x y ∩ segment ℝ x z ⊆ {x}) :
+    ¬ SameRay ℝ (y-x) (z-x) := by
+  intro h
+  obtain ⟨t,ht,he⟩ := h.exists_pos_right (sub_ne_zero.mpr hy.symm) (sub_ne_zero.mpr hz.symm)
+  by_cases ht1 : t ≤ 1
+  · have hw : y ∈ segment ℝ x z := by
+      rw [segment_eq_image']
+      refine ⟨t,⟨ht.le,ht1⟩,?_⟩
+      rw [← he]
+      abel
+    exact hy (hd ⟨right_mem_segment ℝ _ _,hw⟩).symm
+  · have hw : z ∈ segment ℝ x y := by
+      rw [segment_eq_image']
+      refine ⟨t⁻¹,⟨(inv_pos.mpr ht).le,(inv_le_one₀ ht).mpr (le_of_lt (lt_of_not_ge ht1))⟩,?_⟩
+      rw [he,smul_smul,inv_mul_cancel₀ (ne_of_gt ht),one_smul]
+      abel
+    exact hz (hd ⟨hw,right_mem_segment ℝ _ _⟩).symm
+
+/-- At a Jordan boundary site with two distinct straight ray germs,
+every actual straight ray has one of their two directions. -/
+theorem straight_ray_direction_choice {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} (G : BoundaryGerms D c x i)
+    (u v w : Plane) (hu : x≠u) (hv : x≠v) (hw : x≠w)
+    (hU : segment ℝ x u ⊆ frontier (D.placed c i))
+    (hV : segment ℝ x v ⊆ frontier (D.placed c i))
+    (hW : segment ℝ x w ⊆ frontier (D.placed c i))
+    (hne : ¬ SameRay ℝ (u-x) (v-x)) :
+    SameRay ℝ (w-x) (u-x) ∨ SameRay ℝ (w-x) (v-x) := by
+  let a (y : Plane) (hy : x≠y) := Alpha.straightSegmentArc x y hy
+  have matchG (y : Plane) (hy : x≠y)
+      (hY : segment ℝ x y ⊆ frontier (D.placed c i)) :
+      SameGermAt x (a y hy) G.incoming ∨ SameGermAt x (a y hy) G.outgoing := by
+    have hstart : (a y hy).start=x := by
+      change x+(0:ℝ) • (y-x)=x
+      simp
+    apply Alpha.sameGerm_of_local_boundary G _ hstart
+    refine ⟨1,by norm_num,?_⟩
+    change (Alpha.straightSegmentArc x y hy).carrier ∩ _ ⊆ _
+    rw [Alpha.straightSegmentArc_carrier]
+    exact inter_subset_left.trans hY
+  have pair (y z : Plane) (hy : x≠y) (hz : x≠z) (b : Arc)
+      (hY : SameGermAt x (a y hy) b) (hZ : SameGermAt x (a z hz) b) :
+      SameRay ℝ (y-x) (z-x) :=
+    sameRay_of_rooted_segment_germ hy hz (Alpha.sameGermAt_trans hY (Alpha.sameGermAt_symm hZ))
+  rcases matchG u hu hU with h | h
+  · rcases matchG v hv hV with k | k
+    · exact (hne (pair u v hu hv _ h k)).elim
+    · rcases matchG w hw hW with l | l
+      · exact Or.inl (pair w u hw hu _ l h)
+      · exact Or.inr (pair w v hw hv _ l k)
+  · rcases matchG v hv hV with k | k
+    · rcases matchG w hw hW with l | l
+      · exact Or.inr (pair w v hw hv _ l k)
+      · exact Or.inl (pair w u hw hu _ l h)
+    · exact (hne (pair u v hu hv _ h k)).elim
+
+/-- A genuine nonflat pair of rays rules out a through segment in the
+same actual Jordan boundary. This uses the two-germ topology rather
+than a tangent line or an assumption about a finite partition. -/
+theorem nonflat_rays_forbid_through {D : Three} {c : Placement} {x y z u v : Plane}
+    {i : Fin 3} (G : BoundaryGerms D c x i)
+    (hy : x≠y) (hz : x≠z) (hu : x≠u) (hv : x≠v)
+    (hY : segment ℝ x y ⊆ frontier (D.placed c i))
+    (hZ : segment ℝ x z ⊆ frontier (D.placed c i))
+    (hUV : segment ℝ u v ⊆ frontier (D.placed c i))
+    (hne : ¬ SameRay ℝ (y-x) (z-x)) (hflat : x∉segment ℝ y z)
+    (hx : x∈segment ℝ u v) : False := by
+  have hU := (convex_segment (𝕜 := ℝ) u v).segment_subset hx (left_mem_segment ℝ u v)
+  have hV := (convex_segment (𝕜 := ℝ) u v).segment_subset hx (right_mem_segment ℝ u v)
+  have hu0 : u-x ≠ 0 := sub_ne_zero.mpr hu.symm
+  have hv0 : v-x ≠ 0 := sub_ne_zero.mpr hv.symm
+  have hop : SameRay ℝ (-(u-x)) (v-x) := by
+    rw [neg_sub]
+    exact mem_segment_iff_sameRay.mp hx
+  have hop' : SameRay ℝ (-(v-x)) (u-x) := by
+    simpa only [neg_neg] using hop.neg.symm
+  have hneq : ¬ SameRay ℝ (u-x) (v-x) := by
+    intro h
+    exact hu0 (eq_zero_of_sameRay_self_neg (ray_trans_nonzero h hop.symm hv0))
+  have hneg : ¬ SameRay ℝ (-(y-x)) (z-x) := by
+    rw [neg_sub]
+    exact fun h => hflat (mem_segment_iff_sameRay.mpr h)
+  rcases straight_ray_direction_choice G u v y hu hv hy (hU.trans hUV)
+    (hV.trans hUV) hY hneq with h | h
+  · rcases straight_ray_direction_choice G u v z hu hv hz (hU.trans hUV)
+      (hV.trans hUV) hZ hneq with k | k
+    · exact hne (ray_trans_nonzero h k.symm hu0)
+    · exact hneg (ray_trans_nonzero (ray_trans_nonzero h.neg hop (neg_ne_zero.mpr hu0)) k.symm hv0)
+  · rcases straight_ray_direction_choice G u v z hu hv hz (hU.trans hUV)
+      (hV.trans hUV) hZ hneq with k | k
+    · exact hneg (ray_trans_nonzero (ray_trans_nonzero h.neg hop' (neg_ne_zero.mpr hv0)) k.symm hu0)
+    · exact hne (ray_trans_nonzero h k.symm hv0)
+
+/-- Two selected extensions of actual nonflat rays must both end at the
+root and have distinct carriers; hence they give the exact StraightCorner
+predicate. -/
+theorem straightCorner_of_selected_rays {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) (p : IntrinsicPoint D)
+    {y z : Plane} (hy : p.point≠y) (hz : p.point≠z)
+    (hne : ¬ SameRay ℝ (y-p.point) (z-p.point))
+    (hflat : p.point∉segment ℝ y z)
+    (a b : IntrinsicArc D) (ha : a∈F.selected) (hb : b∈F.selected)
+    (hoa : a.owner=p.owner) (hob : b.owner=p.owner)
+    (hA : segment ℝ p.point y ⊆ a.arc.carrier)
+    (hB : segment ℝ p.point z ⊆ b.arc.carrier) : StraightCorner F p := by
+  have hAb : segment ℝ p.point y ⊆ frontier (D.pieces p.owner) := by
+    rw [← hoa]
+    exact hA.trans a.boundary
+  have hBb : segment ℝ p.point z ⊆ frontier (D.pieces p.owner) := by
+    rw [← hob]
+    exact hB.trans b.boundary
+  obtain ⟨G⟩ := Alpha.boundaryGerms_exists (Alpha.actualBoundary .source p)
+  have endpoint (d : IntrinsicArc D) (hd : d∈F.selected) (ho : d.owner=p.owner)
+      (hroot : p.point∈d.arc.carrier) : p.point=d.arc.start ∨ p.point=d.arc.finish := by
+    by_contra! hn
+    have hst := (S.maximal d hd).1
+    have hseg : segment ℝ d.arc.start d.arc.finish ⊆ frontier (D.pieces p.owner) := by
+      rw [← hst,← ho]
+      exact d.boundary
+    rw [hst] at hroot
+    exact nonflat_rays_forbid_through G hy hz hn.1 hn.2 hAb hBb hseg hne hflat hroot
+  have hea := endpoint a ha hoa (hA (left_mem_segment ℝ _ _))
+  have heb := endpoint b hb hob (hB (left_mem_segment ℝ _ _))
+  refine ⟨a,ha,b,hb,hoa,hob,?_,hea,heb⟩
+  intro he
+  obtain ⟨w,hw,hseg⟩ := straight_endpoint_segment a.arc (S.maximal a ha).1 hea
+  have hyw := hA (right_mem_segment ℝ _ _)
+  have hzw := hB (right_mem_segment ℝ _ _)
+  rw [hseg] at hyw
+  rw [← he,hseg] at hzw
+  exact hne (ray_trans_nonzero (rooted_member_sameRay hyw) (rooted_member_sameRay hzw).symm
+    (sub_ne_zero.mpr hw.symm))
+
+theorem straightCorner_of_marked_nonflat_rays {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) (p : IntrinsicPoint D)
+    (hm : Beta.Marked I p) {y z : Plane} (hy : p.point≠y) (hz : p.point≠z)
+    (hA : segment ℝ p.point y ⊆ frontier (D.pieces p.owner))
+    (hB : segment ℝ p.point z ⊆ frontier (D.pieces p.owner))
+    (hd : segment ℝ p.point y ∩ segment ℝ p.point z ⊆ {p.point})
+    (hflat : p.point∉segment ℝ y z) : StraightCorner F p := by
+  obtain ⟨a,ha,hoa,hsubA⟩ := marked_segment_has_selected_extension S p hm hy hA
+  obtain ⟨b,hb,hob,hsubB⟩ := marked_segment_has_selected_extension S p hm hz hB
+  exact straightCorner_of_selected_rays S p hy hz (not_sameRay_of_disjoint_rooted hy hz hd)
+    hflat a b ha hb hoa hob hsubA hsubB
+
+#print axioms nonflat_rays_forbid_through
+#print axioms straightCorner_of_marked_nonflat_rays
+
 
 end CurvedDudeney.Eta
