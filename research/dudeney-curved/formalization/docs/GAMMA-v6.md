@@ -144,11 +144,22 @@ All reported locations were addressed in
 not yet a successful build. Intermediate runs were superseded by
 the synchronization module additions.
 
-Latest source / CI configuration:
-5670232a22f8685adab63e746446394626019da9.
-[Run 47802006460](https://github.com/tara-sooo/math/actions/runs/47802006460)
-is in progress at this checkpoint, for ActualRigidity and TerminalPairing.
-No successful new-provider or new-module audit yet.
+[Run 47802006460/job 146570258551](https://github.com/tara-sooo/math/actions/runs/47802006460/job/146570258551)
+passed fixed dependency, v6 snapshot and source-policy checks and built
+CarrierOverlap (8861/8863). ActualRigidity failed only on eight goals
+s = equalAreaSide in adjacent_square_rows, and TerminalPairing failed
+on two ambiguously inferred Subtype.val congruences in terminal_count.
+The previous triple-count and coordinate namespace errors are resolved.
+Repairs: 178375d3dcb2070d4c581726978bfacae9067464 (explicitly unfold s
+in the eight remaining goals), and 180d23e8815f678c77f9458dab17e7f54bf20a8e
+(explicitly typed projections from the seed and terminal subtypes).
+The theorem statements and hypotheses are unchanged. Exact remote
+readback of both repaired files passed.
+
+Latest code: 180d23e8815f678c77f9458dab17e7f54bf20a8e.
+[Run 47804730080/job 146579620276](https://github.com/tara-sooo/math/actions/runs/47804730080/job/146579620276)
+is in progress at this checkpoint. New-provider and combined audits
+remain pending.
 Local environment has no Lean/Lake and no direct GitHub DNS; no local
 kernel result is claimed. All new remote source reads matched exact
 writes. The v6 base success is not a success for the new proof sources.
