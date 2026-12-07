@@ -1,0 +1,39 @@
+name: Curved Dudeney cache scope experiment
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-fast-ci
+      - research/dudeney-curved-formalization-fast-ci-test-*
+    paths:
+      - .github/workflows/dudeney-fast-ci-cache-scope.yml
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create producer marker
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-fast-ci'
+        run: echo "$GITHUB_REF $GITHUB_SHA" > "$RUNNER_TEMP/fast-ci-scope-marker"
+      - name: Save marker on producer branch
+        if: github.ref == 'refs/heads/research/dudeney-curved-formalization-fast-ci'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fast-ci-scope-marker
+          key: dudeney-scope-68575dc6359f35e7f031db9ad73f2648de05b7e8-${{ runner.os }}-${{ runner.arch }}
+      - name: Try exactly the same key on a sibling push
+        if: github.ref != 'refs/heads/research/dudeney-curved-formalization-fast-ci'
+        id: sibling
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/fast-ci-scope-marker
+          key: dudeney-scope-68575dc6359f35e7f031db9ad73f2648de05b7e8-${{ runner.os }}-${{ runner.arch }}
+      - name: Verify isolation
+        if: github.ref != 'refs/heads/research/dudeney-curved-formalization-fast-ci'
+        env:
+          HIT: ${{ steps.sibling.outputs.cache-hit }}
+        run: |
+          test "$HIT" != true
+          test ! -e "$RUNNER_TEMP/fast-ci-scope-marker"
+          echo "FAST_CI_SIBLING_CACHE_MISS ref=$GITHUB_REF key=dudeney-scope-68575dc6359f35e7f031db9ad73f2648de05b7e8"
