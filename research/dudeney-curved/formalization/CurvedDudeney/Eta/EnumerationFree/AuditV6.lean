@@ -1,4 +1,4 @@
-import CurvedDudeney.Eta.EnumerationFree.StraightCorners
+import CurvedDudeney.Eta.EnumerationFree.MaximalSegments
 
 set_option autoImplicit false
 set_option maxHeartbeats 0 in
@@ -39,3 +39,8 @@ run_cmd do
 #print axioms CurvedDudeney.Eta.straightCorner_twoStraightGerms
 #print axioms CurvedDudeney.Eta.ordinary_twoStraightGerms
 #print axioms CurvedDudeney.Eta.straightAt_badTriple_empty
+
+#print axioms CurvedDudeney.Eta.straightCorner_nonflat_sector
+#print axioms CurvedDudeney.Eta.twoBad_branch_forces_junction_counts
+#print axioms CurvedDudeney.Eta.maximalStraight_extension
+#print axioms CurvedDudeney.Eta.marked_segment_has_selected_extension
