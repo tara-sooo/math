@@ -15,14 +15,14 @@ structure FiniteRelationClasses {X : Type} (R : X → X → Prop) where
   exactClass : ∀ x y, index x = index y ↔ Relation.ReflTransGen R x y
 
 theorem symmetric_path {X : Type} {R : X → X → Prop}
-    (hs : Symmetric R) {x y : X} (h : Relation.ReflTransGen R x y) :
+    (hs : ∀ ⦃a b : X⦄, R a b → R b a) {x y : X} (h : Relation.ReflTransGen R x y) :
     Relation.ReflTransGen R y x := by
   induction h with
   | refl => exact .refl
   | tail _ h ih => exact (Relation.ReflTransGen.single (hs h)).trans ih
 
 def finiteRelationClasses {X : Type} [Fintype X] (R : X → X → Prop)
-    (hs : Symmetric R) : FiniteRelationClasses R := by
+    (hs : ∀ ⦃a b : X⦄, R a b → R b a) : FiniteRelationClasses R := by
   classical
   let S : Setoid X :=
     ⟨Relation.ReflTransGen R, ⟨fun _ => .refl, symmetric_path hs, fun h h' => h.trans h'⟩⟩
@@ -47,7 +47,8 @@ variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {W : WholeArcPartition F} {S : SynchronizedIncidence W}
   (E : ExteriorData S)
 
-theorem endpointRelation_symmetric : Symmetric E.endpointRelation := by
+theorem endpointRelation_symmetric : ∀ ⦃i j : Fin (2*E.m)⦄,
+    E.endpointRelation i j → E.endpointRelation j i := by
   intro i j h
   exact h.elim Or.inr Or.inl
 
@@ -118,6 +119,7 @@ theorem middle_annulus_count (hc : Q.c+2=E.m)
   obtain ⟨q,hq⟩ := hn
   obtain ⟨r,hr,hblock,hkind,hcorner,hrank,hnr,horder⟩ := H.nonidentityAnnulus q hq
   obtain ⟨a,_⟩ := (B.annulusExact _).1 hkind
+  have hap := a.isLt
   exact unique_annulus E.m Q.c B.blocks.annuli B.blocks.mobius
     (strip_relation B.blocks) hc (by omega)
 
