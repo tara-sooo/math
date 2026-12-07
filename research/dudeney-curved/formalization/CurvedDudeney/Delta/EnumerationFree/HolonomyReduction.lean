@@ -11,7 +11,7 @@ variable {J G K : Type} [Group G] [Fintype K]
 
 /-- A pairwise commuting free-generator image is a commutative subgroup
 of the original group, without imposing commutativity on that group. -/
-def commutingFreeImage (f : FreeGroup J →* G)
+@[reducible] def commutingFreeImage (f : FreeGroup J →* G)
     (h : ∀ i j, Commute (f (FreeGroup.of i)) (f (FreeGroup.of j))) :
     CommGroup f.range :=
   { (inferInstance : Group f.range) with
@@ -36,7 +36,8 @@ theorem commuting_boundary_pair (f : FreeGroup J →* G)
   letI : CommGroup f.range := commutingFreeImage f h
   have hp : (∏ k, f.rangeRestrict (w k))=1 := by
     have he := congrArg (Abelianization.lift f.rangeRestrict) hab
-    simpa only [map_prod,Abelianization.lift_apply_of,map_one] using he
+    simp only [map_prod,Abelianization.lift_apply_of,map_one] at he
+    exact he
   have hs : ∀ k, k≠q ∧ k≠r → f.rangeRestrict (w k)=1 := by
     intro k hk
     apply Subtype.ext
