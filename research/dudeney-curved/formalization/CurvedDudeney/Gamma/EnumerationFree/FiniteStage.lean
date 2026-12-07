@@ -119,7 +119,7 @@ theorem corner_leaf_nat (B : CornerBalances C) (q : Fin C.count) :
 /-- The seven-pair count already limits splitCount square tips to one.
 The extra branch/cut capacity proof below is what removes that one. -/
 theorem seven_count_balance (B : ExteriorBudget E) (hm : E.m=7) :
-    E.splitS≤1 ∧ E.added.card+1=8-(E.jT+E.jS)+E.splitS := by
+    E.splitS ≤ 1 ∧ E.added.card+1=8-(E.jT+E.jS)+E.splitS := by
   have hc := B.count
   have he := B.countEquation
   have hk := B.cutBudget
@@ -129,22 +129,22 @@ theorem seven_count_balance (B : ExteriorBudget E) (hm : E.m=7) :
 with three distinguished leaves. Split-tip and added-cut counts are
 kept separate; the equality is the integral leaf identity. -/
 theorem three_tip_capacity (b s splitCount k rank : ℕ)
-    (hs : splitCount≤s) (h : b+splitCount+2=3+s+k+2*rank) :
-    1+k+2*rank≤b := by omega
+    (hs : splitCount ≤ s) (h : b+splitCount+2=3+s+k+2*rank) :
+    1+k+2*rank ≤ b := by omega
 
 /-- If the only available branch is in the three-tip tree, a single
 added leaf there is impossible. This is the splitCount-tip case of §7.2. -/
 theorem seven_split_impossible (budget splitCount k b s localSplit localK : ℕ)
-    (hd : budget≤3) (hk : k≤budget) (hcount : k+1=budget+splitCount)
-    (hpass : 2≤k → splitCount=0)
-    (hb : b≤budget) (hs : localSplit≤s)
+    (hd : budget ≤ 3) (hk : k ≤ budget) (hcount : k+1=budget+splitCount)
+    (hpass : 2 ≤ k → splitCount=0)
+    (hb : b ≤ budget) (hs : localSplit ≤ s)
     (hleaf : b+localSplit+2=3+s+localK)
-    (hconnected : budget=1 → k≤localK) : splitCount=0 := by
+    (hconnected : budget=1 → k ≤ localK) : splitCount=0 := by
   by_contra h
   have hk2 : k<2 := by
     by_contra hn
     exact h (hpass (by omega))
-  have hbpos : 1≤b := by omega
+  have hbpos : 1 ≤ b := by omega
   have hD : budget=1 := by omega
   have hl := hconnected hD
   omega
@@ -152,14 +152,14 @@ theorem seven_split_impossible (budget splitCount k b s localSplit localK : ℕ)
 /-- If a three-tip tree also contains two unsplit square tips, it
 uses the entire three-branch budget and has no capacity for an added cut. -/
 theorem three_tip_tree_exhausts (budget k b s localK : ℕ)
-    (hd : budget≤3) (hb : b≤budget) (hs : 2≤s)
+    (hd : budget ≤ 3) (hb : b ≤ budget) (hs : 2 ≤ s)
     (hleaf : b+2=3+s+localK) (hk : k+1=budget) :
     budget=3 ∧ b=3 ∧ s=2 ∧ localK=0 ∧ k=2 := by omega
 
 /-- A unicyclic component with two unsplit square tips needs at least
 two branches; together with the source-tip tree it exhausts the budget. -/
 theorem cycle_tip_exhausts (budget k treeBranches cycleBranches treeTips cycleTips treeCuts cycleCuts : ℕ)
-    (hd : budget≤3) (hb : treeBranches+cycleBranches≤budget) (hs : 2≤cycleTips)
+    (hd : budget ≤ 3) (hb : treeBranches+cycleBranches ≤ budget) (hs : 2 ≤ cycleTips)
     (hy : treeBranches+2=3+treeTips+treeCuts)
     (hc : cycleBranches+2=cycleTips+cycleCuts+2) (hk : k+1=budget) :
     budget=3 ∧ treeBranches=1 ∧ cycleBranches=2 ∧ treeTips=0 ∧
