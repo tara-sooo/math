@@ -1,4 +1,4 @@
-import CurvedDudeney.Zeta.EnumerationFree.Inventory
+import CurvedDudeney.Zeta.EnumerationFree.LengthBudget
 
 open Lean Elab Command
 
@@ -85,7 +85,31 @@ run_cmd do
     `CurvedDudeney.Zeta.seven_class_flat_positive,
     `CurvedDudeney.Zeta.seven_flat_total,
     `CurvedDudeney.Zeta.seven_singleton,
-    `CurvedDudeney.Zeta.seven_terminalData]
+    `CurvedDudeney.Zeta.seven_terminalData,
+    `CurvedDudeney.Zeta.exterior_vertex_frontier,
+    `CurvedDudeney.Zeta.exterior_signed_angle,
+    `CurvedDudeney.Zeta.classCount_real_indicator,
+    `CurvedDudeney.Zeta.endpoint_angle_sum,
+    `CurvedDudeney.Zeta.identity_angle_residue,
+    `CurvedDudeney.Zeta.mixed_exact_actual,
+    `CurvedDudeney.Zeta.pair_le_total,
+    `CurvedDudeney.Zeta.unique_triple_of_odd_total,
+    `CurvedDudeney.Zeta.YH_tip_bound_of_branch_budget,
+    `CurvedDudeney.Zeta.seven_tree_support,
+    `CurvedDudeney.Zeta.seven_class_flat_odd,
+    `CurvedDudeney.Zeta.seven_unique_triple_flat,
+    `CurvedDudeney.Zeta.seven_two_large_flat_classes_impossible,
+    `CurvedDudeney.Zeta.endpointDifference_mate,
+    `CurvedDudeney.Zeta.source_difference_zero,
+    `CurvedDudeney.Zeta.source_internal_difference_zero,
+    `CurvedDudeney.Zeta.source_cross_difference_zero,
+    `CurvedDudeney.Zeta.sole_cross_same_class,
+    `CurvedDudeney.Zeta.scale_lt_three_halves,
+    `CurvedDudeney.Zeta.triangle_side_count,
+    `CurvedDudeney.Zeta.square_side_count,
+    `CurvedDudeney.Zeta.source_row_length,
+    `CurvedDudeney.Zeta.target_row_length,
+    `CurvedDudeney.Zeta.exists_source_source_pair]
   let mut count : Nat := 0
   while !todo.isEmpty do
     let n := todo.back!
@@ -181,3 +205,28 @@ run_cmd do
 #print axioms CurvedDudeney.Zeta.seven_flat_total
 #print axioms CurvedDudeney.Zeta.seven_singleton
 #print axioms CurvedDudeney.Zeta.seven_terminalData
+
+#print axioms CurvedDudeney.Zeta.exterior_vertex_frontier
+#print axioms CurvedDudeney.Zeta.exterior_signed_angle
+#print axioms CurvedDudeney.Zeta.classCount_real_indicator
+#print axioms CurvedDudeney.Zeta.endpoint_angle_sum
+#print axioms CurvedDudeney.Zeta.identity_angle_residue
+#print axioms CurvedDudeney.Zeta.mixed_exact_actual
+#print axioms CurvedDudeney.Zeta.pair_le_total
+#print axioms CurvedDudeney.Zeta.unique_triple_of_odd_total
+#print axioms CurvedDudeney.Zeta.YH_tip_bound_of_branch_budget
+#print axioms CurvedDudeney.Zeta.seven_tree_support
+#print axioms CurvedDudeney.Zeta.seven_class_flat_odd
+#print axioms CurvedDudeney.Zeta.seven_unique_triple_flat
+#print axioms CurvedDudeney.Zeta.seven_two_large_flat_classes_impossible
+#print axioms CurvedDudeney.Zeta.endpointDifference_mate
+#print axioms CurvedDudeney.Zeta.source_difference_zero
+#print axioms CurvedDudeney.Zeta.source_internal_difference_zero
+#print axioms CurvedDudeney.Zeta.source_cross_difference_zero
+#print axioms CurvedDudeney.Zeta.sole_cross_same_class
+#print axioms CurvedDudeney.Zeta.scale_lt_three_halves
+#print axioms CurvedDudeney.Zeta.triangle_side_count
+#print axioms CurvedDudeney.Zeta.square_side_count
+#print axioms CurvedDudeney.Zeta.source_row_length
+#print axioms CurvedDudeney.Zeta.target_row_length
+#print axioms CurvedDudeney.Zeta.exists_source_source_pair
