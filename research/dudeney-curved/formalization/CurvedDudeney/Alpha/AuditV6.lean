@@ -1,4 +1,4 @@
-import CurvedDudeney.Alpha.ActualAngle
+import CurvedDudeney.Alpha.OuterLink
 
 #print axioms CurvedDudeney.Alpha.finite_closed_cover_local_owner
 #print axioms CurvedDudeney.Alpha.exterior_sole_owner_near
@@ -23,6 +23,10 @@ import CurvedDudeney.Alpha.ActualAngle
 #print axioms CurvedDudeney.Alpha.ray_angle_radius_invariant
 #print axioms CurvedDudeney.Alpha.straightSegment_firstExit_vector
 #print axioms CurvedDudeney.Alpha.nonflat_exit_angle
+
+#print axioms CurvedDudeney.Alpha.outerGerm_owner
+#print axioms CurvedDudeney.Alpha.faceGerm_partner
+#print axioms CurvedDudeney.Alpha.local_face_germ_at_most_two
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in
