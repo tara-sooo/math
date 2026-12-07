@@ -42,3 +42,5 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## CI repair — linter and coordinate row
 - [Run 47751037407/job 146403672215](https://github.com/tara-sooo/math/actions/runs/47751037407/job/146403672215) completed failure. Both prior subfield numeral goals are now discharged; PairLengths reports only unnecessarySeqFocus at 71/113. Independent CoordinateRows reports unnecessarySeqFocus at 99 and separated_tip_row real/subfield conditional type mismatch at 247. Replaced the three redundant tactic combinators with sequencing; separated_tip_row now splits the side condition before transporting the field inclusion. No statement or shared definition changed. Frame/length compilation was blocked by PairLengths, full audits skipped. New CI required.
+
+- Repair commit [338de5c4987fdc880227b76325cc3ec4b66758cf](https://github.com/tara-sooo/math/commit/338de5c4987fdc880227b76325cc3ec4b66758cf); both proof files remotely verified. [CI 47752458005/job146408207314](https://github.com/tara-sooo/math/actions/runs/47752458005/job/146408207314) in progress at checkpoint; full compilation/audits pending.
