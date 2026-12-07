@@ -510,6 +510,7 @@ theorem arcOpen_relative_jordan {C : Set Plane} (hC : IsJordanCurve C)
     (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs
       (hsub (arcEnd_mem a false)) (hsub (arcEnd_mem a true))
       (Alpha.arc_start_ne_finish a)
+  change A ∩ B = {a.start, a.finish} at hmeet
   have hs := preconnected_avoids_two_cuts hA.isArc.isClosed hB.isArc.isClosed
     hcov hmeet (Alpha.arc_upstream a).isPreconnected_diff
     (fun _ h => hsub h.1) (fun _ h => h.2)
@@ -642,7 +643,7 @@ theorem increasing_arc_isometry_fixed_independent (a : Arc)
       rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
       exact ⟨g s, h.le.trans (hg.monotone hs), (ha s).symm⟩
     have he := compact_no_strict K hc f hsub
-    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, le_rfl, rfl⟩)
+    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, Set.mem_Ici.mpr le_rfl, rfl⟩)
     obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
     have heq := a.injective ((ha s).symm.trans hf)
     exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
@@ -652,7 +653,7 @@ theorem increasing_arc_isometry_fixed_independent (a : Arc)
       rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
       exact ⟨g s, (hg.monotone hs).trans h.le, (ha s).symm⟩
     have he := compact_no_strict K hc f hsub
-    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, le_rfl, rfl⟩)
+    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, Set.mem_Iic.mpr le_rfl, rfl⟩)
     obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
     have heq := a.injective ((ha s).symm.trans hf)
     exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
@@ -847,9 +848,11 @@ theorem finite_arc_family_of_chart_finite {σ : Type*} {C : Set Plane}
     left
     rcases hside with h | h
     · left
+      change (A j).carrier ⊆ b.carrier
       rw [hb, ← closure_arcOpen]
       exact closure_minimal h hP.isArc.isClosed
     · right
+      change (A j).carrier ⊆ d.carrier
       rw [hd', ← closure_arcOpen]
       exact closure_minimal h hQ.isArc.isClosed
   · letI : IsEmpty σ := not_nonempty_iff.mp he
@@ -914,14 +917,21 @@ theorem arcOpen_is_component {C K : Set Plane} (hC : IsJordanCurve C)
     · exact Or.inr hyA
   intro y hy
   by_contra hn
-  have hyU : y ∉ U := fun h => hn (he.symm ▸ And.intro (hT hy).1 h)
+  have hyU : y ∉ U := by
+    intro h
+    apply hn
+    change y ∈ arcOpen a
+    rw [he]
+    exact ⟨(hT hy).1, h⟩
   have hyA : y ∈ a.carrierᶜ := (hcov hy).resolve_left hyU
   have hxU : x ∈ U := (he ▸ hx).2
   obtain ⟨z, hz, hzU, hzA⟩ :=
     (isPreconnected_connectedComponentIn (F := C \ K) (x := x))
       U a.carrierᶜ hU (Alpha.arc_upstream a).isArc.isClosed.isOpen_compl hcov
       ⟨x, hleft hx, hxU⟩ ⟨y, hy, hyA⟩
-  have hzOpen : z ∈ arcOpen a := he.symm ▸ And.intro (hT hz).1 hzU
+  have hzOpen : z ∈ arcOpen a := by
+    rw [he]
+    exact ⟨(hT hz).1, hzU⟩
   exact hzA hzOpen.1
 
 /-- The actual bounded complementary interval in one compact chart,
@@ -1026,7 +1036,7 @@ theorem isometryArc_open (f : Plane ≃ᵢ Plane) (a : Arc) :
     intro h
     apply hn
     simp only [mem_insert_iff, mem_singleton_iff] at h ⊢
-    exact h.imp f.injective f.injective
+    exact h.imp (fun he => f.injective he) (fun he => f.injective he)
 
 /-- One ordinary contact in a compact arc unmarked in the used color
 extends to a whole match in that color. The destination is locally
@@ -1090,6 +1100,171 @@ theorem ordinary_whole_arc {D : Three} {I : Incidence D}
     exact hzT (hVT ⟨hz, hzV⟩)
   intro x hx
   exact ⟨⟨q.owner, f x, hall hx⟩, rfl, rfl, actual x hx (hall hx)⟩
+
+/-- Diameter packing itself, rather than an endpoint-distance proxy. -/
+theorem finite_diam_arcs_in_jordan {σ : Type*} {C : Set Plane}
+    (hC : IsJordanCurve C) (A : σ → Arc) (hsub : ∀ i, (A i).carrier ⊆ C)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (δ : ℝ) (hδ : 0 < δ) (hsize : ∀ i, δ ≤ Metric.diam (A i).carrier) :
+    Finite σ := by
+  apply finite_large_arcs_in_jordan hC A hsub hd (δ/2) (by positivity)
+  intro i
+  by_contra! hn
+  have h := Metric.diam_le_of_forall_dist_le (s := (A i).carrier)
+    (show 0 ≤ δ/2 by positivity) (fun x hx y hy => (hn x hx y hy).le)
+  linarith [hsize i]
+
+/-- An actual gap arc is determined by its open component (the closure
+of that component is its compact carrier). -/
+theorem residualGap_actual_arc {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) (hK : (residualClosure F i).Nontrivial)
+    {U : Set Plane} (hU : U ∈ residualGaps F i) :
+    ∃ a : Arc, a.carrier ⊆ frontier (D.pieces i) ∧
+      a.start ∈ residualClosure F i ∧ a.finish ∈ residualClosure F i ∧
+      arcOpen a = U := by
+  obtain ⟨p, hp, q, hq, hpq⟩ := hK
+  obtain ⟨x, hx, he⟩ := hU
+  obtain ⟨a, ha, hs, ht, hopen⟩ := jordan_gap_actual_arc
+    (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+    isClosed_closure (residualClosure_subset_frontier F i) hp hq hpq hx
+  exact ⟨a, ha, hs, ht, hopen.trans he.symm⟩
+
+theorem residualGaps_disjoint {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) {U V : Set Plane} (hU : U ∈ residualGaps F i)
+    (hV : V ∈ residualGaps F i) (hne : U ≠ V) : Disjoint U V := by
+  apply Set.disjoint_left.mpr
+  intro z hzU hzV
+  obtain ⟨x, _, hx⟩ := hU
+  obtain ⟨y, _, hy⟩ := hV
+  rw [hx] at hzU
+  rw [hy] at hzV
+  exact hne (hx.trans ((connectedComponentIn_eq hzU).trans
+    ((connectedComponentIn_eq hzV).symm.trans hy.symm)))
+
+theorem residualGap_diam_pos {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) (hK : (residualClosure F i).Nontrivial)
+    {U : Set Plane} (hU : U ∈ residualGaps F i) : 0 < Metric.diam (closure U) := by
+  obtain ⟨a, _, _, _, he⟩ := residualGap_actual_arc F i hK hU
+  rw [← he, closure_arcOpen]
+  exact Metric.diam_pos ⟨a.start, arcEnd_mem a false, a.finish, arcEnd_mem a true,
+    Alpha.arc_start_ne_finish a⟩ (Alpha.arc_upstream a).isArc.isCompact.isBounded
+
+/-- The actual positive diameter strata of gaps of the entire residual
+closure are finite, with no arbitrary family of fitted gap arcs. -/
+theorem residualGap_large_finite {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) (hK : (residualClosure F i).Nontrivial) (δ : ℝ) (hδ : 0 < δ) :
+    {U : Set Plane | U ∈ residualGaps F i ∧ δ ≤ Metric.diam (closure U)}.Finite := by
+  classical
+  let W := {U : Set Plane | U ∈ residualGaps F i ∧ δ ≤ Metric.diam (closure U)}
+  choose A hsub hs ht hopen using fun U : W => residualGap_actual_arc F i hK U.property.1
+  have hd (U V : W) (hne : U ≠ V) : Disjoint (arcOpen (A U)) (arcOpen (A V)) := by
+    rw [hopen U, hopen V]
+    exact residualGaps_disjoint F i U.property.1 V.property.1 (fun he => hne (Subtype.ext he))
+  have hsize (U : W) : δ ≤ Metric.diam (A U).carrier := by
+    rw [← closure_arcOpen, hopen U]
+    exact U.property.2
+  change Finite W
+  exact finite_diam_arcs_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+    A hsub hd δ hδ hsize
+
+/-- For any marked point, finitely many actual gap closures meet it. -/
+theorem residualGap_at_point_finite {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) (hK : (residualClosure F i).Nontrivial) (x : Plane) :
+    {U : Set Plane | U ∈ residualGaps F i ∧ x ∈ closure U}.Finite := by
+  classical
+  let W := {U : Set Plane | U ∈ residualGaps F i ∧ x ∈ closure U}
+  choose A hsub hs ht hopen using fun U : W => residualGap_actual_arc F i hK U.property.1
+  have hd (U V : W) (hne : U ≠ V) : Disjoint (arcOpen (A U)) (arcOpen (A V)) := by
+    rw [hopen U, hopen V]
+    exact residualGaps_disjoint F i U.property.1 V.property.1 (fun he => hne (Subtype.ext he))
+  have hx (U : W) : x ∈ (A U).carrier := by
+    rw [← closure_arcOpen, hopen U]
+    exact U.property.2
+  change Finite W
+  exact finite_arcs_at_point_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+    A hsub hd x hx
+
+theorem residualGap_exceptional_finite {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) (hK : (residualClosure F i).Nontrivial) :
+    {U : Set Plane | U ∈ residualGaps F i ∧ ∃ c : Placement, ∃ x ∈ I.marks c i,
+      x ∈ closure U}.Finite := by
+  classical
+  let M : Finset Plane := I.marks .source i ∪ I.marks .target i
+  have hm : (↑M : Set Plane).Finite := M.finite_toSet
+  apply (hm.biUnion (fun x _ => residualGap_at_point_finite F i hK x)).subset
+  rintro U ⟨hU, c, x, hx, hxU⟩
+  have hxM : x ∈ M := by
+    cases c
+    · exact Finset.mem_union.mpr (Or.inl hx)
+    · exact Finset.mem_union.mpr (Or.inr hx)
+  exact mem_iUnion₂.mpr ⟨x, hxM, hU, hxU⟩
+
+/-- A complete compact-gap match preserves the actual connected component
+and its diameter. Only existence of one ordinary point and absence of
+marks on the closed gap in the used placement are needed. -/
+theorem residualGap_whole_match {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F) (i : Fin 3)
+    (hK : (residualClosure F i).Nontrivial)
+    {U : Set Plane} (hU : U ∈ residualGaps F i) (c : Placement)
+    (hu : ∀ x ∈ closure U, x ∉ I.marks c i)
+    {p q : IntrinsicPoint D} (hp : p.owner = i) (hpU : p.point ∈ closure U)
+    (h : Ordinary I c p q) :
+    ∃ V ∈ residualGaps F q.owner,
+      ordinaryTransport D c i q.owner '' U = V ∧
+      ordinaryTransport D c i q.owner '' closure U = closure V ∧
+      Metric.diam (closure V) = Metric.diam (closure U) := by
+  obtain ⟨a, ha, has, hat, hopen⟩ := residualGap_actual_arc F i hK hU
+  have hcl : closure U = a.carrier := by rw [← hopen, closure_arcOpen]
+  let A : IntrinsicArc D := ⟨i, a, ha⟩
+  let f := ordinaryTransport D c i q.owner
+  have hm : ∀ (x : Plane) (hx : x ∈ a.carrier), ∃ s : IntrinsicPoint D,
+      s.owner = q.owner ∧ s.point = f x ∧
+      Ordinary I c ⟨i, x, ha hx⟩ s :=
+    ordinary_whole_arc J A c (fun x hx => hu x (hcl.symm ▸ hx)) hp
+      (hcl ▸ hpU) h
+  let b := isometryArc f a
+  have hbound : b.carrier ⊆ frontier (D.pieces q.owner) := by
+    change (isometryArc f a).carrier ⊆ _
+    rw [isometryArc_carrier]
+    rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨s, hso, hsp, _⟩ := hm x hx
+    rw [← hsp, ← hso]
+    exact s.onBoundary
+  have hpres (x : Plane) (hx : x ∈ a.carrier) :
+      x ∈ residualClosure F i ↔ f x ∈ residualClosure F q.owner := by
+    obtain ⟨s, hso, hsp, hrs⟩ := hm x hx
+    have he := residualClosure_ordinary_iff J S hrs
+    change x ∈ residualClosure F i ↔ s.point ∈ residualClosure F s.owner at he
+    rw [hso, hsp] at he
+    exact he
+  have hbs : b.start ∈ residualClosure F q.owner :=
+    (hpres a.start (arcEnd_mem a false)).mp has
+  have hbt : b.finish ∈ residualClosure F q.owner :=
+    (hpres a.finish (arcEnd_mem a true)).mp hat
+  have hmiss : Disjoint (arcOpen b) (residualClosure F q.owner) := by
+    apply Set.disjoint_left.mpr
+    intro z hz hk
+    change z ∈ arcOpen (isometryArc f a) at hz
+    rw [isometryArc_open] at hz
+    obtain ⟨x, hx, rfl⟩ := hz
+    have hxK := (hpres x hx.1).mpr hk
+    have hxU : x ∈ U := hopen ▸ hx
+    obtain ⟨y, _, he⟩ := hU
+    rw [he] at hxU
+    exact (connectedComponentIn_subset _ _ hxU).2 hxK
+  obtain ⟨z, hz⟩ := (Alpha.arc_upstream b).nonempty_diff
+  let V := arcOpen b
+  have hV : V ∈ residualGaps F q.owner :=
+    ⟨z, ⟨hbound hz.1, fun hk => Set.disjoint_left.mp hmiss hz hk⟩,
+      arcOpen_is_component (Alpha.jordanPieceTopology _ (D.jordan q.owner)).2.2.2.2
+        b hbound hbs hbt hmiss hz⟩
+  refine ⟨V, hV, ?_, ?_, ?_⟩
+  · change f '' U = arcOpen (isometryArc f a)
+    rw [isometryArc_open, hopen]
+  · change f '' closure U = closure (arcOpen (isometryArc f a))
+    rw [hcl, closure_arcOpen, isometryArc_carrier]
+  · change Metric.diam (closure (arcOpen (isometryArc f a))) = Metric.diam (closure U)
+    rw [closure_arcOpen, isometryArc_carrier, hcl, f.isometry.diam_image]
 
 end
 
