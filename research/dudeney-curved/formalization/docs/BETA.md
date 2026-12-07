@@ -123,8 +123,12 @@ to that unrelated project was made. The intervening branch commit
 introduced a separate beta CI, which is used as provided.
 The new dedicated [Curved Dudeney v5 beta run 47750337115](https://github.com/tara-sooo/math/actions/runs/47750337115)
 builds Beta and EnumerationFree and audits all imported first-party
-declarations transitively. At this record it is running; the result
-is not yet verified. The five provider obligations are unchanged.
+declarations transitively. The run completed successfully on 2026-12-07 at 13:43 JST. All 8801
+build jobs succeeded, including Beta.EnumerationFree and Beta. The
+transitive audit logged FIRST_PARTY_AXIOM_AUDIT_OK: 1458 declarations
+at 04:43:11 UTC. Fixed pins and policy checks also passed. Only
+propext, Classical.choice and Quot.sound were permitted by the audit.
+The five provider obligations are unchanged.
 
 ---
 
