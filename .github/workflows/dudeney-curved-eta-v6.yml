@@ -45,7 +45,7 @@ jobs:
           python3 scripts/check-v6-role-snapshots.py
           python3 scripts/check-policy.py
       - name: Compile eta continuation
-        run: lake build +CurvedDudeney.Eta.EnumerationFree.StraightCorners
+        run: lake build +CurvedDudeney.Eta.EnumerationFree.MaximalSegments
       - name: Audit all eta declarations
         run: |
           set -o pipefail
