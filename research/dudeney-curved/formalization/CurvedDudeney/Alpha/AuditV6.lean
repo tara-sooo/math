@@ -1,4 +1,4 @@
-import CurvedDudeney.Alpha.FlagCycle
+import CurvedDudeney.Alpha.PositiveSector
 
 #print axioms CurvedDudeney.Alpha.finite_closed_cover_local_owner
 #print axioms CurvedDudeney.Alpha.exterior_sole_owner_near
@@ -32,6 +32,12 @@ import CurvedDudeney.Alpha.FlagCycle
 #print axioms CurvedDudeney.Alpha.actualFlagLink_exists
 #print axioms CurvedDudeney.Alpha.actual_link_contact_flags
 #print axioms CurvedDudeney.Alpha.actualFlagLink_connected
+
+#print axioms CurvedDudeney.Alpha.actualSideAt_unique
+#print axioms CurvedDudeney.Alpha.exitCCWArc_motion_positive
+#print axioms CurvedDudeney.Alpha.exitCCWArc_motion_negative
+#print axioms CurvedDudeney.Alpha.PositiveExitSector.motionPositive
+#print axioms CurvedDudeney.Alpha.PositiveExitSector.motionNegative
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in
