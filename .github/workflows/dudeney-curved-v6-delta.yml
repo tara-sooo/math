@@ -35,13 +35,31 @@ jobs:
         run: |
           python3 scripts/check-v5-pins.py
           python3 scripts/check-v6-role-snapshots.py
+      - name: Restore unchanged v6 build cache
+        id: base-cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            research/dudeney-curved/formalization/.lake/build
+            research/dudeney-curved/formalization/.lake/packages/schoenflies-lean/.lake/build
+          key: delta-v6-base-3ddf1c523f5dfb93fac3f038b72909775ff32b9e-${{ runner.os }}-${{ runner.arch }}
+      - name: Build unchanged v6 delta base
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.MotionWords
+      - name: Save unchanged v6 build cache
+        if: steps.base-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            research/dudeney-curved/formalization/.lake/build
+            research/dudeney-curved/formalization/.lake/packages/schoenflies-lean/.lake/build
+          key: delta-v6-base-3ddf1c523f5dfb93fac3f038b72909775ff32b9e-${{ runner.os }}-${{ runner.arch }}
       - name: Compile delta
-        run: lake build +CurvedDudeney.Delta.EnumerationFree.ReturnTransport
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.CoherentCircuits
       - name: Audit transitive axioms
         run: |
           set -o pipefail
           cat > /tmp/DeltaV6Audit.lean <<'LEAN'
-          import CurvedDudeney.Delta.EnumerationFree.ReturnTransport
+          import CurvedDudeney.Delta.EnumerationFree.CoherentCircuits
           import Lean.Util.CollectAxioms
           set_option maxHeartbeats 0 in
           open Lean Elab Command in
@@ -58,6 +76,8 @@ jobs:
                 names.contains `CurvedDudeney.Delta.exteriorFlagPath_exact &&
                 names.contains `CurvedDudeney.Delta.nBoundaryAb_product &&
                 names.contains `CurvedDudeney.Delta.nCircuit_motion &&
+                names.contains `CurvedDudeney.Delta.coherentNWord_product_ab &&
+                names.contains `CurvedDudeney.Delta.freeGroup_ab_one_image &&
                 names.contains `CurvedDudeney.Delta.aligned_owner_word do
               throwError "Delta declarations missing from environment"
             let allow := ["propext", "Classical.choice", "Quot.sound"]
