@@ -1,3 +1,95 @@
+
+# v5 β — enumeration-free whole residual saturation (2026-12-07 JST)
+
+Base commit: 1c62850814f7c3e4ee95d5e7e7353588159b62f1.
+Working branch: research/dudeney-curved-formalization-v5-beta.
+Paper: enumeration-free-independent at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f, COMPRESSED-PROOF.md §§2–3, AUDIT.md, LEAN-PLAN.md, and v5 docs/ROLES.md.
+
+## Implementation checkpoint
+
+Source: CurvedDudeney/Beta/EnumerationFree.lean; implementation commit
+3d940fd3e6dff4648c9f0ae0e466332f4a94b032. Imported from Beta.lean so
+the existing dedicated build and all-first-party transitive axiom audit
+include the new declarations. Shared types, pinned dependencies and
+older role files/branches are unchanged. The new proofs do not invoke
+the old ray/phase-core/rank-two/checker route.
+
+* Whole residual saturation: residual_ordinary_forward/iff,
+  residualClosure_subset_frontier/compact, ordinary_chart_at,
+  residualClosure_forward/ordinary_iff, residualSupport_forward/ordinary_iff,
+  twoSidedSupport_forward/ordinary_iff. Actual local isometry and used-color
+  markedness are obtained from J; no opposite-color exclusion.
+* Periodicity and straightness: residual_misses_ordinary_pocket,
+  residual_misses_alternating_cycle, residualClosure_misses_straight_neighborhood.
+  The last lemma requires the actual open neighborhood of straight germs;
+  it does not wrongly exclude every endpoint of a straight segment.
+  The periodic exclusion requires ordinary partners in both placements,
+  with all points unmarked. It does not assert existence of an actual
+  periodic gap word.
+* Packing bridge: finite_gap_family_of_no_repeat reuses
+  finite_gap_family and finite_or_hits_exception: finite size fibres,
+  preservation and exclusion of repeated nonexceptional states imply
+  finiteness. finiteResidual_of_finite_closures uses the owner/point
+  injection into the finite disjoint union of owner closures.
+* Actual cut/port inventory: residualCuts, residualCutPorts,
+  residualMarkedPorts, residualAddedPorts, their exactness lemmas,
+  residualCutPorts_card, residualAddedTarget and its actual specification,
+  ordinary_port_target_injective, residualAddedTarget_injective,
+  marked_other_of_not_used, residualAdded_le_marked.
+  portInventory_of_counts constructs the shared PortInventory when the
+  remaining three counting statements hold for these exact sets:
+  total-port pairing identity, added parity, positive added count if R is
+  infinite. two_active_sites_of_odd_contributions gives the final
+  abstract parity step with positive odd weights 1 or 3, at most three
+  sites, and positive even total. The actual incidence-to-weight proof
+  is still required; this does not supply TwoBadTriples.
+* Reuse: RoundTwoImpl provides marked_finite, exact residual and skeleton
+  construction from finite keys; RoundTwoLocal provides ordinary local
+  transport and skeleton_of_finite_keys_outer; RoundTwoStraight provides
+  maximal straight extension and same-carrier overlap; RoundTwoFinite
+  provides packing and actual interval gaps. Gamma.arc_self_isometry_square
+  is available for holonomy on closed arcs, but its current module imports
+  RoundTwo (which imports Beta), so importing it into Beta would create a
+  cycle. Proposed shared API improvement: move just this general arc
+  stabilizer lemma and necessary generic proof dependencies into an earlier
+  geometry module, or pass the theorem explicitly. No shared API changed.
+
+## Provider status (all five still open)
+
+| Provider | Remaining proof obligation |
+|---|---|
+| Beta.certifiedSkeleton | Global Jordan charts for maximal carrier packing, finite marked carriers/neighbors, length preservation for nonmarked overlaps, actual exterior interval reachability (using Alpha exterior supply). Existing finite-key skeleton constructor reusable. |
+| Beta.finiteClosureGaps | Open straight interiors excluded via actual relative charts, proper K for each owner, actual nonexceptional whole gap matching, finite positive diameter fibres, repeated-gap word extension at endpoints to periodic ordinary pocket. Empty/singleton cases included. |
+| Beta.closureDecomposition | Finite gap components imply finite actual compact support arcs and isolated points; disjointness and cut-at-marks, no straight interiors. |
+| Beta.certifiedWholeArcPartition | Retain selected maximal straight carriers as single IDs, cut only complementary intervals at finite R, actual unique whole matches both placements, coherent cyclic ordering and exterior supply. Existing Delta.finite_intrinsic_boundary_all and Delta.ordinary_match_off_saturation supply subdivision and pointwise matching, not the required whole W matching. |
+| Beta.certifiedTwoBadFromInfinite | Construct both independent support partitions, count the fixed-point-free port pairing, parity from whole arc counts, exclude zero added ports via periodic pocket, identify actual active-site weights and bad triples. |
+
+No provider is claimed completed. All additional premises are explicit;
+none are asserted as new axioms. The original statement is not restricted
+to rectifiable, differentiable or circular curves.
+
+## Validation
+
+Remote source readback confirms 33 theorem/definition declarations with
+proof bodies or explicit constructions, and no banned placeholder
+tokens in the new source. This is source inspection, not Lean acceptance.
+The environment has no local Lean toolchain; dedicated GitHub Actions
+is the functional validation route. At this checkpoint the earlier
+dedicated run 47744428674 (88fc2b6912cac9d881183f546a723fc1062ac20b)
+passed checkout, toolchain/cache, pin check and statement check and was
+compiling enumeration-free contracts. Runs 47744713792 and 47744928296
+were queued. These are not final-head audit successes.
+- Curved Dudeney formalization: run 47745345056, queued; https://github.com/tara-sooo/math/actions/runs/47745345056
+- Lean build: run 47745345069, queued; https://github.com/tara-sooo/math/actions/runs/47745345069
+
+The exact-head compile and transitive axiom audit must finish successfully
+before calling these new declarations verified. Follow the dedicated
+run logs, repair diagnostics on this branch only, and record final run ID
+and conclusion. The old R2 record below is retained as history; v5 no
+longer needs repair of the old rank-two gapChargeActual contract.
+
+---
+
 # β — R2 §§2–4: progress and remaining obligations
 
 Base: `eeaed35f54fcd36611679311caf10c5d21db2c18`.
