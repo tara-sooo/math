@@ -11,7 +11,7 @@
 
 ## New Lean work
 
-Status: source implemented and read back from GitHub; BoundaryOrbits and NBoundary have successfully built in the dedicated CI (47802887559). ReturnTransport had a remaining simplification error, repaired in 090c296a340a5267c5edfaeeb177ea7b62bd4cb3. Final build and transitive audit are not yet confirmed.
+Status: source implemented and read back from GitHub; BoundaryOrbits, NBoundary and ReturnTransport have successfully built in the dedicated CI (47803310763, 47803724828). CoherentCircuits had remaining elaboration errors, repaired in dfb4b2eabfc9d669b7a31ea36807d5dc22f3555c and 7d12b9d9dca76c63ea13a14366b2c4b816740e13. Final build and transitive audit are not yet confirmed.
 
 | Module | Principal results |
 |---|---|
@@ -70,4 +70,4 @@ Workflow .github/workflows/dudeney-curved-v6-delta.yml runs fixed-pin and v6 sna
 - Run 47800393461: parser rejected scoped include after a doc comment; commit 9676c1bd58fc16647de6c5a2465f888034c47773 uses explicit hypothesis binders.
 - Run 47800538226: unchanged v6 base built (8850 jobs), saved cache with exact base key; the old parser error persisted in that earlier snapshot.
 - Run 47802070152: restored base cache and built unchanged v6 target; BoundaryOrbits failed at two remaining relation/involution inference steps. Repair 83bc880ceeb4ed2a0695022ff939d90f068c91b9.
-- Run 47802465479/job 146571788628: BoundaryOrbits built; NBoundary failed at three mate/dependent induction steps and prod_bool namespace. Repairs 5ab23e2d9aef1ed9ad116b5b477ffa9a10c79c5a and 73805f5b9b0a1bbb569e997e6a86cd18ca30dd05. Run 47802887559/job 146573240002 built BoundaryOrbits and NBoundary, then failed only at the source identity inverse in ReturnTransport. Commit 090c296a340a5267c5edfaeeb177ea7b62bd4cb3 adds motionUnit_symm to the simplification. Latest code run 47803310763 triggered. Final code snapshot and audit still require a green CI.
+- Run 47802465479/job 146571788628: BoundaryOrbits built; NBoundary failed at three mate/dependent induction steps and prod_bool namespace. Repairs 5ab23e2d9aef1ed9ad116b5b477ffa9a10c79c5a and 73805f5b9b0a1bbb569e997e6a86cd18ca30dd05. Run 47802887559/job 146573240002 built BoundaryOrbits and NBoundary, then failed only at the source identity inverse in ReturnTransport. Commit 090c296a340a5267c5edfaeeb177ea7b62bd4cb3 adds motionUnit_symm to the simplification. Run 47803310763/job 146574677170 built all three modules; CoherentCircuits failed at reverse-list rewrite and commutator membership coercion. Repair dfb4b2eabfc9d669b7a31ea36807d5dc22f3555c. Run 47803724828/job 146576095999 confirmed those three builds and narrowed CoherentCircuits errors to Function.comp normalization and bracket instance; repair 7d12b9d9dca76c63ea13a14366b2c4b816740e13 uses Function.comp_apply and the explicit commutator product. Run 47804239919 triggered. Final code snapshot and audit still require a green CI.
