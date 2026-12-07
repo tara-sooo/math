@@ -188,14 +188,14 @@ recover the stated equations/partitions from the separated solution.
 No functional on all of R occurs. -/
 structure FirstAreaEncoding (K : Subfield ℝ) where
   rows : ℕ
-  variables : ℕ
-  M : Matrix (Fin rows) (Fin variables) K
+  columnCount : ℕ
+  M : Matrix (Fin rows) (Fin columnCount) K
   b0 : Fin rows → K
   b1 : Fin rows → K
-  actual : Fin variables → ℝ
+  actual : Fin columnCount → ℝ
   actualSolves : realMatrix M *ᵥ actual =
     fun i => (b0 i : ℝ)+equalAreaSide*(b1 i : ℝ)
-  decode : ∀ x : Fin variables → K, M *ᵥ x=b0 → FirstAreaWitness
+  decode : ∀ x : Fin columnCount → K, M *ᵥ x=b0 → FirstAreaWitness
 
 theorem first_area_from_system (K : Subfield ℝ) (ha : equalAreaSide ∉ K)
     (A : FirstAreaEncoding K) : False := by
@@ -261,13 +261,13 @@ def d1 {D : Three} {I : Incidence D} {F : Skeleton I}
     {C : CornerComponents E} {Q : EndpointClasses C} (B : VectorFrames Q) :
     PairVectors E.m →ₗ[ℝ] FaceSums :=
   LinearMap.pi fun c => ∑ e : Fin E.m,
-    (if faceIndex ((E.leaf (E.pairCount.symm (e,false))).val.1)=c
+    ((if faceIndex ((E.leaf (E.pairCount.symm (e,false))).val.1)=c
       then LinearMap.proj e else 0) -
     (if faceIndex ((E.leaf (E.pairCount.symm (e,true))).val.1)=c
-      then (B.pairLinear e).val.mulVecLin.comp (LinearMap.proj e) else 0)
+      then (B.pairLinear e).val.mulVecLin.comp (LinearMap.proj e) else 0))
 
 theorem vector_dimension (n : ℕ) : Module.finrank ℝ (Fin n → Vec2)=2*n := by
-  simp [Module.finrank_pi_fintype,Vec2,Module.finrank_pi,Nat.mul_comm]
+  simp [Module.finrank_pi_fintype,Vec2,Nat.mul_comm]
 
 theorem vector_exactness {D : Three} {I : Incidence D} {F : Skeleton I}
     {W : WholeArcPartition F} {S : SynchronizedIncidence W} {E : ExteriorData S}
