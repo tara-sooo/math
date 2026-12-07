@@ -16,7 +16,7 @@ theorem nonneg_eq_of_sq_eq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
   have hz : (x-y)*(x+y)=0 := by nlinarith only [he]
   rcases mul_eq_zero.mp hz with h | h <;> linarith
 
-theorem nonneg_le_of_sq_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+theorem nonneg_le_of_sq_le {x y : ℝ} (_hx : 0 ≤ x) (hy : 0 ≤ y)
     (he : x^2 ≤ y^2) : x ≤ y := by
   by_contra! H
   have hz := mul_pos (sub_pos.mpr H) (show 0<x+y by linarith)
@@ -40,9 +40,9 @@ theorem cornerChart_mem (k : Fin 3) (u v : ℝ)
   have h0 := mul_nonneg (Real.sqrt_nonneg 3) hu
   have h1 := mul_nonneg (Real.sqrt_nonneg 3) hv
   have h2 := mul_nonneg (Real.sqrt_nonneg 3) (show 0 ≤ 1-u-v by linarith)
-  fin_cases k <;>
-    norm_num [cornerChart,triangle,h] <;>
-    constructor <;> try constructor <;> nlinarith only [hu,hv,hs,h0,h1,h2]
+  fin_cases k <;> norm_num [cornerChart,triangle,h]
+  all_goals repeat' apply And.intro
+  all_goals nlinarith only [hu,hv,hs,h0,h1,h2]
 
 theorem cornerChart_surj (k : Fin 3) (p : Plane) (hp : p∈triangle) :
     ∃ u v : ℝ, 0 ≤ u ∧ 0 ≤ v ∧ u+v ≤ 1 ∧ p=cornerChart k u v := by
@@ -58,17 +58,20 @@ theorem cornerChart_surj (k : Fin 3) (p : Plane) (hp : p∈triangle) :
   · refine ⟨(p 0-w)/2,w,by linarith,hw,by linarith,?_⟩
     ext j
     fin_cases j
-    · norm_num [cornerChart] <;> ring
+    · norm_num [cornerChart]
+      ring
     · simpa [cornerChart] using hwh.symm
   · refine ⟨(2-p 0-w)/2,w,by linarith,hw,by linarith,?_⟩
     ext j
     fin_cases j
-    · norm_num [cornerChart] <;> ring
+    · norm_num [cornerChart]
+      ring
     · simpa [cornerChart] using hwh.symm
   · refine ⟨(2-p 0-w)/2,(p 0-w)/2,by linarith,by linarith,by linarith,?_⟩
     ext j
     fin_cases j
-    · norm_num [cornerChart] <;> ring
+    · norm_num [cornerChart]
+      ring
     · have hw' : 1-(2-p 0-w)/2-(p 0-w)/2=w := by ring
       simpa [cornerChart,hw'] using hwh.symm
 
@@ -228,6 +231,10 @@ theorem coincident_tip_diagonal_impossible (D : Three) (k i : Fin 3)
   rw [ha,hqchart] at ha'
   rw [hb,hqchart] at hb'
   rw [hqchart] at hd
+  change dist (cornerChart k u v) (cornerChart k r 0) ^ 2 ≤
+    dist (Alpha.triangleCorner k) (cornerChart k u v) ^ 2 + (2*r)^2 - 2*equalAreaSide*(2*r) at ha'
+  change dist (cornerChart k u v) (cornerChart k 0 r) ^ 2 ≤
+    dist (Alpha.triangleCorner k) (cornerChart k u v) ^ 2 + (2*r)^2 - 2*equalAreaSide*(2*r) at hb'
   have hleft : equalAreaSide ≤ 2*u+v := by
     by_contra! H
     nlinarith only [ha',cornerChart_origin_dist_sq k u v,cornerChart_dist_sq k u v r 0,
