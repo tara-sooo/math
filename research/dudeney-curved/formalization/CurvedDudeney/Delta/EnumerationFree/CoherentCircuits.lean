@@ -197,9 +197,8 @@ theorem coherentPrefixWord_succ (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotie
 theorem coherentPrefixWord_period (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotient E).count) :
     coherentPrefixWord E a q (boundaryPeriod (coherentPerm E) (coherentRepresentative E q))=
       coherentNWord E a q := by
-  unfold coherentPrefixWord coherentNWord coherentCircuit boundaryList
-  rw [← List.map_reverse,List.map_ofFn]
-  rfl
+  simp only [coherentPrefixWord,coherentNWord,coherentCircuit,boundaryList,
+    ← List.map_reverse,List.map_ofFn]
 
 /-- The linear frame at a vertex in its actual coherent boundary orbit
 is the image of the reference-contracted prefix word. -/
@@ -280,11 +279,8 @@ theorem freeGroup_ab_one_image
   have hker : commutator (FreeGroup J) ≤ f.ker := by
     rw [commutator_eq_closure,Subgroup.closure_le]
     rintro x ⟨u,v,rfl⟩
-    rw [MonoidHom.mem_ker,commutatorElement_def]
-    simp only [map_mul,map_inv]
-    have he := (freeGroup_image_commute f h u v).eq
-    rw [he]
-    group
+    rw [MonoidHom.mem_ker,map_commutatorElement]
+    exact commutatorElement_eq_one_iff_commute.mpr (freeGroup_image_commute f h u v)
   have hw' : w∈commutator (FreeGroup J) := by
     rw [← Abelianization.ker_of]
     exact hw
