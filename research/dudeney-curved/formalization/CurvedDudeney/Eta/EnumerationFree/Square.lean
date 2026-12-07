@@ -78,7 +78,7 @@ theorem halfPath_frontier (s : ℝ) (hs : 0<s) (j : Fin 4) (t : ℝ)
 theorem halfPath_end_dist (s : ℝ) (hs : 0<s) (j : Fin 4) :
     dist (halfPath s j 0) (halfPath s j (2*s))^2=2*s^2 := by
   have h0 : min (0:ℝ) s=0 := min_eq_left hs.le
-  have h1 : max (0-s) 0=0 := max_eq_right (by linarith)
+  have h1 : max (-s) 0=0 := max_eq_right (by linarith)
   have h2 : min (2*s) s=s := min_eq_right (by linarith)
   have h3 : max (2*s-s) 0=s := by
     rw [max_eq_left (by linarith)]
@@ -104,11 +104,11 @@ theorem halfPath_open_region (s : ℝ) (j : Fin 4) (t : ℝ)
   · have hu : min t s=t := min_eq_left ht
     have hv : max (t-s) 0=0 := max_eq_right (by linarith)
     fin_cases j <;> norm_num [halfPath,halfRegion,hu,hv] <;>
-      (first | (left; constructor <;> linarith) | (constructor <;> linarith) | linarith)
+      (left; constructor <;> linarith)
   · have hu : min t s=s := min_eq_right (le_of_not_ge ht)
     have hv : max (t-s) 0=t-s := max_eq_left (by linarith)
     fin_cases j <;> norm_num [halfPath,halfRegion,hu,hv] <;>
-      (first | (right; constructor <;> linarith) | (constructor <;> linarith) | linarith)
+      (right; constructor <;> linarith)
 
 theorem half02_disjoint {s : ℝ} (hs : 0<s) (p : Plane) :
     ¬ (halfRegion s 0 p ∧ halfRegion s 2 p) := by
