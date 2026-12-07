@@ -1,4 +1,4 @@
-import CurvedDudeney.Zeta.EnumerationFree.Mixed
+import CurvedDudeney.Zeta.EnumerationFree.SideBalance
 
 open Lean Elab Command
 
@@ -48,7 +48,24 @@ run_cmd do
     `CurvedDudeney.Zeta.mixed_not_disks,
     `CurvedDudeney.Zeta.mixed_not_one_mobius,
     `CurvedDudeney.Zeta.mixed_count_lower,
-    `CurvedDudeney.Zeta.mixed_count_exact]
+    `CurvedDudeney.Zeta.mixed_count_exact,
+    `CurvedDudeney.Zeta.singleton_class_unique,
+    `CurvedDudeney.Zeta.singleton_class_count,
+    `CurvedDudeney.Zeta.singleton_flat_exceptional,
+    `CurvedDudeney.Zeta.exceptional_component_two_vertices,
+    `CurvedDudeney.Zeta.exceptional_component_count,
+    `CurvedDudeney.Zeta.original_singletons_same_placement_impossible,
+    `CurvedDudeney.Zeta.terminalData_of_singleton_and_tip_bound,
+    `CurvedDudeney.Zeta.sideIntervals_length,
+    `CurvedDudeney.Zeta.mate_image_sideIntervals,
+    `CurvedDudeney.Zeta.side_bipartite_balance,
+    `CurvedDudeney.Zeta.sideDemand_sum,
+    `CurvedDudeney.Zeta.side_bipartite_type_balance,
+    `CurvedDudeney.Zeta.scale_gt_one,
+    `CurvedDudeney.Zeta.scale_lt_two,
+    `CurvedDudeney.Zeta.two_full_squares_not_same_source,
+    `CurvedDudeney.Zeta.positive_triangle_demand,
+    `CurvedDudeney.Zeta.residual_triangle_impossible]
   let mut count : Nat := 0
   while !todo.isEmpty do
     let n := todo.back!
@@ -105,3 +122,21 @@ run_cmd do
 #print axioms CurvedDudeney.Zeta.mixed_not_one_mobius
 #print axioms CurvedDudeney.Zeta.mixed_count_lower
 #print axioms CurvedDudeney.Zeta.mixed_count_exact
+
+#print axioms CurvedDudeney.Zeta.singleton_class_unique
+#print axioms CurvedDudeney.Zeta.singleton_class_count
+#print axioms CurvedDudeney.Zeta.singleton_flat_exceptional
+#print axioms CurvedDudeney.Zeta.exceptional_component_two_vertices
+#print axioms CurvedDudeney.Zeta.exceptional_component_count
+#print axioms CurvedDudeney.Zeta.original_singletons_same_placement_impossible
+#print axioms CurvedDudeney.Zeta.terminalData_of_singleton_and_tip_bound
+#print axioms CurvedDudeney.Zeta.sideIntervals_length
+#print axioms CurvedDudeney.Zeta.mate_image_sideIntervals
+#print axioms CurvedDudeney.Zeta.side_bipartite_balance
+#print axioms CurvedDudeney.Zeta.sideDemand_sum
+#print axioms CurvedDudeney.Zeta.side_bipartite_type_balance
+#print axioms CurvedDudeney.Zeta.scale_gt_one
+#print axioms CurvedDudeney.Zeta.scale_lt_two
+#print axioms CurvedDudeney.Zeta.two_full_squares_not_same_source
+#print axioms CurvedDudeney.Zeta.positive_triangle_demand
+#print axioms CurvedDudeney.Zeta.residual_triangle_impossible
