@@ -10,7 +10,7 @@ Base: `1c62850814f7c3e4ee95d5e7e7353588159b62f1`; branch `research/dudeney-curve
 | `Alpha.localSectors : LocalSectorConstruction` | Partial mathematical lemmas; coherent positively oriented sector family remains open |
 | `Alpha.certifiedCutExtraction : CertifiedCutExtraction` | Existing conditional `certifiedCutExtraction_of_sectors` is reused; unconditional provider remains open |
 
-New module [Alpha/EnumerationFree.lean](../CurvedDudeney/Alpha/EnumerationFree.lean), source commit `57d2b38322c9cc832c5a8f85a748c5f073db1f28`, remote blob `904ca866511e229d7214164b1cc91a48740009ee`. Readback confirmed exact authored content.
+New module [Alpha/EnumerationFree.lean](../CurvedDudeney/Alpha/EnumerationFree.lean), source commit `37f33a5561b911c7396d7d85e2166598d1321bda`, remote blob `a4cf100f3a79a1d93f31bd87dd217a147953af8d`. Readback confirmed exact authored content.
 
 ### Exterior intervals
 
@@ -40,8 +40,10 @@ Imports only frozen `Alpha.Incidence`, `Alpha.GermMatch`, `Eta.RoundTwoImpl` and
 
 Dedicated workflow [.github/workflows/dudeney-curved-v5-alpha.yml](https://github.com/tara-sooo/math/blob/research/dudeney-curved-formalization-v5-alpha/.github/workflows/dudeney-curved-v5-alpha.yml), with pinned-input/source policy, targeted compilation, and [Alpha/AuditEnumerationFree.lean](../CurvedDudeney/Alpha/AuditEnumerationFree.lean) checking every imported first-party declaration's transitive axioms (allowlist: propext, Classical.choice, Quot.sound).
 
-- [47744591915](https://github.com/tara-sooo/math/actions/runs/47744591915): earlier code checkpoint; checkout and Lean installation succeeded; dependency/cache fetch in progress at observation.
-- [47745157134](https://github.com/tara-sooo/math/actions/runs/47745157134): current source commit 57d2b383; queued at observation. No compilation success or audit marker yet obtained. The inherited common workflow is [47745157258](https://github.com/tara-sooo/math/actions/runs/47745157258).
+- [47744591915](https://github.com/tara-sooo/math/actions/runs/47744591915) and [47745157134](https://github.com/tara-sooo/math/actions/runs/47745157134): fixed dependencies, pin checks, and source policy passed; compilation failed and transitive audit was skipped. Updated source run job [146385160753](https://github.com/tara-sooo/math/actions/runs/47745157134/job/146385160753) reports reserved `σ` and `I` binders (lines 55 and 417), unresolved actual triangle vertex coordinate goals (227 and 230), nondegeneracy witness inference (365), root-level `image_segment` incorrectly invoked as an AffineMap field (382), and a cascading undefined declaration (440).
+- Repairs [07f3147c](https://github.com/tara-sooo/math/commit/07f3147ca55358dd891cbdc32c48154c73ea1fff) and [37f33a55](https://github.com/tara-sooo/math/commit/37f33a5561b911c7396d7d85e2166598d1321bda): rename binders, reduce triangle coordinates explicitly and prove the equalities by ring, use root `image_segment` as declared in the pinned Mathlib source, provide both source and target nondegeneracy proofs explicitly. No proposition or hypothesis changed. Readback of the repaired source confirmed exact content.
+- Repair CI [47749617379](https://github.com/tara-sooo/math/actions/runs/47749617379) running at observation; latest exact source CI [47749657527](https://github.com/tara-sooo/math/actions/runs/47749657527) pending at observation. New compilation/audit results not yet obtained.
+- The inherited common workflow [47745157258](https://github.com/tara-sooo/math/actions/runs/47745157258) passed v5 pins, audited Statement, RoundFive compilation and enumeration-free dependency closure, then was cancelled during the legacy role compilation step.
 - Local execution unavailable (no Lean/lake/elan and direct repository DNS failed); GitHub Actions is the available verifier. The new declarations are unverified source implementations, not yet accepted kernel theorems. No unconditional lower-bound closure is claimed.
 
 Reproduction from formalization/: `lake build +CurvedDudeney.Alpha.EnumerationFree`; `lake env lean CurvedDudeney/Alpha/AuditEnumerationFree.lean`. The new module is intentionally not added to the shared aggregate until role integration.
