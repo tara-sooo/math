@@ -44,7 +44,7 @@ jobs:
           python3 scripts/check-v6-role-snapshots.py
           python3 scripts/check-policy.py
       - name: Build gamma v6
-        run: lake build +CurvedDudeney.Gamma.EnumerationFree.ActualRigidity +CurvedDudeney.Gamma.EnumerationFree.CarrierOverlap
+        run: lake build +CurvedDudeney.Gamma.EnumerationFree.ActualRigidity +CurvedDudeney.Gamma.EnumerationFree.TerminalPairing
       - name: Provider and transitive audits
         run: |
           set -o pipefail
