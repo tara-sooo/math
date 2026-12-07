@@ -4,7 +4,7 @@ Date: 2026-12-07 JST. Fixed common base: `1c62850814f7c3e4ee95d5e7e7353588159b62
 
 ## Implementation checkpoint
 
-Code commit: `71976d28a13541cf1b142b97cb1659cdce655176`. Four modules under CurvedDudeney/Delta/EnumerationFree, dependency order:
+Verified code commit: `cb7bdd77d61dbea274692bd022bc63055ccdae81`. Four modules under CurvedDudeney/Delta/EnumerationFree, dependency order:
 
 | Module | Implemented proof terms / constructions | Boundary of the result |
 |---|---|---|
@@ -13,7 +13,7 @@ Code commit: `71976d28a13541cf1b142b97cb1659cdce655176`. Four modules under Curv
 | CornerTransport | Actual flag sites, congruence/overlap component transport along the whole alternating paths, endpoint_partner_component, endpointPath_component, endpointClassCorner_exact, endpointClasses_of_treeBoundary | The remaining treeBoundary input is an actual tree-component boundary uniqueness/existence theorem, not proved here. |
 | MotionWords | matrix linear part of an actual isometry, motionUnit and composition, inverse, orthogonality, determinant; relativeLinear via FreeGroup.lift, owner equality, placement gauge for every path prefix, determinant homomorphism/sign, returnWord_gauge and aligned_owner_word | Actual cross alignment selection, aligned return words, endpointRotation, angleBracket and nonidentityAnnulus still need assembly. |
 
-StripCore is kernel-compiled in run 47745135128; the other modules remain source-level implementations pending the repair CI. Finite quotients are over actual finite incidence data, not an enumeration of candidate dissections. The free-group and Heisenberg results do not use numerical searches. No forbidden proof escape was authored.
+All four modules are kernel-compiled in run 47753278672, with a successful transitive axiom audit of 4698 first-party declarations. Finite quotients are over actual finite incidence data, not an enumeration of candidate dissections. The free-group and Heisenberg results do not use numerical searches. No forbidden proof escape was authored.
 
 ## Provider status (common ROLES.md)
 
