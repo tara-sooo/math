@@ -85,7 +85,8 @@ theorem actual_target_total :
   classical
   rw [target_total]
   simp only [E.sideSum]
-  norm_num [Fin.sum_univ_succ,sideDemand] <;> ring
+  norm_num [Fin.sum_univ_succ,sideDemand]
+  all_goals ring
 
 /-- The perimeter inequality forces an actual source-source pair, without
 classifying pairings or using a candidate model. -/
@@ -114,6 +115,7 @@ theorem source_pair_exists :
       · simp only [h0,h1,if_false,not_false_eq_true,if_true,zero_add,hl]
         linarith only [hp]
   have h := Finset.sum_le_sum (fun e (_ : e∈Finset.univ) => hle e)
+  simp only [firstOccurrence,secondOccurrence] at h
   rw [← sum_two_occurrences E.pairCount
       (fun i => if E.onSource i then E.length i else 0),
     ← sum_two_occurrences E.pairCount
