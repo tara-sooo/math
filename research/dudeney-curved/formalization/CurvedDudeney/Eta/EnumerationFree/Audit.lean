@@ -1,4 +1,4 @@
-import CurvedDudeney.Eta.EnumerationFree.Geometry
+import CurvedDudeney.Eta.EnumerationFree.Vertex
 
 set_option autoImplicit false
 set_option maxHeartbeats 0 in
@@ -26,3 +26,6 @@ run_cmd do
 #print axioms CurvedDudeney.Eta.actual_asymmetric_cut_normals_impossible
 #print axioms CurvedDudeney.Eta.square_diameter_cone_impossible
 #print axioms CurvedDudeney.Eta.coincident_apex_barycentric_impossible
+
+#check (CurvedDudeney.Eta.noOppositeSquareCorners : CurvedDudeney.NoOppositeSquareCorners)
+#print axioms CurvedDudeney.Eta.noOppositeSquareCorners
