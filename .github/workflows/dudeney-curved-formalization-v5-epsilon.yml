@@ -1,0 +1,44 @@
+name: Curved Dudeney v5 epsilon
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-v5-epsilon
+    paths:
+      - research/dudeney-curved/formalization/**
+      - .github/workflows/dudeney-curved-formalization-v5-epsilon.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  epsilon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Check pins and policy
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-policy.py
+      - name: Compile epsilon proof modules
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.PairLengths
+      - name: Transitive axiom audit
+        run: |
+          set -o pipefail
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/Audit.lean | tee /tmp/epsilon-audit.log
+          grep -q EPSILON_V5_AXIOM_AUDIT_OK /tmp/epsilon-audit.log

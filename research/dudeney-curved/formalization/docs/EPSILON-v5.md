@@ -1,0 +1,18 @@
+# Epsilon v5 — finite linear systems and area obstructions
+
+Base: `1c62850814f7c3e4ee95d5e7e7353588159b62f1` (dedicated CI 47735329058 success).
+Paper: `6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f`, COMPRESSED-PROOF §§6.2, 7.4; AUDIT §5; LEAN-PLAN §E; ROLES ε.
+Branch: `research/dudeney-curved-formalization-v5-epsilon`.
+
+Status: implementation candidate, dedicated CI not yet observed successful.
+The previous epsilon and r2-epsilon branches used finite model checkers; these are compatibility assets only and are not imported by the new proof modules.
+
+## Implemented
+- PairLengths.lean: finite pair sum reindexing, actual side-pair real solution, separation over an arbitrary real subfield excluding the side scale, and decoding the separated row as a signed occurrence sum.
+- Audit.lean: transitive kernel axiom audit of all declarations in epsilon v5 modules. Allowed: propext, Classical.choice, Quot.sound.
+- Separate branch-specific CI; no shared files or dependency pins modified.
+
+## Provider status
+- certifiedFirstArea: open. Construct chart and prove row equations, reconstruct signed chains and owner/twin permutation from actual synchronized diagram.
+- certifiedIdentityArea: open. Side-pair length system implemented; frame construction, zero composite, injectivity, surjectivity and determinant decoding remain.
+- Shared finite separation, vector exactness and both area contradictions already supplied in the fixed base.
