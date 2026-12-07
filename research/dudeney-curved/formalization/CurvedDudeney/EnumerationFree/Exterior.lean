@@ -115,8 +115,8 @@ def partnerVertex (i : Fin (2*E.m)) (b : Bool) : Fin (2*E.m) :=
 
 -- Only actual pair-induced flag links generate the endpoint classes.
 def endpointRelation (i j : Fin (2*E.m)) : Prop :=
-  (∃ k (b : Bool), i=(if b then E.next k else k) ∧ j=E.partnerVertex k b) ∨
-  (∃ k (b : Bool), j=(if b then E.next k else k) ∧ i=E.partnerVertex k b)
+  (∃ (k : Fin (2*E.m)) (b : Bool), i=(if b then E.next k else k) ∧ j=E.partnerVertex k b) ∨
+  (∃ (k : Fin (2*E.m)) (b : Bool), j=(if b then E.next k else k) ∧ i=E.partnerVertex k b)
 
 def LT : ℕ := by classical exact (Finset.univ.filter E.onSource).card
 def LS : ℕ := by classical exact (Finset.univ.filter (fun i => ¬ E.onSource i)).card
@@ -171,7 +171,7 @@ structure CornerComponents {D : Three} {I : Incidence D} {F : Skeleton I}
   sourceTips : ∀ i, E.onSource i → E.tip i → component (E.siteOf i)=Y
   Ytree : rank Y=0
   treeCount : (Finset.univ.filter (fun C => rank C=0)).card + 4=E.m
-  addedBranch : ∀ i ∈ E.added, ∃ c (s : Fin (S.diagram.siteCount c)),
+  addedBranch : ∀ i ∈ E.added, ∃ (c : Placement) (s : Fin (S.diagram.siteCount c)),
     component ⟨c,s⟩=component (E.siteOf i) ∧ 3≤arcDegree S.diagram c s
   degreeRange : ∀ c s, 1≤arcDegree S.diagram c s ∧ arcDegree S.diagram c s≤3
 
