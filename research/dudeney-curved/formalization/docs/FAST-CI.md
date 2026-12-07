@@ -83,10 +83,17 @@ GitHubコネクタの場合は固定SHAから上記4ファイルを取得し、�
 
 | 実験 | 正確な run | 現時点 |
 |---|---|---|
-| cold seed・全体検証 | [47816458916](https://github.com/tara-sooo/math/actions/runs/47816458916) | 実行中 |
+| cold seed・全体検証 | [47816458916](https://github.com/tara-sooo/math/actions/runs/47816458916) | 成功: 依存取得91秒、RoundSix 368秒、依存監査24秒、全体ビルドと公理監査216秒、archive生成36秒、upload約28秒 |
 | warm RoundSix・型エラー/修正/増分 | [47817522634](https://github.com/tara-sooo/math/actions/runs/47817522634) | 実行中 |
 | βの既存モジュール変更・型情報プローブ | [47817572004](https://github.com/tara-sooo/math/actions/runs/47817572004) | 実行中 |
 | δの追加モジュール・型情報プローブ | [47817589541](https://github.com/tara-sooo/math/actions/runs/47817589541) | 実行中 |
-| seed miss fallback | [47818000927](https://github.com/tara-sooo/math/actions/runs/47818000927) | 実行中 |
+| seed miss fallback | [47818000927](https://github.com/tara-sooo/math/actions/runs/47818000927) | 成功: seed miss、依存取得97秒、Statement 7.201秒、policy/pins成功 |
 
-βとδは担当の成功済みコミット（β 6195f2080578c874a14c831eee29dd1594d4507e、δ 30bac90c0c3a06ef2ed9f1d7e5a87b1945e57ca8）を親にした別ブランチ fast-ci-test-beta/delta で、元の担当の数学ソースを変更せず試す。fallback は固定v6からの別ブランチ。共通ブランチと7担当ブランチには push していない。現在は実験が実行中であり、速度・artifact再利用・型エラー検出・完全検証の結果は確定していない。完了判定は実際のrunログに基づいて更新する。
+βとδは担当の成功済みコミット（β 6195f2080578c874a14c831eee29dd1594d4507e、δ 30bac90c0c3a06ef2ed9f1d7e5a87b1945e57ca8）を親にした別ブランチ fast-ci-test-beta/delta で、元の担当の数学ソースを変更せず試す。fallback は固定v6からの別ブランチ。共通ブランチと7担当ブランチには push していない。cold seed の全検証と fallback は成功。warm RoundSix、β・δのartifact再利用・型エラー検出はCI実行中。完了判定は実際のrunログに基づいて更新する。
+
+### Seed 実測と artifact の正確な識別
+
+- producer 68575dc6359f35e7f031db9ad73f2648de05b7e8, run 47816458916 / job 146619767238: success。V6_ROLE_SNAPSHOTS_OK、ENUMERATION_FREE_DEPENDENCY_AUDIT_OK 940、FIRST_PARTY_AXIOM_AUDIT_OK 7522、policy checks passed。cold deps + RoundSix = **459秒**。
+- artifact ID **16057824341**, name dudeney-fast-ci-v1, 3,370,258,154 bytes; expires 2027-01-06 21:17 JST。zip digest sha256:3e00d134185db7128748a5a9509ca8ffae60418097805864bc4b8c937937fed4; tar.zst digest fdcee1c5ee622889eb81587684f155e0d27cb4d285eda556776f09d01b87f2b3。APIでartifactのrun ID・head SHA・未失効を確認。
+- identity: Linux / x86_64 / ubuntu26 / leanprover/lean4:v4.32.2 / pinned manifest SHA-256 ef7238d28bf45b4658edd9f460dd939d51dd2f4899994e6a553f6191712fec91 / lakefile SHA-256 f42033b18f7b03dfcff02e248561b916cbd8ae70899b0257a043ab91bd1634e1 / toolchain SHA-256 2bdc48adfa58d0017e538a0ad117c5d73d35deec879978f909406a80c8037273。
+
