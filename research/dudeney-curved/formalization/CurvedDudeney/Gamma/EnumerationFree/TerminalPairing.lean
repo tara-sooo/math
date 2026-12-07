@@ -122,8 +122,11 @@ theorem terminal_count (hC : Function.Involutive C) (hI : Function.Involutive I)
   have hi : Function.Injective f := by
     intro x y h
     apply Subtype.ext
-    have he : pair (incl x) = pair (incl y) := Subtype.ext (congrArg Subtype.val h)
-    exact congrArg Subtype.val (hp.injective he)
+    have hv : (f x).val = (f y).val :=
+      congrArg (fun z : {z : X // z ∈ P} => z.val) h
+    have he : pair (incl x) = pair (incl y) := Subtype.ext hv
+    have hi' : incl x = incl y := hp.injective he
+    exact congrArg (fun z : {z : X // z ∈ T} => z.val) hi'
   have hbound : R.card ≤ P.card := by
     simpa only [Fintype.card_coe] using Fintype.card_le_of_injective f hi
   obtain ⟨n,hn⟩ := paired_card_even pair hp
