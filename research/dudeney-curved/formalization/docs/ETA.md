@@ -59,12 +59,12 @@ Code checkpoint: `835b0268728c82f592a1af2828cb12ed75237593`.
 
 | Required theorem | Source | Verification |
 | --- | --- | --- |
-| Eta.asymmetricNormalCrossing : AsymmetricNormalCrossing | Eta/EnumerationFree/Geometry.lean | Geometry.lean compiled in run 47745785649; standard axioms only |
-| Eta.noOppositeSquareCorners : NoOppositeSquareCorners | Eta/EnumerationFree/Vertex.lean | Compiled in run 47751331812; standard axioms only |
-| Eta.squareTwoJunctionsOpposite : SquareTwoJunctionsOpposite | Eta/EnumerationFree/Square.lean | Proof script for the full provider, not yet compiled successfully |
+| Eta.asymmetricNormalCrossing : AsymmetricNormalCrossing | Eta/EnumerationFree/Geometry.lean | Verified in full successful run 47752441988; standard axioms only |
+| Eta.noOppositeSquareCorners : NoOppositeSquareCorners | Eta/EnumerationFree/Vertex.lean | Verified in full successful run 47752441988; standard axioms only |
+| Eta.squareTwoJunctionsOpposite : SquareTwoJunctionsOpposite | Eta/EnumerationFree/Square.lean | Verified in full successful run 47752441988; standard axioms only |
 | Eta.certifiedStraightTerminal : CertifiedStraightTerminal | Eta/EnumerationFree/Terminal.lean and Geometry.lean | Not supplied. Component arithmetic and actual-cut contradiction implemented; physical corner graph and transport bridge remain open |
 
-Geometry.lean and Vertex.lean have compiled successfully; Square, Terminal and the full transitive audit are not yet verified.
+The exact checkpoint 835b0268728c82f592a1af2828cb12ed75237593 passed the full dedicated build and transitive axiom audit (67 declarations).
 
 ## Mathematical implementation
 
@@ -97,6 +97,32 @@ Workflow: .github/workflows/dudeney-curved-eta-v5.yml (branch-specific; common w
 - Commit `b0d96892ae41f026a6b72b17aad1c8ba2e419cf9`: repaired all seven logged Vertex errors without changing the theorem statements. [Run 47751013517](https://github.com/tara-sooo/math/actions/runs/47751013517) passed pins and policy; cancelled during build after the next source repair.
 - Commit `21e7a669bbfdcbf9944b320c771f1e0378204525`: inspected pinned Mathlib DenselyOrdered.lean, corrected closure_Ioo to use a ≠ b, made square frontier conjunction splitting and negation handling explicit. Both changed source blobs read back exactly.
 - [Run 47751331812 / job 146404695901](https://github.com/tara-sooo/math/actions/runs/47751331812/job/146404695901) passed pins and policy and built Geometry (8833/8838) and Vertex (8836/8838). Both Vertex results, noOppositeSquareCorners and coincident_tip_diagonal_impossible, reported exactly propext, Classical.choice, Quot.sound. Square failed at halfPath_end_dist (norm_num normalizes 0-s to -s before rewriting max) and four unreachable fallback tactics in halfPath_open_region. The full audit was skipped.
-- Commit `835b0268728c82f592a1af2828cb12ed75237593`: normalized the endpoint max hypothesis to max (-s) 0 and removed the four unused fallback tactics, retaining the successful tactic branches. Exact source readback verified. [Run 47752441988](https://github.com/tara-sooo/math/actions/runs/47752441988/job/146408157174) started; final compilation and audit pending.
+- Commit `835b0268728c82f592a1af2828cb12ed75237593`: normalized the endpoint max hypothesis to max (-s) 0 and removed the four unused fallback tactics, retaining the successful tactic branches. Exact source readback verified. [Run 47752441988](https://github.com/tara-sooo/math/actions/runs/47752441988/job/146408157174) succeeded: 8838 build jobs, 67 audited declarations, only propext, Classical.choice and Quot.sound; pins and policy passed.
 
 No existing role branches, common definitions, or dependency pins were changed. Existing upper-bound development is retained above.
+
+
+## Straight-terminal continuation (2026-12-07 JST)
+
+The verified baseline remains `835b0268728c82f592a1af2828cb12ed75237593` (run 47752441988). The continuation is confined to Eta/EnumerationFree/Terminal.lean. New proof scripts are at `3bc7acadcb116a3d1e0b6b8f655f03636894fd9a`; dedicated [run 47755606761](https://github.com/tara-sooo/math/actions/runs/47755606761) is in progress at this recording. They are not yet a verified addition to the baseline.
+
+### Construction and proof compression
+
+- `selectedEnds`, `straightCorners`, `straightSites`, `actualStraightGraph`: finite intrinsic endpoint-derived corner edges and actual physical source/target sites. Deduplicate by intrinsic point (owner plus boundary point), not by the two physical endpoint sites; thus parallel edges of distinct owners are retained. `straightAt_card_le_owners` bounds the actual vertex incidence by its physical owner count.
+- `open_boundary_path_has_junction` is independent of the selected graph and applies to any continuous exterior path with endpoints that cannot share an owner. The triangle side specializations and the already proved square half-perimeter obstruction yield lower bounds of three source and two target junctions.
+- `junction_triple_budget`, `total_triple_budget`, `twoBad_unique_remaining_triple` use the actual port identity, including exterior double junctions; the total number of triple sites is at most three. The possible remaining nonbad triple is unique. This is not yet the assertion that every exceptional graph component contains that site.
+- `four_parametric_arms_not_in_two_cuts`, `crossing_not_in_cut_union`: for two sequential simple cuts meeting only at endpoints of the second, four disjoint arms at a common point cannot lie in the union. Restrict each arm to an initial subarc avoiding the finite other meeting points; connectedness forces its assignment to one of the two arcs locally. Each arc can contain at most two arms, and the second arc at an endpoint cannot contain two. Therefore global assignment of each complete normal to a single cut is unnecessary.
+- `heightBary`, `sideNormal`, `sideNormals_cross`: signed distances to the three side lines sum to h=sqrt(3). Inward displacement of length r changes its own coordinate by r and both other coordinates by -r/2. The two normal intersection parameters solve a two-by-two linear system; endpoint containment and the asymmetric length inequalities ensure strictly interior parameters for any distinct side indices. This removes the need to construct a triangle symmetry and conjugate the whole dissection.
+- `sideNormal_boundary_mem_cut_union` uses actual owner boundaries, the fact that an interior boundary point cannot have a unique owner, and closedness of the cut union. `actual_equal_normals_boundary_impossible` combines this with the crossing theorem and 3a>2h. It takes two actual whole inward normals of length a on different triangle sides, each contained in an actual piece frontier. It does not assume a finite residual or a global cut assignment.
+
+### Remaining proof obligations and dependency interface
+
+`Eta.certifiedStraightTerminal : CertifiedStraightTerminal` is still not supplied. The exact target has no additional hypotheses beyond IncidenceGeometry, SkeletonCertificate, and TwoBadTriples. Required bridges:
+
+1. Prove that distinct selected maximal straight intervals meeting at an endpoint really give two nonflat germs in either placement; establish the converse at marks, and ordinary transfer of both germs. The finite graph above does not yet prove this local characterization.
+2. Derive local degree and angle balances from the geometric sector family, including genuine sector-angle invariance under reflections, the two possible straight germs at an ordinary or single-junction site, the absence of corners at bad triples and the unique possible exceptional site. Transfer the abstract leaf/excess identity to actual connected components. Then derive the tight junction counts and two square-tip paths.
+3. Prove absence of true straight-through passes, construct the whole-selected-interval pairing, and track the two distinct endpoint paths from a full square side. The decisive conclusion is two length-a inward normals on distinct triangle sides, contained in actual piece boundaries. It would discharge the final geometry bridge above without any global symmetry or global cut-assignment proof.
+4. Integrate the exact provider, compile, and audit all declarations.
+
+No API change is made. In particular neither WholeArcPartition (which requires FiniteResidual) nor any finite dissection-model enumeration is invoked. A potential cross-role lemma would express intrinsic equality of actual oriented sector angles for two nonflat straight germs under an actual placement isometry, allowing interchange of incoming/outgoing when orientation reverses. The present SectorFamily fields give trig equations and total angle sums, but proving the orientation/inside-side correspondence for the same piece remains necessary; it is not an added provider hypothesis.
+
