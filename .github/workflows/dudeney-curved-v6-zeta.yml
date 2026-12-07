@@ -40,7 +40,7 @@ jobs:
           python3 scripts/check-v5-pins.py
           python3 scripts/check-policy.py
       - name: Compile zeta and exact v6 dependencies
-        run: lake build +CurvedDudeney.Zeta.EnumerationFree.Inventory
+        run: lake build +CurvedDudeney.Zeta.EnumerationFree.LengthBudget
       - name: Audit transitive axioms and proof dependencies
         run: |
           set -o pipefail
