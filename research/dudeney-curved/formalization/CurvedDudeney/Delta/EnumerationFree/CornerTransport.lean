@@ -102,9 +102,10 @@ theorem endpoint_partner_component (i : Fin (2*E.m)) (b : Bool) :
   have h := alternating_path_component C P bit P.length (le_refl _)
   have h0 : P.edge 0=(E.leaf i).val := Delta.occurrencePath_start _ _
   have h1 : P.edge P.length=(E.leaf (E.mate i)).val := by
-    change (syncPath S (E.leaf i)).edge (syncPath S (E.leaf i)).length=_
-    rw [Delta.occurrencePath_finish]
-    exact congrArg Subtype.val (E.mateExact i).symm
+    change (occurrencePath S.overlap (E.leaf i)).edge
+      (occurrencePath S.overlap (E.leaf i)).length=_
+    exact (Delta.occurrencePath_finish S.overlap (E.leaf i)).trans
+      (congrArg Subtype.val (E.mateExact i).symm)
   have hb : P.bit P.length bit =
       if (b != E.reverseEnds i) then !globalStartBit S (E.leaf (E.mate i)).val
         else globalStartBit S (E.leaf (E.mate i)).val := E.bitExact i b
