@@ -38,7 +38,7 @@ jobs:
           python3 scripts/check-v5-pins.py
           python3 scripts/check-policy.py
       - name: Compile eta geometry
-        run: lake build +CurvedDudeney.Eta.EnumerationFree.Square
+        run: lake build +CurvedDudeney.Eta.EnumerationFree.Terminal
       - name: Audit all eta declarations
         run: |
           set -o pipefail
