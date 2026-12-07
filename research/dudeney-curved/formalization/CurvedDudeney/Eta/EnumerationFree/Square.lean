@@ -70,8 +70,9 @@ theorem halfPath_frontier (s : ℝ) (hs : 0<s) (j : Fin 4) (t : ℝ)
     · exact Or.inr (max_eq_right (by linarith))
     · exact Or.inl (min_eq_right h)
   apply square_edge_frontier
-  · fin_cases j <;> norm_num [halfPath,square] <;>
-      exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+  · fin_cases j <;> norm_num [halfPath,square]
+    all_goals repeat' apply And.intro
+    all_goals linarith
   · fin_cases j <;> rcases he with H | H <;> norm_num [halfPath,H]
 
 theorem halfPath_end_dist (s : ℝ) (hs : 0<s) (j : Fin 4) :
@@ -218,18 +219,18 @@ theorem halfPath_has_junction (D : Three) (j : Fin 4) :
   have hsub : U ⊆ frontier (outerRegion .target) := by
     rintro _ ⟨t,ht,rfl⟩
     exact halfPath_frontier s hs j t ht.1.le ht.2.le
-  by_contra! H
+  by_contra H
   have hn : ∀ p∈U, ¬ ExteriorJunction D .target p := by
     intro p hp hj
     obtain ⟨t,ht,rfl⟩ := hp
-    exact H (f t) hj (halfPath_open_region s j t ht.1 ht.2)
+    exact H ⟨f t,hj,halfPath_open_region s j t ht.1 ht.2⟩
   obtain ⟨i,hi⟩ := Alpha.outer_arc_one_owner hc hsub hn
   have hclosed := (Alpha.placedClosed D .target i).preimage hf
   have hpre : Ioo (0:ℝ) (2*s) ⊆ f ⁻¹' D.placed .target i := by
     intro t ht
     exact hi ⟨t,ht,rfl⟩
   have hcl := closure_minimal hpre hclosed
-  rw [closure_Ioo (by positivity : (0:ℝ)<2*s)] at hcl
+  rw [closure_Ioo (ne_of_lt (show (0:ℝ)<2*s by positivity))] at hcl
   have hp : f 0∈D.placed .target i := hcl ⟨le_rfl,by positivity⟩
   have hq : f (2*s)∈D.placed .target i := hcl ⟨by positivity,le_rfl⟩
   exact noOppositeSquareCorners D i _ _ hp hq (halfPath_end_dist s hs j)
