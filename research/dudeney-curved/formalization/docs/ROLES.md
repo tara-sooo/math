@@ -1,3 +1,42 @@
+# 共通基盤 v6 — 7担当統合候補の実装仕様
+
+固定 v5: 1c62850814f7c3e4ee95d5e7e7353588159b62f1。紙上証明: 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f。
+旧仕様の完全な履歴は [ROLES-v5.md](ROLES-v5.md)。担当別 v5 報告は本ディレクトリに最新 HEAD から保存。
+統合候補の検証状態は専用CIの当該SHAで判定する。20個の EF.Providers の型は変更しない。完成済み補助供給4件（Alpha.exteriorIntervals、Eta.noOppositeSquareCorners、Eta.squareTwoJunctionsOpposite、Eta.asymmetricNormalCrossing）は20フィールドの直接の実装とは区別する。
+
+## 共有実装と依存順序
+
+ArcPacking.lean は一般の Jordan 弧の開部分・閉包・有限 packing・補区間・自己等長写像二乗を独立させる（既存 Beta 名前空間を互換性のため保持）。Beta.EnumerationFree は残余固有の構造に限定する。Gamma.arc_self_isometry_square は共通証明に委譲。RoundSix.lean は全担当の成果を import し、実外周供給から残余閉包 properness、三叉数から正方形対向 junction の数学的接続を与える。CurvedDudeney.lean が RoundSix を import する。一般弧定理は有限残余を前提としない。
+
+以後の共有APIは低層（Jordan局所位相・一般弧・等長写像）→実incidence→直線skeleton・無限残余排除→whole partition→同期化→外周・角→帯・境界語→有限代数→終端とする。未証明の条件を structure に移すだけの変更は不可。実曲線分割・多角形分割の一般同値性は本問題固有の有限モデル・外周形状を前提にしない独立モジュールに保つ。
+
+## 次回担当別の接続作業（以下の v5 型は継続）
+
+### α
+所有 Alpha/EnumerationFree.lean, Alpha/Incidence.lean, Alpha/GermMatch.lean および独立した局所位相補助。実外周供給は完成済み。finite_actual_prefix_star, firstExit_pair_crosscut, firstExit_pair_boundary_germ, actual_face_link_connected, actual_face_contact_matches_germ, exitAngle_motion_positive/negative を再利用。まず相対Schoenflies chart と実内部・外部の対応、選んだ円弧に他のexitがないこと、外面込み単一循環（平行辺保持）を構成する。鏡映で旗を反転し真の内角を同じ intrinsic point に輸送する。ηの StraightCornerAngleSupply 提案（ETA.md）を実証明として実現し、γ・η共通の実角対応グラフを供給。sector の総和のみで補角の曖昧性を放置しない。localSectors 完成後 certifiedCutExtraction_of_sectors を適用する。βへ実外周・実局所link、γ/δへ正向き・符号、ηへ角度不変を渡す。
+
+### β
+所有 Beta/EnumerationFree.lean, Beta/RoundTwoFinite.lean、一般弧APIは共有 ArcPacking.lean。residual_ordinary_iff、residualClosure_noStraightInterior、residualGap_whole_match、finite_large_arcs_in_jordan、finite_arcs_at_point_in_jordan と portInventory_of_counts を再利用。RoundSix の residualClosure_proper_actual は Alpha.ownerExteriorStraight を接続する。αの unmarkedExteriorStraight から有限直線キーと種を実構成して certifiedSkeleton を先に閉じる。非例外最大carrierの両方向 whole match、直径が有限の marked-size 集合に属すること、有限 phase の回帰と plane-wide fourth power、閉包端で有限普通語が延長することを示し finiteClosureGaps と closureDecomposition へ。空・singletonも処理。有限な R を仮定せず証明する。marked/added port の両色対応と偶数性、周期矛盾、実 site 重み0/1/3 から certifiedTwoBadFromInfinite。ηの直線終端証明は finiteResidual 非依存。有限側の W を構成し certifiedWholeArcPartition をγへ渡す。旧ray・rank2・checkerを使用しない。
+
+### γ
+所有 Gamma/EnumerationFree/*.lean。FiniteStage/PassPaths/SevenCapacity/SevenRigidity の pathMotion_vertex、path_bit_complement、path_chord_length、corner_tip_congruence、seven_rigidity_of_branch_bound を再利用。αから実 sector・正向き、βから W、ηから noOppositeSquareCorners / squareTwoJunctionsOpposite / asymmetricNormalCrossing、実 junction 予算。first-stop path を各実選択carrierに具体化し cut閉性・最大区間・長さ零・pass数を証明して certifiedSynchronization。外周二巡回・実 side order・端点・長さ・added の由来を構成し certifiedExterior。実 corner graph の次数・rank、Y の木性、平行辺・不可視成分保持から certifiedCornerRanks。seven_rigidity_of_branch_bound の hbranch（実三叉予算から）と hfull（隣接全長S辺が同一piece対角頂点を強制する幾何）を実データで証明し certifiedSevenRigidity に適用。δ/ε/ζへ有限実同期化、角・辺・端点の由来を提供。
+
+### δ
+所有 Delta/EnumerationFree/*.lean。StripCore/Ribbon/CornerTransport/MotionWords の flag orbit・relativeLinear、relativeLinear_path、returnWord_gauge、aligned_owner_word を再利用。γの外周巡回と αの方向を入力に N の実 ribbon permutation と complement blocks を構成し c=m−4+2A+B を導く。補領域の境界語が N 自身の自由群において正しい積・共役であり、そのアーベル化の相殺と annulus/Möbius の向き符号が同じ貼合せから従うことを示す。実端点閉路を一度巡る順序で motion product を積み上げ、自由群語と等しいことを証明。certifiedStripWords → certifiedRegimeSplit → certifiedHalfTurns。ζの Mixed のアーベル化補題を低層に移し共有する場合、RoundFive に逆依存しないよう抽象化する。εへ実 return word と frame transport、ζへ regime と半回転を供給。
+
+### ε
+所有 Epsilon/EnumerationFree/*.lean。PairLengths/CoordinateRows/Frames/LengthBudget/Surjectivity、vector_d1_surjective, vector_exactness_of_anchor を再利用。γの外周順序・tangent・端点とδの aligned return word を具体化する。実平行移動・長さ・7tipの行から actualSolves、任意分離解の decode を証明して certifiedFirstArea。identity holonomy を実閉路全体の積として frame を構成する。TT nonidentity の幾何を directed tangent と対応符号から導き、既存 d0/d1 と exactness に接続、符号付き長さの閉vector・det cancellation を証明して certifiedIdentityArea。条件付き chart や circuitExact の点集合被覆だけで一巡の同一性を仮定しない。
+
+### ζ
+所有 Zeta/EnumerationFree/*.lean。EndpointCycles/Mixed/Terminal/SideBalance の実 endpoint relation・σπ、side_bipartite_type_balance、terminalData_of_singleton_and_tip_bound を利用。δから boundary abelianization・符号・半回転、γから実角・端点・seven rigidity。混合無限の deficit 上限と equality-case 固定反射側の長さ矛盾、保存の σπ cycle-count と extremal localization、maximal count の charge/length 排除を閉じる。singleton 存在と Y/H tip 上限から certifiedTerminalData。6/7 case は既存の exact 型に従い構造的に証明する。列挙表を作らない。δと共通化する自由群アーベル化は実 strip construction より下に置く。
+
+### η
+所有 Eta/EnumerationFree/*.lean。三つの独立幾何供給は完成済み。actualStraightGraph、three_tips_one_component、total_triple_budget、three_triples_force_junction_counts、actual_equal_normals_boundary_impossible と RoundSix の square_junctions_of_three_triples を再利用。αと共有して直線角の非平坦性と true interior angle、局所角の保存、ordinary transfer を実証明。BadTripleに角なし・唯一例外、角グラフの次数/leaf/charge を実現し三角tip木から三叉総数3、tight junction 数と正方形対向側を得る。whole selected interval matching と両端点経路で異なる三角辺上の長さaの内向法線を抽出し actual_equal_normals_boundary_impossible を適用して CertifiedStraightTerminal を閉じる。有限残余を使わない。
+
+## 正確な既存提供型・所有ファイル・完了条件（変更なし）
+
+以下は v5 仕様の型と詳細な数学的条件を維持するため再掲する。上記が v6 の優先接続・分担であり、下記の既成成果の記述は v5 時点の履歴である。
+
 # 共通基盤 v5 — 列挙不要証明・7担当の実装仕様
 
 紙上の固定入力: [COMPRESSED-PROOF.md / AUDIT.md / LEAN-PLAN.md](https://github.com/tara-sooo/math/tree/6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f/research/dudeney-curved/enumeration-free-independent)。v4 は 8509c389cb7720d36a5f81702d9fdb00ebf4b394。旧仕様は ROLES-v4.md に保存する。

@@ -1,3 +1,295 @@
+
+# v5 β — enumeration-free whole residual saturation (2026-12-07 JST)
+
+Base commit: 1c62850814f7c3e4ee95d5e7e7353588159b62f1.
+Working branch: research/dudeney-curved-formalization-v5-beta.
+Paper: enumeration-free-independent at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f, COMPRESSED-PROOF.md §§2–3, AUDIT.md, LEAN-PLAN.md, and v5 docs/ROLES.md.
+
+## Implementation checkpoint
+
+Source: CurvedDudeney/Beta/EnumerationFree.lean; implementation commit
+ca5854e619d44a3e3794c44fb2ce73f8e1af41be. Imported from Beta.lean so
+the existing dedicated build and all-first-party transitive axiom audit
+include the new declarations. Shared types, pinned dependencies and
+older role files/branches are unchanged. The new proofs do not invoke
+the old ray/phase-core/rank-two/checker route.
+
+* Whole residual saturation: residual_ordinary_forward/iff,
+  residualClosure_subset_frontier/compact, ordinary_chart_at,
+  residualClosure_forward/ordinary_iff, residualSupport_forward/ordinary_iff,
+  twoSidedSupport_forward/ordinary_iff. Actual local isometry and used-color
+  markedness are obtained from J; no opposite-color exclusion.
+* Periodicity and straightness: residual_misses_ordinary_pocket,
+  residual_misses_alternating_cycle, residualClosure_misses_straight_neighborhood.
+  The last lemma requires the actual open neighborhood of straight germs;
+  it does not wrongly exclude every endpoint of a straight segment.
+  The periodic exclusion requires ordinary partners in both placements,
+  with all points unmarked. It does not assert existence of an actual
+  periodic gap word.
+* Packing bridge: finite_gap_family_of_no_repeat reuses
+  finite_gap_family and finite_or_hits_exception: finite size fibres,
+  preservation and exclusion of repeated nonexceptional states imply
+  finiteness. finiteResidual_of_finite_closures uses the owner/point
+  injection into the finite disjoint union of owner closures.
+* Actual cut/port inventory: residualCuts, residualCutPorts,
+  residualMarkedPorts, residualAddedPorts, their exactness lemmas,
+  residualCutPorts_card, residualAddedTarget and its actual specification,
+  ordinary_port_target_injective, residualAddedTarget_injective,
+  marked_other_of_not_used, residualAdded_le_marked.
+  portInventory_of_counts constructs the shared PortInventory when the
+  remaining three counting statements hold for these exact sets:
+  total-port pairing identity, added parity, positive added count if R is
+  infinite. two_active_sites_of_odd_contributions gives the final
+  abstract parity step with positive odd weights 1 or 3, at most three
+  sites, and positive even total. The actual incidence-to-weight proof
+  is still required; this does not supply TwoBadTriples.
+* Reuse: RoundTwoImpl provides marked_finite, exact residual and skeleton
+  construction from finite keys; RoundTwoLocal provides ordinary local
+  transport and skeleton_of_finite_keys_outer; RoundTwoStraight provides
+  maximal straight extension and same-carrier overlap; RoundTwoFinite
+  provides packing and actual interval gaps. Gamma.arc_self_isometry_square
+  is available for holonomy on closed arcs, but its current module imports
+  RoundTwo (which imports Beta), so importing it into Beta would create a
+  cycle. Proposed shared API improvement: move just this general arc
+  stabilizer lemma and necessary generic proof dependencies into an earlier
+  geometry module, or pass the theorem explicitly. No shared API changed.
+
+## Provider status (all five still open)
+
+| Provider | Remaining proof obligation |
+|---|---|
+| Beta.certifiedSkeleton | Global Jordan charts for maximal carrier packing, finite marked carriers/neighbors, length preservation for nonmarked overlaps, actual exterior interval reachability (using Alpha exterior supply). Existing finite-key skeleton constructor reusable. |
+| Beta.finiteClosureGaps | Open straight interiors excluded via actual relative charts, proper K for each owner, actual nonexceptional whole gap matching, finite positive diameter fibres, repeated-gap word extension at endpoints to periodic ordinary pocket. Empty/singleton cases included. |
+| Beta.closureDecomposition | Finite gap components imply finite actual compact support arcs and isolated points; disjointness and cut-at-marks, no straight interiors. |
+| Beta.certifiedWholeArcPartition | Retain selected maximal straight carriers as single IDs, cut only complementary intervals at finite R, actual unique whole matches both placements, coherent cyclic ordering and exterior supply. Existing Delta.finite_intrinsic_boundary_all and Delta.ordinary_match_off_saturation supply subdivision and pointwise matching, not the required whole W matching. |
+| Beta.certifiedTwoBadFromInfinite | Construct both independent support partitions, count the fixed-point-free port pairing, parity from whole arc counts, exclude zero added ports via periodic pocket, identify actual active-site weights and bad triples. |
+
+No provider is claimed completed. All additional premises are explicit;
+none are asserted as new axioms. The original statement is not restricted
+to rectifiable, differentiable or circular curves.
+
+## Validation
+
+Remote source readback confirms 33 theorem/definition declarations with
+proof bodies or explicit constructions, and no banned placeholder
+tokens in the new source. This is source inspection, not Lean acceptance.
+The environment has no local Lean toolchain; dedicated GitHub Actions
+is the functional validation route. At this checkpoint the earlier
+dedicated run 47744428674 (88fc2b6912cac9d881183f546a723fc1062ac20b)
+passed checkout, toolchain/cache, pin check and statement check and was
+compiling enumeration-free contracts. Runs 47744713792 and 47744928296
+were queued. These are not final-head audit successes.
+- Curved Dudeney formalization: run 47745345056, queued; https://github.com/tara-sooo/math/actions/runs/47745345056
+- Lean build: run 47745345069, queued; https://github.com/tara-sooo/math/actions/runs/47745345069
+
+The exact-head compile and transitive axiom audit must finish successfully
+before calling these new declarations verified. Follow the dedicated
+run logs, repair diagnostics on this branch only, and record final run ID
+and conclusion. The old R2 record below is retained as history; v5 no
+longer needs repair of the old rank-two gapChargeActual contract.
+
+### First CI diagnostics and repair
+
+Dedicated run [47744428674](https://github.com/tara-sooo/math/actions/runs/47744428674),
+job [146382864829](https://github.com/tara-sooo/math/actions/runs/47744428674/job/146382864829),
+failed on the first version of EnumerationFree.lean at the compile step:
+line 94, rewrite direction (r.point = z); line 180, Prod.snd elaboration
+selected the wrong pair type. The first was corrected in 918aabc4b9300576060ac41dd396e22e506470c7,
+the second in 2182d50fc2fa2cfca4c049de3b42d07ffbe45555 by specifying the
+actual target pair type for both projections. The pinned Mathlib
+not_finite API was also corrected in 3d940fd3e6dff4648c9f0ae0e466332f4a94b032.
+No theorem statement or premise was weakened. Source head:
+2182d50fc2fa2cfca4c049de3b42d07ffbe45555. The new source has not yet
+passed the complete compile or transitive audit.
+- Curved Dudeney formalization: run 47745527320, queued; https://github.com/tara-sooo/math/actions/runs/47745527320
+- Lean build: run 47745527336, queued; https://github.com/tara-sooo/math/actions/runs/47745527336
+
+### Second CI diagnostics and repair (2026-12-07 JST)
+
+Run [47745527320/job 146396680091](https://github.com/tara-sooo/math/actions/runs/47745527320/job/146396680091)
+failed at EnumerationFree.lean lines 186 and 241. The previous closure
+rewrite no longer fails. The typed congrArg still elaborated against
+the source pair, so use constructor injectivity (Prod.mk.inj) to obtain
+both equalities from the actual target pair. The card_product rewrite
+expects the sprod notation, so explicitly rewrite with
+Finset.product_eq_sprod from the pinned Mathlib before card_product.
+Both changes are in source commit
+[ca5854e619d44a3e3794c44fb2ce73f8e1af41be](https://github.com/tara-sooo/math/commit/ca5854e619d44a3e3794c44fb2ce73f8e1af41be),
+blob 31bd1e8839bc841fda96a14cdaf6cfe51a59368c, read back from that commit.
+The statements, premises, dependencies and proof route are unchanged.
+The repository-wide Lean build [47745589046](https://github.com/tara-sooo/math/actions/runs/47745589046)
+failed independently in RandomPascal/ConeChecker.lean:122; no change
+to that unrelated project was made. The intervening branch commit
+introduced a separate beta CI, which is used as provided.
+The new dedicated [Curved Dudeney v5 beta run 47750337115](https://github.com/tara-sooo/math/actions/runs/47750337115)
+builds Beta and EnumerationFree and audits all imported first-party
+declarations transitively. The run completed successfully on 2026-12-07 at 13:43 JST. All 8801
+build jobs succeeded, including Beta.EnumerationFree and Beta. The
+transitive audit logged FIRST_PARTY_AXIOM_AUDIT_OK: 1458 declarations
+at 04:43:11 UTC. Fixed pins and policy checks also passed. Only
+propext, Classical.choice and Quot.sound were permitted by the audit.
+The five provider obligations are unchanged.
+
+## Second implementation pass — topology and global packing
+
+Source checkpoint [6cd303d164d80e54d566c43c899fbc0b45acf782](https://github.com/tara-sooo/math/commit/6cd303d164d80e54d566c43c899fbc0b45acf782).
+The previous verified checkpoint ca5854e619d44a3e3794c44fb2ce73f8e1af41be
+remains the baseline. Run 47754209334 reported eight elaboration errors.
+The next run 47755093036 reported only two monotonicity type errors in
+the independent compact-arc self-isometry proof, fixed by explicit
+inequalities in 6cd303d. [Dedicated run 47755885445](https://github.com/tara-sooo/math/actions/runs/47755885445)
+completed successfully on 2026-12-07 14:31 JST (job 146419017178).
+The fixed-input and policy checks passed; all 8806 build jobs completed,
+including Beta.EnumerationFree and Beta. The transitive audit logged
+FIRST_PARTY_AXIOM_AUDIT_OK: 1584 declarations at 05:31:03 UTC.
+EnumerationFree.lean contains 65 theorem/definition declarations, 32 new
+in this pass, with no prohibited placeholder tokens. Verified source blob
+is a42ced439efdaf43433eec5c1f4cdffafe990ca6. This is verification of the
+new lemmas, not completion of the five providers.
+
+* `arc_eq_of_contained_endpoints`, `closure_arcOpen`,
+  `preconnected_avoids_two_cuts`, `arcOpen_relative_jordan`:
+  use the pinned two-arcs theorem to show a compact subarc is precisely
+  one of the two arcs cut at its endpoints; its open part is relatively open.
+* `straightGerm_of_straight_carrier`,
+  `residualClosure_noStraightInterior`,
+  `residualClosure_proper_of_exterior`: specialize relative openness to
+  any straight arc, including unselected ones. Properness uses the
+  independent OwnerExteriorStraight input, not a polygonal restriction
+  on the pieces.
+* `increasing_arc_isometry_fixed_independent`,
+  `arc_self_isometry_square_independent`: compact metric packing
+  rules out strict isometric self-inclusion of a compact prefix/suffix.
+  The ordered square of an arbitrary self-isometry fixes the arc.
+  No Gamma import. The stronger plane-wide fourth power (needed for
+  the neighborhood across a gap endpoint) and finite itinerary extension
+  still require proof.
+* `arcOpen_eq_of_carrier_eq`, `arc_interval_open_of_containment`,
+  `disjoint_arc_intervals`, `finite_large_arcs_in_chart`,
+  `finite_arcs_at_point_in_chart`, `finite_arc_family_of_chart_finite`,
+  `finite_large_arcs_in_jordan`, `finite_arcs_at_point_in_jordan`:
+  general compact disjoint-arc packing. The globalization uses two
+  compact charts and at most one interior-disjoint arc crossing each
+  chart cut. Marked-point packing includes endpoints. No length
+  functional or boundary measure is used.
+* `arcOpen_is_component`, `gap_arc_in_chart`,
+  `jordan_gap_actual_arc`: the actual components of a Jordan circle
+  minus a closed set with two distinct points are open arcs, with their
+  closed endpoints in the set. Singleton closure requires separate
+  treatment.
+* `isometryArc`, `isometryArc_carrier`, `isometryArc_open`,
+  `ordinary_whole_arc`: the actual prescribed rigid transport and
+  local constancy of the destination branch on a compact connected arc
+  unmarked in the used color. One ordinary match extends over the
+  entire arc. Existence of that match for every nonexceptional gap
+  still needs the exterior/ordinary endpoint argument.
+* `finite_diam_arcs_in_jordan`, `residualGap_actual_arc`,
+  `residualGaps_disjoint`, `residualGap_diam_pos`, `residualGap_large_finite`,
+  `residualGap_at_point_finite`, `residualGap_exceptional_finite`:
+  actual owner-specific residual gap closures are compact arcs for nontrivial K;
+  positive diameter strata are finite, and finitely many meet any finite mark
+  set. The same proof does not assume rectifiability.
+* `residualGap_whole_match`: given one ordinary match on a closed gap
+  unmarked in the used placement, actual rigid transport maps both the
+  open component and its compact closure to the corresponding actual gap,
+  preserving diameter. Uses local invariance of the full residual closure,
+  not a recurrence hypothesis or a fitted isometry.
+
+### Dependency compression and reuse
+
+The current paper at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f,
+COMPRESSED-PROOF.md §2.1 (the live independent-proof branch has the
+same blob 0394b0a60bf098ab1709a3d208b00f347398b340 as this pinned revision), separates topological packing, metric
+holonomy, residual saturation, and incidence parity. These can be
+shared between the skeleton and gap parts, and also with the general
+curved-to-polygonal dissection equivalence project. In particular:
+
+1. A general Jordan-curve arc-packing theorem should not know Three,
+   the two placements, residual marks, or straightness. The new global
+   lemmas have just this separation (using Plane and Arc).
+2. The same complement-component construction can be applied to
+   closed K, or to the union of selected carriers and finite residual
+   points. Only the subsequent whole-match argument distinguishes
+   these applications. The singleton case and finite decomposition
+   into closed arcs/isolated points remain explicit.
+3. For straight skeleton selection, investigate the stronger statement
+   that positive overlap with a maximal carrier unmarked in the used
+   color forces its whole image to be maximal on the other owner
+   (endpoint local extension would contradict maximality).
+   If proved, every overlap with at least one globally unmarked
+   carrier preserves diameter; then every selected diameter is a
+   marked diameter, avoiding a separate finite-neighbor input to the
+   reachability lemma. This is a proposed compression, not a proved
+   replacement for the paper's neighbor argument.
+
+   Detailed proposed proof: take a positive overlap point in the two
+   placed carriers. If a maximal carrier a has no mark of the used color,
+   this point is ordinary on both owners. The new ordinary_whole_arc
+   transports all of a onto a straight subarc of the other owner's
+   boundary. Extend the image to a maximal segment and use the two-common-
+   points uniqueness theorem to identify that maximal segment with b.
+   If the inclusion is strict, at least one endpoint of the image lies
+   in a longer straight part of b. The reverse ordinary local chart at
+   that endpoint gives an actual extension of a along the same line,
+   contradicting maximality of a. This last extension is not yet a Lean
+   lemma. Thus in the intended strengthened proof an edge with an
+   unmarked end preserves diameter even when the other end is marked.
+   Induct over the selected reachability chain: on entering a marked
+   carrier its size is a marked size, and on entering an unmarked
+   carrier the size is unchanged. Finite marked carriers plus the
+   positive-size strata alone then suffice for the selected key family.
+   The original finite-neighbor statement also follows, since marked
+   neighbors belong to the finite marked set, while unmarked neighbors
+   have the fixed positive size of the starting carrier.
+4. The compact-arc square result is now independently implemented in
+   Beta, with a proposed future extraction of generic compact-metric
+   self-inclusion/arc holonomy, arc packing and relative gap components
+   to a shared earlier geometry module. The compact-metric packing and
+   ordered arc arguments are independent of Euclidean dimension; only
+   the Jordan two-chart reduction presently uses the upstream planar
+   Jordan theorem. An abstract compact metric space with an embedded
+   circle should admit the same two-chart reduction by transporting the
+   standard circle decomposition under its homeomorphism onto the
+   image. In contrast, the plane-wide fourth-power assertion is genuinely
+   an ambient plane-isometry fact and cannot be inferred from the
+   square-on-arc statement in a general ambient metric space. A general
+   finiteization interface should isolate that local finite-order
+   holonomy input rather than silently assume it. No shared module, pin
+   or old role theorem is edited in this pass.
+5. The endpoint-port involution can be constructed from two-sided
+   support transport and ordinary contact existence before constructing
+   the two independent support partitions. Partition parity and
+   positivity then remain the separate geometric assertions.
+
+### Exact remaining provider obligations
+
+* `certifiedSkeleton`: specialize global packing to actual maximal
+  owner/carrier keys, prove marked-key and adjacent-key finiteness or the
+  stronger size-preservation compression above, and establish exterior
+  reachability. `skeleton_of_finite_keys_outer` already builds the exact
+  certified residual once these inputs are proved.
+* `finiteClosureGaps`: singleton closure, existence of an ordinary match
+  on nonexceptional gaps (exterior exclusion), actual six-phase gap map,
+  plane-wide finite-order holonomy and finite ordinary itinerary extension
+  through a gap endpoint in K. Then the existing `finite_gap_family_of_no_repeat`
+  supplies finiteness using the new actual diameter fibres and exceptional sets.
+* `closureDecomposition`: finite complementary interval components give
+  compact arcs and isolated points, then cut at the actual finite marks.
+  The properness and open-straight exclusion fields now have separate proofs
+  given the explicit owner exterior input.
+* `certifiedWholeArcPartition`: use the same complement construction for
+  the closed union of selected carriers and finite residual points, retain
+  selected maximal carrier identifiers, and prove actual whole matches of
+  the resulting intervals (including endpoint marks). No arbitrary fitted
+  matching may replace the geometric equality.
+* `certifiedTwoBadFromInfinite`: ordinary cut-port pairing, parity of added
+  cuts in the independent support partitions, positivity by the same periodic
+  itinerary exclusion, and site-by-site local sector contributions. The
+  existing exact cut sets, injection, and odd-contribution arithmetic are
+  available; no new provider is asserted as a premise or conclusion.
+
+---
+
 # β — R2 §§2–4: progress and remaining obligations
 
 Base: `eeaed35f54fcd36611679311caf10c5d21db2c18`.

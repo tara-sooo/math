@@ -228,40 +228,8 @@ theorem arcChart_val (a : Arc) (t : ArcParam) :
 two on that arc; no rectifiability or orientation hypothesis. -/
 theorem arc_self_isometry_square (a : Arc) (f : Plane ≃ᵢ Plane)
     (hf : f '' a.carrier = a.carrier) :
-    ∀ x ∈ a.carrier, f (f x) = x := by
-  let h := arcChart a
-  have hm (t : ArcParam) : f (a.point t) ∈ a.carrier := by
-    rw [← hf]
-    exact ⟨a.point t,⟨t,rfl⟩,rfl⟩
-  let u : ArcParam → ArcParam := fun t => h.symm ⟨f (a.point t), hm t⟩
-  have hu (t : ArcParam) : a.point (u t) = f (a.point t) := by
-    exact congrArg Subtype.val (h.apply_symm_apply ⟨f (a.point t),hm t⟩)
-  have hui : Function.Injective u := by
-    intro s t he
-    exact a.injective (f.injective ((hu s).symm.trans ((congrArg a.point he).trans (hu t))))
-  have hus : Function.Surjective u := by
-    intro t
-    have ht : a.point t ∈ a.carrier := ⟨t,rfl⟩
-    rw [← hf] at ht
-    obtain ⟨_,⟨s,rfl⟩,hs⟩ := ht
-    exact ⟨s,a.injective ((hu s).trans hs)⟩
-  have huc : Continuous u :=
-    h.symm.continuous.comp ((f.continuous.comp a.continuous).subtype_mk _)
-  let g : ArcParam ≃ ArcParam := Equiv.ofBijective u ⟨hui,hus⟩
-  have hmono : StrictMono (fun t => u (u t)) := by
-    rcases huc.strictMono_of_inj_boundedOrder' hui with hinc | hdec
-    · intro s t hst
-      exact hinc (hinc hst)
-    · intro s t hst
-      exact hdec (hdec hst)
-  let g2 : ArcParam ≃o ArcParam :=
-    { toEquiv := g.trans g
-      map_rel_iff' := hmono.le_iff_le }
-  have hfix := increasing_arc_isometry_fixed a (f.trans f) g2 (by
-    intro t
-    change f (f (a.point t)) = a.point (u (u t))
-    rw [hu,hu])
-  exact hfix
+    ∀ x ∈ a.carrier, f (f x) = x :=
+  Beta.arc_self_isometry_square_independent a f hf
 
 def arcSuffix (a : Arc) (p : ArcParam) : Set Plane :=
   a.point '' Set.Ici p

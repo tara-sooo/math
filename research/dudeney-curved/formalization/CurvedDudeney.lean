@@ -35,3 +35,5 @@ import CurvedDudeney.RoundFour
 import CurvedDudeney.ArcVisibility
 
 import CurvedDudeney.RoundFive
+
+import CurvedDudeney.RoundSix

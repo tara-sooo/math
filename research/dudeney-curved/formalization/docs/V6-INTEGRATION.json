@@ -1,0 +1,300 @@
+{
+  "status": "integration-candidate; dedicated CI required",
+  "base": "1c62850814f7c3e4ee95d5e7e7353588159b62f1",
+  "target": "047891ff0696f51a6145a44646b34b64ffb0acc5",
+  "paper": "6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f",
+  "roles": [
+    {
+      "role": "alpha",
+      "verifiedCode": "3282d4fd15dddb7291a34d745aec61ff16330467",
+      "successfulCI": 47756165879,
+      "documentHead": "14d5a5ea5b978f3d0b48490d6c6baeb476badfdc",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Alpha/AuditEnumerationFree.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e51149faf5e52a02fe9bfcaadd7120aa45f33265"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Alpha/EnumerationFree.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b92bca58e20b60de4c86b9745784415bcfced779"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/ALPHA.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "409c064b1d96b7361642b7cef32066e868ac289d"
+        }
+      ]
+    },
+    {
+      "role": "beta",
+      "verifiedCode": "6cd303d164d80e54d566c43c899fbc0b45acf782",
+      "successfulCI": 47755885445,
+      "documentHead": "1d22a22fcad11ec91040b4f302912438d6e4c224",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Beta.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "10b47629ae89ef3e886dd862fdfd97e818ad975e"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Beta/EnumerationFree.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a42ced439efdaf43433eec5c1f4cdffafe990ca6"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/BETA.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7c6dda032ce2381df7463e17f901b0bc943083d9"
+        }
+      ]
+    },
+    {
+      "role": "gamma",
+      "verifiedCode": "ca9ba14b1cd61ccdf37f87699cf0ee0dbe5eca2e",
+      "successfulCI": 47755297145,
+      "documentHead": "459db5b565044d280029677bd90d71705e8ecf5f",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Gamma/EnumerationFree/Audit.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "32fec636c453e9c49627967bbf433058f522a836"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Gamma/EnumerationFree/FiniteStage.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8425ef3fa00412ee5916fdebe6c0ca1d51b78c46"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Gamma/EnumerationFree/PassPaths.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bc920b39a34c6014e9c8d29d5f75c27b7bb214a2"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Gamma/EnumerationFree/SevenCapacity.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "46b0e17e1bfe5f5e2bd9b7eb18aaf86f04d8d67f"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Gamma/EnumerationFree/SevenRigidity.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bd5f5ee160b128a14b594a083ab38e0004f6c511"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/GAMMA-v5.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e2e494b4d5f73a24d577e54f3536c45ff977de38"
+        }
+      ]
+    },
+    {
+      "role": "delta",
+      "verifiedCode": "cb7bdd77d61dbea274692bd022bc63055ccdae81",
+      "successfulCI": 47753278672,
+      "documentHead": "21fb16fe75dd007daa3175bf6d921ec3b52a68e2",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Delta/EnumerationFree/CornerTransport.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0ca45ea0da6054aa07a004393430aec44c447a8e"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Delta/EnumerationFree/MotionWords.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8b49fc3572c397f268e7c293a1a2c4cb624a839e"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Delta/EnumerationFree/Ribbon.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e8bb21c067f15c3b9ff3cc02a8832d5ef79d58e7"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Delta/EnumerationFree/StripCore.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6d7d4c33065f8cf425bdfc2ab532028498c43212"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/DELTA-v5.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c22449f228571b20478444c300d0fd7647309f13"
+        }
+      ]
+    },
+    {
+      "role": "epsilon",
+      "verifiedCode": "001aed0256462676b40d2346d1d52c5cb2de7041",
+      "successfulCI": 47764519984,
+      "documentHead": "7da8a3e9d451bf1211e3022520b94b2f9776a042",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/Audit.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "598d2599f03c068ba03c3e7735e078a987698ea7"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/AuditDependencies.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0f09caa12b7e45b681021eb52356bdb1b8c836e1"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/AuditPairLengths.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a00db1182669d0dad9103e00220ca4122151b698"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/CoordinateRows.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b2e38cea605a855462316468e903a542632174dd"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/Frames.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6e329b768371810e3eb8dd3b8201ef11c3b3b615"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/LengthBudget.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9c579e3f8839013ee96c61a4bceaa9a6b80b26d5"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/PairLengths.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "dc7433ea9b19981772103c00a40d3ffafcb883f9"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Epsilon/EnumerationFree/Surjectivity.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0040addb06509ca013571307e249055db35ea3b4"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/EPSILON-v5.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "a6fbe0febde2c8e805d621125b2a9f0320411289"
+        }
+      ]
+    },
+    {
+      "role": "zeta",
+      "verifiedCode": "b624f64d22bca90c2146faa2745a7baa25eba2a3",
+      "successfulCI": 47761076114,
+      "documentHead": "ba6bf24f9ff6e546477acd6d59e5e88088ae640f",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/Audit.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "1150298eeae373cfe8209ec85fb5ea32bb854da7"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/EndpointCycles.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "63e59704229ad20a5284cc32514b35a2d446d686"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/Mixed.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bffcfba9b0c7e120118eb9d5246131ad1f309a8d"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/SideBalance.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ba99a966048c6a1574fb09b319ff491d5f10a1aa"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/Terminal.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "104cb3a1fa47338ffe3ba14abee1817aed789c61"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/ZETA-v5.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b6583d991fd7a70142308755da345425ad315f5a"
+        }
+      ]
+    },
+    {
+      "role": "eta",
+      "verifiedCode": "773f2e92b1318832617431f3dd4c913473605937",
+      "successfulCI": 47764497930,
+      "documentHead": "33a2f3ecd9c9d46d905a734ba20e1a5d2879d01e",
+      "files": [
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Eta/EnumerationFree/Audit.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "09c2700d6641f0f0f1413fde18d824f5b0ee1456"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Eta/EnumerationFree/Geometry.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ebf091129e509133800b901f1c982899d710ef31"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Eta/EnumerationFree/Square.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bbcc393fca6faf3c0d39e7ec2eb92ccb50136f3a"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Eta/EnumerationFree/Terminal.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3b96b2218eb6ce5234d0d3628dff68ac7439193d"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/CurvedDudeney/Eta/EnumerationFree/Vertex.lean",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0013502f8984b963c1cbc69a9b503eb13837248e"
+        },
+        {
+          "path": "research/dudeney-curved/formalization/docs/ETA.md",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "44f4ea4defd879888a1053639f7b358332a3bc41"
+        }
+      ]
+    }
+  ],
+  "transformed": [
+    "CurvedDudeney/Beta/EnumerationFree.lean",
+    "CurvedDudeney/Gamma/RoundTwoImpl.lean"
+  ],
+  "new": [
+    "CurvedDudeney/ArcPacking.lean",
+    "CurvedDudeney/RoundSix.lean"
+  ]
+}

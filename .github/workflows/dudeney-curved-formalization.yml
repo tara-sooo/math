@@ -1,4 +1,4 @@
-name: Curved Dudeney formalization
+name: Curved Dudeney formalization v6
 on:
   push:
     branches:
@@ -39,8 +39,10 @@ jobs:
         run: |
           lean --version
           lake exe cache get
-      - name: Check v5 pinned source and compatibility assets
-        run: python3 scripts/check-v5-pins.py
+      - name: Check fixed source and compatibility assets
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-v6-role-snapshots.py
       - name: Check actual audited statement
         run: lake env lean CurvedDudeney/Statement.lean
       - name: Compile enumeration-free contracts and assembly
@@ -50,6 +52,18 @@ jobs:
           set -o pipefail
           lake env lean AuditEnumerationFree.lean | tee /tmp/enumeration-free-audit.log
           grep -q ENUMERATION_FREE_DEPENDENCY_AUDIT_OK /tmp/enumeration-free-audit.log
+      - name: Compile all integrated v6 modules and bridges
+        run: lake build +CurvedDudeney.RoundSix
+      - name: Audit each integrated role
+        run: |
+          set -euo pipefail
+          lake env lean CurvedDudeney/Alpha/AuditEnumerationFree.lean
+          lake env lean CurvedDudeney/Gamma/EnumerationFree/Audit.lean
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/Audit.lean
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/AuditDependencies.lean
+          lake env lean CurvedDudeney/Epsilon/EnumerationFree/AuditPairLengths.lean
+          lake env lean CurvedDudeney/Zeta/EnumerationFree/Audit.lean
+          lake env lean CurvedDudeney/Eta/EnumerationFree/Audit.lean
       - name: Compile round-four actual arc contracts and role results
         run: lake build +CurvedDudeney.RoundFour +CurvedDudeney.ArcVisibility +CurvedDudeney.RoundThree +CurvedDudeney.Alpha.Incidence +CurvedDudeney.Alpha.GermMatch +CurvedDudeney.Beta.RoundTwoCircuits +CurvedDudeney.Gamma.ExchangeR2 +CurvedDudeney.Gamma.RootTimesR2 +CurvedDudeney.Gamma.TerminalR2 +CurvedDudeney.Delta.RoundTwoCharge +CurvedDudeney.Delta.RoundTwoGeometry +CurvedDudeney.Delta.RoundTwoMetric +CurvedDudeney.Delta.RoundTwoMatching +CurvedDudeney.Delta.RoundTwoRaw +CurvedDudeney.Delta.RoundTwoTags
       - name: Compile verified epsilon checker and profile equalities
