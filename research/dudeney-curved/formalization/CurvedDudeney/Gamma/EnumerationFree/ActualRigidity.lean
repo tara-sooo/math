@@ -86,7 +86,7 @@ theorem synchronized_branch_triple (S : SynchronizedIncidence W)
   have hx : x ∈ outerRegion c := Alpha.placedSubset D c i hm
   by_cases h : x ∈ interior (outerRegion c)
   · exact Or.inl ⟨h,hc⟩
-  · exact Or.inr ⟨⟨⟨subset_closure hx,h⟩,by omega⟩,hc⟩
+  · exact Or.inr ⟨⟨⟨subset_closure hx,h⟩,by change 2 ≤ (actualOwners D c x).card; omega⟩,hc⟩
 
 /-- Each degree-three site injects into the genuine physical triple set. -/
 theorem synchronized_branch_count_le (J : IncidenceGeometry I) (S : SynchronizedIncidence W)
@@ -407,17 +407,17 @@ theorem unsplit_square_tip_owner_unique (E : ExteriorData S) (h : E.splitS = 0)
 
 private theorem square_corner_point (u v : ℝ)
     (hu : u=0 ∨ u=equalAreaSide) (hv : v=0 ∨ v=equalAreaSide) :
-    OuterCorner .target (point u v) ∧ point u v ∈ frontier (outerRegion .target) := by
+    OuterCorner .target (Eta.point u v) ∧ Eta.point u v ∈ frontier (outerRegion .target) := by
   have hs : 0 < equalAreaSide := Real.sqrt_pos.2 (Real.sqrt_pos.2 (by norm_num))
-  have hmem : point u v ∈ square equalAreaSide := by
-    change 0 ≤ point u v 0 ∧ point u v 0 ≤ equalAreaSide ∧
-      0 ≤ point u v 1 ∧ point u v 1 ≤ equalAreaSide
-    rw [point_zero,point_one]
+  have hmem : Eta.point u v ∈ square equalAreaSide := by
+    change 0 ≤ Eta.point u v 0 ∧ Eta.point u v 0 ≤ equalAreaSide ∧
+      0 ≤ Eta.point u v 1 ∧ Eta.point u v 1 ≤ equalAreaSide
+    rw [Eta.point_zero,Eta.point_one]
     rcases hu with rfl|rfl <;> rcases hv with rfl|rfl <;> exact
       ⟨by linarith,by linarith,by linarith,by linarith⟩
-  exact ⟨by simpa [OuterCorner] using And.intro hu hv,
+  exact ⟨by simpa only [OuterCorner,Eta.point_zero,Eta.point_one] using And.intro hu hv,
     Eta.square_edge_frontier hmem (by
-      rw [point_zero,point_one]
+      rw [Eta.point_zero,Eta.point_one]
       rcases hu with h|h
       · exact Or.inl h
       · exact Or.inr (Or.inl h))⟩
@@ -439,33 +439,33 @@ theorem adjacent_square_rows (a b : Fin 7) (ha : 3 ≤ a.val) (hb : b.val=a.val+
   have hcases : a.val=3 ∨ a.val=4 ∨ a.val=5 := by omega
   rcases hcases with h|h|h
   · have hb4 : b.val=4 := by omega
-    refine ⟨point 0 0,point s s,point s 0,h00.1,h11.1,h10.1,
+    refine ⟨Eta.point 0 0,Eta.point s s,Eta.point s 0,h00.1,h11.1,h10.1,
       ⟨h00.2,?_⟩,⟨h10.2,?_⟩,⟨h11.2,?_⟩,⟨h10.2,?_⟩,?_⟩
     · simp [h]
     · simp [h]
-    · simp [hb4,s,point_zero,point_one]
-    · simp [hb4,s,point_zero,point_one]
-    · rw [Eta.plane_dist_sq,point_zero,point_zero,point_one,point_one]
+    · simp [hb4]
+    · simp [hb4]
+    · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
       change (0-s)^2+(0-s)^2=2*s^2
       ring
   · have hb5 : b.val=5 := by omega
-    refine ⟨point s 0,point 0 s,point s s,h10.1,h01.1,h11.1,
+    refine ⟨Eta.point s 0,Eta.point 0 s,Eta.point s s,h10.1,h01.1,h11.1,
       ⟨h10.2,?_⟩,⟨h11.2,?_⟩,⟨h01.2,?_⟩,⟨h11.2,?_⟩,?_⟩
-    · simp [h,s,point_zero,point_one]
-    · simp [h,s,point_zero,point_one]
-    · simp [hb5,s,point_zero,point_one]
-    · simp [hb5,s,point_zero,point_one]
-    · rw [Eta.plane_dist_sq,point_zero,point_zero,point_one,point_one]
+    · simp [h]
+    · simp [h]
+    · simp [hb5]
+    · simp [hb5]
+    · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
       change (s-0)^2+(0-s)^2=2*s^2
       ring
   · have hb6 : b.val=6 := by omega
-    refine ⟨point s s,point 0 0,point 0 s,h11.1,h00.1,h01.1,
+    refine ⟨Eta.point s s,Eta.point 0 0,Eta.point 0 s,h11.1,h00.1,h01.1,
       ⟨h11.2,?_⟩,⟨h01.2,?_⟩,⟨h00.2,?_⟩,⟨h01.2,?_⟩,?_⟩
-    · simp [h,s,point_zero,point_one]
-    · simp [h,s,point_zero,point_one]
+    · simp [h]
+    · simp [h]
     · simp [hb6]
     · simp [hb6]
-    · rw [Eta.plane_dist_sq,point_zero,point_zero,point_one,point_one]
+    · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
       change (s-0)^2+(s-0)^2=2*s^2
       ring
 
