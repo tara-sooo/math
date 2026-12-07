@@ -14,6 +14,8 @@ theorem rooted_segments_nested {x y z w : Plane}
   rw [segment_eq_image'] at hy hz
   obtain ⟨t,ht,he⟩ := hy
   obtain ⟨u,hu,hf⟩ := hz
+  change x + t • (y-x) = w at he
+  change x + u • (z-x) = w at hf
   have ht0 : 0 < t := by
     by_contra! H
     have h0 : t = 0 := le_antisymm H ht.1
@@ -35,6 +37,7 @@ theorem rooted_segments_nested {x y z w : Plane}
         _ = s⁻¹ • (r • (b-x)) := by rw [smul_smul,div_eq_mul_inv,mul_comm r s⁻¹]
         _ = s⁻¹ • (s • (a-x)) := by rw [h]
         _ = a-x := by rw [smul_smul,inv_mul_cancel₀ (ne_of_gt hs),one_smul]
+    change x + (r/s) • (b-x) = a
     rw [hscale]
     abel
   rcases le_total u t with h | h
@@ -49,6 +52,7 @@ theorem segment_subset_rooted_union {x y z : Plane}
     segment ℝ y z ⊆ segment ℝ x y ∪ segment ℝ x z := by
   rw [segment_eq_image'] at hx
   obtain ⟨t,ht,he⟩ := hx
+  change y + t • (z-y) = x at he
   have ht0 : 0 < t := by
     by_contra! H
     have h0 : t = 0 := le_antisymm H ht.1
@@ -70,11 +74,13 @@ theorem segment_subset_rooted_union {x y z : Plane}
   · left
     rw [segment_symm ℝ x y,segment_eq_image']
     refine ⟨s/t,⟨div_nonneg hs.1 ht0.le,(div_le_iff₀ ht0).mpr (by simpa using hst)⟩,?_⟩
+    change y + (s/t) • (x-y) = y + s • (z-y)
     rw [hxy',smul_smul,div_mul_cancel₀ _ (ne_of_gt ht0)]
   · right
     rw [segment_eq_image']
     refine ⟨(s-t)/(1-t),⟨div_nonneg (sub_nonneg.mpr hts) (sub_nonneg.mpr ht.2),
       (div_le_iff₀ (sub_pos.mpr ht1)).mpr (by linarith [hs.2])⟩,?_⟩
+    change x + ((s-t)/(1-t)) • (z-x) = y + s • (z-y)
     rw [hxz',smul_smul,div_mul_cancel₀ _ (ne_of_gt (sub_pos.mpr ht1)),← he,
       sub_smul,add_assoc]
     abel
@@ -308,6 +314,8 @@ theorem flat_exit_forces_root_between {x y z u v : Plane} {r : ℝ}
   rw [segment_eq_image'] at hu hv
   obtain ⟨t,ht,he⟩ := hu
   obtain ⟨s,hs,hf⟩ := hv
+  change x + t • (y-x) = u at he
+  change x + s • (z-x) = v at hf
   have ht0 : 0 < t := by
     by_contra! H
     have h : t=0 := le_antisymm H ht.1
@@ -327,10 +335,10 @@ theorem flat_exit_forces_root_between {x y z u v : Plane} {r : ℝ}
   · rw [← add_div,div_self (ne_of_gt hts)]
   · ext i
     fin_cases i
-    · simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+    · change (t/(t+s))*y 0 + (s/(t+s))*z 0 = x 0
       field_simp
       nlinarith only [h0]
-    · simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+    · change (t/(t+s))*y 1 + (s/(t+s))*z 1 = x 1
       field_simp
       nlinarith only [h1]
 
@@ -391,16 +399,16 @@ theorem straightCorner_nonflat_firstExits {D : Three} {I : Incidence D}
   rcases hmatch with ⟨⟨ρ,hρ,he⟩,⟨δ,hδ,hf⟩⟩ | ⟨⟨ρ,hρ,he⟩,⟨δ,hδ,hf⟩⟩
   · refine ⟨min ρ δ,lt_min hρ hδ,?_⟩
     intro r hr E V hdot
-    have hE : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
-    have hV : dist V.point x = r := by rw [← G.outgoingStart]; exact V.distance
+    have hE : dist E.point x = r := (congrArg (dist E.point) G.incomingStart).symm.trans E.distance
+    have hV : dist V.point x = r := (congrArg (dist V.point) G.outgoingStart).symm.trans V.distance
     exact hflat (flat_exit_forces_root_between E.radius_pos
       (exit_mem a _ y ρ r (hr.trans_le (min_le_left _ _)) G.incomingStart hac he E)
       (exit_mem b _ z δ r (hr.trans_le (min_le_right _ _)) G.outgoingStart hbc hf V)
       hE hV hdot)
   · refine ⟨min ρ δ,lt_min hρ hδ,?_⟩
     intro r hr E V hdot
-    have hE : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
-    have hV : dist V.point x = r := by rw [← G.outgoingStart]; exact V.distance
+    have hE : dist E.point x = r := (congrArg (dist E.point) G.incomingStart).symm.trans E.distance
+    have hV : dist V.point x = r := (congrArg (dist V.point) G.outgoingStart).symm.trans V.distance
     have hdot' : Alpha.exitDot x V.point E.point = -r^2 := by
       unfold Alpha.exitDot at hdot ⊢
       nlinarith only [hdot]
@@ -428,6 +436,7 @@ theorem straightCorner_nonflat_sector {D : Three} {I : Incidence D}
     nlinarith only [hcos]
   cases A with
   | mk germs incomingExit outgoingExit angle positive lessFull cosine sine =>
+    change germs = G at he
     subst germs
     exact h r hr incomingExit outgoingExit hcos'
 
