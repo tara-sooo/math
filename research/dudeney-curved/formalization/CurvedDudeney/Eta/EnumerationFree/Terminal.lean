@@ -592,4 +592,119 @@ theorem twoCuts_intersection_at_second_endpoints {X : Set Plane} {P : Fin 3 → 
 #print axioms twoCuts_intersection_at_second_endpoints
 
 
+
+/-- An affine change of a real parameter preserves injectivity unless
+its two endpoint parameters coincide. -/
+theorem affine_param_injective (N : ℝ → Plane) (hi : Function.Injective N)
+    (u w : ℝ) (hne : u ≠ w) :
+    Function.Injective (fun r : ℝ => N (u+r*(w-u))) := by
+  intro r s he
+  have hh := hi he
+  have hz : (r-s)*(w-u)=0 := by nlinarith only [hh]
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right (sub_ne_zero.mpr hne.symm))
+
+/-- Crossing in the union of two sequential cuts is impossible, even if
+neither crossing segment is assigned globally to one of the cuts. -/
+theorem crossing_not_in_cut_union (a b : Arc) (N P : ℝ → Plane)
+    (cN : Continuous N) (cP : Continuous P)
+    (iN : Function.Injective N) (iP : Function.Injective P)
+    (L M u v : ℝ) (hu : 0<u) (hu' : u<L) (hv : 0<v) (hv' : v<M)
+    (he : N u=P v)
+    (unique : ∀ r s : ℝ, N r=P s → r=u ∧ s=v)
+    (hinter : a.carrier ∩ b.carrier ⊆ {b.start,b.finish})
+    (hb : ∀ r, 0 ≤ r → r ≤ L → N r ∈ a.carrier ∪ b.carrier)
+    (hc : ∀ r, 0 ≤ r → r ≤ M → P r ∈ a.carrier ∪ b.carrier) : False := by
+  let A (r : ℝ) := N (u+r*(0-u))
+  let B (r : ℝ) := N (u+r*(L-u))
+  let C (r : ℝ) := P (v+r*(0-v))
+  let E (r : ℝ) := P (v+r*(M-v))
+  let F : Fin 4 → ℝ → Plane := ![A,B,C,E]
+  have hAB (r s : ℝ) (hr : 0 ≤ r) (hs : 0 ≤ s)
+      (h : A r=B s) : A r=N u := by
+    have hq := iN h
+    change u+r*(0-u)=u+s*(L-u) at hq
+    have hh : u+r*(0-u)=u := by
+      nlinarith only [hq,mul_nonneg hr hu.le,mul_nonneg hs (sub_nonneg.mpr hu'.le)]
+    change N (u+r*(0-u))=N u
+    rw [hh]
+  have hCE (r s : ℝ) (hr : 0 ≤ r) (hs : 0 ≤ s)
+      (h : C r=E s) : C r=N u := by
+    have hq := iP h
+    change v+r*(0-v)=v+s*(M-v) at hq
+    have hh : v+r*(0-v)=v := by
+      nlinarith only [hq,mul_nonneg hr hv.le,mul_nonneg hs (sub_nonneg.mpr hv'.le)]
+    change P (v+r*(0-v))=N u
+    rw [hh,he]
+  have cross (r s : ℝ) (h : N r=P s) : N r=N u := by
+    rw [(unique r s h).1]
+  apply four_parametric_arms_not_in_two_cuts a b (N u) F
+  · intro i
+    fin_cases i
+    · exact cN.comp (by fun_prop)
+    · exact cN.comp (by fun_prop)
+    · exact cP.comp (by fun_prop)
+    · exact cP.comp (by fun_prop)
+  · intro i
+    fin_cases i
+    · exact affine_param_injective N iN u 0 (ne_of_gt hu)
+    · exact affine_param_injective N iN u L (ne_of_lt hu')
+    · exact affine_param_injective P iP v 0 (ne_of_gt hv)
+    · exact affine_param_injective P iP v M (ne_of_lt hv')
+  · intro i
+    fin_cases i <;> simp [F,A,B,C,E,he]
+  · exact hinter
+  · intro i j hij r s hr _hs hr' _hs' hij'
+    fin_cases i <;> fin_cases j
+    · contradiction
+    · exact hAB r s hr hr' hij'
+    · exact cross _ _ hij'
+    · exact cross _ _ hij'
+    · exact hij'.trans (hAB s r hr' hr hij'.symm)
+    · contradiction
+    · exact cross _ _ hij'
+    · exact cross _ _ hij'
+    · exact hij'.trans (cross _ _ hij'.symm)
+    · exact hij'.trans (cross _ _ hij'.symm)
+    · contradiction
+    · exact hCE r s hr hr' hij'
+    · exact hij'.trans (cross _ _ hij'.symm)
+    · exact hij'.trans (cross _ _ hij'.symm)
+    · exact hij'.trans (hCE s r hr' hr hij'.symm)
+    · contradiction
+  · intro i t ht ht'
+    fin_cases i
+    · change N (u+t*(0-u))∈a.carrier ∪ b.carrier
+      apply hb <;> nlinarith only [mul_nonneg ht hu.le,mul_nonneg (sub_nonneg.mpr ht') hu.le,hu']
+    · change N (u+t*(L-u))∈a.carrier ∪ b.carrier
+      apply hb <;> nlinarith only [mul_nonneg ht (sub_nonneg.mpr hu'.le),
+        mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hu'.le),hu]
+    · change P (v+t*(0-v))∈a.carrier ∪ b.carrier
+      apply hc <;> nlinarith only [mul_nonneg ht hv.le,mul_nonneg (sub_nonneg.mpr ht') hv.le,hv']
+    · change P (v+t*(M-v))∈a.carrier ∪ b.carrier
+      apply hc <;> nlinarith only [mul_nonneg ht (sub_nonneg.mpr hv'.le),
+        mul_nonneg (sub_nonneg.mpr ht') (sub_nonneg.mpr hv'.le),hv]
+
+/-- An actual equal- or unequal-length pair of normalized inward normals
+is excluded by seam-union membership alone. In particular no proof that
+each whole normal stays on a single original cut is required. -/
+theorem actual_asymmetric_normal_union_impossible {D : Three} (I : Incidence D)
+    (L M x t : ℝ) (hL : 0<L) (hM : 0<M)
+    (hx : Gamma.baseNormal x L ∈ triangle)
+    (ht : Gamma.leftNormal t M ∈ triangle)
+    (hLM : 2*L+M > 2*Real.sqrt 3) (hML : L+2*M > 2*Real.sqrt 3)
+    (hb : ∀ r, 0 ≤ r → r ≤ L → Gamma.baseNormal x r ∈
+      I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier)
+    (hc : ∀ r, 0 ≤ r → r ≤ M → Gamma.leftNormal t r ∈
+      I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier) : False := by
+  obtain ⟨u,v,hu,hu',hv,hv',he⟩ :=
+    actual_asymmetric_normal_crossing L M x t hL hM hx ht hLM hML
+  exact crossing_not_in_cut_union _ _ _ _
+    (Gamma.baseNormal_continuous x) (Gamma.leftNormal_continuous t)
+    (Gamma.baseNormal_injective x) (Gamma.leftNormal_injective t)
+    L M u v hu hu' hv hv' he
+    (fun r s hs => Gamma.normal_unique_intersection x t u v r s he hs)
+    (twoCuts_intersection_at_second_endpoints I.source) hb hc
+
+#print axioms actual_asymmetric_normal_union_impossible
+
 end CurvedDudeney.Eta
