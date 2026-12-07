@@ -759,8 +759,8 @@ theorem finite_maximal_family_of_diam {D : Three} {σ : Type*}
   classical
   let W (i : Fin 3) := {s : σ // (A s).owner = i}
   have hW (i : Fin 3) : Finite (W i) := by
-    apply finite_diam_arcs_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
-      (fun s : W i => (A s.val).arc) _ _ δ hδ
+    refine finite_diam_arcs_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+      (fun s : W i => (A s.val).arc) ?_ ?_ δ hδ ?_
     · intro s x hx
       rw [← s.property]
       exact (A s.val).boundary hx
@@ -803,7 +803,7 @@ theorem finite_marked_maximal_keys {D : Three} (I : Incidence D) :
       MarkedArc I a ∧ straightKey a = k}.Finite := by
   classical
   have h := (marked_finite (D := D) (I := I)).biUnion
-    (fun p _ => finite_maximal_keys_at_point p.owner p.point)
+    (fun p _ => finite_maximal_keys_at_point (D := D) p.owner p.point)
   apply h.subset
   rintro k ⟨a, ha, ⟨c, x, hm, hx⟩, hk⟩
   let p : IntrinsicPoint D := ⟨a.owner, x, a.boundary hx⟩
@@ -882,14 +882,14 @@ theorem maximalStraight_absorb_line {D : Three} (a : IntrinsicArc D)
     let b : IntrinsicArc D := ⟨a.owner, segmentArc (L l) (L r) (hL.ne hlr.ne),
       by rw [segmentArc_carrier]; exact hBnd⟩
     have hab : a.arc.carrier ⊆ b.arc.carrier := by
-      change _ ⊆ (segmentArc _ _ _).carrier
+      change _ ⊆ (segmentArc (L l) (L r) (hL.ne hlr.ne)).carrier
       rw [segmentArc_carrier, ← heT]
       exact hAT
-    have hEq := ha.2 b rfl (segmentArc_straight _ _ _) hab
-    change a.arc.carrier = (segmentArc _ _ _).carrier at hEq
+    have hEq := ha.2 b rfl (segmentArc_straight (L l) (L r) (hL.ne hlr.ne)) hab
+    change a.arc.carrier = (segmentArc (L l) (L r) (hL.ne hlr.ne)).carrier at hEq
     rw [segmentArc_carrier, ← heT] at hEq
     exact hEq.symm
-  have hnear (z : B ∩ T) : ∃ U : Set ℝ, IsOpen U ∧ z.val ∈ U ∧
+  have hnear (z : ↥(B ∩ T)) : ∃ U : Set ℝ, IsOpen U ∧ z.val ∈ U ∧
       ∀ w ∈ B, w ∈ U → w ∈ T := by
     have hz : L z.val ∈ a.arc.carrier := by
       rw [← hcarrier]
@@ -912,7 +912,7 @@ theorem maximalStraight_absorb_line {D : Three} (a : IntrinsicArc D)
     rw [← connectedComponentIn_eq z.property.2] at hsegT
     exact hsegT (right_mem_segment ℝ _ _)
   choose U hU hzU hmap using hnear
-  let V := ⋃ z : B ∩ T, U z
+  let V := ⋃ z : ↥(B ∩ T), U z
   have hV : IsOpen V := isOpen_iUnion hU
   have hcov : B ⊆ V ∪ Tᶜ := by
     intro w hw
@@ -1077,7 +1077,8 @@ theorem reachable_diam_marked {D : Three} {I : Incidence D}
     (J : IncidenceGeometry I) {a : IntrinsicArc D} (ha : StraightReach I a) :
     ∃ b : IntrinsicArc D, MaximalStraight b ∧ MarkedArc I b ∧
       Metric.diam b.arc.carrier = Metric.diam a.arc.carrier := by
-  obtain ⟨_,b,hb,hm,hpath⟩ := ha
+  obtain ⟨hmax,b,hb,hm,hpath⟩ := ha
+  clear hmax
   induction hpath with
   | refl => exact ⟨b,hb,hm,rfl⟩
   | @tail z w _ hzw ih =>
@@ -1107,7 +1108,7 @@ theorem finite_straightKeys_actual {D : Three} {I : Incidence D}
     let W := {k : Fin 3 × Set Plane | k ∈ straightKeys I ∧ Metric.diam k.2 = r}
     change Finite W
     choose A hA hkey using fun k : W => (show ∃ a : IntrinsicArc D, StraightReach I a ∧ straightKey a = k.val from k.property.1)
-    apply finite_maximal_family_of_diam A (fun k => (hA k).1) _ r (hpos r hr)
+    refine finite_maximal_family_of_diam A (fun k => (hA k).1) ?_ r (hpos r hr) ?_
     · intro k l he
       exact Subtype.ext ((hkey k).symm.trans (he.trans (hkey l)))
     · intro k
@@ -1144,14 +1145,14 @@ theorem lineMap_of_common_linear_level (a b d : ℝ) (x y z : Plane)
       fin_cases i <;> assumption
     have ha : a ≠ 0 := by
       intro he
-      have hb := hne.resolve_left he
+      have hb := hne.resolve_left (fun h => h he)
       simp only [Eta.lin,he,zero_mul,zero_add] at hx hy
       exact h1 (mul_left_cancel₀ hb (hx.trans hy.symm))
     let t := (z 1-x 1)/(y 1-x 1)
     have ht : (AffineMap.lineMap x y t) 1 = z 1 := by
       rw [hcoord]
       dsimp [t]
-      field_simp [sub_ne_zero.mpr h1.symm]
+      field_simp [sub_ne_zero.mpr (Ne.symm h1)]
       <;> ring
     have hh := hlevel t
     simp only [Eta.lin] at hh hz
@@ -1163,14 +1164,14 @@ theorem lineMap_of_common_linear_level (a b d : ℝ) (x y z : Plane)
     fin_cases i <;> assumption
   · have hb : b ≠ 0 := by
       intro he
-      have ha := hne.resolve_right he
+      have ha := hne.resolve_right (fun h => h he)
       simp only [Eta.lin,he,zero_mul,add_zero] at hx hy
       exact h0 (mul_left_cancel₀ ha (hx.trans hy.symm))
     let t := (z 0-x 0)/(y 0-x 0)
     have ht : (AffineMap.lineMap x y t) 0 = z 0 := by
       rw [hcoord]
       dsimp [t]
-      field_simp [sub_ne_zero.mpr h0.symm]
+      field_simp [sub_ne_zero.mpr (Ne.symm h0)]
       <;> ring
     have hh := hlevel t
     simp only [Eta.lin] at hh hz
@@ -1224,14 +1225,14 @@ theorem outer_supporting_corner (c : Placement) {x : Plane}
       intro z hz
       exact mem_iInter.mp hz j
     · fin_cases j
-      · refine ⟨triangleCorner 0,triangleCorner_mem _,?_,?_⟩
-        · norm_num [OuterCorner,triangleCorner]
-        · norm_num [a,b,d,Eta.lin,triangleCorner]
-      · refine ⟨triangleCorner 0,triangleCorner_mem _,?_,?_⟩
-        · norm_num [OuterCorner,triangleCorner]
-        · norm_num [a,b,d,Eta.lin,triangleCorner]
-      · refine ⟨triangleCorner 1,triangleCorner_mem _,?_,?_⟩
-        · norm_num [OuterCorner,triangleCorner]
+      · refine ⟨Alpha.triangleCorner 0,Alpha.triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,Alpha.triangleCorner]
+        · norm_num [a,b,d,Eta.lin,Alpha.triangleCorner]
+      · refine ⟨Alpha.triangleCorner 0,Alpha.triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,Alpha.triangleCorner]
+        · norm_num [a,b,d,Eta.lin,Alpha.triangleCorner]
+      · refine ⟨Alpha.triangleCorner 1,Alpha.triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,Alpha.triangleCorner]
         · change Real.sqrt 3 * 2 + 1 * 0 = 2 * Real.sqrt 3
           ring
   | target =>
@@ -1311,8 +1312,9 @@ theorem exterior_maximal_marked {D : Three} {I : Incidence D}
   have hext' : segment ℝ (f x) (f y) ⊆ frontier (outerRegion c) := by
     rw [← isometry_segment]
     change f '' segment ℝ e.arc.start e.arc.finish ⊆ _
-    rw [← he, ← ho]
-    rw [arcPhysical_image] at hext
+    rw [← he]
+    change placementMotion D c a.owner '' e.arc.carrier ⊆ _
+    rw [← ho, ← arcPhysical_image]
     exact hext
   let m := AffineMap.lineMap (f x) (f y) (1/2 : ℝ)
   have hm : m ∈ frontier (outerRegion c) := hext' (lineMap_mem_segment ℝ _ _ (by norm_num))
