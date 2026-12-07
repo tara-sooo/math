@@ -320,9 +320,12 @@ theorem seven_singleton (H : HalfTurnData A.holonomy)
         omega
   have hsum := Finset.sum_le_sum (fun q (_ : q∈(Finset.univ : Finset (Fin A.classes.c))) =>
     hl q)
-  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,
-    Fintype.card_fin,nsmul_eq_mul, mul_one,Finset.sum_ite_eq',Finset.mem_univ,if_true] at hsum
-  rw [← Finset.sum_add_distrib,htotal,hc] at hsum
+  have hleft : (∑ q : Fin A.classes.c,
+      1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0)) =
+      A.classes.c+4 := by
+    simp [Finset.sum_add_distrib]
+    omega
+  rw [hleft,htotal,hc] at hsum
   omega
 
 theorem seven_terminalData (H : HalfTurnData A.holonomy)
