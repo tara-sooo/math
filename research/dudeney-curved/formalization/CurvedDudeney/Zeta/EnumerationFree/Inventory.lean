@@ -333,7 +333,7 @@ theorem seven_singleton (H : HalfTurnData A.holonomy)
   have hleft : (∑ q : Fin A.classes.c,
       (1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0) : ℕ)) =
       A.classes.c+4 := by
-    simp [Finset.sum_add_distrib] <;> omega
+    simp [Finset.sum_add_distrib]
   rw [hleft,htotal,hc] at hsum
   omega
 
