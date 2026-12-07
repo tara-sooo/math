@@ -249,10 +249,13 @@ theorem triangleSidePoint_endpoints (k : Fin 3) :
   fin_cases k
   · refine ⟨0,1,by decide,?_,?_⟩
     all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals rfl
   · refine ⟨0,2,by decide,?_,?_⟩
     all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals rfl
   · refine ⟨1,2,by decide,?_,?_⟩
     all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals rfl
 
 theorem triangleSide_has_junction (D : Three) (k : Fin 3) :
     ∃ t : ℝ, 0<t ∧ t<1 ∧ ExteriorJunction D .source (triangleSidePoint k t) := by
@@ -277,6 +280,7 @@ theorem triangleSide_open_disjoint {i j : Fin 3} (hij : i ≠ j)
   fin_cases i <;> fin_cases j
   all_goals try contradiction
   all_goals norm_num [triangleSidePoint] at he0 he1
+  all_goals try rcases he1 with he1 | he1
   all_goals nlinarith
 
 theorem source_junctions_ge_three {D : Three} {I : Incidence D}
@@ -464,7 +468,7 @@ theorem short_arm_in_one_cut (a b : Arc) (N : ℝ → Plane) (hc : Continuous N)
       ((∀ t, 0 ≤ t → t ≤ ε → N t ∈ a.carrier) ∨
        (∀ t, 0 ≤ t → t ≤ ε → N t ∈ b.carrier)) := by
   let E : Set Plane := {b.start,b.finish} \ {N 0}
-  have hE : E.Finite := ((Set.finite_singleton b.finish).insert b.start).subset diff_subset
+  have hE : E.Finite := ((Set.finite_singleton b.finish).insert b.start).subset (fun _ hz => hz.1)
   have hO : IsOpen (N ⁻¹' Eᶜ) := hE.isClosed.isOpen_compl.preimage hc
   have hzero : (0:ℝ) ∈ N ⁻¹' Eᶜ := by
     simp [E]
@@ -822,8 +826,10 @@ theorem sideNormal_perpendicular (i : Fin 3) (p q : Plane) (r : ℝ)
     dist (sideNormal i p r) q ^ 2 = dist p q ^ 2+r^2 := by
   rw [plane_dist_sq,plane_dist_sq]
   have hh := congrArg (fun z : ℝ => z*r^2) h_sq
-  have ht := congrArg (fun z : ℝ => z*r) (sub_eq_zero.mpr (hp.trans hq.symm))
-  fin_cases i <;> norm_num [sideNormal,heightBary] at ht ⊢ <;> nlinarith only [hh,ht]
+  fin_cases i <;> norm_num [heightBary] at hp hq
+  all_goals have ht := congrArg (fun z : ℝ => z*r) (hp.trans hq.symm)
+  all_goals norm_num [sideNormal]
+  all_goals nlinarith only [hh,ht]
 
 theorem sideNormal_root_bounds (i j : Fin 3) (hij : i≠j) (p : Plane) (L : ℝ)
     (hp : heightBary p i=0) (he : sideNormal i p L∈triangle) :
@@ -836,26 +842,54 @@ theorem sideNormal_root_bounds (i j : Fin 3) (hij : i≠j) (p : Plane) (L : ℝ)
       rw [sideNormal_heightBary,if_neg hk] at hh
       rw [if_neg hk]
       linarith
-  have h0 := hLo 0
-  have h1 := hLo 1
-  have h2 := hLo 2
+  have hLo' (k : Fin 3) (hk : k ≠ i) : L/2 ≤ heightBary p k := by
+    simpa only [if_neg hk] using hLo k
+  refine ⟨hLo' j hij.symm,?_⟩
   have hs := heightBary_sum p
   rw [Fin.sum_univ_three] at hs
   fin_cases i <;> fin_cases j
-  all_goals try contradiction
-  all_goals norm_num at h0 h1 h2
-  all_goals exact ⟨by linarith,by linarith⟩
+  · contradiction
+  · have hk := hLo' 2 (by decide)
+    change heightBary p 0 = 0 at hp
+    change heightBary p 1 ≤ h-L/2
+    change L/2 ≤ heightBary p 2 at hk
+    linarith only [hs,hp,hk]
+  · have hk := hLo' 1 (by decide)
+    change heightBary p 0 = 0 at hp
+    change heightBary p 2 ≤ h-L/2
+    change L/2 ≤ heightBary p 1 at hk
+    linarith only [hs,hp,hk]
+  · have hk := hLo' 2 (by decide)
+    change heightBary p 1 = 0 at hp
+    change heightBary p 0 ≤ h-L/2
+    change L/2 ≤ heightBary p 2 at hk
+    linarith only [hs,hp,hk]
+  · contradiction
+  · have hk := hLo' 0 (by decide)
+    change heightBary p 1 = 0 at hp
+    change heightBary p 2 ≤ h-L/2
+    change L/2 ≤ heightBary p 0 at hk
+    linarith only [hs,hp,hk]
+  · have hk := hLo' 1 (by decide)
+    change heightBary p 2 = 0 at hp
+    change heightBary p 0 ≤ h-L/2
+    change L/2 ≤ heightBary p 1 at hk
+    linarith only [hs,hp,hk]
+  · have hk := hLo' 0 (by decide)
+    change heightBary p 2 = 0 at hp
+    change heightBary p 1 ≤ h-L/2
+    change L/2 ≤ heightBary p 0 at hk
+    linarith only [hs,hp,hk]
+  · contradiction
 
 theorem heightBary_eq_of_two {p q : Plane} {i j : Fin 3} (hij : i≠j)
     (hi : heightBary p i=heightBary q i) (hj : heightBary p j=heightBary q j) : p=q := by
   apply heightBary_injective
   funext k
-  have hp := heightBary_sum p
-  have hq := heightBary_sum q
-  rw [Fin.sum_univ_three] at hp hq
   fin_cases i <;> fin_cases j <;> fin_cases k
   all_goals try contradiction
-  all_goals linarith
+  all_goals norm_num [heightBary] at hi hj ⊢
+  all_goals linarith only [hi,hj]
 
 /-- Symmetry-free version of asymmetric normal crossing, valid for
 any two distinct sides of the original triangle. -/
@@ -886,7 +920,7 @@ theorem sideNormals_unique_intersection (i j : Fin 3) (hij : i≠j)
   have e₂ := congrArg (fun z => heightBary z j) he
   have f₁ := congrArg (fun z => heightBary z i) hf
   have f₂ := congrArg (fun z => heightBary z j) hf
-  simp only [sideNormal_heightBary,if_pos rfl,if_neg hij,if_neg hij.symm] at e₁ e₂ f₁ f₂
+  simp only [sideNormal_heightBary,if_neg hij,if_neg hij.symm,if_true] at e₁ e₂ f₁ f₂
   exact ⟨by linarith,by linarith⟩
 
 theorem actual_sideNormals_union_impossible {D : Three} (I : Incidence D)
@@ -909,8 +943,8 @@ theorem actual_sideNormals_union_impossible {D : Three} (I : Incidence D)
 
 
 theorem heightBary_continuous (i : Fin 3) : Continuous (fun p : Plane => heightBary p i) := by
-  have h0 : Continuous (fun p : Plane => p 0) := PiLp.continuous_apply 0
-  have h1 : Continuous (fun p : Plane => p 1) := PiLp.continuous_apply 1
+  have h0 : Continuous (fun p : Plane => p 0) := PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0
+  have h1 : Continuous (fun p : Plane => p 1) := PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 1
   fin_cases i <;> norm_num [heightBary] <;> fun_prop
 
 theorem triangle_interior_of_heightBary_pos {p : Plane}
@@ -955,7 +989,7 @@ theorem sideNormal_boundary_mem_cut_union {D : Three} (I : Incidence D)
     (Gamma.arc_carrier_compact _).isClosed.union (Gamma.arc_carrier_compact _).isClosed
   have hpre : Set.Ioo (0:ℝ) L ⊆ (sideNormal i p) ⁻¹' U := by
     intro r hr
-    exact internal_boundary_mem_cuts I.source
+    exact internal_boundary_mem_cuts (D := D) (c := .source) I.source
       (sideNormal_interior i p L r hp he hr.1 hr.2) (hb r hr.1.le hr.2.le)
   have hcl := closure_minimal hpre (hU.preimage (sideNormal_continuous i p))
   rw [closure_Ioo (ne_of_lt hL)] at hcl
