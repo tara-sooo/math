@@ -1,0 +1,44 @@
+name: Curved Dudeney fast CI
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-fast-ci
+      - research/dudeney-curved-formalization-fast-ci-test-*
+      - research/dudeney-curved-formalization-v6-*
+      - research/dudeney-curved-formalization-v7-*
+    paths:
+      - research/dudeney-curved/formalization/**/*.lean
+      - research/dudeney-curved/formalization/fast-ci-request.json
+      - research/dudeney-curved/formalization/scripts/fast-ci/**
+      - research/dudeney-curved/formalization/lean-toolchain
+      - research/dudeney-curved/formalization/lakefile.toml
+      - research/dudeney-curved/formalization/lake-manifest.json
+      - .github/workflows/dudeney-fast-ci.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Restore immutable seed or cold dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fast-ci/restore.sh
+      - name: Verify requested Lean modules and probes
+        run: python3 scripts/fast-ci/verify.py
