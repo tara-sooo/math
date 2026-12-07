@@ -42,21 +42,19 @@ theorem exterior_signed_angle (i : Fin (2*A.exterior.m)) :
       interior (outerRegion (A.exterior.leaf i).val.1) from hf).2
   cases hc : (A.exterior.leaf i).val.1 with
   | source =>
-    rw [hc] at hn
+    have hn' : A.exterior.vertex i ∉ interior (outerRegion .source) := by simpa only [hc] using hn
     have hs : A.exterior.onSource i := hc
     have ht : A.exterior.tip i ↔ OuterCorner .source (A.exterior.vertex i) := by
       unfold ExteriorData.tip
       rw [hc]
     by_cases hp : A.exterior.tip i
     · rw [if_pos hs,if_pos hs,if_pos hp]
-      simp [outerSectorAngle,hn,ht.mp hp]
-      ring
+      simp [outerSectorAngle,hn',ht.mp hp] <;> ring
     · have hnp : ¬ OuterCorner .source (A.exterior.vertex i) := fun h => hp (ht.mpr h)
       rw [if_pos hs,if_pos hs,if_neg hp]
-      simp [outerSectorAngle,hn,hnp]
-      ring
+      simp [outerSectorAngle,hn',hnp] <;> ring
   | target =>
-    rw [hc] at hn
+    have hn' : A.exterior.vertex i ∉ interior (outerRegion .target) := by simpa only [hc] using hn
     have hs : ¬ A.exterior.onSource i := by
       unfold ExteriorData.onSource
       rw [hc]
@@ -66,12 +64,10 @@ theorem exterior_signed_angle (i : Fin (2*A.exterior.m)) :
       rw [hc]
     by_cases hp : A.exterior.tip i
     · rw [if_neg hs,if_neg hs,if_pos hp]
-      simp [outerSectorAngle,hn,ht.mp hp]
-      ring
+      simp [outerSectorAngle,hn',ht.mp hp] <;> ring
     · have hnp : ¬ OuterCorner .target (A.exterior.vertex i) := fun h => hp (ht.mpr h)
       rw [if_neg hs,if_neg hs,if_neg hp]
-      simp [outerSectorAngle,hn,hnp]
-      ring
+      simp [outerSectorAngle,hn',hnp] <;> ring
 
 theorem classCount_real_indicator (q : Fin A.classes.c)
     (P : Fin (2*A.exterior.m) → Prop) :
@@ -113,8 +109,7 @@ theorem endpoint_angle_sum (q : Fin A.classes.c) :
       simp only [Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
         classCount_real_indicator A]
       unfold angleUnits classT classS classFT classFS
-      push_cast
-      rfl
+      push_cast <;> rfl
 
 /-- The identity holonomy makes the actual integral bracket zero
 modulo 12, without assuming the arithmetic inventory as a premise. -/
