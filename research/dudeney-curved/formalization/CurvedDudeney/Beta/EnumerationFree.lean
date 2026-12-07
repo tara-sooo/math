@@ -646,7 +646,9 @@ theorem increasing_arc_isometry_fixed_independent (a : Arc)
     have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, Set.mem_Ici.mpr le_rfl, rfl⟩)
     obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
     have heq := a.injective ((ha s).symm.trans hf)
-    exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
+    have hle : g t ≤ g s := hg.monotone (show t ≤ s from hs)
+    rw [heq] at hle
+    exact (not_lt_of_ge hle) h
   · let K := a.point '' Set.Iic t
     have hc : IsCompact K := isClosed_Iic.isCompact.image a.continuous
     have hsub : f '' K ⊆ K := by
@@ -656,7 +658,9 @@ theorem increasing_arc_isometry_fixed_independent (a : Arc)
     have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, Set.mem_Iic.mpr le_rfl, rfl⟩)
     obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
     have heq := a.injective ((ha s).symm.trans hf)
-    exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
+    have hle : g s ≤ g t := hg.monotone (show s ≤ t from hs)
+    rw [heq] at hle
+    exact (not_lt_of_ge hle) h
 
 /-- Self-isometries of arbitrary compact arcs square to the identity on
 the arc. This independent version does not import Gamma or RoundTwo. -/
