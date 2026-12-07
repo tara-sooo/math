@@ -78,13 +78,13 @@ theorem potential_secondEnd (w : Potentials Q.c) (e : Fin E.m) :
     potentialAt B w (E.next (secondOccurrence E e)) =
       (B.pairLinear e).val *ᵥ potentialAt B w (firstOccurrence E e) := by
   unfold potentialAt firstOccurrence secondOccurrence
-  rw [B.frameStart e,B.preservedStart e,Matrix.mulVec_mulVec]
+  rw [B.frameStart e,B.preservedStart e,Matrix.mulVec_mulVec,Units.val_mul]
 
 theorem potential_secondStart (w : Potentials Q.c) (e : Fin E.m) :
     potentialAt B w (secondOccurrence E e) =
       (B.pairLinear e).val *ᵥ potentialAt B w (E.next (firstOccurrence E e)) := by
   unfold potentialAt firstOccurrence secondOccurrence
-  rw [B.frameEnd e,B.preservedEnd e,Matrix.mulVec_mulVec]
+  rw [B.frameEnd e,B.preservedEnd e,Matrix.mulVec_mulVec,Units.val_mul]
 
 theorem displacement_second (w : Potentials Q.c) (e : Fin E.m) :
     displacement B w (secondOccurrence E e) =
@@ -134,10 +134,11 @@ theorem face_sum_displacement (w : Potentials Q.c) (f : Fin 2) :
       · rfl
       · simp
     _ = 0 := by
-      rw [Finset.sum_sub_distrib,E.next.sum_comp g,sub_self]
+      rw [Finset.sum_sub_distrib,Equiv.sum_comp E.next g,sub_self]
 
 /-- The actual maps form a complex. Frame compatibility and the two face
 cycles suffice; no rank, dimension or angle assumption is needed. -/
+set_option maxHeartbeats 2000000 in
 theorem vector_zeroComposite : (d1 B).comp (d0 B)=0 := by
   apply LinearMap.ext
   intro w
@@ -199,9 +200,10 @@ theorem potential_constant_of_kernel (w : Potentials Q.c) (hw : d0 B w=0)
   | refl => rfl
   | tail _ h ih =>
     rename_i u v
-    exact ih.trans (by
-      change E.next u=v at h
-      rw [← h,hstep])
+    change E.next u=v at h
+    have huv : faceOf E u=faceOf E v := by
+      rw [← h,faceOf_next]
+    exact (ih (hij.trans huv.symm)).trans (by rw [← h,hstep])
 
 /-- One source-source pair with no nonzero fixed vector kills the source
 constant; any actual cross pair then kills the target constant. -/
