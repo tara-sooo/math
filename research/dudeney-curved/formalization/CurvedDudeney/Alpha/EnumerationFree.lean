@@ -362,7 +362,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
     Beta.ExteriorStraight c p := by
   cases c
   · let a := straightSegmentArc p.point y hne
-    have hc : a.carrier = segment ℝ p.point y := straightSegmentArc_carrier _ _ _
+    have hc : a.carrier = segment ℝ p.point y := straightSegmentArc_carrier p.point y hne
     have hb : a.carrier ⊆ frontier (D.pieces p.owner) := by
       rw [hc]
       exact hB
@@ -380,7 +380,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
       intro he
       exact hne ((congrArg g he).trans hgz)
     let a := straightSegmentArc p.point z hn
-    have hc : a.carrier = segment ℝ p.point z := straightSegmentArc_carrier _ _ _
+    have hc : a.carrier = segment ℝ p.point z := straightSegmentArc_carrier p.point z hn
     have hmap : g '' a.carrier = segment ℝ (g p.point) y := by
       rw [hc]
       have he := image_segment g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap p.point z
@@ -394,7 +394,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
       rw [← g.toHomeomorph.image_frontier] at h
       obtain ⟨v,hv,he⟩ := h
       exact (g.injective he) ▸ hv
-    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight _ _ _,?_,?_⟩
+    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight p.point z hn,?_,?_⟩
     · change p.point ∈ a.carrier
       rw [hc]
       exact left_mem_segment ℝ _ _
