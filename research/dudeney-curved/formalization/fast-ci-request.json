@@ -1,0 +1,13 @@
+{
+  "mode": "fast",
+  "seed_run": 47816458916,
+  "seed_commit": "68575dc6359f35e7f031db9ad73f2648de05b7e8",
+  "require_seed": true,
+  "targets": [
+    "CurvedDudeney.Delta.EnumerationFree.HolonomyReduction"
+  ],
+  "probes": [
+    "fast-ci-probes/TypeProbe.lean"
+  ],
+  "self_test": false
+}
