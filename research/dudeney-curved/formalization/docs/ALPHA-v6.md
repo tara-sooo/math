@@ -5,7 +5,7 @@
 - Fixed common base: `3ddf1c523f5dfb93fac3f038b72909775ff32b9e` (base CI [47786159983](https://github.com/tara-sooo/math/actions/runs/47786159983), success).
 - Previous alpha v5: `3282d4fd15dddb7291a34d745aec61ff16330467`, CI [47756165879](https://github.com/tara-sooo/math/actions/runs/47756165879), 1810 first-party declarations audited. Its EnumerationFree module is included byte-identically in v6.
 - Paper: `6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f`, enumeration-free-independent/COMPRESSED-PROOF.md, §§1–1.1.
-- Branch: `research/dudeney-curved-formalization-v6-alpha`. Source checkpoint: `140734b7f799c5de323f5c36d020b424172584a6`. Comparison against base shows eight added files, no changes to existing files. Fixed toolchain and role snapshots retained.
+- Branch: `research/dudeney-curved-formalization-v6-alpha`. Source checkpoint: `110d8aae4bfd6b380d5f20dc31dc79c67d3ed7d4`. Comparison against base shows eight added files, no changes to existing files. Fixed toolchain and role snapshots retained.
 
 ## New implementation (pending full CI)
 
@@ -56,5 +56,6 @@ Dedicated workflow .github/workflows/dudeney-curved-v6-alpha.yml uses the origin
 - [47798809073](https://github.com/tara-sooo/math/actions/runs/47798809073): fixed inputs/policy passed, LocalSides.relative_arc_chart hit 200000 heartbeat limit; dependent declaration failed.
 - [47799992508](https://github.com/tara-sooo/math/actions/runs/47799992508), job 146563271686: pins/snapshots/policy passed, inherited EnumerationFree built; increased limit still timed out at 4000000 heartbeats. Also exposed misplaced set_option after a documentation comment. Audit skipped.
 - Source checkpoint 140734b7f799c5de323f5c36d020b424172584a6 removes the misplaced option and decomposes the chart proof into model endpoint bounds, convex model halves, and pullback lemma. The latest source also includes the flag link and positive witness modules.
-- [47801666983](https://github.com/tara-sooo/math/actions/runs/47801666983): started on the revised source; build/audit success not established at this checkpoint. No claim of new kernel-verified declarations until successful build and audit. Existing base and v5 verification remain valid.
+- [47801666983](https://github.com/tara-sooo/math/actions/runs/47801666983), job 146569008110: pinned inputs/policy passed; `relative_arc_chart` still reached 200000 heartbeats at `whnf`; downstream build failed and audit was skipped.
+- Source `110d8aae4bfd6b380d5f20dc31dc79c67d3ed7d4` further separates the explicitly typed open-neighborhood construction (`chart_model_ball`) from the explicit pullback witnesses (`chart_pullback_neighborhood`), keeping the chart theorem statement unchanged. [47804942414](https://github.com/tara-sooo/math/actions/runs/47804942414) passed pins/snapshots/policy; compilation in progress at the last observed checkpoint. Existing base and v5 verification remain valid; full new build and audit still unconfirmed.
 - No local Lean toolchain was available in this execution environment; GitHub Actions is the actual build mechanism.
