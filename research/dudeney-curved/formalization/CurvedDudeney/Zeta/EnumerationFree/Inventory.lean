@@ -223,5 +223,113 @@ theorem seven_YH_tip_bound (H : HalfTurnData A.holonomy)
   rw [hY,V.otherTips _ hU hV]
   norm_num
 
+/-- Both seven-pair square-tip trees have exactly two tips per
+endpoint class, independently of the number of invisible components. -/
+theorem seven_classS_zero_or_two (V : SevenRigidity A.classes) (q : Fin A.classes.c) :
+    classS A.classes q=0 ∨ classS A.classes q=2 := by
+  by_cases hU : A.classes.classCorner q=V.U
+  · right
+    have hr : A.corners.rank (A.classes.classCorner q)=0 := by rw [hU,V.trees.1]
+    change classCount A.classes q _ = 2
+    rw [classCount_tree A q hr,hU]
+    exact V.squareTips.1
+  · by_cases hV : A.classes.classCorner q=V.V
+    · right
+      have hr : A.corners.rank (A.classes.classCorner q)=0 := by rw [hV,V.trees.2]
+      change classCount A.classes q _ = 2
+      rw [classCount_tree A q hr,hV]
+      exact V.squareTips.2
+    · left
+      have hs := classCount_le_corner A q (fun i => ¬ A.exterior.onSource i ∧ A.exterior.tip i)
+      change classS A.classes q ≤ A.corners.s (A.classes.classCorner q) at hs
+      rw [V.otherTips _ hU hV] at hs
+      omega
+
+/-- Every exterior class in the seven-pair half-turn inventory
+contains a flat vertex. The two exceptional classes have an odd
+positive number of flats. -/
+theorem seven_class_flat_positive (H : HalfTurnData A.holonomy)
+    (V : SevenRigidity A.classes) (q : Fin A.classes.c) :
+    0<classFT A.classes q+classFS A.classes q := by
+  have hpos := classSize_positive A q
+  rw [classSize_inventory A q] at hpos
+  have ht := classT_tree_or_zero A q
+  have hs := seven_classS_zero_or_two A V q
+  have ha := H.residue q
+  unfold angleUnits at ha
+  by_cases he : q=H.H1 ∨ q=H.H2
+  · rw [if_pos he] at ha
+    obtain ⟨ht0,hs0⟩ := seven_exceptional_tip_free A H V q he
+    omega
+  · rw [if_neg he] at ha
+    by_cases hY : A.classes.classCorner q=A.corners.Y
+    · rw [if_pos hY] at ht
+      have hsy := V.otherTips A.corners.Y (Ne.symm V.distinct.2.1) (Ne.symm V.distinct.2.2)
+      have hle := classCount_le_corner A q (fun i => ¬ A.exterior.onSource i ∧ A.exterior.tip i)
+      change classS A.classes q ≤ A.corners.s (A.classes.classCorner q) at hle
+      rw [hY,hsy] at hle
+      omega
+    · rw [if_neg hY] at ht
+      omega
+
+theorem seven_flat_total (hm : A.exterior.m=7) :
+    (∑ q : Fin A.classes.c, (classFT A.classes q+classFS A.classes q))=7 := by
+  have h := classSize_total A
+  simp_rw [classSize_inventory A] at h
+  simp only [Finset.sum_add_distrib] at h ⊢
+  rw [classT_total A,classS_total A,hm] at h
+  omega
+
+/-- Singleton existence in the seven-pair case by a five-class
+capacity inequality, using the actual seven rigidity record. -/
+theorem seven_singleton (H : HalfTurnData A.holonomy)
+    (V : SevenRigidity A.classes) (hm : A.exterior.m=7) :
+    classSize A.classes H.H1=1 ∨ classSize A.classes H.H2=1 := by
+  classical
+  by_contra hn
+  have htotal := seven_flat_total A hm
+  have hc : A.classes.c=5 := by have := H.cExact; omega
+  have he (q : Fin A.classes.c) (hq : q=H.H1 ∨ q=H.H2) :
+      3≤classFT A.classes q+classFS A.classes q := by
+    obtain ⟨ht,hs⟩ := seven_exceptional_tip_free A H V q hq
+    have hpos := seven_class_flat_positive A H V q
+    have ha := H.residue q
+    rw [if_pos hq] at ha
+    unfold angleUnits at ha
+    have hsize := classSize_inventory A q
+    have hnsize : classSize A.classes q≠1 := by
+      intro hh
+      rcases hq with h | h
+      · exact hn (Or.inl (h ▸ hh))
+      · exact hn (Or.inr (h ▸ hh))
+    omega
+  have hl (q : Fin A.classes.c) :
+      1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0) ≤
+        classFT A.classes q+classFS A.classes q := by
+    by_cases h1 : q=H.H1
+    · have h2 : q≠H.H2 := fun h => H.distinct (h1.symm.trans h)
+      rw [if_pos h1,if_neg h2]
+      have := he q (Or.inl h1)
+      omega
+    · by_cases h2 : q=H.H2
+      · rw [if_neg h1,if_pos h2]
+        have := he q (Or.inr h2)
+        omega
+      · rw [if_neg h1,if_neg h2]
+        have := seven_class_flat_positive A H V q
+        omega
+  have hsum := Finset.sum_le_sum (fun q (_ : q∈(Finset.univ : Finset (Fin A.classes.c))) =>
+    hl q)
+  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,
+    Fintype.card_fin,nsmul_eq_mul, mul_one,Finset.sum_ite_eq',Finset.mem_univ,if_true] at hsum
+  rw [← Finset.sum_add_distrib,htotal,hc] at hsum
+  omega
+
+theorem seven_terminalData (H : HalfTurnData A.holonomy)
+    (V : SevenRigidity A.classes) (hm : A.exterior.m=7) :
+    TerminalData H :=
+  terminalData_of_singleton_and_tip_bound A H
+    (seven_singleton A H V hm) (seven_YH_tip_bound A H V)
+
 end ActualInventory
 end CurvedDudeney.Zeta
