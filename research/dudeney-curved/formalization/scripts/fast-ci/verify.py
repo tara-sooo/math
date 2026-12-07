@@ -18,7 +18,7 @@ mode = config.get("mode", "fast")
 if mode not in ("fast", "full"):
     raise SystemExit("invalid mode")
 
-def run(label, args, expected_failure=False):
+def run(label, args, expected_failure=False, required_marker=None):
     print("FAST_CI_COMMAND", label, repr(args), flush=True)
     start = time.monotonic()
     lines = []
@@ -43,6 +43,8 @@ def run(label, args, expected_failure=False):
             raise SystemExit("negative control did not report the expected type error")
     elif rc:
         raise SystemExit(rc)
+    if required_marker and required_marker not in log:
+        raise SystemExit(f"missing validation marker: {required_marker}")
     return built
 
 def checked_module(name):
@@ -85,12 +87,19 @@ for i, probe in enumerate(probes):
     path = Path(probe)
     if not path.is_file() or not path.resolve().is_relative_to(ROOT / "fast-ci-probes"):
         raise SystemExit(f"missing/invalid probe: {probe}")
-    # Explicit targets are supported for complex import syntax. Ordinary import lines
-    # are also resolved here; Lake validates their entire dependency closure.
-    imports = set(re.findall(r"(?m)^\s*(?:public\s+|meta\s+)?import\s+(CurvedDudeney(?:\.[\w']+)*)", path.read_text()))
-    if imports:
-        run(f"probe_imports_{i}", ["lake", "build", *["+" + checked_module(x) for x in sorted(imports)]])
-    run(f"probe_{i}", ["lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true", probe])
+    # Materialize as a runner-local library module. Lake, not a regex parser,
+    # resolves ALL imports and checks dependency traces and warning settings.
+    name = f"CurvedDudeney.FastCIProbe{i}"
+    local = Path(name.replace(".", "/") + ".lean")
+    if local.exists():
+        raise SystemExit(f"probe destination already exists: {local}")
+    print("FAST_CI_PROBE", probe, "->", local, flush=True)
+    try:
+        local.write_bytes(path.read_bytes())
+        run(f"probe_{i}", ["lake", "build", "+" + name])
+    finally:
+        local.unlink(missing_ok=True)
+        invalidate(str(local))
 
 if config.get("self_test", False):
     # Runner-local synthetic module, not a mathematical proof or committed fixture.
@@ -114,11 +123,11 @@ if config.get("self_test", False):
 
 if mode == "full":
     run("full_original", ["bash", "scripts/check.sh"])
-    run("full_dependency_audit", ["lake", "env", "lean", "AuditEnumerationFree.lean"])
+    run("full_dependency_audit", ["lake", "env", "lean", "AuditEnumerationFree.lean"], required_marker="ENUMERATION_FREE_DEPENDENCY_AUDIT_OK")
     # Include new role modules that are not yet imported by the common root.
     source = Path("Audit.lean").read_text()
     imports = "".join("import " + x + "\n" for x in targets if x != "CurvedDudeney")
     full = tmp / "FastCIFullAudit.lean"
     full.write_text(source.replace("import CurvedDudeney\n", "import CurvedDudeney\n" + imports, 1))
-    run("full_extended_axioms", ["lake", "env", "lean", str(full)])
+    run("full_extended_axioms", ["lake", "env", "lean", str(full)], required_marker="FIRST_PARTY_AXIOM_AUDIT_OK")
 print("FAST_CI_OK", flush=True)
