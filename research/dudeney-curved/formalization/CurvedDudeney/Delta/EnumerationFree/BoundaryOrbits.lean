@@ -8,12 +8,10 @@ open scoped Classical
 
 section TwoInvolutions
 variable {X : Type} (r s : X → X)
-  (hr : Function.Involutive r) (hs : Function.Involutive s)
 
 /-- A directed boundary step is crossing a band and switching sides at
 its terminal disk. Crossing reverses the traversal. -/
-include hr hs in
-theorem boundary_reverse_step (x : X) :
+theorem boundary_reverse_step (hr : Function.Involutive r) (hs : Function.Involutive s) (x : X) :
     (s ∘ r) (r ((s ∘ r) x)) = r x := by
   change s (r (r (s (r x)))) = r x
   rw [hr,hs]
@@ -30,8 +28,7 @@ theorem boundary_path_iterate {p : X → X} {x y : X}
 /-- A reversing fixed-point-free pair of involutions produces two
 distinct directed orbits per unoriented circuit. No assumption on the
 length of a circuit (including the two-flag case) is needed. -/
-include hr hs in
-theorem boundary_reverse_not_iterate
+theorem boundary_reverse_not_iterate (hr : Function.Involutive r) (hs : Function.Involutive s)
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
     (n : ℕ) (x : X) : r x≠iterateMap (s ∘ r) n x := by
   induction n using Nat.strong_induction_on generalizing x with
@@ -55,8 +52,7 @@ theorem boundary_reverse_not_iterate
           exact hstep.trans (he.trans hiter)
         exact ih n (by omega) (p x) hh
 
-include hr hs in
-theorem boundary_reverse_distinct
+theorem boundary_reverse_distinct (hr : Function.Involutive r) (hs : Function.Involutive s)
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x) (x : X) :
     ¬ Relation.ReflTransGen (fun a b => (s ∘ r) a=b) x (r x) := by
   intro h
@@ -67,16 +63,14 @@ end TwoInvolutions
 
 section OrbitPairing
 variable {X : Type} [Fintype X] (r s : X → X)
-  (hr : Function.Involutive r) (hs : Function.Involutive s)
 
-def boundaryPermutation : Equiv.Perm X :=
+def boundaryPermutation (hr : Function.Involutive r) (hs : Function.Involutive s) : Equiv.Perm X :=
   (⟨r,r,hr,hr⟩ : Equiv.Perm X).trans ⟨s,s,hs,hs⟩
 
 abbrev directedBoundaryPath (x y : X) : Prop :=
   Relation.ReflTransGen (fun a b => (s ∘ r) a=b) x y
 
-include hr hs in
-theorem directedBoundary_reverse {x y : X}
+theorem directedBoundary_reverse (hr : Function.Involutive r) (hs : Function.Involutive s) {x y : X}
     (h : directedBoundaryPath r s x y) :
     directedBoundaryPath r s (r x) (r y) := by
   induction h with
@@ -92,8 +86,7 @@ theorem directedBoundary_reverse {x y : X}
 
 /-- Each unoriented component consists of a directed orbit and its
 reversed directed orbit. This applies to both actual flag models. -/
-include hr hs in
-theorem boundary_two_orbits (x y : X) :
+theorem boundary_two_orbits (hr : Function.Involutive r) (hs : Function.Involutive s) (x y : X) :
     Relation.ReflTransGen (fun a b => r a=b ∨ s a=b) x y ↔
       directedBoundaryPath r s x y ∨ directedBoundaryPath r s (r x) y := by
   constructor
@@ -128,8 +121,7 @@ theorem boundary_two_orbits (x y : X) :
     · exact lift h
     · exact (Relation.ReflTransGen.single (Or.inl rfl)).trans (lift h)
 
-include hr hs in
-theorem boundary_orbits_disjoint
+theorem boundary_orbits_disjoint (hr : Function.Involutive r) (hs : Function.Involutive s)
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
     (x y : X) (h : directedBoundaryPath r s x y) :
     ¬ directedBoundaryPath r s (r x) y := by
