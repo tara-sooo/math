@@ -1,0 +1,69 @@
+name: Curved Dudeney v6 delta
+on:
+  push:
+    branches: [research/dudeney-curved-formalization-v6-delta]
+    paths:
+      - research/dudeney-curved/formalization/CurvedDudeney/Delta/EnumerationFree/**/*.lean
+      - .github/workflows/dudeney-curved-v6-delta.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delta:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-v6-delta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned dependencies
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Verify fixed inputs and v6 snapshots
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-v6-role-snapshots.py
+      - name: Compile delta
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.BoundaryOrbits
+      - name: Audit transitive axioms
+        run: |
+          set -o pipefail
+          cat > /tmp/DeltaV6Audit.lean <<'LEAN'
+          import CurvedDudeney.Delta.EnumerationFree.BoundaryOrbits
+          import Lean.Util.CollectAxioms
+          set_option maxHeartbeats 0 in
+          open Lean Elab Command in
+          run_cmd do
+            let env ← getEnv
+            let mods := env.allImportedModuleNames
+            let names := env.constants.fold (fun acc name _ =>
+              match env.getModuleIdxFor? name with
+              | some idx =>
+                let modName := mods[idx.toNat]!
+                if modName.toString.startsWith "CurvedDudeney" then name :: acc else acc
+              | none => acc) ([] : List Name)
+            unless names.contains `CurvedDudeney.Delta.ribbonCircuit_reverse_distinct &&
+                names.contains `CurvedDudeney.Delta.exteriorFlagPath_exact &&
+                names.contains `CurvedDudeney.Delta.aligned_owner_word do
+              throwError "Delta declarations missing from environment"
+            let allow := ["propext", "Classical.choice", "Quot.sound"]
+            for name in names do
+              for ax in (← Lean.collectAxioms name) do
+                unless allow.contains ax.toString do
+                  throwError "Unexpected dependency: {name} -> {ax}"
+            logInfo m!"DELTA_V6_AXIOM_AUDIT_OK: {names.length} declarations"
+          LEAN
+          lake env lean /tmp/DeltaV6Audit.lean | tee /tmp/delta-v6-audit.log
+          grep -q DELTA_V6_AXIOM_AUDIT_OK /tmp/delta-v6-audit.log
