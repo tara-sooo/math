@@ -488,9 +488,8 @@ theorem preconnected_avoids_two_cuts {C A B T : Set Plane} {p q : Plane}
   · exact Or.inl h
   · right
     by_contra hn
-    push_neg at h hn
-    obtain ⟨x, hx, hxA⟩ := h
-    obtain ⟨y, hy, hyB⟩ := hn
+    obtain ⟨x, hx, hxA⟩ := Set.not_subset.mp h
+    obtain ⟨y, hy, hyB⟩ := Set.not_subset.mp hn
     have hcov : T ⊆ Aᶜ ∪ Bᶜ := by
       intro z hz
       by_cases hzA : z ∈ A
@@ -541,7 +540,7 @@ germ, whether the point is an endpoint or not. -/
 theorem straightGerm_of_straight_carrier {D : Three} (a : IntrinsicArc D)
     (hs : a.arc.IsStraight) (p : IntrinsicPoint D) (ho : p.owner = a.owner)
     (hp : p.point ∈ a.arc.carrier) : StraightGerm p := by
-  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment ℝ _ _
+  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment (𝕜 := ℝ) a.arc.start a.arc.finish
   obtain ⟨y, hy, hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
     by_cases he : p.point = a.arc.start
     · exact ⟨a.arc.finish, by rw [he]; exact Alpha.arc_start_ne_finish a.arc, arcEnd_mem a.arc true⟩
@@ -885,6 +884,212 @@ theorem finite_arcs_at_point_in_jordan {σ : Type*} {C : Set Plane}
   exact finite_arcs_at_point_in_chart a (fun i : W => A i.val)
     (fun i => i.property) (fun i j h => hd i.val j.val (fun he => h (Subtype.ext he)))
     x (fun i => hx i.val)
+
+/-- A closed subarc with both ends in K and its interior outside K is
+exactly one connected component of the relative complement. -/
+theorem arcOpen_is_component {C K : Set Plane} (hC : IsJordanCurve C)
+    (a : Arc) (hsub : a.carrier ⊆ C) (hs : a.start ∈ K) (ht : a.finish ∈ K)
+    (hmiss : Disjoint (arcOpen a) K) {x : Plane} (hx : x ∈ arcOpen a) :
+    arcOpen a = connectedComponentIn (C \ K) x := by
+  have hUsub : arcOpen a ⊆ C \ K := fun _ h =>
+    ⟨hsub h.1, fun hk => Set.disjoint_left.mp hmiss h hk⟩
+  have hleft := (Alpha.arc_upstream a).isPreconnected_diff.subset_connectedComponentIn hx hUsub
+  apply Subset.antisymm hleft
+  let T := connectedComponentIn (C \ K) x
+  have hT : T ⊆ C \ K := connectedComponentIn_subset _ _
+  obtain ⟨U, hU, he⟩ := arcOpen_relative_jordan hC a hsub
+  have hcov : T ⊆ U ∪ a.carrierᶜ := by
+    intro y hy
+    by_cases hyA : y ∈ a.carrier
+    · left
+      have hyOpen : y ∈ arcOpen a := by
+        refine ⟨hyA, ?_⟩
+        intro h
+        simp only [mem_insert_iff, mem_singleton_iff] at h
+        rcases h with h | h
+        · exact (hT hy).2 (h.symm ▸ hs)
+        · exact (hT hy).2 (h.symm ▸ ht)
+      rw [he] at hyOpen
+      exact hyOpen.2
+    · exact Or.inr hyA
+  intro y hy
+  by_contra hn
+  have hyU : y ∉ U := fun h => hn (he.symm ▸ And.intro (hT hy).1 h)
+  have hyA : y ∈ a.carrierᶜ := (hcov hy).resolve_left hyU
+  have hxU : x ∈ U := (he ▸ hx).2
+  obtain ⟨z, hz, hzU, hzA⟩ :=
+    (isPreconnected_connectedComponentIn (F := C \ K) (x := x))
+      U a.carrierᶜ hU (Alpha.arc_upstream a).isArc.isClosed.isOpen_compl hcov
+      ⟨x, hleft hx, hxU⟩ ⟨y, hy, hyA⟩
+  have hzOpen : z ∈ arcOpen a := he.symm ▸ And.intro (hT hz).1 hzU
+  exact hzA hzOpen.1
+
+/-- The actual bounded complementary interval in one compact chart,
+not a chosen fitted arc. Its endpoints are members of the closed K. -/
+theorem gap_arc_in_chart {K : Set Plane} (hK : IsClosed K) (b : Arc)
+    (hs : b.start ∈ K) (ht : b.finish ∈ K) {x : Plane}
+    (hx : x ∈ b.carrier) (hxK : x ∉ K) :
+    ∃ a : Arc, a.carrier ⊆ b.carrier ∧ a.start ∈ K ∧ a.finish ∈ K ∧
+      x ∈ arcOpen a ∧ Disjoint (arcOpen a) K := by
+  let L : Set ℝ := Subtype.val '' (b.point ⁻¹' K)
+  have hLc : IsCompact L :=
+    (hK.preimage b.continuous).isCompact.image continuous_subtype_val
+  have hLsub : L ⊆ Icc (0 : ℝ) 1 := by
+    rintro _ ⟨t, _, rfl⟩
+    exact t.property
+  have hcoord (t : ArcParameter) : (t : ℝ) ∈ L ↔ b.point t ∈ K := by
+    constructor
+    · rintro ⟨s, hs, he⟩
+      have hst : s = t := Subtype.ext he
+      exact hst ▸ hs
+    · intro h
+      exact ⟨t, h, rfl⟩
+  have h0 : (0 : ℝ) ∈ L := ⟨parameterZero, hs, rfl⟩
+  have h1 : (1 : ℝ) ∈ L := ⟨parameterOne, ht, rfl⟩
+  obtain ⟨t, rfl⟩ := hx
+  have htL : (t : ℝ) ∉ L := fun h => hxK ((hcoord t).mp h)
+  have hlt : (0 : ℝ) < t := lt_of_le_of_ne t.property.1 (fun h => htL (h ▸ h0))
+  have htr : (t : ℝ) < 1 := lt_of_le_of_ne t.property.2 (fun h => htL (h.symm ▸ h1))
+  obtain ⟨g, hg⟩ := intervalGap_exists hLc h0 h1 hlt htr htL
+  let l : ArcParameter := ⟨g.lo, hLsub g.lo_mem⟩
+  let r : ArcParameter := ⟨g.hi, hLsub g.hi_mem⟩
+  let a := intervalSubarc b l r g.proper
+  refine ⟨a, ?_, ?_, ?_, ?_, ?_⟩
+  · change (intervalSubarc b l r g.proper).carrier ⊆ b.carrier
+    rw [intervalSubarc_carrier]
+    rintro _ ⟨u, _, rfl⟩
+    exact ⟨u, rfl⟩
+  · change (intervalSubarc b l r g.proper).start ∈ K
+    rw [intervalSubarc_start]
+    exact (hcoord l).mp g.lo_mem
+  · change (intervalSubarc b l r g.proper).finish ∈ K
+    rw [intervalSubarc_finish]
+    exact (hcoord r).mp g.hi_mem
+  · change b.point t ∈ arcOpen (intervalSubarc b l r g.proper)
+    rw [intervalSubarc_open]
+    exact ⟨t, hg, rfl⟩
+  · apply Set.disjoint_left.mpr
+    intro y hy hyK
+    change y ∈ arcOpen (intervalSubarc b l r g.proper) at hy
+    rw [intervalSubarc_open] at hy
+    obtain ⟨u, hu, rfl⟩ := hy
+    exact g.empty_inside (u : ℝ) hu ((hcoord u).mpr hyK)
+
+/-- Every gap of a closed subset with at least two points on an
+arbitrary Jordan circle is the interior of an actual compact arc. -/
+theorem jordan_gap_actual_arc {C K : Set Plane} (hC : IsJordanCurve C)
+    (hK : IsClosed K) (hsub : K ⊆ C) {p q : Plane}
+    (hp : p ∈ K) (hq : q ∈ K) (hpq : p ≠ q) {x : Plane} (hx : x ∈ C \ K) :
+    ∃ a : Arc, a.carrier ⊆ C ∧ a.start ∈ K ∧ a.finish ∈ K ∧
+      arcOpen a = connectedComponentIn (C \ K) x := by
+  obtain ⟨A, B, hA, hB, hc, _⟩ :=
+    (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs (hsub hp) (hsub hq) hpq
+  have hcover : x ∈ A ∪ B := hc.symm ▸ hx.1
+  have make (P : Set Plane) (hP : Schoenflies.IsArcBetween P p q)
+      (hPc : P ⊆ C) (hxP : x ∈ P) :
+      ∃ a : Arc, a.carrier ⊆ C ∧ a.start ∈ K ∧ a.finish ∈ K ∧
+        arcOpen a = connectedComponentIn (C \ K) x := by
+    obtain ⟨b, hb, hbs, hbt⟩ := Alpha.arc_of_upstream hP
+    obtain ⟨a, hab, has, hat, hxA, hmiss⟩ :=
+      gap_arc_in_chart hK b (hbs.symm ▸ hp) (hbt.symm ▸ hq) (hb.symm ▸ hxP) hx.2
+    have haC : a.carrier ⊆ C := hab.trans (hb.symm ▸ hPc)
+    exact ⟨a, haC, has, hat, arcOpen_is_component hC a haC has hat hmiss hxA⟩
+  rcases hcover with h | h
+  · exact make A hA (fun _ h => hc ▸ Or.inl h) h
+  · exact make B hB (fun _ h => hc ▸ Or.inr h) h
+
+/-- The image of an arc under a prescribed global isometry, with the
+actual parameter and endpoints. -/
+def isometryArc (f : Plane ≃ᵢ Plane) (a : Arc) : Arc where
+  point := f ∘ a.point
+  continuous := f.continuous.comp a.continuous
+  injective := f.injective.comp a.injective
+
+theorem isometryArc_carrier (f : Plane ≃ᵢ Plane) (a : Arc) :
+    (isometryArc f a).carrier = f '' a.carrier := by
+  exact Set.range_comp f a.point
+
+theorem isometryArc_open (f : Plane ≃ᵢ Plane) (a : Arc) :
+    arcOpen (isometryArc f a) = f '' arcOpen a := by
+  rw [arcOpen, isometryArc_carrier]
+  change f '' a.carrier \ {f a.start, f a.finish} = f '' (a.carrier \ {a.start, a.finish})
+  ext x
+  constructor
+  · rintro ⟨⟨y, hy, rfl⟩, hn⟩
+    refine ⟨y, ⟨hy, ?_⟩, rfl⟩
+    intro h
+    apply hn
+    simp only [mem_insert_iff, mem_singleton_iff] at h ⊢
+    exact h.imp (congrArg f) (congrArg f)
+  · rintro ⟨y, ⟨hy, hn⟩, rfl⟩
+    refine ⟨⟨y, hy, rfl⟩, ?_⟩
+    intro h
+    apply hn
+    simp only [mem_insert_iff, mem_singleton_iff] at h ⊢
+    exact h.imp f.injective f.injective
+
+/-- One ordinary contact in a compact arc unmarked in the used color
+extends to a whole match in that color. The destination is locally
+constant and the actual rigid map is fixed; no arc-length hypothesis. -/
+theorem ordinary_whole_arc {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (a : IntrinsicArc D) (c : Placement)
+    (hu : ∀ x ∈ a.arc.carrier, x ∉ I.marks c a.owner)
+    {p q : IntrinsicPoint D} (hp : p.owner = a.owner)
+    (hpA : p.point ∈ a.arc.carrier) (h : Ordinary I c p q) :
+    ∀ (x : Plane) (hx : x ∈ a.arc.carrier), ∃ s : IntrinsicPoint D, s.owner = q.owner ∧
+      s.point = ordinaryTransport D c a.owner q.owner x ∧
+      Ordinary I c ⟨a.owner, x, a.boundary hx⟩ s := by
+  classical
+  let f := ordinaryTransport D c a.owner q.owner
+  let T := f ⁻¹' frontier (D.pieces q.owner)
+  have hT : IsClosed T := isClosed_frontier.preimage f.continuous
+  have hpT : p.point ∈ T := by
+    change f p.point ∈ frontier (D.pieces q.owner)
+    dsimp [f]
+    rw [← hp, ordinaryTransport_point h]
+    exact q.onBoundary
+  have hne : a.owner ≠ q.owner := hp ▸ h.1
+  have actual (x : Plane) (hx : x ∈ a.arc.carrier) (hxT : x ∈ T) :
+      Ordinary I c (⟨a.owner, x, a.boundary hx⟩ : IntrinsicPoint D)
+        ⟨q.owner, f x, hxT⟩ := by
+    have hphys : physical c (⟨a.owner, x, a.boundary hx⟩ : IntrinsicPoint D) =
+        physical c ⟨q.owner, f x, hxT⟩ := by
+      rw [physical_eq_motion, physical_eq_motion]
+      exact (ordinaryTransport_actual D c a.owner q.owner x).symm
+    exact ⟨hne, hphys, hu x hx, fun hm => hu x hx ((marks_match J hphys).mpr hm)⟩
+  let Z := a.arc.carrier ∩ T
+  have hloc (z : Z) : ∃ U : Set Plane, IsOpen U ∧ z.val ∈ U ∧
+      ∀ x ∈ a.arc.carrier, x ∈ U → x ∈ T := by
+    obtain ⟨U, hU, hzU, hmap⟩ := ordinary_chart_at J (actual z.val z.property.1 z.property.2)
+    refine ⟨U, hU, hzU, ?_⟩
+    intro x hx hxU
+    let r : IntrinsicPoint D := ⟨a.owner, x, a.boundary hx⟩
+    obtain ⟨s, hso, hsp, _⟩ := hmap r rfl hxU
+    change f x ∈ frontier (D.pieces q.owner)
+    rw [← hsp, ← hso]
+    exact s.onBoundary
+  choose U hU hmem hmap using hloc
+  let V := ⋃ z : Z, U z
+  have hV : IsOpen V := isOpen_iUnion hU
+  have hVT : a.arc.carrier ∩ V ⊆ T := by
+    rintro x ⟨hx, hxV⟩
+    obtain ⟨z, hz⟩ := mem_iUnion.mp hxV
+    exact hmap z x hx hz
+  have hcover : a.arc.carrier ⊆ V ∪ Tᶜ := by
+    intro x hx
+    by_cases ht : x ∈ T
+    · exact Or.inl (mem_iUnion.mpr ⟨⟨x, hx, ht⟩, hmem ⟨x, hx, ht⟩⟩)
+    · exact Or.inr ht
+  have hall : a.arc.carrier ⊆ T := by
+    intro x hx
+    by_contra hn
+    have hpV : p.point ∈ V := (hcover hpA).resolve_right (fun h => h hpT)
+    obtain ⟨z, hz, hzV, hzT⟩ :=
+      (Alpha.arc_upstream a.arc).isArc.isConnected.2 V Tᶜ hV hT.isOpen_compl
+        hcover ⟨p.point, hpA, hpV⟩ ⟨x, hx, hn⟩
+    exact hzT (hVT ⟨hz, hzV⟩)
+  intro x hx
+  exact ⟨⟨q.owner, f x, hall hx⟩, rfl, rfl, actual x hx (hall hx)⟩
 
 end
 
