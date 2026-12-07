@@ -1,0 +1,440 @@
+import CurvedDudeney.Alpha.Incidence
+import CurvedDudeney.Alpha.GermMatch
+import CurvedDudeney.Eta.RoundTwoImpl
+
+set_option autoImplicit false
+noncomputable section
+namespace CurvedDudeney.Alpha
+open Set unitInterval
+open scoped Classical
+
+/-- Finite closed covers are locally carried by their sole owner.
+No regularity of the sets or dimension assumption is needed. -/
+theorem finite_closed_cover_local_owner {ι X : Type*} [Finite ι]
+    [PseudoMetricSpace X] {P : ι → Set X} {K : Set X} {i : ι} {x : X}
+    (hclosed : ∀ j, IsClosed (P j)) (hcover : (⋃ j, P j) = K)
+    (hn : ∀ j, j ≠ i → x ∉ P j) :
+    ∃ ρ : ℝ, 0 < ρ ∧ K ∩ Metric.ball x ρ ⊆ P i := by
+  let U : Set X := ⋂ j : {j : ι // j ≠ i}, (P j.val)ᶜ
+  have hU : IsOpen U := isOpen_iInter_of_finite fun j => (hclosed j.val).isOpen_compl
+  have hxU : x ∈ U := mem_iInter.mpr fun j => hn j.val j.property
+  obtain ⟨ρ,hρ,hball⟩ := Metric.isOpen_iff.mp hU x hxU
+  refine ⟨ρ,hρ,?_⟩
+  rintro y ⟨hy,hyb⟩
+  obtain ⟨j,hj⟩ := mem_iUnion.mp (hcover.ge hy)
+  by_cases he : j = i
+  · simpa only [he] using hj
+  · exact False.elim ((mem_iInter.mp (hball hyb) ⟨j,he⟩) hj)
+
+/-- At a true nonjunction of the exterior, the entire nearby part of the
+outer region, including its frontier, belongs to the same closed owner. -/
+theorem exterior_sole_owner_near {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} (hx : x ∈ frontier (outerRegion c))
+    (hi : i ∈ actualOwners D c x) (hn : ¬ ExteriorJunction D c x) :
+    ∃ ρ : ℝ, 0 < ρ ∧
+      outerRegion c ∩ Metric.ball x ρ ⊆ D.placed c i ∧
+      frontier (outerRegion c) ∩ Metric.ball x ρ ⊆ frontier (D.placed c i) := by
+  have hnot (j : Fin 3) (hji : j ≠ i) : x ∉ D.placed c j := by
+    intro hj
+    have hj' := (actualOwners_at_outer hx j).mpr hj
+    have hc : 1 < (actualOwners D c x).card :=
+      Finset.one_lt_card.mpr ⟨i,hi,j,hj',hji.symm⟩
+    exact hn ⟨hx,by omega⟩
+  obtain ⟨ρ,hρ,hsub⟩ := finite_closed_cover_local_owner
+    (placedClosed D c) (placedCover D c) hnot
+  refine ⟨ρ,hρ,hsub,?_⟩
+  rintro y ⟨hy,hyb⟩
+  have hyK := (outerClosed D c).closure_eq.le (frontier_subset_closure hy)
+  rw [(placedClosed D c i).frontier_eq]
+  exact ⟨hsub ⟨hyK,hyb⟩,fun h => hy.2 (interior_mono (placedSubset D c i) h)⟩
+
+/-- Same-germ equality is independent of a choice of common radius. -/
+theorem sameGermAt_trans {x : Plane} {a b d : Arc}
+    (hab : SameGermAt x a b) (hbd : SameGermAt x b d) : SameGermAt x a d := by
+  obtain ⟨ρ,hρ,h₁⟩ := hab
+  obtain ⟨σ,hσ,h₂⟩ := hbd
+  refine ⟨min ρ σ,lt_min hρ hσ,?_⟩
+  have restrict_eq (u v : Arc) (R : ℝ)
+      (h : u.carrier ∩ Metric.ball x R = v.carrier ∩ Metric.ball x R)
+      (hle : min ρ σ ≤ R) :
+      u.carrier ∩ Metric.ball x (min ρ σ) =
+        v.carrier ∩ Metric.ball x (min ρ σ) := by
+    apply subset_antisymm
+    · rintro y ⟨hy,hyb⟩
+      exact ⟨(h.le ⟨hy,Metric.ball_subset_ball hle hyb⟩).1,hyb⟩
+    · rintro y ⟨hy,hyb⟩
+      exact ⟨(h.ge ⟨hy,Metric.ball_subset_ball hle hyb⟩).1,hyb⟩
+  exact (restrict_eq a b ρ h₁ (min_le_left _ _)).trans
+    (restrict_eq b d σ h₂ (min_le_right _ _))
+
+theorem sameGermAt_symm {x : Plane} {a b : Arc}
+    (h : SameGermAt x a b) : SameGermAt x b a := by
+  obtain ⟨ρ,hρ,he⟩ := h
+  exact ⟨ρ,hρ,he.symm⟩
+
+/-- One-sided straightness is a germ invariant, not a property of a
+chosen parametrization or of the whole carrier. -/
+theorem locallyStraightGerm_congr {x : Plane} {a b : Arc}
+    (ha : a.start = x) (hb : b.start = x) (h : SameGermAt x a b) :
+    LocallyStraightGerm a ↔ LocallyStraightGerm b := by
+  constructor
+  · rintro ⟨d,hd,he,hg⟩
+    refine ⟨d,hd,he.trans (ha.trans hb.symm),?_⟩
+    rw [ha] at hg
+    rw [hb]
+    exact sameGermAt_trans (sameGermAt_symm h) hg
+  · rintro ⟨d,hd,he,hg⟩
+    refine ⟨d,hd,he.trans (hb.trans ha.symm),?_⟩
+    rw [hb] at hg
+    rw [ha]
+    exact sameGermAt_trans h hg
+
+/-- A point of a supporting line of a planar set is not interior when
+the supporting normal is nonzero. -/
+theorem supporting_line_not_interior {K : Set Plane} {x : Plane}
+    {a b t : ℝ} (hsub : K ⊆ Eta.lo a b t) (hn : a ≠ 0 ∨ b ≠ 0)
+    (he : Eta.lin a b x = t) : x ∉ interior K := by
+  intro hx
+  let v := Eta.point a b
+  have hv : 0 < Eta.lin a b v := by
+    change 0 < Eta.lin a b (Eta.point a b)
+    simp only [Eta.lin,Eta.point_zero,Eta.point_one]
+    rcases hn with hn | hn
+    · nlinarith [sq_pos_of_ne_zero hn,sq_nonneg b]
+    · nlinarith [sq_nonneg a,sq_pos_of_ne_zero hn]
+  let f : ℝ → Plane := fun s => x + s • v
+  have hf : Continuous f := by unfold f; fun_prop
+  have ho : IsOpen (f ⁻¹' interior K) := isOpen_interior.preimage hf
+  have h0 : (0 : ℝ) ∈ f ⁻¹' interior K := by simpa [f] using hx
+  obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp ho 0 h0
+  have hs : ε/2 ∈ Metric.ball (0 : ℝ) ε := by
+    rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos (by positivity)]
+    linarith
+  have hh := hsub (interior_subset (hball hs))
+  change Eta.lin a b (x + (ε/2) • v) ≤ t at hh
+  have hc : Eta.lin a b (x + (ε/2) • v) =
+      Eta.lin a b x + (ε/2) * Eta.lin a b v := by
+    simp only [Eta.lin,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+    ring
+  rw [hc,he] at hh
+  linarith [mul_pos (half_pos hε) hv]
+
+/-- A compact segment in a supporting face is a boundary segment.
+Convexity is used only for the outer polygon, never for the pieces. -/
+theorem supporting_face_segment {K : Set Plane} {x y : Plane} {a b t : ℝ}
+    (hK : Convex ℝ K) (hsub : K ⊆ Eta.lo a b t)
+    (hn : a ≠ 0 ∨ b ≠ 0) (hx : x ∈ K) (hy : y ∈ K)
+    (hex : Eta.lin a b x = t) (hey : Eta.lin a b y = t) :
+    segment ℝ x y ⊆ frontier K := by
+  intro z hz
+  have hzK := hK.segment_subset hx hy hz
+  have hez : Eta.lin a b z = t := by
+    obtain ⟨u,v,_,_,huv,rfl⟩ := hz
+    have hc : Eta.lin a b (u • x + v • y) =
+        u * Eta.lin a b x + v * Eta.lin a b y := by
+      simp only [Eta.lin,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+      ring
+    rw [hc,hex,hey,← add_mul,huv,one_mul]
+  exact ⟨subset_closure hzK,supporting_line_not_interior hsub hn hez⟩
+
+/-- A frontier point of a finite intersection of closed halfspaces has
+an active constraint. Strict inequalities define an open neighborhood. -/
+theorem frontier_active_halfspace {ι : Type*} [Finite ι]
+    {K : Set Plane} (a b d : ι → ℝ)
+    (hK : K = ⋂ j, Eta.lo (a j) (b j) (d j)) {x : Plane}
+    (hx : x ∈ frontier K) : ∃ j, Eta.lin (a j) (b j) x = d j := by
+  have hclosed : IsClosed K := by
+    rw [hK]
+    exact isClosed_iInter fun j => Eta.lo_closed (a j) (b j) (d j)
+  have hxK := hclosed.closure_eq.le (frontier_subset_closure hx)
+  have hle (j : ι) : Eta.lin (a j) (b j) x ≤ d j := by
+    rw [hK] at hxK
+    exact mem_iInter.mp hxK j
+  by_contra hn
+  have hlt (j : ι) : Eta.lin (a j) (b j) x < d j :=
+    lt_of_le_of_ne (hle j) (fun he => hn ⟨j,he⟩)
+  let U : Set Plane := ⋂ j, {z | Eta.lin (a j) (b j) z < d j}
+  have hU : IsOpen U := isOpen_iInter_of_finite fun j =>
+    isOpen_lt (Eta.lin_continuous (a j) (b j)) continuous_const
+  have hxU : x ∈ U := mem_iInter.mpr hlt
+  have hsub : U ⊆ K := by
+    rw [hK]
+    intro z hz
+    exact mem_iInter.mpr fun j => (show Eta.lin (a j) (b j) z < d j from
+      mem_iInter.mp hz j).le
+  exact hx.2 (hU.subset_interior_iff.mpr hsub hxU)
+
+/-- Any boundary point of a convex polygon whose actual supporting faces
+are nondegenerate starts a nondegenerate straight boundary segment. -/
+theorem frontier_segment_of_faces {ι : Type*} [Finite ι] {K : Set Plane}
+    (a b d : ι → ℝ) (hK : K = ⋂ j, Eta.lo (a j) (b j) (d j))
+    (hconv : Convex ℝ K) (hn : ∀ j, a j ≠ 0 ∨ b j ≠ 0)
+    (hface : ∀ j, ∃ u v : Plane, u ≠ v ∧ u ∈ K ∧ v ∈ K ∧
+      Eta.lin (a j) (b j) u = d j ∧ Eta.lin (a j) (b j) v = d j)
+    {x : Plane} (hx : x ∈ frontier K) :
+    ∃ y : Plane, x ≠ y ∧ segment ℝ x y ⊆ frontier K := by
+  obtain ⟨j,hj⟩ := frontier_active_halfspace a b d hK hx
+  obtain ⟨u,v,huv,hu,hv,hu',hv'⟩ := hface j
+  have hclosed : IsClosed K := by
+    rw [hK]
+    exact isClosed_iInter fun k => Eta.lo_closed (a k) (b k) (d k)
+  have hxK := hclosed.closure_eq.le (frontier_subset_closure hx)
+  have hsub : K ⊆ Eta.lo (a j) (b j) (d j) := by
+    rw [hK]
+    intro z hz
+    exact mem_iInter.mp hz j
+  by_cases he : x = u
+  · exact ⟨v,he.trans_ne huv,supporting_face_segment hconv hsub (hn j) hxK hv hj hv'⟩
+  · exact ⟨u,he,supporting_face_segment hconv hsub (hn j) hxK hu hj hu'⟩
+
+private theorem triangle_corner_injective : Function.Injective triangleCorner := by
+  intro i j he
+  by_contra hn
+  have hd := triangleCorner_dist_sq hn
+  rw [he,dist_self] at hd
+  norm_num at hd
+
+theorem triangle_frontier_segment {x : Plane} (hx : x ∈ frontier triangle) :
+    ∃ y : Plane, x ≠ y ∧ segment ℝ x y ⊆ frontier triangle := by
+  let a : Fin 3 → ℝ := ![0,-Real.sqrt 3,Real.sqrt 3]
+  let b : Fin 3 → ℝ := ![-1,1,1]
+  let d : Fin 3 → ℝ := ![0,0,2*Real.sqrt 3]
+  have hK : triangle = ⋂ j, Eta.lo (a j) (b j) (d j) := by
+    ext z
+    rw [mem_iInter]
+    change (0 ≤ z 1 ∧ z 1 ≤ Real.sqrt 3*z 0 ∧
+      z 1 ≤ Real.sqrt 3*(2-z 0)) ↔ ∀ j, Eta.lin (a j) (b j) z ≤ d j
+    constructor
+    · intro hz j
+      fin_cases j <;> simp [a,b,d,Eta.lin] <;> linarith [hz.1,hz.2.1,hz.2.2]
+    · intro hz
+      have h0 := hz 0
+      have h1 := hz 1
+      have h2 := hz 2
+      simp [a,b,d,Eta.lin] at h0 h1 h2
+      exact ⟨by linarith,by linarith,by linarith⟩
+  have hn (j : Fin 3) : a j ≠ 0 ∨ b j ≠ 0 := by
+    right
+    fin_cases j <;> norm_num [b]
+  have hne (i j : Fin 3) (h : i ≠ j) : triangleCorner i ≠ triangleCorner j :=
+    fun he => h (triangle_corner_injective he)
+  apply frontier_segment_of_faces a b d hK Eta.audited_triangle_convex hn ?_ hx
+  intro j
+  fin_cases j
+  · refine ⟨triangleCorner 0,triangleCorner 1,hne 0 1 (by decide),
+      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
+      norm_num [a,b,d,triangleCorner,Eta.lin]
+  · refine ⟨triangleCorner 0,triangleCorner 2,hne 0 2 (by decide),
+      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
+      norm_num [a,b,d,triangleCorner,Eta.lin]
+  · refine ⟨triangleCorner 1,triangleCorner 2,hne 1 2 (by decide),
+      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
+      norm_num [a,b,d,triangleCorner,Eta.lin] <;> ring
+
+/-- The same supporting-face argument applies to any positive square. -/
+theorem square_frontier_segment {s : ℝ} (hs : 0 < s) {x : Plane}
+    (hx : x ∈ frontier (square s)) :
+    ∃ y : Plane, x ≠ y ∧ segment ℝ x y ⊆ frontier (square s) := by
+  let a : Fin 4 → ℝ := ![-1,1,0,0]
+  let b : Fin 4 → ℝ := ![0,0,-1,1]
+  let d : Fin 4 → ℝ := ![0,s,0,s]
+  have hK : square s = ⋂ j, Eta.lo (a j) (b j) (d j) := by
+    ext z
+    rw [mem_iInter]
+    change (0 ≤ z 0 ∧ z 0 ≤ s ∧ 0 ≤ z 1 ∧ z 1 ≤ s) ↔
+      ∀ j, Eta.lin (a j) (b j) z ≤ d j
+    constructor
+    · intro hz j
+      fin_cases j <;> simp [a,b,d,Eta.lin] <;>
+        linarith [hz.1,hz.2.1,hz.2.2.1,hz.2.2.2]
+    · intro hz
+      have h0 := hz 0
+      have h1 := hz 1
+      have h2 := hz 2
+      have h3 := hz 3
+      simp [a,b,d,Eta.lin] at h0 h1 h2 h3
+      exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+  have hn (j : Fin 4) : a j ≠ 0 ∨ b j ≠ 0 := by
+    fin_cases j <;> norm_num [a,b]
+  have hm (u v : ℝ) (hu : 0 ≤ u ∧ u ≤ s) (hv : 0 ≤ v ∧ v ≤ s) :
+      Eta.point u v ∈ square s := by
+    simpa only [square,mem_setOf_eq,Eta.point_zero,Eta.point_one] using
+      And.intro hu.1 (And.intro hu.2 hv)
+  have h0 : 0 ≤ (0 : ℝ) ∧ 0 ≤ s := ⟨le_rfl,hs.le⟩
+  have h1 : 0 ≤ s ∧ s ≤ s := ⟨hs.le,le_rfl⟩
+  have hne0 (u : ℝ) : Eta.point u 0 ≠ Eta.point u s := by
+    intro h
+    have he := congrArg (fun p : Plane => p 1) h
+    simp only [Eta.point_one] at he
+    linarith
+  have hne1 (v : ℝ) : Eta.point 0 v ≠ Eta.point s v := by
+    intro h
+    have he := congrArg (fun p : Plane => p 0) h
+    simp only [Eta.point_zero] at he
+    linarith
+  apply frontier_segment_of_faces a b d hK (Eta.audited_square_convex s) hn ?_ hx
+  intro j
+  fin_cases j
+  · exact ⟨Eta.point 0 0,Eta.point 0 s,hne0 0,hm _ _ h0 h0,hm _ _ h0 h1,
+      by simp [a,b,d,Eta.lin],by simp [a,b,d,Eta.lin]⟩
+  · exact ⟨Eta.point s 0,Eta.point s s,hne0 s,hm _ _ h1 h0,hm _ _ h1 h1,
+      by simp [a,b,d,Eta.lin],by simp [a,b,d,Eta.lin]⟩
+  · exact ⟨Eta.point 0 0,Eta.point s 0,hne1 0,hm _ _ h0 h0,hm _ _ h1 h0,
+      by simp [a,b,d,Eta.lin],by simp [a,b,d,Eta.lin]⟩
+  · exact ⟨Eta.point 0 s,Eta.point s s,hne1 s,hm _ _ h0 h1,hm _ _ h1 h1,
+      by simp [a,b,d,Eta.lin],by simp [a,b,d,Eta.lin]⟩
+
+/-- Shrink an actual segment at its start into any prescribed ball. -/
+theorem small_frontier_segment {K : Set Plane} {x y : Plane} {ρ : ℝ}
+    (hxy : x ≠ y) (hsub : segment ℝ x y ⊆ K) (hρ : 0 < ρ) :
+    ∃ z : Plane, x ≠ z ∧ segment ℝ x z ⊆ K ∩ Metric.ball x ρ := by
+  let f : ℝ → Plane := fun t => x + t • (y-x)
+  have hf : Continuous f := by unfold f; fun_prop
+  have ho : IsOpen (f ⁻¹' Metric.ball x ρ) := Metric.isOpen_ball.preimage hf
+  have h0 : (0 : ℝ) ∈ f ⁻¹' Metric.ball x ρ := by
+    simpa [f,Metric.mem_ball] using hρ
+  obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp ho 0 h0
+  let t := min (ε/2) 1
+  have ht : 0 < t := lt_min (half_pos hε) zero_lt_one
+  have ht1 : t ≤ 1 := min_le_right _ _
+  have htε : t < ε := (min_le_left _ _).trans_lt (half_lt_self hε)
+  have htb : t ∈ Metric.ball (0 : ℝ) ε := by
+    rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos ht]
+    exact htε
+  have hz : f t ∈ segment ℝ x y := by
+    rw [segment_eq_image']
+    exact ⟨t,⟨ht.le,ht1⟩,rfl⟩
+  have hne : x ≠ f t := by
+    intro he
+    have hh : t • (y-x) = 0 := by
+      change x = x + t • (y-x) at he
+      exact (add_left_cancel (he.symm.trans (add_zero x).symm))
+    rcases smul_eq_zero.mp hh with h | h
+    · exact (ne_of_gt ht) h
+    · exact hxy (sub_eq_zero.mp h).symm
+  refine ⟨f t,hne,?_⟩
+  intro z hz'
+  exact ⟨hsub ((convex_segment x y).segment_subset (left_mem_segment ℝ x y) hz hz'),
+    (convex_ball x ρ).segment_subset (Metric.mem_ball_self hρ) (hball htb) hz'⟩
+
+/-- The parametrization of a nondegenerate segment is a compact arc. -/
+def straightSegmentArc (x y : Plane) (hxy : x ≠ y) : Arc where
+  point := fun t => x + (t : ℝ) • (y-x)
+  continuous := by fun_prop
+  injective := by
+    intro s t he
+    have h := add_left_cancel he
+    have hz : ((s : ℝ)-(t : ℝ)) • (y-x) = 0 := by
+      rw [sub_smul,h,sub_self]
+    rcases smul_eq_zero.mp hz with h0 | h0
+    · exact Subtype.ext (sub_eq_zero.mp h0)
+    · exact False.elim (hxy (sub_eq_zero.mp h0).symm)
+
+theorem straightSegmentArc_carrier (x y : Plane) (hxy : x ≠ y) :
+    (straightSegmentArc x y hxy).carrier = segment ℝ x y := by
+  rw [segment_eq_image']
+  ext z
+  exact ⟨fun ⟨t,he⟩ => ⟨t,t.property,he⟩,
+    fun ⟨t,ht,he⟩ => ⟨⟨t,ht⟩,he⟩⟩
+
+theorem straightSegmentArc_straight (x y : Plane) (hxy : x ≠ y) :
+    (straightSegmentArc x y hxy).IsStraight := by
+  have h₀ : (straightSegmentArc x y hxy).start = x := by
+    change x + (0 : ℝ) • (y-x) = x
+    simp
+  have h₁ : (straightSegmentArc x y hxy).finish = y := by
+    change x + (1 : ℝ) • (y-x) = y
+    simp only [one_smul]
+    abel
+  unfold Arc.IsStraight
+  rw [h₀,h₁,straightSegmentArc_carrier]
+
+/-- A segment in the actual placed boundary gives an intrinsic arc.
+The target case pulls back the entire segment by the actual isometry. -/
+theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
+    (p : IntrinsicPoint D) {y : Plane} (hne : physical c p ≠ y)
+    (hB : segment ℝ (physical c p) y ⊆ frontier (D.placed c p.owner))
+    (hO : segment ℝ (physical c p) y ⊆ frontier (outerRegion c)) :
+    Beta.ExteriorStraight c p := by
+  cases c
+  · let a := straightSegmentArc p.point y hne
+    have hc : a.carrier = segment ℝ p.point y := straightSegmentArc_carrier _ _ _
+    have hb : a.carrier ⊆ frontier (D.pieces p.owner) := hc ▸ hB
+    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight _ _ _,?_,?_⟩
+    · change p.point ∈ a.carrier
+      rw [hc]
+      exact left_mem_segment ℝ _ _
+    · change a.carrier ⊆ frontier (outerRegion .source)
+      rw [hc]
+      exact hO
+  · let g := D.motion p.owner
+    let z := g.symm y
+    have hgz : g z = y := g.apply_symm_apply y
+    have hn : p.point ≠ z := by
+      intro he
+      exact hne ((congrArg g he).trans hgz)
+    let a := straightSegmentArc p.point z hn
+    have hc : a.carrier = segment ℝ p.point z := straightSegmentArc_carrier _ _ _
+    have hmap : g '' a.carrier = segment ℝ (g p.point) y := by
+      rw [hc]
+      have he := (g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap).image_segment p.point z
+      change g '' segment ℝ p.point z = segment ℝ (g p.point) (g z) at he
+      rw [hgz] at he
+      exact he
+    have hb : a.carrier ⊆ frontier (D.pieces p.owner) := by
+      intro w hw
+      have h := hB (hmap.le (mem_image_of_mem g hw))
+      change g.toHomeomorph w ∈ frontier (g.toHomeomorph '' D.pieces p.owner) at h
+      rw [← g.toHomeomorph.image_frontier] at h
+      obtain ⟨v,hv,he⟩ := h
+      exact (g.injective he) ▸ hv
+    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight _ _ _,?_,?_⟩
+    · change p.point ∈ a.carrier
+      rw [hc]
+      exact left_mem_segment ℝ _ _
+    · change g '' a.carrier ⊆ frontier (outerRegion .target)
+      rw [hmap]
+      exact hO
+
+/-- A sole exterior owner has a genuine nondegenerate exterior segment.
+No such assertion is made for a middle owner at a marked junction. -/
+theorem exteriorStraight_of_nonjunction {D : Three} (c : Placement)
+    (p : IntrinsicPoint D) (hx : physical c p ∈ frontier (outerRegion c))
+    (hn : ¬ ExteriorJunction D c (physical c p)) : Beta.ExteriorStraight c p := by
+  obtain ⟨ρ,hρ,_,hnear⟩ := exterior_sole_owner_near hx (actualBoundary c p) hn
+  have hseg : ∃ y : Plane, physical c p ≠ y ∧
+      segment ℝ (physical c p) y ⊆ frontier (outerRegion c) := by
+    cases c
+    · exact triangle_frontier_segment hx
+    · exact square_frontier_segment (Real.sqrt_pos.2 (Real.sqrt_pos.2 (by norm_num))) hx
+  obtain ⟨y,hy,hsub⟩ := hseg
+  obtain ⟨z,hz,hsmall⟩ := small_frontier_segment hy hsub hρ
+  exact exteriorStraight_of_physical_segment c p hz (hsmall.trans hnear)
+    (hsmall.trans inter_subset_left)
+
+theorem unmarkedExteriorStraight {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) : UnmarkedExteriorStraight I := by
+  intro c p hm hx
+  apply exteriorStraight_of_nonjunction c p hx
+  intro hj
+  exact hm ((J.markExact c p).mpr (Or.inr (Or.inl hj)))
+
+theorem ownerExteriorStraight (D : Three) : OwnerExteriorStraight D := by
+  intro i
+  obtain ⟨o,ho⟩ := triangleCorners_unique D
+  obtain ⟨j,hj⟩ := o.surjective i
+  have hx := triangleCorner_frontier D j
+  have hi : i ∈ actualOwners D .source (triangleCorner j) :=
+    (actualOwners_at_outer hx i).mpr ((ho j i).mpr hj.symm)
+  obtain ⟨p,hp,he⟩ := allPlacedBoundary .source (triangleCorner j) i hi
+  refine ⟨p,hp,exteriorStraight_of_nonjunction .source p ?_ ?_⟩
+  · rw [he]
+    exact hx
+  · rw [he]
+    exact triangleCorner_not_junction D j
+
+theorem exteriorIntervals : ExteriorIntervalSupply := by
+  intro D I J
+  exact ⟨unmarkedExteriorStraight J,ownerExteriorStraight D⟩
+
+end CurvedDudeney.Alpha
