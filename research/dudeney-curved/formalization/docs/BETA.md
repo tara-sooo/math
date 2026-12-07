@@ -8,7 +8,7 @@ Paper: enumeration-free-independent at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f,
 ## Implementation checkpoint
 
 Source: CurvedDudeney/Beta/EnumerationFree.lean; implementation commit
-3d940fd3e6dff4648c9f0ae0e466332f4a94b032. Imported from Beta.lean so
+2182d50fc2fa2cfca4c049de3b42d07ffbe45555. Imported from Beta.lean so
 the existing dedicated build and all-first-party transitive axiom audit
 include the new declarations. Shared types, pinned dependencies and
 older role files/branches are unchanged. The new proofs do not invoke
@@ -87,6 +87,22 @@ before calling these new declarations verified. Follow the dedicated
 run logs, repair diagnostics on this branch only, and record final run ID
 and conclusion. The old R2 record below is retained as history; v5 no
 longer needs repair of the old rank-two gapChargeActual contract.
+
+### First CI diagnostics and repair
+
+Dedicated run [47744428674](https://github.com/tara-sooo/math/actions/runs/47744428674),
+job [146382864829](https://github.com/tara-sooo/math/actions/runs/47744428674/job/146382864829),
+failed on the first version of EnumerationFree.lean at the compile step:
+line 94, rewrite direction (r.point = z); line 180, Prod.snd elaboration
+selected the wrong pair type. The first was corrected in 918aabc4b9300576060ac41dd396e22e506470c7,
+the second in 2182d50fc2fa2cfca4c049de3b42d07ffbe45555 by specifying the
+actual target pair type for both projections. The pinned Mathlib
+not_finite API was also corrected in 3d940fd3e6dff4648c9f0ae0e466332f4a94b032.
+No theorem statement or premise was weakened. Source head:
+2182d50fc2fa2cfca4c049de3b42d07ffbe45555. The new source has not yet
+passed the complete compile or transitive audit.
+- Curved Dudeney formalization: run 47745527320, queued; https://github.com/tara-sooo/math/actions/runs/47745527320
+- Lean build: run 47745527336, queued; https://github.com/tara-sooo/math/actions/runs/47745527336
 
 ---
 
