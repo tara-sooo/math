@@ -25,3 +25,5 @@ Both obstructions have a common pattern: finite field-linear feasibility, separa
 ## CI
 
 Dedicated workflow builds all new proof modules and both transitive audits. The initial run 47799266466 reached successful pin/policy checks and was superseded. New code compilation and audit success are pending; the successful common baseline is not a verification of these additions.
+
+Full implementation checkpoint: `45c7283541bcdfc8e805c06d827dec5881230ed4`. All ten new Lean source/audit files were read back from that commit; source token scan found no forbidden placeholders. Full dedicated CI: https://github.com/tara-sooo/math/actions/runs/47802216018 (verification pending at checkpoint).
