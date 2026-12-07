@@ -231,7 +231,8 @@ theorem triangle_frontier_segment {x : Plane} (hx : x ∈ frontier triangle) :
       ring
   · refine ⟨triangleCorner 1,triangleCorner 2,hne 1 2 (by decide),
       triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩
-    · norm_num [a,b,d,triangleCorner,Eta.lin]
+    · change Real.sqrt 3 * 2 + 1 * 0 = 2 * Real.sqrt 3
+      ring
     · change Real.sqrt 3 * 1 + 1 * Real.sqrt 3 = 2 * Real.sqrt 3
       ring
 
@@ -383,7 +384,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
     have hc : a.carrier = segment ℝ p.point z := straightSegmentArc_carrier p.point z hn
     have hmap : g '' a.carrier = segment ℝ (g p.point) y := by
       rw [hc]
-      have he := image_segment g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap p.point z
+      have he := image_segment ℝ g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap p.point z
       change g '' segment ℝ p.point z = segment ℝ (g p.point) (g z) at he
       rw [hgz] at he
       exact he
