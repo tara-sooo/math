@@ -40,7 +40,7 @@ theorem classCount_split (q : Fin A.classes.c)
     ext i
     simp only [U,Finset.mem_filter,Finset.mem_univ,true_and]
     tauto
-  have he := Finset.card_filter_add_card_filter_not U R
+  have he := Finset.card_filter_add_card_filter_not (s := U) R
   rw [h₁,h₂] at he
   unfold classCount
   exact he.symm
@@ -323,8 +323,7 @@ theorem seven_singleton (H : HalfTurnData A.holonomy)
   have hleft : (∑ q : Fin A.classes.c,
       1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0)) =
       A.classes.c+4 := by
-    simp [Finset.sum_add_distrib]
-    omega
+    simp [Finset.sum_add_distrib] <;> omega
   rw [hleft,htotal,hc] at hsum
   omega
 
