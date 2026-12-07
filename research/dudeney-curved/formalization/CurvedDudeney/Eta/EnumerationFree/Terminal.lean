@@ -5,6 +5,7 @@ set_option autoImplicit false
 noncomputable section
 namespace CurvedDudeney.Eta
 
+open Set
 open scoped BigOperators
 
 /-- Concentration of the three triangle tips. The component index is
@@ -119,9 +120,14 @@ def actualStraightGraph {D : Three} {I : Incidence D} (F : Skeleton I) :
     EnumerationFree.BipartiteCorners
       {p : IntrinsicPoint D // p ∈ straightCorners F}
       {x : Plane // x ∈ straightSites F .source}
-      {x : Plane // x ∈ straightSites F .target} where
-  left p := ⟨physical .source p.val,Finset.mem_image.mpr ⟨p.val,p.property,rfl⟩⟩
-  right p := ⟨physical .target p.val,Finset.mem_image.mpr ⟨p.val,p.property,rfl⟩⟩
+      {x : Plane // x ∈ straightSites F .target} := by
+  classical
+  refine ⟨fun p => ⟨physical .source p.val,?_⟩,
+    fun p => ⟨physical .target p.val,?_⟩⟩
+  · unfold straightSites
+    exact Finset.mem_image.mpr ⟨p.val,p.property,rfl⟩
+  · unfold straightSites
+    exact Finset.mem_image.mpr ⟨p.val,p.property,rfl⟩
 
 def straightAt {D : Three} {I : Incidence D} (F : Skeleton I)
     (c : Placement) (x : Plane) : Finset (IntrinsicPoint D) := by
@@ -137,14 +143,17 @@ theorem straightAt_card_le_owners {D : Three} {I : Incidence D}
   have hinj : Set.InjOn (fun p : IntrinsicPoint D => p.owner)
       (↑(straightAt F c x) : Set (IntrinsicPoint D)) := by
     intro p hp q hq he
-    have hp' := (Finset.mem_filter.mp hp).2
-    have hq' := (Finset.mem_filter.mp hq).2
+    change p ∈ straightAt F c x at hp
+    change q ∈ straightAt F c x at hq
+    rw [straightAt,Finset.mem_filter] at hp hq
+    have hp' := hp.2
+    have hq' := hq.2
     exact Beta.physical_owner_injective c he (hp'.trans hq'.symm)
   have hsub : (straightAt F c x).image IntrinsicPoint.owner ⊆ actualOwners D c x := by
     intro i hi
     obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hi
-    have he := (Finset.mem_filter.mp hp).2
-    rw [← he]
+    rw [straightAt,Finset.mem_filter] at hp
+    rw [← hp.2]
     exact J.actualBoundary c p
   rw [← Finset.card_image_of_injOn hinj]
   exact Finset.card_le_card hsub
@@ -224,7 +233,15 @@ theorem triangleSidePoint_frontier (k : Fin 3) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : 
   · fin_cases k <;> norm_num [triangleSidePoint,triangle,h] at *
     all_goals repeat' apply And.intro
     all_goals nlinarith
-  · fin_cases k <;> norm_num [triangleSidePoint] <;> ring
+  · fin_cases k
+    · left
+      simp [triangleSidePoint]
+    · right
+      left
+      simp [triangleSidePoint]
+    · right
+      right
+      simp [triangleSidePoint]
 
 theorem triangleSidePoint_endpoints (k : Fin 3) :
     ∃ i j : Fin 3, i ≠ j ∧ triangleSidePoint k 0 = Alpha.triangleCorner i ∧
@@ -400,8 +417,31 @@ theorem twoBad_unique_remaining_triple {D : Three} {I : Incidence D}
     · exact hd
   have hcard := Finset.card_le_card hsub
   have hmax := total_triple_budget J
-  simp [Finset.card_insert_of_notMem,hab,hpa,hpb,hqa,hqb,hn] at hcard
+  simp [hab,hpa,hpb,hqa,hqb,hn] at hcard
   omega
+
+
+/-- Once the existence of the third triple is established, the port
+budget is saturated in both placements. No component enumeration is used. -/
+theorem three_triples_force_junction_counts {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (ht : 3 ≤ (tripleSites J).card) :
+    (J.junctions .source).card = 3 ∧ (J.junctions .target).card = 2 := by
+  classical
+  have hT := source_junctions_ge_three J
+  have hS := target_junctions_ge_two J
+  have hBT := junction_triple_budget J .source
+  have hBS := junction_triple_budget J .target
+  have hu := Finset.card_union_le
+    ((tripleSitesAt J .source).image (fun x => (Placement.source,x)))
+    ((tripleSitesAt J .target).image (fun x => (Placement.target,x)))
+  have h1 := Finset.card_image_le (s := tripleSitesAt J .source)
+    (f := fun x => (Placement.source,x))
+  have h2 := Finset.card_image_le (s := tripleSitesAt J .target)
+    (f := fun x => (Placement.target,x))
+  change (tripleSites J).card ≤ _ at hu
+  omega
+
+#print axioms three_triples_force_junction_counts
 
 #print axioms actualStraightGraph
 #print axioms straightAt_card_le_three
