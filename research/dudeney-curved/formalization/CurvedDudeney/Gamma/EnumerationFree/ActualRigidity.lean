@@ -443,26 +443,26 @@ theorem adjacent_square_rows (a b : Fin 7) (ha : 3 ≤ a.val) (hb : b.val=a.val+
       ⟨h00.2,?_⟩,⟨h10.2,?_⟩,⟨h11.2,?_⟩,⟨h10.2,?_⟩,?_⟩
     · simp [h]
     · simp [h]
-    · simp [hb4]
-    · simp [hb4]
+    · simp [hb4,s]
+    · simp [hb4,s]
     · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
       change (0-s)^2+(0-s)^2=2*s^2
       ring
   · have hb5 : b.val=5 := by omega
     refine ⟨Eta.point s 0,Eta.point 0 s,Eta.point s s,h10.1,h01.1,h11.1,
       ⟨h10.2,?_⟩,⟨h11.2,?_⟩,⟨h01.2,?_⟩,⟨h11.2,?_⟩,?_⟩
-    · simp [h]
-    · simp [h]
-    · simp [hb5]
-    · simp [hb5]
+    · simp [h,s]
+    · simp [h,s]
+    · simp [hb5,s]
+    · simp [hb5,s]
     · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
       change (s-0)^2+(0-s)^2=2*s^2
       ring
   · have hb6 : b.val=6 := by omega
     refine ⟨Eta.point s s,Eta.point 0 0,Eta.point 0 s,h11.1,h00.1,h01.1,
       ⟨h11.2,?_⟩,⟨h01.2,?_⟩,⟨h00.2,?_⟩,⟨h01.2,?_⟩,?_⟩
-    · simp [h]
-    · simp [h]
+    · simp [h,s]
+    · simp [h,s]
     · simp [hb6]
     · simp [hb6]
     · simp only [Eta.plane_dist_sq,Eta.point_zero,Eta.point_one]
