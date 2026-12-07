@@ -57,3 +57,5 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## Frame CI follow-up
 - [Run 47755416229/job146417529379](https://github.com/tara-sooo/math/actions/runs/47755416229/job/146417529379) again passed PairLengths (18-declaration axiom audit) and CoordinateRows. Frame failures reduced to three: local option after doc comment, implicit sum function inference, and wrong names for induction binders. Move local option before doc comment, explicitly instantiate the sum function, and prove potential equality along any successor path independently of face equality, then apply to the supplied same-face path. Earlier unit coercion and permutation sum fixes verified. All statements and pins unchanged; new CI pending.
+
+- Frame follow-up [8282342d8baf4e7139e06a3b6bb70ea5df6819cd](https://github.com/tara-sooo/math/commit/8282342d8baf4e7139e06a3b6bb70ea5df6819cd) source readback verified. [CI 47756967706/job146422422383](https://github.com/tara-sooo/math/actions/runs/47756967706/job/146422422383) in progress at checkpoint; full compile/audits pending.
