@@ -99,3 +99,25 @@ installation is available in the execution environment.
 
 Status: partial implementation; proof source saved, kernel validation
 pending. Do not treat the four role providers or the entire γ task as closed.
+
+### CI repair — 2026-12-07 JST
+
+Run [47745452513/job 146397173227](https://github.com/tara-sooo/math/actions/runs/47745452513/job/146397173227)
+passed the dependency, pin and source-policy steps, but failed in
+FiniteStage.lean at 132:22, 140:38 and 155:45. All three errors are
+at comparisons ending in `≤s`. At pinned Mathlib revision
+`905b95818eb32af7874a58b427f50c1711a5e96c`,
+[Graph/Subgraph.lean](https://github.com/leanprover-community/mathlib4/blob/905b95818eb32af7874a58b427f50c1711a5e96c/Mathlib/Combinatorics/Graph/Subgraph.lean)
+defines the token `≤s` for Graph.IsSpanningSubgraph; renaming the
+preceding identifier alone does not separate the tokens.
+Inserted spaces around comparison operators in all four γ proof modules,
+without changing mathematical statements or tactics. Code commits:
+`00c0988d2131d53b9ac8d99a6ca6a5e9ca8df69c`,
+`2804637749d4962f0db7fdf184a779a6441cd431`,
+`f02048dc52d14033e979a99ad15d5e3ddbdf421f`,
+`ec704809da0e28cc29e3baa7e8d9667c88618e69`.
+All four remote readbacks matched. New dedicated run
+[47750523927](https://github.com/tara-sooo/math/actions/runs/47750523927)
+has passed fixed dependency retrieval and pin/source-policy checks,
+and is compiling the role roots as of this observation.
+Full build and axiom audit are still pending.
