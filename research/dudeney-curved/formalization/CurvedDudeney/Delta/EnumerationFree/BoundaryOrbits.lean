@@ -101,7 +101,7 @@ theorem boundary_two_orbits (x y : X) :
     induction h with
     | refl => exact Or.inl .refl
     | @tail a b _ hab ih =>
-      have step {u v : X} (hu : directedBoundaryPath r s u a)
+      have step {u : X} (hu : directedBoundaryPath r s u a)
           (hv : u=x ∨ u=r x) : directedBoundaryPath r s x b ∨
             directedBoundaryPath r s (r x) b := by
         have hru := directedBoundary_reverse r s hr hs hu
