@@ -142,7 +142,7 @@ theorem finite_contradiction (P : Providers) (A : ActualFiniteInstance) : False 
     rcases hm with h6 | h7
     · by_cases hs : ∀ r : Fin 7, A.exterior.sideDegree r≤2
       · exact P.six.small A H T R h6 hs
-      · push_neg at hs
+      · push Not at hs
         obtain ⟨r,hr⟩ := hs
         by_cases ht : r.val<3
         · exact P.six.branchSource A H T R h6 r ht hr
