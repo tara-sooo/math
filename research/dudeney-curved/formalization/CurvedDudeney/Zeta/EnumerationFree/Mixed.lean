@@ -139,7 +139,8 @@ theorem mixed_not_one_mobius (M : MixedInfiniteData A.holonomy)
     · simp
   rw [hsum] at heven
   have hz : wordAb (A.words.boundaryWord q)=z+z := by
-    simpa [z,two_nsmul] using heven
+    change wordAb (A.words.boundaryWord q) = (2 : ℤ × ℤ) * z at heven
+    rw [heven, two_mul]
   have hzz : abelianCharacter M.parityCharacter z=0 := by
     dsimp [z]
     rw [map_sum]
