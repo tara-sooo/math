@@ -20,10 +20,21 @@ theorem sideIntervals_length (U : Finset (Fin 7)) :
       ∑ r ∈ U, sideDemand r := by
   classical
   unfold sideIntervals
-  rw [Finset.sum_filter,← sum_vertexWeight A.exterior.side A.exterior.length U]
-  apply Finset.sum_congr rfl
-  intro r _
-  exact A.exterior.sideSum r
+  rw [Finset.sum_filter]
+  calc
+    _ = ∑ r ∈ U, vertexWeight A.exterior.side A.exterior.length r := by
+      rw [sum_vertexWeight]
+      apply Finset.sum_congr rfl
+      intro i _
+      by_cases hi : A.exterior.side i ∈ U <;> simp [hi]
+    _ = ∑ r ∈ U, sideDemand r := by
+      apply Finset.sum_congr rfl
+      intro r _
+      rw [← A.exterior.sideSum r]
+      unfold vertexWeight
+      apply Finset.sum_congr rfl
+      intro i _
+      by_cases hi : A.exterior.side i = r <;> simp [hi]
 
 theorem mate_image_sideIntervals (U V : Finset (Fin 7))
     (h : ∀ i, A.exterior.side i∈U ↔ A.exterior.side (A.exterior.mate i)∈V) :
@@ -81,12 +92,14 @@ theorem side_bipartite_type_balance (U V : Finset (Fin 7))
   have hz : (u : ℝ)+equalAreaSide*(v : ℝ)=0 := by
     dsimp [u,v]
     push_cast
-    linarith
+    norm_num
+    nlinarith only [hb]
   obtain ⟨hu,hv⟩ := separate_scalar K equalAreaSide scale_not_realCyclotomic u v hz
   have hu' := congrArg (fun x : K => (x : ℝ)) hu
   have hv' := congrArg (fun x : K => (x : ℝ)) hv
   dsimp [u,v] at hu' hv'
   push_cast at hu' hv'
+  norm_num at hu' hv'
   constructor
   · exact_mod_cast (show (sourceSideCount U : ℝ)=(sourceSideCount V : ℝ) by linarith)
   · exact_mod_cast (show (targetSideCount U : ℝ)=(targetSideCount V : ℝ) by linarith)
@@ -110,7 +123,7 @@ theorem scale_lt_two : equalAreaSide<2 := by
 /-- Two complete S sides cannot be matched into one T side.
 They would demand 2a>2 of its actual positive intervals. -/
 theorem two_full_squares_not_same_source (r s t : Fin 7)
-    (hr : 3≤r.val) (hs : 3≤s.val) (ht : t.val<3)
+    (hr : 3 ≤ r.val) (hs : 3 ≤ s.val) (ht : t.val<3)
     (hrs : r≠s) (hd₁ : A.exterior.sideDegree r=1) (hd₂ : A.exterior.sideDegree s=1)
     {i j : Fin (2*A.exterior.m)}
     (hi : A.exterior.side i=r) (hj : A.exterior.side j=s)
