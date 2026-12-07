@@ -1,0 +1,79 @@
+name: Curved Dudeney v5 beta
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-v5-beta
+    paths:
+      - research/dudeney-curved/formalization/**/*.lean
+      - research/dudeney-curved/formalization/lean-toolchain
+      - research/dudeney-curved/formalization/lakefile.toml
+      - research/dudeney-curved/formalization/lake-manifest.json
+      - research/dudeney-curved/formalization/scripts/**
+      - .github/workflows/dudeney-curved-v5-beta.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-v5-beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Check fixed input and policy
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-policy.py
+      - name: Compile beta and its dependencies
+        run: lake build +CurvedDudeney.Beta +CurvedDudeney.Beta.EnumerationFree
+      - name: Audit all imported first-party declarations
+        run: |
+          set -o pipefail
+          cat > /tmp/BetaV5Audit.lean <<'LEAN'
+          import CurvedDudeney.Beta
+          import CurvedDudeney.Beta.EnumerationFree
+          import Lean.Util.CollectAxioms
+          /- Audit every declaration belonging to an imported first-party module.
+          The module index also selects generated declaration names. The API is
+          pinned to Lean 4.32.2 (Lean.Util.CollectAxioms). -/
+          set_option maxHeartbeats 0 in
+          open Lean Elab Command in
+          run_cmd do
+            let env ← getEnv
+            let mods := env.allImportedModuleNames
+            let names := env.constants.fold (fun acc name _ =>
+              match env.getModuleIdxFor? name with
+              | some idx =>
+                let modName := mods[idx.toNat]!
+                if modName.toString.startsWith "CurvedDudeney" then name :: acc else acc
+              | none => acc) ([] : List Name)
+            if names.isEmpty then
+              throwError "No first-party declarations found"
+            let allow := ["propext", "Classical.choice", "Quot.sound"]
+            for name in names do
+              for ax in (← Lean.collectAxioms name) do
+                unless allow.contains ax.toString do
+                  throwError "Unexpected dependency: {name} -> {ax}"
+            logInfo m!"FIRST_PARTY_AXIOM_AUDIT_OK: {names.length} declarations"
+          LEAN
+          lake env lean /tmp/BetaV5Audit.lean | tee /tmp/beta-v5-audit.log
+          grep -q FIRST_PARTY_AXIOM_AUDIT_OK /tmp/beta-v5-audit.log
