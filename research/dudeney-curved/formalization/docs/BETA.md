@@ -8,7 +8,7 @@ Paper: enumeration-free-independent at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f,
 ## Implementation checkpoint
 
 Source: CurvedDudeney/Beta/EnumerationFree.lean; implementation commit
-2182d50fc2fa2cfca4c049de3b42d07ffbe45555. Imported from Beta.lean so
+ca5854e619d44a3e3794c44fb2ce73f8e1af41be. Imported from Beta.lean so
 the existing dedicated build and all-first-party transitive axiom audit
 include the new declarations. Shared types, pinned dependencies and
 older role files/branches are unchanged. The new proofs do not invoke
@@ -103,6 +103,28 @@ No theorem statement or premise was weakened. Source head:
 passed the complete compile or transitive audit.
 - Curved Dudeney formalization: run 47745527320, queued; https://github.com/tara-sooo/math/actions/runs/47745527320
 - Lean build: run 47745527336, queued; https://github.com/tara-sooo/math/actions/runs/47745527336
+
+### Second CI diagnostics and repair (2026-12-07 JST)
+
+Run [47745527320/job 146396680091](https://github.com/tara-sooo/math/actions/runs/47745527320/job/146396680091)
+failed at EnumerationFree.lean lines 186 and 241. The previous closure
+rewrite no longer fails. The typed congrArg still elaborated against
+the source pair, so use constructor injectivity (Prod.mk.inj) to obtain
+both equalities from the actual target pair. The card_product rewrite
+expects the sprod notation, so explicitly rewrite with
+Finset.product_eq_sprod from the pinned Mathlib before card_product.
+Both changes are in source commit
+[ca5854e619d44a3e3794c44fb2ce73f8e1af41be](https://github.com/tara-sooo/math/commit/ca5854e619d44a3e3794c44fb2ce73f8e1af41be),
+blob 31bd1e8839bc841fda96a14cdaf6cfe51a59368c, read back from that commit.
+The statements, premises, dependencies and proof route are unchanged.
+The repository-wide Lean build [47745589046](https://github.com/tara-sooo/math/actions/runs/47745589046)
+failed independently in RandomPascal/ConeChecker.lean:122; no change
+to that unrelated project was made. The intervening branch commit
+introduced a separate beta CI, which is used as provided.
+The new dedicated [Curved Dudeney v5 beta run 47750337115](https://github.com/tara-sooo/math/actions/runs/47750337115)
+builds Beta and EnumerationFree and audits all imported first-party
+declarations transitively. At this record it is running; the result
+is not yet verified. The five provider obligations are unchanged.
 
 ---
 
