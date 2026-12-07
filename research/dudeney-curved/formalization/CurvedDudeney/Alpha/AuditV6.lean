@@ -1,4 +1,4 @@
-import CurvedDudeney.Alpha.ActualSide
+import CurvedDudeney.Alpha.ActualAngle
 
 #print axioms CurvedDudeney.Alpha.finite_closed_cover_local_owner
 #print axioms CurvedDudeney.Alpha.exterior_sole_owner_near
@@ -15,6 +15,14 @@ import CurvedDudeney.Alpha.ActualSide
 #print axioms CurvedDudeney.Alpha.crosscut_actual_side
 #print axioms CurvedDudeney.Alpha.crosscut_other_exit
 #print axioms CurvedDudeney.Alpha.firstExit_actual_side
+
+#print axioms CurvedDudeney.Alpha.firstExit_actual_side_no_other
+#print axioms CurvedDudeney.Alpha.actualSideAt_motion
+#print axioms CurvedDudeney.Alpha.actual_cut_pair_motion
+#print axioms CurvedDudeney.Alpha.motionFirstExit_prefix
+#print axioms CurvedDudeney.Alpha.ray_angle_radius_invariant
+#print axioms CurvedDudeney.Alpha.straightSegment_firstExit_vector
+#print axioms CurvedDudeney.Alpha.nonflat_exit_angle
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in
