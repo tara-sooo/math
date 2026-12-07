@@ -182,10 +182,9 @@ theorem ordinary_port_target_injective {D : Three} {I : Incidence D}
     Function.Injective (fun a : A => (target a, a.val.2)) := by
   intro a b he
   change (target a, a.val.2) = (target b, b.val.2) at he
-  have hc : a.val.2 = b.val.2 :=
-    congrArg (fun z : IntrinsicPoint D × Placement => z.2) he
-  have hq : target a = target b :=
-    congrArg (fun z : IntrinsicPoint D × Placement => z.1) he
+  have hpair := Prod.mk.inj he
+  have hc : a.val.2 = b.val.2 := hpair.2
+  have hq : target a = target b := hpair.1
   have ha := ordinary_symm (actual a)
   have hb := ordinary_symm (actual b)
   rw [← hc, ← hq] at hb
@@ -238,7 +237,7 @@ theorem residualCutPorts_exact {D : Three} {I : Incidence D} (F : Skeleton I)
 
 theorem residualCutPorts_card {D : Three} {I : Incidence D} (F : Skeleton I) :
     (residualCutPorts F).card = 2 * (residualCuts F).card := by
-  rw [residualCutPorts, Finset.card_product]
+  rw [residualCutPorts, Finset.product_eq_sprod, Finset.card_product]
   simp [Nat.mul_comm]
 
 def residualMarkedPorts {D : Three} {I : Incidence D} (F : Skeleton I) :
