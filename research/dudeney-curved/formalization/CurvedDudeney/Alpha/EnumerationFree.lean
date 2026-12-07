@@ -507,4 +507,217 @@ theorem outer_germ_unique_owner {D : Three} {c : Placement} {x : Plane}
   exact hiso y (Metric.ball_subset_ball (min_le_right _ _) hyb) hne
     (Or.inr (Or.inl ⟨ho hmem,hc⟩))
 
+
+/-! ### Local link: actual truncated carriers, not all circle intersections -/
+
+/-- The entire first-exit prefix is contained in the closed ball. -/
+theorem firstExit_prefix_dist_le {a : Arc} {r : ℝ} (E : FirstExit a r)
+    {y : Plane} (hy : y ∈ arcPrefix a E.parameter) : dist y a.start ≤ r := by
+  obtain ⟨t,ht,rfl⟩ := hy
+  rcases lt_or_eq_of_le ht.2 with h | h
+  · exact (E.earlier t h).le
+  · rw [h,E.distance]
+
+/-- Only the first-exit endpoint of the prefix is on the exit circle.
+Later parts of the original arc may return arbitrarily often. -/
+theorem firstExit_prefix_sphere_unique {a : Arc} {r : ℝ} (E : FirstExit a r)
+    {y : Plane} (hy : y ∈ arcPrefix a E.parameter) (hd : dist y a.start = r) :
+    y = E.point := by
+  obtain ⟨t,ht,rfl⟩ := hy
+  rcases lt_or_eq_of_le ht.2 with h | h
+  · exact (ne_of_lt (E.earlier t h) hd).elim
+  · exact congrArg a.point h
+
+/-- Equality of first-exit carriers, rather than merely of exit points.
+This uses interval preconnectedness, not monotonicity of distance. -/
+theorem firstExit_prefix_eq {a b : Arc} {x : Plane} {r ρ : ℝ}
+    (ha : a.start = x) (hb : b.start = x)
+    (h : a.carrier ∩ Metric.ball x ρ = b.carrier ∩ Metric.ball x ρ)
+    (hr : r < ρ) (E : FirstExit a r) (F : FirstExit b r) :
+    arcPrefix a E.parameter = arcPrefix b F.parameter := by
+  have he := firstExit_sameGerm ha hb h hr E F
+  have prefix_sub (u v : Arc) (hu : u.start = x) (hv : v.start = x)
+      (H : u.carrier ∩ Metric.ball x ρ = v.carrier ∩ Metric.ball x ρ)
+      (U : FirstExit u r) (V : FirstExit v r) (hUV : U.point = V.point) :
+      arcPrefix v V.parameter ⊆ arcPrefix u U.parameter := by
+    let A := arcPrefix u U.parameter
+    have hsub : A ⊆ v.carrier := by
+      intro y hy
+      have hd := firstExit_prefix_dist_le U hy
+      rw [hu] at hd
+      exact (H.le ⟨image_subset_range _ _ hy,Metric.mem_ball.mpr (hd.trans_lt hr)⟩).1
+    have hc := (arcPrefix_preconnected u U.parameter).preimage_of_isClosedMap
+      v.injective v.continuous.isClosedMap hsub
+    have h0 : (0 : ↥I) ∈ v.point ⁻¹' A := by
+      change v.start ∈ A
+      rw [hv,← hu]
+      exact ⟨0,⟨le_rfl,unitInterval.nonneg'⟩,rfl⟩
+    have hV : V.parameter ∈ v.point ⁻¹' A := by
+      change V.point ∈ A
+      rw [← hUV]
+      exact ⟨U.parameter,⟨unitInterval.nonneg',le_rfl⟩,rfl⟩
+    rintro y ⟨t,ht,rfl⟩
+    exact hc.Icc_subset h0 hV ht
+  exact subset_antisymm (prefix_sub b a hb ha h.symm F E he.symm)
+    (prefix_sub a b ha hb h E F he)
+
+/-- Distinct branches of the embedded local graph meet only at the
+vertex on a sufficiently small neighborhood. -/
+def GermDisjointAt (x : Plane) (a b : Arc) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ ∀ y ∈ Metric.ball x δ,
+    y ∈ a.carrier → y ∈ b.carrier → y = x
+
+theorem germDisjointAt_symm {x : Plane} {a b : Arc} (h : GermDisjointAt x a b) :
+    GermDisjointAt x b a := by
+  obtain ⟨δ,hδ,h⟩ := h
+  exact ⟨δ,hδ,fun y hy hb ha => h y hy ha hb⟩
+
+theorem germDisjointAt_congr {x : Plane} {a b u v : Arc}
+    (ha : SameGermAt x a u) (hb : SameGermAt x b v) (h : GermDisjointAt x u v) :
+    GermDisjointAt x a b := by
+  obtain ⟨ρ,hρ,ha⟩ := ha
+  obtain ⟨tau,htau,hb⟩ := hb
+  obtain ⟨δ,hδ,h⟩ := h
+  refine ⟨min ρ (min tau δ),lt_min hρ (lt_min htau hδ),?_⟩
+  intro y hy hya hyb
+  have hyρ := Metric.ball_subset_ball (min_le_left ρ (min tau δ)) hy
+  have hym := Metric.ball_subset_ball (min_le_right ρ (min tau δ)) hy
+  have hyt := Metric.ball_subset_ball (min_le_left tau δ) hym
+  exact h y (Metric.ball_subset_ball (min_le_right tau δ) hym)
+    (ha.le ⟨hya,hyρ⟩).1 (hb.le ⟨hyb,hyt⟩).1
+
+/-- Both arcs lie locally in one Jordan boundary. Its two flags give
+the only two possibilities, without a smoothness assumption. -/
+theorem germs_on_one_boundary {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
+    (G : BoundaryGerms D c x i) {a b : Arc} (ha : a.start = x) (hb : b.start = x)
+    (hA : ∃ δ : ℝ, 0 < δ ∧ a.carrier ∩ Metric.ball x δ ⊆ frontier (D.placed c i))
+    (hB : ∃ δ : ℝ, 0 < δ ∧ b.carrier ∩ Metric.ball x δ ⊆ frontier (D.placed c i)) :
+    SameGermAt x a b ∨ GermDisjointAt x a b := by
+  have hd : GermDisjointAt x G.incoming G.outgoing :=
+    ⟨1,by norm_num,fun y _ hy hz => G.meet.le ⟨hy,hz⟩⟩
+  rcases sameGerm_of_local_boundary G a ha hA with h | h <;>
+    rcases sameGerm_of_local_boundary G b hb hB with k | k
+  · exact Or.inl (sameGermAt_trans h (sameGermAt_symm k))
+  · exact Or.inr (germDisjointAt_congr h k hd)
+  · exact Or.inr (germDisjointAt_congr h k (germDisjointAt_symm hd))
+  · exact Or.inl (sameGermAt_trans h (sameGermAt_symm k))
+
+/-- The true two-cut subdivision makes the collection of actual owner
+germs an embedded star: any pair is locally equal or locally disjoint.
+The argument uses isolation of actual marks and the fixed neighbor of
+a germ, not the finiteness of its intersections with a circle. -/
+theorem actualGerms_equal_or_disjoint {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c)) {i j : Fin 3} {a b : Arc}
+    (ha : a.start = x) (hb : b.start = x)
+    (hA : a.carrier ⊆ frontier (D.placed c i))
+    (hB : b.carrier ⊆ frontier (D.placed c j)) :
+    SameGermAt x a b ∨ GermDisjointAt x a b := by
+  have hj : j ∈ actualOwners D c x :=
+    (mem_actualOwners D c x j).mpr (by rw [← hb]; exact hB (arc_start_mem b))
+  obtain ⟨G⟩ := boundaryGerms_exists hj
+  have hlocalB : ∃ δ : ℝ, 0 < δ ∧ b.carrier ∩ Metric.ball x δ ⊆ frontier (D.placed c j) :=
+    ⟨1,by norm_num,inter_subset_left.trans hB⟩
+  by_cases hij : i = j
+  · subst i
+    exact germs_on_one_boundary G ha hb ⟨1,by norm_num,inter_subset_left.trans hA⟩ hlocalB
+  obtain ⟨δ,hδ,hiso⟩ := actualMarks_isolated T x
+  rcases actualGerm_neighbor T a ha hA with ⟨ρ,hρ,ho⟩ | ⟨k,hki,_,ρ,hρ,hk⟩
+  · right
+    refine ⟨min δ ρ,lt_min hδ hρ,?_⟩
+    intro y hy hya hyb
+    by_contra hn
+    have hyi := (mem_actualOwners D c y i).mpr (hA hya)
+    have hyj := (mem_actualOwners D c y j).mpr (hB hyb)
+    have hcard := Finset.one_lt_card.mpr ⟨i,hyi,j,hyj,hij⟩
+    exact hiso y (Metric.ball_subset_ball (min_le_left _ _) hy) hn
+      (Or.inr (Or.inl ⟨ho ⟨hya,Metric.ball_subset_ball (min_le_right _ _) hy⟩,hcard⟩))
+  · by_cases hkj : k = j
+    · subst k
+      exact germs_on_one_boundary G ha hb ⟨ρ,hρ,hk⟩ hlocalB
+    · right
+      refine ⟨min δ ρ,lt_min hδ hρ,?_⟩
+      intro y hy hya hyb
+      by_contra hn
+      exact hiso y (Metric.ball_subset_ball (min_le_left _ _) hy) hn
+        (actualMark_of_three_owners (three_owners_card
+          ((mem_actualOwners D c y i).mpr (hA hya))
+          ((mem_actualOwners D c y j).mpr (hB hyb))
+          ((mem_actualOwners D c y k).mpr (hk ⟨hya,Metric.ball_subset_ball (min_le_right _ _) hy⟩))
+          hij hki.symm hkj.symm))
+
+/-- For separated germs, their actual truncated first exits are disjoint
+except for the vertex. They need not exhaust their untruncated arcs in the disk. -/
+theorem firstExit_prefix_meet {a b : Arc} {x : Plane} {r δ : ℝ}
+    (ha : a.start = x) (hb : b.start = x) (hr : r < δ)
+    (h : ∀ y ∈ Metric.ball x δ, y ∈ a.carrier → y ∈ b.carrier → y = x)
+    (E : FirstExit a r) (F : FirstExit b r) :
+    arcPrefix a E.parameter ∩ arcPrefix b F.parameter = {x} := by
+  apply subset_antisymm
+  · rintro y ⟨hya,hyb⟩
+    have hd := firstExit_prefix_dist_le E hya
+    rw [ha] at hd
+    exact h y (Metric.mem_ball.mpr (hd.trans_lt hr))
+      (image_subset_range _ _ hya) (image_subset_range _ _ hyb)
+  · intro y hy
+    have he : y = x := hy
+    subst y
+    exact ⟨⟨0,⟨le_rfl,unitInterval.nonneg'⟩,ha⟩,
+      ⟨0,⟨le_rfl,unitInterval.nonneg'⟩,hb⟩⟩
+
+/-- The real interior/exterior label is constant on a connected subset
+of the complement of the actual boundary. This is a topological side
+test, not a test using chord directions. -/
+theorem connected_boundary_side {K U : Set Plane} (hK : IsClosed K)
+    (hU : IsPreconnected U) (havoid : ∀ y ∈ U, y ∉ frontier K) :
+    U ⊆ interior K ∨ U ⊆ Kᶜ := by
+  classical
+  by_contra hn
+  obtain ⟨y,hy,hyi⟩ := not_subset.mp (show ¬ U ⊆ interior K from fun h => hn (Or.inl h))
+  obtain ⟨z,hz,hzc⟩ := not_subset.mp (show ¬ U ⊆ Kᶜ from fun h => hn (Or.inr h))
+  have hzK : z ∈ K := by simpa only [mem_compl_iff,not_not] using hzc
+  have hcover : U ⊆ K ∪ (interior K)ᶜ := by
+    intro p hp
+    by_cases hi : p ∈ interior K
+    · exact Or.inl (interior_subset hi)
+    · exact Or.inr hi
+  obtain ⟨p,hp,hpK,hpI⟩ := isPreconnected_closed_iff.mp hU
+    K (interior K)ᶜ hK isOpen_interior.isClosed_compl hcover
+    ⟨z,hz,hzK⟩ ⟨y,hy,hyi⟩
+  exact havoid p hp (by rw [hK.frontier_eq]; exact ⟨hpK,hpI⟩)
+
+/-- In any local two-side chart of a regular closed region, the sides
+have opposite actual labels. The chart may be nonlinear. Neither
+side is defined by an angle or a chord. -/
+theorem local_two_sides {K U V : Set Plane} {x : Plane} {δ : ℝ}
+    (hK : IsClosed K) (hregular : closure (interior K) = K)
+    (hx : x ∈ frontier K) (hδ : 0 < δ)
+    (hU : IsPreconnected U) (hV : IsPreconnected V)
+    (hu : ∀ y ∈ U, y ∉ frontier K) (hv : ∀ y ∈ V, y ∉ frontier K)
+    (hcover : Metric.ball x δ \ frontier K ⊆ U ∪ V) :
+    (U ⊆ interior K ∧ V ⊆ Kᶜ) ∨ (V ⊆ interior K ∧ U ⊆ Kᶜ) := by
+  classical
+  have hxin : x ∈ closure (interior K) := by
+    rw [hregular]
+    exact hK.closure_eq.le (frontier_subset_closure hx)
+  have hxout : x ∈ closure Kᶜ := by
+    rw [closure_compl]
+    exact hx.2
+  obtain ⟨p,hp,hpd⟩ := Metric.mem_closure_iff.mp hxin δ hδ
+  obtain ⟨q,hq,hqd⟩ := Metric.mem_closure_iff.mp hxout δ hδ
+  have hpUV := hcover ⟨Metric.mem_ball.mpr (by rwa [dist_comm]),fun h => h.2 hp⟩
+  have hqUV := hcover ⟨Metric.mem_ball.mpr (by rwa [dist_comm]),fun h =>
+    hq (hK.closure_eq.le (frontier_subset_closure h))⟩
+  rcases connected_boundary_side hK hU hu with hUi | hUo
+  · left
+    refine ⟨hUi,?_⟩
+    rcases connected_boundary_side hK hV hv with hVi | hVo
+    · exact (hq (interior_subset (hqUV.elim hUi hVi))).elim
+    · exact hVo
+  · right
+    refine ⟨?_,hUo⟩
+    rcases connected_boundary_side hK hV hv with hVi | hVo
+    · exact hVi
+    · exact ((hpUV.elim hUo hVo) (interior_subset hp)).elim
+
+
 end CurvedDudeney.Alpha
