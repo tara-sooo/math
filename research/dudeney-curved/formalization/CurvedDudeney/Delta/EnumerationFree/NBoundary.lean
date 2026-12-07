@@ -45,19 +45,21 @@ direction is chosen from source to target. -/
 theorem cross_band_exists : ∃ a, E.onSource a ∧ ¬ E.onSource (E.mate a) := by
   obtain ⟨i,hi⟩ := E.cross
   have hp : (E.leaf i).val.1 ≠ (E.leaf (E.mate i)).val.1 := by
-    rwa [E.placementExact,E.placementExact]
-  cases h : (E.leaf i).val.1 with
-  | source =>
-    exact ⟨i,h,fun ht => hp (h.trans ht.symm)⟩
-  | target =>
-    have ht : (E.leaf (E.mate i)).val.1=.source := by
-      cases h' : (E.leaf (E.mate i)).val.1
+    intro he
+    exact hi ((E.placementExact i).symm.trans
+      (he.trans (E.placementExact (E.mate i))))
+  by_cases hs : E.onSource i
+  · exact ⟨i,hs,fun ht => hp (hs.trans ht.symm)⟩
+  · have hs' : (E.leaf i).val.1=.target := by
+      cases h : (E.leaf i).val.1
+      · exact (hs h).elim
       · rfl
-      · exact (hp (h.trans h'.symm)).elim
-    refine ⟨E.mate i,ht,?_⟩
-    unfold ExteriorData.onSource
-    rw [E.mate_involutive,h]
-    simp
+    have ht : E.onSource (E.mate i) := by
+      unfold ExteriorData.onSource
+      cases h : (E.leaf (E.mate i)).val.1
+      · rfl
+      · exact (hp (hs'.trans h.symm)).elim
+    exact ⟨E.mate i,ht,by simpa only [E.mate_involutive] using hs⟩
 
 def coherentPerm : Equiv.Perm (Fin (2*E.m)) :=
   (⟨E.mate,E.mate,E.mate_involutive,E.mate_involutive⟩ :
