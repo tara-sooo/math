@@ -1,6 +1,7 @@
 import CurvedDudeney.Alpha.EnumerationFree
 import CurvedDudeney.Beta.EnumerationFree
 import CurvedDudeney.Gamma.EnumerationFree.SevenRigidity
+import CurvedDudeney.Gamma.EnumerationFree.PassPaths
 import CurvedDudeney.Delta.EnumerationFree.MotionWords
 import CurvedDudeney.Epsilon.EnumerationFree.Surjectivity
 import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
