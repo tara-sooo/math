@@ -181,8 +181,11 @@ theorem ordinary_port_target_injective {D : Three} {I : Incidence D}
     (actual : ∀ a : A, Ordinary I a.val.2 a.val.1 (target a)) :
     Function.Injective (fun a : A => (target a, a.val.2)) := by
   intro a b he
-  have hc : a.val.2 = b.val.2 := congrArg Prod.snd he
-  have hq : target a = target b := congrArg Prod.fst he
+  change (target a, a.val.2) = (target b, b.val.2) at he
+  have hc : a.val.2 = b.val.2 :=
+    congrArg (fun z : IntrinsicPoint D × Placement => z.2) he
+  have hq : target a = target b :=
+    congrArg (fun z : IntrinsicPoint D × Placement => z.1) he
   have ha := ordinary_symm (actual a)
   have hb := ordinary_symm (actual b)
   rw [← hc, ← hq] at hb
