@@ -162,3 +162,19 @@ No geometric premises or theorem statements were weakened.
 Exact remote readback matched. Dedicated run
 [47753540368](https://github.com/tara-sooo/math/actions/runs/47753540368)
 is in progress; SevenRigidity and the two audits remain unconfirmed.
+
+### CI repair — associativity at the rigidity adapter (2026-12-07 JST)
+
+Run [47753540368/job 146411638508](https://github.com/tara-sooo/math/actions/runs/47753540368/job/146411638508)
+completed failure at 14:11 JST. FiniteStage, PassPaths and SevenCapacity
+again compiled successfully. All previously reported decidability and
+counting errors disappeared; the sole reported error was at
+SevenRigidity.lean:286:6, where `corner_leaf_nat K` used
+`t+s+KT+KS` instead of `t+s+(KT+KS)`.
+Commit `ca9ba14b1cd61ccdf37f87699cf0ee0dbe5eca2e` supplies the same
+lemma through `simpa only [Nat.add_assoc]`. Exact remote readback
+matched. No theorem statements, geometric assumptions or pinned
+inputs changed. New dedicated run
+[47755297145](https://github.com/tara-sooo/math/actions/runs/47755297145)
+was queued at observation; complete build and both audits remain
+unconfirmed.
