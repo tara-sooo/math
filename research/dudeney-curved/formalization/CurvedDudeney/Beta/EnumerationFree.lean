@@ -1,5 +1,6 @@
 import CurvedDudeney.Beta.RoundTwoFinite
 import CurvedDudeney.StraightClosure
+import CurvedDudeney.Alpha.Extraction
 
 /-! # Whole residual saturation, v5
 No ray selection or recurrence hypothesis occurs in these arguments. -/
@@ -441,6 +442,245 @@ theorem two_active_sites_of_odd_contributions {X : Type*} (A : Finset X)
   have hh := hmod A hw
   omega
 
+
+/-- A subarc with both ends of its containing arc fills that arc.
+This uses only the compact interval chart. -/
+theorem arc_eq_of_contained_endpoints (a b : Arc)
+    (hsub : a.carrier ⊆ b.carrier) (hs : b.start ∈ a.carrier)
+    (ht : b.finish ∈ a.carrier) : a.carrier = b.carrier := by
+  obtain ⟨l, r, _, he⟩ := arc_interval_of_containment b a hsub
+  rw [he] at hs ht
+  obtain ⟨s, hs, hse⟩ := hs
+  obtain ⟨t, ht, hte⟩ := ht
+  have hs0 : s = parameterZero := b.injective hse
+  have ht1 : t = parameterOne := b.injective hte
+  have hl : l = parameterZero := le_antisymm (hs0 ▸ hs.1) (parameterZero_le l)
+  have hr : r = parameterOne := le_antisymm (parameter_le_one r) (ht1 ▸ ht.2)
+  rw [he, hl, hr]
+  apply Set.Subset.antisymm
+  · rintro x ⟨u, _, rfl⟩
+    exact ⟨u, rfl⟩
+  · rintro x ⟨u, rfl⟩
+    exact ⟨u, ⟨parameterZero_le u, parameter_le_one u⟩, rfl⟩
+
+/-- The open part is dense in the entire actual compact arc. -/
+theorem closure_arcOpen (a : Arc) : closure (arcOpen a) = a.carrier := by
+  have hc := (Alpha.arc_upstream a).isArc.isClosed
+  apply Subset.antisymm (closure_minimal (fun _ h => h.1) hc)
+  intro x hx
+  by_cases hs : x = a.start
+  · exact hs.symm ▸ (Alpha.arc_upstream a).left_mem_closure_diff
+  by_cases ht : x = a.finish
+  · exact ht.symm ▸ (Alpha.arc_upstream a).right_mem_closure_diff
+  exact subset_closure ⟨hx, by simpa only [mem_insert_iff, mem_singleton_iff, not_or] using And.intro hs ht⟩
+
+/-- A connected subset avoiding the two cuts is on one side of a
+two-arc cover. The open ambient complements need only be disjoint
+relative to the subset. -/
+theorem preconnected_avoids_two_cuts {C A B T : Set Plane} {p q : Plane}
+    (hA : IsClosed A) (hB : IsClosed B) (hcover : A ∪ B = C)
+    (hmeet : A ∩ B = {p, q}) (hT : IsPreconnected T)
+    (hsub : T ⊆ C) (havoid : ∀ x ∈ T, x ∉ ({p, q} : Set Plane)) :
+    T ⊆ A ∨ T ⊆ B := by
+  have hdis (x : Plane) (hx : x ∈ T) : ¬ (x ∈ A ∧ x ∈ B) :=
+    fun h => havoid x hx (hmeet ▸ h)
+  by_cases h : T ⊆ A
+  · exact Or.inl h
+  · right
+    by_contra hn
+    push_neg at h hn
+    obtain ⟨x, hx, hxA⟩ := h
+    obtain ⟨y, hy, hyB⟩ := hn
+    have hcov : T ⊆ Aᶜ ∪ Bᶜ := by
+      intro z hz
+      by_cases hzA : z ∈ A
+      · exact Or.inr (fun hzB => hdis z hz ⟨hzA, hzB⟩)
+      · exact Or.inl hzA
+    obtain ⟨z, hz, hzA, hzB⟩ :=
+      hT Aᶜ Bᶜ hA.isOpen_compl hB.isOpen_compl hcov ⟨x, hx, hxA⟩ ⟨y, hy, hyB⟩
+    have h := hsub hz
+    rw [← hcover] at h
+    exact h.elim hzA hzB
+
+/-- Any actual subarc of a Jordan circle is one of the two closed
+arcs determined by its endpoints. Its open part is relatively open. -/
+theorem arcOpen_relative_jordan {C : Set Plane} (hC : IsJordanCurve C)
+    (a : Arc) (hsub : a.carrier ⊆ C) :
+    ∃ U : Set Plane, IsOpen U ∧ arcOpen a = C ∩ U := by
+  obtain ⟨A, B, hA, hB, hcov, hmeet⟩ :=
+    (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs
+      (hsub (arcEnd_mem a false)) (hsub (arcEnd_mem a true))
+      (Alpha.arc_start_ne_finish a)
+  have hs := preconnected_avoids_two_cuts hA.isArc.isClosed hB.isArc.isClosed
+    hcov hmeet (Alpha.arc_upstream a).isPreconnected_diff
+    (fun _ h => hsub h.1) (fun _ h => h.2)
+  have cover (X : Set Plane) (hX : Schoenflies.IsArcBetween X a.start a.finish)
+      (hh : arcOpen a ⊆ X) : a.carrier = X := by
+    obtain ⟨b, hb, hbs, hbt⟩ := Alpha.arc_of_upstream hX
+    have hcl := closure_minimal hh hX.isArc.isClosed
+    rw [closure_arcOpen] at hcl
+    have he := arc_eq_of_contained_endpoints a b (hb.symm ▸ hcl)
+      (hbs.symm ▸ arcEnd_mem a false) (hbt.symm ▸ arcEnd_mem a true)
+    exact he.trans hb
+  rcases hs with hs | hs
+  · have he := cover A hA hs
+    refine ⟨Bᶜ, hB.isArc.isClosed.isOpen_compl, ?_⟩
+    rw [arcOpen, he, ← hmeet, ← hcov]
+    ext x
+    simp only [mem_sdiff, mem_inter_iff, mem_union, mem_compl_iff]
+    tauto
+  · have he := cover B hB hs
+    refine ⟨Aᶜ, hA.isArc.isClosed.isOpen_compl, ?_⟩
+    rw [arcOpen, he, ← hmeet, ← hcov]
+    ext x
+    simp only [mem_sdiff, mem_inter_iff, mem_union, mem_compl_iff]
+    tauto
+
+/-- Every point of an actual nondegenerate straight arc has a straight
+germ, whether the point is an endpoint or not. -/
+theorem straightGerm_of_straight_carrier {D : Three} (a : IntrinsicArc D)
+    (hs : a.arc.IsStraight) (p : IntrinsicPoint D) (ho : p.owner = a.owner)
+    (hp : p.point ∈ a.arc.carrier) : StraightGerm p := by
+  have hc : Convex ℝ a.arc.carrier := by rw [hs]; exact convex_segment ℝ _ _
+  obtain ⟨y, hy, hyA⟩ : ∃ y : Plane, p.point ≠ y ∧ y ∈ a.arc.carrier := by
+    by_cases he : p.point = a.arc.start
+    · exact ⟨a.arc.finish, by rw [he]; exact Alpha.arc_start_ne_finish a.arc, arcEnd_mem a.arc true⟩
+    · exact ⟨a.arc.start, he, arcEnd_mem a.arc false⟩
+  apply (straightGerm_iff_segment p).mpr
+  refine ⟨y, hy, ?_⟩
+  rw [ho]
+  exact (hc.segment_subset hp hyA).trans a.boundary
+
+/-- No straight open arc meets the residual closure. This holds for
+unselected straight arcs too; no exclusion of one-sided endpoints. -/
+theorem residualClosure_noStraightInterior {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : SkeletonCertificate F) (a : IntrinsicArc D)
+    (hs : a.arc.IsStraight) : Disjoint (arcOpen a.arc) (residualClosure F a.owner) := by
+  obtain ⟨U, hU, he⟩ := arcOpen_relative_jordan
+    (Alpha.jordanPieceTopology _ (D.jordan a.owner)).2.2.2.2 a.arc a.boundary
+  apply Set.disjoint_left.mpr
+  intro x hx hk
+  rw [he] at hx
+  apply residualClosure_misses_straight_neighborhood S a.owner hU hx.2 _ hk
+  intro p ho hp
+  apply straightGerm_of_straight_carrier a hs p ho
+  have hb : p.point ∈ frontier (D.pieces a.owner) := ho ▸ p.onBoundary
+  have hm : p.point ∈ arcOpen a.arc := he.symm ▸ And.intro hb hp
+  exact hm.1
+
+/-- Every owner with an exterior interval has proper residual closure.
+The supply is the independent local-geometry theorem of Alpha. -/
+theorem residualClosure_proper_of_exterior {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : SkeletonCertificate F) (H : OwnerExteriorStraight D)
+    (i : Fin 3) : residualClosure F i ⊂ frontier (D.pieces i) := by
+  obtain ⟨p, ho, a, ha, hs, _, _⟩ := H i
+  obtain ⟨x, hx⟩ := (Alpha.arc_upstream a.arc).nonempty_diff
+  refine ⟨residualClosure_subset_frontier F i, ?_⟩
+  intro h
+  have hai : a.owner = i := ha.trans ho
+  have hb : x ∈ frontier (D.pieces i) := hai ▸ a.boundary hx.1
+  have hk := h hb
+  exact Set.disjoint_left.mp (residualClosure_noStraightInterior S a hs) hx (hai.symm ▸ hk)
+
+/-- An increasing self-isometry on a compact ordered arc fixes every
+point. A monotone nonstationary orbit would give a uniformly separated
+sequence inside a compact interval chart. -/
+theorem increasing_arc_isometry_fixed_independent (a : Arc)
+    (f : Plane ≃ᵢ Plane) (g : ArcParameter → ArcParameter)
+    (hg : StrictMono g) (ha : ∀ t, f (a.point t) = a.point (g t)) :
+    ∀ x ∈ a.carrier, f x = x := by
+  -- Nested prefixes are compact; a strict inclusion of congruent compact
+  -- sets is ruled out by the separated-points lemma.
+  have compact_no_strict (K : Set Plane) (hc : IsCompact K)
+      (F : Plane ≃ᵢ Plane) (hsub : F '' K ⊆ K) : F '' K = K := by
+    apply Subset.antisymm hsub
+    intro x hx
+    by_contra hn
+    obtain ⟨δ, hδ, hb⟩ := Metric.isOpen_iff.mp
+      (hc.image F.continuous).isClosed.isOpen_compl x hn
+    let u : ℕ → Plane := Nat.rec x (fun _ y => F y)
+    have hu (n : ℕ) : u n ∈ K := by
+      induction n with
+      | zero => exact hx
+      | succ n ih => exact hsub ⟨u n, ih, rfl⟩
+    have hsep : ∀ i j : ℕ, i < j → δ ≤ dist (u i) (u j) := by
+      intro i
+      induction i with
+      | zero =>
+        intro j hj
+        cases j with
+        | zero => omega
+        | succ j =>
+          by_contra! hlt
+          exact (hb (show u (j+1) ∈ Metric.ball x δ by
+            rw [Metric.mem_ball, dist_comm]; exact hlt)) ⟨u j, hu j, rfl⟩
+      | succ i ih =>
+        intro j hj
+        cases j with
+        | zero => omega
+        | succ j =>
+          change δ ≤ dist (F (u i)) (F (u j))
+          rw [F.dist_eq]
+          exact ih j (by omega)
+    have hsep' (i j : ℕ) (hne : i ≠ j) : δ ≤ dist (u i) (u j) := by
+      rcases lt_or_gt_of_ne hne with h | h
+      · exact hsep i j h
+      · rw [dist_comm]
+        exact hsep j i h
+    letI : Finite ℕ := finite_of_separated_points K hc u hu δ hδ hsep'
+    exact not_finite ℕ
+  intro x hx
+  obtain ⟨t, rfl⟩ := hx
+  rw [ha]
+  congr 1
+  by_contra hn
+  -- Use the forward orbit when t increases; use a compact suffix when
+  -- it decreases. Strict order of g makes the corresponding image proper.
+  rcases lt_or_gt_of_ne (Ne.symm hn) with h | h
+  · let K := a.point '' Set.Ici t
+    have hc : IsCompact K := isClosed_Ici.isCompact.image a.continuous
+    have hsub : f '' K ⊆ K := by
+      rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
+      exact ⟨g s, h.le.trans (hg.monotone hs), (ha s).symm⟩
+    have he := compact_no_strict K hc f hsub
+    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, le_rfl, rfl⟩)
+    obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
+    have heq := a.injective ((ha s).symm.trans hf)
+    exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
+  · let K := a.point '' Set.Iic t
+    have hc : IsCompact K := isClosed_Iic.isCompact.image a.continuous
+    have hsub : f '' K ⊆ K := by
+      rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
+      exact ⟨g s, (hg.monotone hs).trans h.le, (ha s).symm⟩
+    have he := compact_no_strict K hc f hsub
+    have hm : a.point t ∈ f '' K := he.symm ▸ (show a.point t ∈ K from ⟨t, le_rfl, rfl⟩)
+    obtain ⟨_, ⟨s, hs, rfl⟩, hf⟩ := hm
+    have heq := a.injective ((ha s).symm.trans hf)
+    exact (not_lt_of_ge (heq ▸ hg.monotone hs)) h
+
+/-- Self-isometries of arbitrary compact arcs square to the identity on
+the arc. This independent version does not import Gamma or RoundTwo. -/
+theorem arc_self_isometry_square_independent (a : Arc) (f : Plane ≃ᵢ Plane)
+    (hf : f '' a.carrier = a.carrier) :
+    ∀ x ∈ a.carrier, f (f x) = x := by
+  have hm : Set.range (fun t => f (a.point t)) ⊆ a.carrier := by
+    rintro _ ⟨t, rfl⟩
+    rw [← hf]
+    exact ⟨a.point t, ⟨t, rfl⟩, rfl⟩
+  let u := parameterMap a (fun t => f (a.point t)) hm
+  have hu (t : ArcParameter) : a.point (u t) = f (a.point t) :=
+    parameterMap_actual _ _ _ _
+  have hui := parameterMap_injective a _ hm (f.injective.comp a.injective)
+  have huc := parameterMap_continuous a _ hm (f.continuous.comp a.continuous)
+  have hmono : StrictMono (fun t => u (u t)) := by
+    rcases parameter_order u huc hui with h | h
+    · exact fun _ _ hst => h (h hst)
+    · exact fun _ _ hst => h (h hst)
+  exact increasing_arc_isometry_fixed_independent a (f.trans f)
+    (fun t => u (u t)) hmono (by
+      intro t
+      change f (f (a.point t)) = a.point (u (u t))
+      rw [hu, hu])
 
 end
 
