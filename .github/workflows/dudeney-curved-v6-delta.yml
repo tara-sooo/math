@@ -36,12 +36,12 @@ jobs:
           python3 scripts/check-v5-pins.py
           python3 scripts/check-v6-role-snapshots.py
       - name: Compile delta
-        run: lake build +CurvedDudeney.Delta.EnumerationFree.BoundaryOrbits
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.ReturnTransport
       - name: Audit transitive axioms
         run: |
           set -o pipefail
           cat > /tmp/DeltaV6Audit.lean <<'LEAN'
-          import CurvedDudeney.Delta.EnumerationFree.BoundaryOrbits
+          import CurvedDudeney.Delta.EnumerationFree.ReturnTransport
           import Lean.Util.CollectAxioms
           set_option maxHeartbeats 0 in
           open Lean Elab Command in
@@ -56,6 +56,8 @@ jobs:
               | none => acc) ([] : List Name)
             unless names.contains `CurvedDudeney.Delta.ribbonCircuit_reverse_distinct &&
                 names.contains `CurvedDudeney.Delta.exteriorFlagPath_exact &&
+                names.contains `CurvedDudeney.Delta.nBoundaryAb_product &&
+                names.contains `CurvedDudeney.Delta.nCircuit_motion &&
                 names.contains `CurvedDudeney.Delta.aligned_owner_word do
               throwError "Delta declarations missing from environment"
             let allow := ["propext", "Classical.choice", "Quot.sound"]
