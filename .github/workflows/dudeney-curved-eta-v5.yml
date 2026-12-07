@@ -5,11 +5,13 @@ on:
       - research/dudeney-curved-formalization-v5-eta
     paths:
       - research/dudeney-curved/formalization/CurvedDudeney/Eta/**
-      - research/dudeney-curved/formalization/docs/ETA.md
       - .github/workflows/dudeney-curved-eta-v5.yml
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   eta:
     if: github.ref == 'refs/heads/research/dudeney-curved-formalization-v5-eta'
