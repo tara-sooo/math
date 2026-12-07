@@ -248,12 +248,12 @@ theorem triangleSidePoint_endpoints (k : Fin 3) :
       triangleSidePoint k 1 = Alpha.triangleCorner j := by
   fin_cases k
   · refine ⟨0,1,by decide,?_,?_⟩
-    all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals (ext l; fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h])
   · refine ⟨0,2,by decide,?_,?_⟩
-    all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals (ext l; fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h])
     all_goals rfl
   · refine ⟨1,2,by decide,?_,?_⟩
-    all_goals ext l <;> fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h]
+    all_goals (ext l; fin_cases l <;> norm_num [triangleSidePoint,Alpha.triangleCorner,h])
     all_goals rfl
 
 theorem triangleSide_has_junction (D : Three) (k : Fin 3) :
