@@ -1153,7 +1153,7 @@ theorem lineMap_of_common_linear_level (a b d : ℝ) (x y z : Plane)
       rw [hcoord]
       dsimp [t]
       field_simp [sub_ne_zero.mpr (Ne.symm h1)]
-      <;> ring
+      ring
     have hh := hlevel t
     simp only [Eta.lin] at hh hz
     rw [ht] at hh
@@ -1172,7 +1172,7 @@ theorem lineMap_of_common_linear_level (a b d : ℝ) (x y z : Plane)
       rw [hcoord]
       dsimp [t]
       field_simp [sub_ne_zero.mpr (Ne.symm h0)]
-      <;> ring
+      ring
     have hh := hlevel t
     simp only [Eta.lin] at hh hz
     rw [ht] at hh
