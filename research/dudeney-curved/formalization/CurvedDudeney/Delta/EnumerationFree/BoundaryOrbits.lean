@@ -65,6 +65,80 @@ theorem boundary_reverse_distinct
 
 end TwoInvolutions
 
+section OrbitPairing
+variable {X : Type} [Fintype X] (r s : X → X)
+  (hr : Function.Involutive r) (hs : Function.Involutive s)
+
+def boundaryPermutation : Equiv.Perm X :=
+  (⟨r,r,hr,hr⟩ : Equiv.Perm X).trans ⟨s,s,hs,hs⟩
+
+abbrev directedBoundaryPath (x y : X) : Prop :=
+  Relation.ReflTransGen (fun a b => (s ∘ r) a=b) x y
+
+include hr hs in
+theorem directedBoundary_reverse {x y : X}
+    (h : directedBoundaryPath r s x y) :
+    directedBoundaryPath r s (r x) (r y) := by
+  induction h with
+  | refl => exact .refl
+  | @tail a b _ hab ih =>
+    have hstep : (s ∘ r) (r b)=r a := by
+      rw [← hab]
+      exact boundary_reverse_step r s hr hs a
+    have hrev := permutation_step_reverse (boundaryPermutation r s hr hs) (r b)
+    change directedBoundaryPath r s ((s ∘ r) (r b)) (r b) at hrev
+    rw [hstep] at hrev
+    exact ih.trans hrev
+
+/-- Each unoriented component consists of a directed orbit and its
+reversed directed orbit. This applies to both actual flag models. -/
+include hr hs in
+theorem boundary_two_orbits (x y : X) :
+    Relation.ReflTransGen (fun a b => r a=b ∨ s a=b) x y ↔
+      directedBoundaryPath r s x y ∨ directedBoundaryPath r s (r x) y := by
+  constructor
+  · intro h
+    induction h with
+    | refl => exact Or.inl .refl
+    | @tail a b _ hab ih =>
+      have step {u v : X} (hu : directedBoundaryPath r s u a)
+          (hv : u=x ∨ u=r x) : directedBoundaryPath r s x b ∨
+            directedBoundaryPath r s (r x) b := by
+        have hru := directedBoundary_reverse r s hr hs hu
+        have hsb : (s ∘ r) (r a)=s a := by simp only [Function.comp_apply,hr]
+        have hnext : directedBoundaryPath r s (r u) (s a) := hru.tail hsb
+        have hb : directedBoundaryPath r s (r u) b := by
+          rcases hab with h | h
+          · rw [← h]
+            exact hru
+          · rw [← h]
+            exact hnext
+        rcases hv with h | h
+        · exact Or.inr (h ▸ hb)
+        · rw [h,hr] at hb
+          exact Or.inl hb
+      exact ih.elim (fun h => step h (Or.inl rfl)) (fun h => step h (Or.inr rfl))
+  · have lift {u v : X} (h : directedBoundaryPath r s u v) :
+        Relation.ReflTransGen (fun a b => r a=b ∨ s a=b) u v := by
+      induction h with
+      | refl => exact .refl
+      | @tail a b _ hab ih =>
+        exact (ih.tail (Or.inl rfl)).tail (Or.inr hab)
+    rintro (h | h)
+    · exact lift h
+    · exact (Relation.ReflTransGen.single (Or.inl rfl)).trans (lift h)
+
+include hr hs in
+theorem boundary_orbits_disjoint
+    (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
+    (x y : X) (h : directedBoundaryPath r s x y) :
+    ¬ directedBoundaryPath r s (r x) y := by
+  intro h'
+  have hrev := permutation_path_symmetric (boundaryPermutation r s hr hs) h'
+  exact boundary_reverse_distinct r s hr hs hr0 hs0 x (h.trans hrev)
+
+end OrbitPairing
+
 section ActualRibbon
 variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {W : WholeArcPartition F} {S : SynchronizedIncidence W} (E : ExteriorData S)
