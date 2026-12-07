@@ -47,3 +47,5 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## CI repair — residual goals only
 - [Run 47752458005/job146408207314](https://github.com/tara-sooo/math/actions/runs/47752458005/job/146408207314) failed. The prior separated_tip_row coercion is resolved. The three sequencing replacements caused no-goals errors on already discharged branches (PairLengths 71/113, CoordinateRows 100). Keep the initial case split and simplification, then run all_goals on only the remaining goals. No linter suppression, new assumptions or shared changes. Frame/length compilation again blocked by PairLengths; audits pending.
+
+- Repair [af469708356a5d4e49c8f3b27e9513b2a65bab1a](https://github.com/tara-sooo/math/commit/af469708356a5d4e49c8f3b27e9513b2a65bab1a) read back both proof files. [CI 47753643338/job146411980641](https://github.com/tara-sooo/math/actions/runs/47753643338/job/146411980641) in progress at checkpoint; full compilation/audits pending.
