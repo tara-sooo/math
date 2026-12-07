@@ -126,7 +126,7 @@ theorem capWord_gauge (a : Fin (2*E.m))
     · exact (hn h).elim
     · rfl
   cases c
-  · simp [capWord,capAlignment,placementGauge,motionUnit_refl]
+  · simp [capWord,capAlignment,placementGauge,motionUnit_symm,motionUnit_refl]
   · have hg := returnWord_gauge E a
     rw [hs,ht] at hg
     simpa [capWord,capAlignment,placementGauge] using hg
