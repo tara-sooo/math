@@ -28,7 +28,8 @@ theorem permutation_step_reverse {X : Type} [Fintype X] (p : Equiv.Perm X)
     simpa only [he] using iterate_relation_path p (p x) n
 
 theorem permutation_path_symmetric {X : Type} [Fintype X] (p : Equiv.Perm X) :
-    Symmetric (Relation.ReflTransGen (fun a b => p a=b)) := by
+    ∀ ⦃x y : X⦄, Relation.ReflTransGen (fun a b => p a=b) x y →
+      Relation.ReflTransGen (fun a b => p a=b) y x := by
   intro x y h
   induction h with
   | refl => exact .refl
