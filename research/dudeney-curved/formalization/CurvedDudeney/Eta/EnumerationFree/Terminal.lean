@@ -867,4 +867,90 @@ theorem actual_sideNormals_union_impossible {D : Three} (I : Incidence D)
 #print axioms sideNormals_cross
 #print axioms actual_sideNormals_union_impossible
 
+
+theorem heightBary_continuous (i : Fin 3) : Continuous (fun p : Plane => heightBary p i) := by
+  have h0 : Continuous (fun p : Plane => p 0) := PiLp.continuous_apply 0
+  have h1 : Continuous (fun p : Plane => p 1) := PiLp.continuous_apply 1
+  fin_cases i <;> norm_num [heightBary] <;> fun_prop
+
+theorem triangle_interior_of_heightBary_pos {p : Plane}
+    (hp : ∀ i, 0<heightBary p i) : p ∈ interior triangle := by
+  let U : Set Plane := ⋂ i : Fin 3, {q | 0<heightBary q i}
+  have hU : IsOpen U := isOpen_iInter_of_finite (fun i =>
+    isOpen_lt continuous_const (heightBary_continuous i))
+  have hsub : U ⊆ triangle := by
+    intro q hq
+    apply triangle_of_heightBary_nonneg
+    intro i
+    exact le_of_lt (mem_iInter.mp hq i)
+  exact hU.subset_interior_iff.mpr hsub (mem_iInter.mpr hp)
+
+theorem sideNormal_interior (i : Fin 3) (p : Plane) (L r : ℝ)
+    (hp : heightBary p i=0) (he : sideNormal i p L∈triangle)
+    (hr : 0<r) (hr' : r<L) : sideNormal i p r∈interior triangle := by
+  apply triangle_interior_of_heightBary_pos
+  intro k
+  rw [sideNormal_heightBary]
+  by_cases hk : k=i
+  · subst k
+    simpa [hp] using hr
+  · rw [if_neg hk]
+    have hh := heightBary_nonneg he k
+    rw [sideNormal_heightBary,if_neg hk] at hh
+    linarith
+
+/-- Full membership of a selected inward normal in the actual intrinsic
+boundary implies its whole physical image belongs to the seam union.
+The open points are internal and the endpoints follow by closedness. -/
+theorem sideNormal_boundary_mem_cut_union {D : Three} (I : Incidence D)
+    (owner i : Fin 3) (p : Plane) (L : ℝ) (hL : 0<L)
+    (hp : heightBary p i=0)
+    (hb : ∀ r, 0 ≤ r → r ≤ L → sideNormal i p r ∈ frontier (D.pieces owner)) :
+    ∀ r, 0 ≤ r → r ≤ L → sideNormal i p r ∈
+      I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier := by
+  have he : sideNormal i p L∈triangle :=
+    Alpha.placedSubset D .source owner (Alpha.frontierPlacedSubset D .source owner (hb L hL.le le_rfl))
+  let U := I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier
+  have hU : IsClosed U :=
+    (Gamma.arc_carrier_compact _).isClosed.union (Gamma.arc_carrier_compact _).isClosed
+  have hpre : Set.Ioo (0:ℝ) L ⊆ (sideNormal i p) ⁻¹' U := by
+    intro r hr
+    exact internal_boundary_mem_cuts I.source
+      (sideNormal_interior i p L r hp he hr.1 hr.2) (hb r hr.1.le hr.2.le)
+  have hcl := closure_minimal hpre (hU.preimage (sideNormal_continuous i p))
+  rw [closure_Ioo (ne_of_lt hL)] at hcl
+  exact fun r hr hr' => hcl ⟨hr,hr'⟩
+
+theorem equalAreaSide_three_gt_two_height : 3*equalAreaSide>2*h := by
+  have hh : 2/h < equalAreaSide := Gamma.side_gt_two_div_height
+  have hm := (div_lt_iff₀ h_pos).mp hh
+  have hx := mul_lt_mul_of_pos_right hm h_pos
+  have hs := congrArg (fun z : ℝ => z*equalAreaSide) h_sq
+  nlinarith only [hx,hs]
+
+/-- Final geometry bridge: two actual whole normals of length a on
+different triangle sides cannot belong to the boundaries of any two
+owners, even the same owner. No cut assignment or symmetry choice. -/
+theorem actual_equal_normals_boundary_impossible {D : Three} (I : Incidence D)
+    (owner₁ owner₂ i j : Fin 3) (hij : i≠j) (p q : Plane)
+    (hp : heightBary p i=0) (hq : heightBary q j=0)
+    (hb : ∀ r, 0 ≤ r → r ≤ equalAreaSide →
+      sideNormal i p r ∈ frontier (D.pieces owner₁))
+    (hc : ∀ r, 0 ≤ r → r ≤ equalAreaSide →
+      sideNormal j q r ∈ frontier (D.pieces owner₂)) : False := by
+  have ha : 0<equalAreaSide := Real.sqrt_pos.2 (Real.sqrt_pos.2 (by norm_num))
+  have he : sideNormal i p equalAreaSide∈triangle :=
+    Alpha.placedSubset D .source owner₁
+      (Alpha.frontierPlacedSubset D .source owner₁ (hb _ ha.le le_rfl))
+  have hf : sideNormal j q equalAreaSide∈triangle :=
+    Alpha.placedSubset D .source owner₂
+      (Alpha.frontierPlacedSubset D .source owner₂ (hc _ ha.le le_rfl))
+  have hh := equalAreaSide_three_gt_two_height
+  exact actual_sideNormals_union_impossible I i j hij p q _ _ hp hq he hf
+    (by linarith) (by linarith)
+    (sideNormal_boundary_mem_cut_union I owner₁ i p _ ha hp hb)
+    (sideNormal_boundary_mem_cut_union I owner₂ j q _ ha hq hc)
+
+#print axioms actual_equal_normals_boundary_impossible
+
 end CurvedDudeney.Eta
