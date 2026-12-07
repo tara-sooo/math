@@ -85,21 +85,20 @@ theorem side_bipartite_type_balance (U V : Finset (Fin 7))
     (h : ∀ i, A.exterior.side i∈U ↔ A.exterior.side (A.exterior.mate i)∈V) :
     sourceSideCount U=sourceSideCount V ∧ targetSideCount U=targetSideCount V := by
   let K := realCyclotomic
-  let u : K := 2*((sourceSideCount U : K)-(sourceSideCount V : K))
+  let u : K := ((sourceSideCount U : K)+(sourceSideCount U : K))-
+    ((sourceSideCount V : K)+(sourceSideCount V : K))
   let v : K := (targetSideCount U : K)-(targetSideCount V : K)
   have hb := side_bipartite_balance A U V h
   rw [sideDemand_sum,sideDemand_sum] at hb
   have hz : (u : ℝ)+equalAreaSide*(v : ℝ)=0 := by
     dsimp [u,v]
     push_cast
-    norm_num
-    nlinarith only [hb]
+    linear_combination hb
   obtain ⟨hu,hv⟩ := separate_scalar K equalAreaSide scale_not_realCyclotomic u v hz
   have hu' := congrArg (fun x : K => (x : ℝ)) hu
   have hv' := congrArg (fun x : K => (x : ℝ)) hv
   dsimp [u,v] at hu' hv'
   push_cast at hu' hv'
-  norm_num at hu' hv'
   constructor
   · exact_mod_cast (show (sourceSideCount U : ℝ)=(sourceSideCount V : ℝ) by linarith)
   · exact_mod_cast (show (targetSideCount U : ℝ)=(targetSideCount V : ℝ) by linarith)
