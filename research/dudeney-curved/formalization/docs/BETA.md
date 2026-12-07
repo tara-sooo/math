@@ -137,9 +137,15 @@ The previous verified checkpoint ca5854e619d44a3e3794c44fb2ce73f8e1af41be
 remains the baseline. Run 47754209334 reported eight elaboration errors.
 The next run 47755093036 reported only two monotonicity type errors in
 the independent compact-arc self-isometry proof, fixed by explicit
-inequalities in 6cd303d. The new proof bodies are being checked by
-[dedicated run 47755885445](https://github.com/tara-sooo/math/actions/runs/47755885445);
-this section is a source-level checkpoint, not a new CI success.
+inequalities in 6cd303d. [Dedicated run 47755885445](https://github.com/tara-sooo/math/actions/runs/47755885445)
+completed successfully on 2026-12-07 14:31 JST (job 146419017178).
+The fixed-input and policy checks passed; all 8806 build jobs completed,
+including Beta.EnumerationFree and Beta. The transitive audit logged
+FIRST_PARTY_AXIOM_AUDIT_OK: 1584 declarations at 05:31:03 UTC.
+EnumerationFree.lean contains 65 theorem/definition declarations, 32 new
+in this pass, with no prohibited placeholder tokens. Verified source blob
+is a42ced439efdaf43433eec5c1f4cdffafe990ca6. This is verification of the
+new lemmas, not completion of the five providers.
 
 * `arc_eq_of_contained_endpoints`, `closure_arcOpen`,
   `preconnected_avoids_two_cuts`, `arcOpen_relative_jordan`:
