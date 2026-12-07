@@ -122,12 +122,12 @@ theorem ball_circle_geometry (x : Plane) {r : ℝ} (hr : 0 < r) :
     IsJordanCurve (Metric.sphere x r) ∧
       Schoenflies.inside (Metric.sphere x r) = Metric.ball x r := by
   have hJ : IsJordanPiece (Metric.closedBall x r) :=
-    Eta.convexJordan _ (convex_closedBall x r) (Metric.isCompact_closedBall x r)
+    Eta.convexJordan _ (convex_closedBall x r) (isCompact_closedBall x r)
       ⟨x,Metric.ball_subset_interior_closedBall (Metric.mem_ball_self hr)⟩
   have hf := (jordanPieceTopology _ hJ).2.2.2.2
   have hi := (piece_frontier_inside hJ).2
-  rw [Metric.frontier_closedBall x (ne_of_gt hr)] at hf hi
-  rw [Metric.interior_closedBall x (ne_of_gt hr)] at hi
+  rw [frontier_closedBall x (ne_of_gt hr)] at hf hi
+  rw [interior_closedBall x (ne_of_gt hr)] at hi
   exact ⟨hf,hi.symm⟩
 
 /-- A certificate of the actual side for the two first-exit flags.
@@ -144,18 +144,20 @@ theorem firstExit_actual_side {D : Three} {c : Placement} {x : Plane}
   obtain ⟨hC,hI⟩ := ball_circle_geometry x E.radius_pos
   obtain ⟨hP,hin⟩ := firstExit_pair_crosscut G E F
   have hE : E.point ∈ Metric.sphere x r := by
-    rw [← G.incomingStart]
-    exact Metric.mem_sphere.mpr E.distance
+    have hd := E.distance
+    rw [G.incomingStart] at hd
+    exact Metric.mem_sphere.mpr hd
   have hF : F.point ∈ Metric.sphere x r := by
-    rw [← G.outgoingStart]
-    exact Metric.mem_sphere.mpr F.distance
+    have hd := F.distance
+    rw [G.outgoingStart] at hd
+    exact Metric.mem_sphere.mpr hd
   have hxP : x ∈ P := Or.inl ⟨0,⟨le_rfl,unitInterval.nonneg'⟩,G.incomingStart⟩
   have hxp : x ≠ E.point := by
-    rw [← G.incomingStart]
-    exact (firstExit_ne_start E).symm
+    intro h
+    exact firstExit_ne_start E (h.symm.trans G.incomingStart.symm)
   have hxq : x ≠ F.point := by
-    rw [← G.outgoingStart]
-    exact (firstExit_ne_start F).symm
+    intro h
+    exact firstExit_ne_start F (h.symm.trans G.outgoingStart.symm)
   have hne : E.point ≠ F.point := by
     intro h
     have hmeet : E.point ∈ G.incoming.carrier ∩ G.outgoing.carrier :=
