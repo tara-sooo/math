@@ -25,11 +25,13 @@ theorem firstExit_actual_side_no_other {D : Three} {c : Placement} {x : Plane}
   obtain ⟨hC,hI⟩ := ball_circle_geometry x E.radius_pos
   obtain ⟨hP,hin⟩ := firstExit_pair_crosscut G E F
   have hE : E.point ∈ Metric.sphere x r := by
-    rw [← G.incomingStart]
-    exact Metric.mem_sphere.mpr E.distance
+    have hd := E.distance
+    rw [G.incomingStart] at hd
+    exact Metric.mem_sphere.mpr hd
   have hF : F.point ∈ Metric.sphere x r := by
-    rw [← G.outgoingStart]
-    exact Metric.mem_sphere.mpr F.distance
+    have hd := F.distance
+    rw [G.outgoingStart] at hd
+    exact Metric.mem_sphere.mpr hd
   have hT : T.point ∈ Metric.sphere x r := by
     rw [← ha]
     exact Metric.mem_sphere.mpr T.distance
