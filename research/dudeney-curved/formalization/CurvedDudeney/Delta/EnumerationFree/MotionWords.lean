@@ -8,23 +8,32 @@ open scoped Classical Matrix
 
 section MatrixMotion
 
+/-- Interpret the coordinate function as a matrix before choosing
+multiplication, transpose or determinant instances. -/
+def motionMatrix (f : Plane ≃ᵢ Plane) : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of (Gamma.motionCoef f)
+
+theorem motionMatrix_apply (f : Plane ≃ᵢ Plane) (i j : Fin 2) :
+    motionMatrix f i j = Gamma.motionCoef f i j := rfl
+
 theorem motionMatrix_refl :
-    Gamma.motionCoef (IsometryEquiv.refl Plane) = (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+    motionMatrix (IsometryEquiv.refl Plane) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Gamma.motionCoef,Zeta.unitVec,PiLp.single_apply,Matrix.one_apply]
+    norm_num [motionMatrix_apply,Gamma.motionCoef,IsometryEquiv.refl,
+      Zeta.unitVec,PiLp.ofLp_single,Pi.single_apply,Matrix.one_apply]
 
 theorem motionMatrix_trans (f g : Plane ≃ᵢ Plane) :
-    Gamma.motionCoef (f.trans g)=
-      (Gamma.motionCoef g : Matrix (Fin 2) (Fin 2) ℝ)*Gamma.motionCoef f := by
+    motionMatrix (f.trans g)=motionMatrix g * motionMatrix f := by
   ext i j
-  rw [Gamma.motionCoef_trans,Matrix.mul_apply,Fin.sum_univ_two]
+  simp only [Matrix.mul_apply,Fin.sum_univ_two,motionMatrix_apply]
+  exact Gamma.motionCoef_trans f g i j
 
 /-- The actual linear part, a matrix unit with inverse the linear part
 of the inverse isometry. Translation does not affect this construction. -/
 def motionUnit (f : Plane ≃ᵢ Plane) : LinearGroup where
-  val := Gamma.motionCoef f
-  inv := Gamma.motionCoef f.symm
+  val := motionMatrix f
+  inv := motionMatrix f.symm
   val_inv := by
     rw [← motionMatrix_trans]
     have h : f.symm.trans f=IsometryEquiv.refl Plane := by
@@ -55,17 +64,18 @@ theorem motionUnit_symm (f : Plane ≃ᵢ Plane) :
 theorem motionUnit_orthogonal (f : Plane ≃ᵢ Plane) :
     (motionUnit f).val.transpose*(motionUnit f).val=1 := by
   obtain ⟨h0,h1,h2⟩ := Gamma.motion_orthogonal f
-  change (Gamma.motionCoef f : Matrix (Fin 2) (Fin 2) ℝ).transpose *
-    Gamma.motionCoef f = 1
+  change (motionMatrix f).transpose * motionMatrix f = 1
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply,Fin.sum_univ_two,Matrix.transpose_apply,Matrix.one_apply] <;>
+    simp only [Matrix.mul_apply,Fin.sum_univ_two,Matrix.transpose_apply,Matrix.one_apply,motionMatrix_apply] <;>
     norm_num <;> nlinarith only [h0,h1,h2]
 
 theorem motionUnit_det (f : Plane ≃ᵢ Plane) :
     (motionUnit f).val.det=motionDet f := by
-  change (Gamma.motionCoef f : Matrix (Fin 2) (Fin 2) ℝ).det=_
-  rw [Matrix.det_fin_two,Gamma.motionDet_coef]
+  change (motionMatrix f).det=_
+  rw [Matrix.det_fin_two]
+  simp only [motionMatrix_apply]
+  exact (Gamma.motionDet_coef f).symm
 
 end MatrixMotion
 
@@ -110,9 +120,9 @@ theorem relativeLinear_path {G : RetainedDiagram D} {O : Overlap G}
     · rw [pathWord,pathMotion,if_pos he,if_pos he,P.step n hlt,if_pos he]
       cases hp : (P.edge n).1
       · simp [hp,relativeLinear_owner,ih (by omega),
-          motionUnit_trans,placementGauge,congruent,Placement.other] <;> group
+          motionUnit_trans,placementGauge,congruent,Placement.other]; group
       · simp [hp,relativeLinear_owner,ih (by omega),
-          motionUnit_trans,motionUnit_symm,placementGauge,congruent,Placement.other] <;> group
+          motionUnit_trans,motionUnit_symm,placementGauge,congruent,Placement.other]; group
     · rw [pathWord,pathMotion,if_neg he,if_neg he,P.step n hlt,if_neg he,
         O.samePlacement,ih (by omega)]
 
@@ -132,11 +142,12 @@ theorem orthogonal_unit_inv (a : LinearGroup)
     (a⁻¹).val.transpose*(a⁻¹).val=1 := by
   have he : a.val.transpose=(a⁻¹).val := by
     calc
-      _ = a.val.transpose*(a.val*(a⁻¹).val) := by rw [a.val_inv,mul_one]
+      _ = a.val.transpose*(a.val*(a⁻¹).val) := by rw [a.mul_inv,mul_one]
       _ = (a.val.transpose*a.val)*(a⁻¹).val := by rw [mul_assoc]
       _ = _ := by rw [ha,one_mul]
-  rw [← he,Matrix.transpose_transpose,he]
-  exact a.val_inv
+  calc
+    _ = a.val*(a⁻¹).val := by rw [← he,Matrix.transpose_transpose]
+    _ = 1 := a.mul_inv
 
 theorem relativeLinear_orthogonal (w : Word) :
     (relativeLinear D w).val.transpose*(relativeLinear D w).val=1 := by
