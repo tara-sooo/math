@@ -1,4 +1,4 @@
-import CurvedDudeney.Eta.EnumerationFree.Vertex
+import CurvedDudeney.Eta.EnumerationFree.Square
 
 set_option autoImplicit false
 set_option maxHeartbeats 0 in
@@ -29,3 +29,6 @@ run_cmd do
 
 #check (CurvedDudeney.Eta.noOppositeSquareCorners : CurvedDudeney.NoOppositeSquareCorners)
 #print axioms CurvedDudeney.Eta.noOppositeSquareCorners
+
+#check (CurvedDudeney.Eta.squareTwoJunctionsOpposite : CurvedDudeney.SquareTwoJunctionsOpposite)
+#print axioms CurvedDudeney.Eta.squareTwoJunctionsOpposite
