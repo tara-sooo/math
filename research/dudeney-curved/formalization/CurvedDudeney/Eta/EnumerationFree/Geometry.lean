@@ -30,11 +30,13 @@ theorem asymmetric_normal_parameters (h L M x t : ℝ)
       _ = ((M/h)*h)*h := by ring
       _ = M*h := by rw [hm]
   have h1 : 2 < 2*(L/h)+M/h := by
-    have hmul : 2*h < (2*(L/h)+M/h)*h := by nlinarith only [hl,hm,hLM]
-    exact (mul_lt_mul_right hh).mp hmul
+    by_contra! H
+    have hp := mul_nonneg (sub_nonneg.mpr H) hh.le
+    nlinarith only [hl,hm,hLM,hp]
   have h2 : 2 < L/h+2*(M/h) := by
-    have hmul : 2*h < (L/h+2*(M/h))*h := by nlinarith only [hl,hm,hML]
-    exact (mul_lt_mul_right hh).mp hmul
+    by_contra! H
+    have hp := mul_nonneg (sub_nonneg.mpr H) hh.le
+    nlinarith only [hl,hm,hML,hp]
   refine ⟨(lt_div_iff₀ hh).mpr ?_, (div_lt_iff₀ hh).mpr ?_,
     (lt_div_iff₀ hh).mpr ?_, (div_lt_iff₀ hh).mpr ?_⟩ <;> linarith
 
