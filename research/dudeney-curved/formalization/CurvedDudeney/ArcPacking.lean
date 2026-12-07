@@ -5,11 +5,11 @@ import CurvedDudeney.Alpha.Extraction
 /-! General compact arc and Jordan curve lemmas. The historical Beta
 namespace is retained for source compatibility; this module has no
 dependency on Beta.EnumerationFree, RoundTwo or Gamma. -/
+set_option autoImplicit false
+noncomputable section
 namespace CurvedDudeney.Beta
 open Set
 open scoped BigOperators
-set_option autoImplicit false
-noncomputable section
 
 /-- A subarc with both ends of its containing arc fills that arc.
 This uses only the compact interval chart. -/
