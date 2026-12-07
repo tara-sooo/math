@@ -410,4 +410,186 @@ theorem twoBad_unique_remaining_triple {D : Three} {I : Incidence D}
 #print axioms twoBad_unique_remaining_triple
 
 
+
+/-! A stronger terminal obstruction: two cuts can meet at endpoints of
+the second cut, but their union cannot carry four independent arms.
+This avoids proving that an entire transported normal remains in one
+original cut. Only actual containment in the seam union is necessary. -/
+
+theorem short_arm_in_one_cut (a b : Arc) (N : ℝ → Plane) (hc : Continuous N)
+    (hi : Function.Injective N)
+    (hinter : a.carrier ∩ b.carrier ⊆ {b.start,b.finish})
+    (hsub : ∀ t, 0 ≤ t → t ≤ 1 → N t ∈ a.carrier ∪ b.carrier) :
+    ∃ ε : ℝ, 0<ε ∧ ε ≤ 1 ∧
+      ((∀ t, 0 ≤ t → t ≤ ε → N t ∈ a.carrier) ∨
+       (∀ t, 0 ≤ t → t ≤ ε → N t ∈ b.carrier)) := by
+  let E : Set Plane := {b.start,b.finish} \ {N 0}
+  have hE : E.Finite := ((Set.finite_singleton b.finish).insert b.start).subset diff_subset
+  have hO : IsOpen (N ⁻¹' Eᶜ) := hE.isClosed.isOpen_compl.preimage hc
+  have hzero : (0:ℝ) ∈ N ⁻¹' Eᶜ := by
+    simp [E]
+  obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.mp hO 0 hzero
+  let ε : ℝ := min (δ/2) 1
+  have hε : 0<ε := lt_min (by positivity) (by norm_num)
+  have hε1 : ε ≤ 1 := min_le_right _ _
+  have hεδ : ε < δ := by
+    have hh : ε ≤ δ/2 := min_le_left _ _
+    linarith
+  let U := N '' Set.Ioo (0:ℝ) ε
+  have hU : IsConnected U := (isConnected_Ioo hε).image N hc.continuousOn
+  have hUs : U ⊆ a.carrier ∪ b.carrier := by
+    rintro _ ⟨t,ht,rfl⟩
+    exact hsub t ht.1.le (ht.2.le.trans hε1)
+  have hsep : ∀ z∈U, z∈a.carrier → z∈b.carrier → False := by
+    rintro _ ⟨t,ht,rfl⟩ ha hb
+    have hn : N t ≠ N 0 := fun he => (ne_of_gt ht.1) (hi he)
+    have hball' : t ∈ Metric.ball (0:ℝ) δ := by
+      rw [Metric.mem_ball,Real.dist_eq,sub_zero,abs_of_pos ht.1]
+      exact ht.2.trans hεδ
+    exact (hball hball') ⟨hinter ⟨ha,hb⟩,hn⟩
+  have haC := (Gamma.arc_carrier_compact a).isClosed
+  have hbC := (Gamma.arc_carrier_compact b).isClosed
+  have hone : U ⊆ a.carrier ∨ U ⊆ b.carrier := by
+    by_cases ha : U ⊆ a.carrier
+    · exact Or.inl ha
+    · right
+      intro z hz
+      rcases hUs hz with hza | hzb
+      · by_contra hn
+        obtain ⟨w,hw,hwa⟩ := Set.not_subset.mp ha
+        have hwb := (hUs hw).resolve_left hwa
+        obtain ⟨q,hq,hqa,hqb⟩ := isPreconnected_closed_iff.mp hU.isPreconnected
+          a.carrier b.carrier haC hbC hUs ⟨z,hz,hza⟩ ⟨w,hw,hwb⟩
+        exact hsep q hq hqa hqb
+      · exact hzb
+  have extend (A : Set Plane) (hA : IsClosed A) (hUA : U ⊆ A) :
+      ∀ t, 0 ≤ t → t ≤ ε → N t ∈ A := by
+    have hp : Set.Ioo (0:ℝ) ε ⊆ N ⁻¹' A := fun t ht => hUA ⟨t,ht,rfl⟩
+    have hcl := closure_minimal hp (hA.preimage hc)
+    rw [closure_Ioo (ne_of_lt hε)] at hcl
+    exact fun t ht ht' => hcl ⟨ht,ht'⟩
+  exact ⟨ε,hε,hε1,hone.imp (extend _ haC) (extend _ hbC)⟩
+
+theorem three_indexed_arms_impossible {ι : Type*} (a : Arc) (x : Plane)
+    (arms : ι → Arc) (i j k : ι) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (hstart : ∀ l, (arms l).start=x)
+    (hmeet : ∀ l m, l ≠ m → ∀ y, y∈(arms l).carrier → y∈(arms m).carrier → y=x)
+    (hi : (arms i).carrier ⊆ a.carrier)
+    (hj : (arms j).carrier ⊆ a.carrier)
+    (hk : (arms k).carrier ⊆ a.carrier) : False := by
+  let f : Fin 3 → ι := ![i,j,k]
+  have hf : Function.Injective f := by
+    intro l m he
+    fin_cases l <;> fin_cases m <;> simp_all [f,Ne.symm hij,Ne.symm hik,Ne.symm hjk]
+  apply Gamma.arc_no_three_arms a x (arms ∘ f)
+  · intro l
+    exact hstart (f l)
+  · intro l
+    fin_cases l
+    · exact hi
+    · exact hj
+    · exact hk
+  · intro l m hne y hy hz
+    exact hmeet _ _ (fun h => hne (hf h)) y hy hz
+
+theorem four_arms_not_in_two_cuts (a b : Arc) (x : Plane) (arms : Fin 4 → Arc)
+    (hstart : ∀ i, (arms i).start=x)
+    (hmeet : ∀ i j, i ≠ j → ∀ y, y∈(arms i).carrier → y∈(arms j).carrier → y=x)
+    (hinter : a.carrier ∩ b.carrier ⊆ {b.start,b.finish})
+    (hsub : ∀ i, (arms i).carrier ⊆ a.carrier ∨ (arms i).carrier ⊆ b.carrier) : False := by
+  classical
+  let A := Finset.univ.filter (fun i : Fin 4 => (arms i).carrier ⊆ a.carrier)
+  let B := Finset.univ.filter (fun i : Fin 4 => ¬ (arms i).carrier ⊆ a.carrier)
+  have hA : ∀ i∈A, (arms i).carrier ⊆ a.carrier := fun i hi => (Finset.mem_filter.mp hi).2
+  have hB : ∀ i∈B, (arms i).carrier ⊆ b.carrier := fun i hi =>
+    (hsub i).resolve_left (Finset.mem_filter.mp hi).2
+  have hcard : A.card+B.card=4 := by
+    simpa [A,B] using Finset.card_filter_add_card_filter_not
+      (s := (Finset.univ : Finset (Fin 4))) (fun i => (arms i).carrier ⊆ a.carrier)
+  have hcap (C : Finset (Fin 4)) (c : Arc)
+      (hC : ∀ i∈C, (arms i).carrier ⊆ c.carrier) : C.card ≤ 2 := by
+    by_contra! H
+    obtain ⟨i,hi,j,hj,k,hk,hij,hik,hjk⟩ := Finset.two_lt_card.mp H
+    exact three_indexed_arms_impossible c x arms i j k hij hik hjk hstart hmeet
+      (hC i hi) (hC j hj) (hC k hk)
+  have ha := hcap A a hA
+  have hb := hcap B b hB
+  obtain ⟨i,hi⟩ := Finset.card_pos.mp (show 0<A.card by omega)
+  obtain ⟨j,hj,k,hk,hjk⟩ := Finset.one_lt_card.mp (show 1<B.card by omega)
+  have hxA : x ∈ a.carrier := hA i hi (by rw [← hstart i]; exact Alpha.arc_start_mem _)
+  have hxB : x ∈ b.carrier := hB j hj (by rw [← hstart j]; exact Alpha.arc_start_mem _)
+  have hn := Gamma.arc_two_arms_not_endpoint b (arms j) (arms k) x
+    (hstart j) (hstart k) (hB j hj) (hB k hk) (hmeet j k hjk)
+  have hh := hinter ⟨hxA,hxB⟩
+  simp only [Set.mem_insert_iff,Set.mem_singleton_iff] at hh
+  exact hh.elim hn.1 hn.2
+
+theorem four_parametric_arms_not_in_two_cuts (a b : Arc) (x : Plane)
+    (N : Fin 4 → ℝ → Plane)
+    (hc : ∀ i, Continuous (N i)) (hi : ∀ i, Function.Injective (N i))
+    (hstart : ∀ i, N i 0=x)
+    (hinter : a.carrier ∩ b.carrier ⊆ {b.start,b.finish})
+    (hmeet : ∀ i j, i ≠ j → ∀ r s, 0 ≤ r → r ≤ 1 → 0 ≤ s → s ≤ 1 →
+      N i r=N j s → N i r=x)
+    (hsub : ∀ i t, 0 ≤ t → t ≤ 1 → N i t∈a.carrier ∪ b.carrier) : False := by
+  classical
+  choose ε hε hε1 hcut using fun i =>
+    short_arm_in_one_cut a b (N i) (hc i) (hi i) hinter (hsub i)
+  let arms (i : Fin 4) := Gamma.lineArm (N i) (hc i) (hi i) 0 (ε i) (ne_of_lt (hε i))
+  have hparam (i : Fin 4) {y : Plane} (hy : y∈(arms i).carrier) :
+      ∃ r, 0 ≤ r ∧ r ≤ ε i ∧ y=N i r := by
+    obtain ⟨r,hr,hr',he⟩ := Gamma.lineArm_between (N i) (hc i) (hi i) 0 (ε i) _ hy
+    rw [min_eq_left (hε i).le] at hr
+    rw [max_eq_right (hε i).le] at hr'
+    exact ⟨r,hr,hr',he⟩
+  apply four_arms_not_in_two_cuts a b x arms
+  · intro i
+    exact (Gamma.lineArm_start _ _ _ _ _ _).trans (hstart i)
+  · intro i j hij y hy hz
+    obtain ⟨r,hr,hr',he⟩ := hparam i hy
+    obtain ⟨s,hs,hs',hf⟩ := hparam j hz
+    rw [he]
+    exact hmeet i j hij r s hr (hr'.trans (hε1 i)) hs (hs'.trans (hε1 j)) (he.symm.trans hf)
+  · exact hinter
+  · intro i
+    rcases hcut i with h | h
+    · left
+      intro y hy
+      obtain ⟨r,hr,hr',rfl⟩ := hparam i hy
+      exact h r hr hr'
+    · right
+      intro y hy
+      obtain ⟨r,hr,hr',rfl⟩ := hparam i hy
+      exact h r hr hr'
+
+/-- Actual internal piece boundaries belong to the union of the two
+extracted cuts; no selected carrier or residual partition is used. -/
+theorem internal_boundary_mem_cuts {D : Three} {c : Placement}
+    (T : TwoCuts (outerRegion c) (D.placed c)) {x : Plane} {i : Fin 3}
+    (hx : x∈interior (outerRegion c)) (hi : x∈frontier (D.placed c i)) :
+    x ∈ T.first.cut.arc.carrier ∪ T.second.cut.arc.carrier := by
+  have hmem := Alpha.frontierPlacedSubset D c i hi
+  by_cases H : ∃ j, j ≠ i ∧ x ∈ D.placed c j
+  · obtain ⟨j,hji,hj⟩ := H
+    exact Alpha.twoCuts_contact T hji.symm hmem hj
+  · exfalso
+    apply hi.2
+    apply Alpha.unique_owner_interior hx hmem
+    intro j hj h
+    exact H ⟨j,hj,h⟩
+
+theorem twoCuts_intersection_at_second_endpoints {X : Set Plane} {P : Fin 3 → Set Plane}
+    (T : TwoCuts X P) :
+    T.first.cut.arc.carrier ∩ T.second.cut.arc.carrier ⊆
+      {T.second.cut.arc.start,T.second.cut.arc.finish} := by
+  intro x hx
+  by_contra hn
+  exact Set.disjoint_left.mp (Gamma.actual_two_cut_interiors_disjoint Alpha.jordanPieceTopology T)
+    hx.1 ⟨hx.2,hn⟩
+
+#print axioms four_parametric_arms_not_in_two_cuts
+#print axioms internal_boundary_mem_cuts
+#print axioms twoCuts_intersection_at_second_endpoints
+
+
 end CurvedDudeney.Eta
