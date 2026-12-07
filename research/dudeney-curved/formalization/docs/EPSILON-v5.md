@@ -67,3 +67,5 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## Surjectivity CI milestone and repair
 - [Run 47761098939/job146435489853](https://github.com/tara-sooo/math/actions/runs/47761098939/job/146435489853) passed PairLengths, its 18-declaration axiom audit, CoordinateRows, Frames and LengthBudget compilation. Surjectivity failed only at 13 and 69: rewriting did not match an unreduced lambda application in the goal and in hvT respectively. Use explicit change to expose the definitionally equal applications before rewriting. No mathematical hypotheses, shared definitions, or pins changed. Surjectivity and full audits still pending.
+
+- Surjectivity repair [001aed0256462676b40d2346d1d52c5cb2de7041](https://github.com/tara-sooo/math/commit/001aed0256462676b40d2346d1d52c5cb2de7041) source readback verified. [CI 47764519984/job146446488275](https://github.com/tara-sooo/math/actions/runs/47764519984/job/146446488275) running at checkpoint. Surjectivity and full audits pending.
