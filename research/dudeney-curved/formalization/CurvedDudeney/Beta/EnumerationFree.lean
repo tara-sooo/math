@@ -682,6 +682,210 @@ theorem arc_self_isometry_square_independent (a : Arc) (f : Plane ≃ᵢ Plane)
       change f (f (a.point t)) = a.point (u (u t))
       rw [hu, hu])
 
+/-- Endpoints and open parts are intrinsic to the carrier, not to the
+orientation or parametrization of the chosen arc. -/
+theorem arcOpen_eq_of_carrier_eq (a b : Arc) (h : a.carrier = b.carrier) :
+    arcOpen a = arcOpen b := by
+  let u := parameterMap b a.point h.le
+  have hu (t : ArcParameter) : b.point (u t) = a.point t :=
+    parameterMap_actual _ _ _ _
+  have hs : Function.Surjective u := by
+    intro t
+    have ht : b.point t ∈ a.carrier := h.symm ▸ (show b.point t ∈ b.carrier from ⟨t, rfl⟩)
+    obtain ⟨s, he⟩ := ht
+    exact ⟨s, b.injective ((hu s).trans he)⟩
+  have ho := parameter_order u (parameterMap_continuous b a.point h.le a.continuous)
+    (parameterMap_injective b a.point h.le a.injective)
+  rcases parameter_endpoints_of_surjective u hs ho with he | he
+  · have h0 := hu parameterZero
+    have h1 := hu parameterOne
+    rw [he.1] at h0
+    rw [he.2] at h1
+    change b.start = a.start at h0
+    change b.finish = a.finish at h1
+    rw [arcOpen, arcOpen, h, h0, h1]
+  · have h0 := hu parameterZero
+    have h1 := hu parameterOne
+    rw [he.1] at h0
+    rw [he.2] at h1
+    change b.finish = a.start at h0
+    change b.start = a.finish at h1
+    rw [arcOpen, arcOpen, h, ← h0, ← h1, Set.pair_comm]
+
+/-- Coordinate intervals for arbitrary compact subarcs, including the
+exact open part. -/
+theorem arc_interval_open_of_containment (a b : Arc) (h : b.carrier ⊆ a.carrier) :
+    ∃ l r : ArcParameter, l < r ∧ b.carrier = a.point '' Icc l r ∧
+      arcOpen b = a.point '' Ioo l r := by
+  obtain ⟨l, r, hlr, he⟩ := arc_interval_of_containment a b h
+  have hc : b.carrier = (intervalSubarc a l r hlr).carrier := by
+    rw [intervalSubarc_carrier, he]
+  exact ⟨l, r, hlr, he, (arcOpen_eq_of_carrier_eq _ _ hc).trans
+    (intervalSubarc_open a l r hlr)⟩
+
+/-- Interior disjointness is exactly the interval-separation condition
+needed by compact-chart packing. -/
+theorem disjoint_arc_intervals {σ : Type*} (a : Arc) (A : σ → Arc)
+    (lo hi : σ → ArcParameter) (hp : ∀ i, lo i < hi i)
+    (hopen : ∀ i, arcOpen (A i) = a.point '' Ioo (lo i) (hi i))
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j))) :
+    ∀ i j, i ≠ j → hi i ≤ lo j ∨ hi j ≤ lo i := by
+  intro i j hne
+  by_contra! hn
+  let s := max (lo i) (lo j)
+  let t := min (hi i) (hi j)
+  have hst : s < t := lt_min
+    (max_lt_iff.mpr ⟨hp i, hn.1⟩) (max_lt_iff.mpr ⟨hn.2, hp j⟩)
+  have hst' : (s : ℝ) < (t : ℝ) := hst
+  let u : ArcParameter := ⟨((s : ℝ) + (t : ℝ))/2,
+    ⟨by linarith [s.property.1, t.property.1],
+     by linarith [s.property.2, t.property.2]⟩⟩
+  have hsu : s < u := by change (s : ℝ) < ((s : ℝ)+(t : ℝ))/2; linarith
+  have hut : u < t := by change ((s : ℝ)+(t : ℝ))/2 < (t : ℝ); linarith
+  have hui : a.point u ∈ arcOpen (A i) := by
+    rw [hopen i]
+    exact ⟨u, ⟨(le_max_left _ _).trans_lt hsu, hut.trans_le (min_le_left _ _)⟩, rfl⟩
+  have huj : a.point u ∈ arcOpen (A j) := by
+    rw [hopen j]
+    exact ⟨u, ⟨(le_max_right _ _).trans_lt hsu, hut.trans_le (min_le_right _ _)⟩, rfl⟩
+  exact Set.disjoint_left.mp (hd i j hne) hui huj
+
+/-- In a single chart, arbitrary pairwise interior-disjoint arcs with a
+positive lower bound on a witnessed diameter form a finite family. -/
+theorem finite_large_arcs_in_chart {σ : Type*} (a : Arc) (A : σ → Arc)
+    (hsub : ∀ i, (A i).carrier ⊆ a.carrier)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (δ : ℝ) (hδ : 0 < δ)
+    (hsize : ∀ i, ∃ x ∈ (A i).carrier, ∃ y ∈ (A i).carrier, δ ≤ dist x y) :
+    Finite σ := by
+  classical
+  choose lo hi hp hc hopen using fun i => arc_interval_open_of_containment a (A i) (hsub i)
+  have hsep := disjoint_arc_intervals a A lo hi hp hopen hd
+  have hall : Set.univ ⊆ {i | ∃ s t : ArcParameter,
+      lo i ≤ s ∧ s ≤ hi i ∧ lo i ≤ t ∧ t ≤ hi i ∧ δ ≤ dist (a.point s) (a.point t)} := by
+    intro i _
+    obtain ⟨x, hx, y, hy, hxy⟩ := hsize i
+    rw [hc i] at hx hy
+    obtain ⟨s, hs, rfl⟩ := hx
+    obtain ⟨t, ht, rfl⟩ := hy
+    exact ⟨s, t, hs.1, hs.2, ht.1, ht.2, hxy⟩
+  exact Set.finite_univ_iff.mp ((finite_large_interval_images a lo hi hsep δ hδ).subset hall)
+
+/-- If every member of a disjoint family contains the same point, a
+single chart suffices to prove finiteness (including arc endpoints). -/
+theorem finite_arcs_at_point_in_chart {σ : Type*} (a : Arc) (A : σ → Arc)
+    (hsub : ∀ i, (A i).carrier ⊆ a.carrier)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (x : Plane) (hx : ∀ i, x ∈ (A i).carrier) : Finite σ := by
+  classical
+  by_cases he : Nonempty σ
+  · obtain ⟨i⟩ := he
+    obtain ⟨t, ht⟩ := hsub i (hx i)
+    choose lo hi hp hc hopen using fun i => arc_interval_open_of_containment a (A i) (hsub i)
+    have hsep := disjoint_arc_intervals a A lo hi hp hopen hd
+    have hfinite := finite_intervals_at_mark
+      (fun i => (lo i : ℝ)) (fun i => (hi i : ℝ))
+      (fun i => hp i) (fun i j hij => hsep i j hij) (t : ℝ)
+    have hall : Set.univ ⊆ {i | (lo i : ℝ) ≤ (t : ℝ) ∧ (t : ℝ) ≤ (hi i : ℝ)} := by
+      intro j _
+      have hj := hx j
+      rw [hc j] at hj
+      obtain ⟨u, hu, heq⟩ := hj
+      have hut := a.injective (heq.trans ht.symm)
+      exact hut ▸ hu
+    exact Set.finite_univ_iff.mp (hfinite.subset hall)
+  · letI : IsEmpty σ := not_nonempty_iff.mp he
+    infer_instance
+
+/-- Globalization to an arbitrary Jordan curve. An arc not contained in
+one of the two compact charts must contain one of the two chart cuts in
+its open part. Each cut belongs to at most one disjoint open arc.
+This argument works without a rectifiable parametrization. -/
+theorem finite_arc_family_of_chart_finite {σ : Type*} {C : Set Plane}
+    (hC : IsJordanCurve C) (A : σ → Arc)
+    (hsub : ∀ i, (A i).carrier ⊆ C)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (hlocal : ∀ a : Arc, {i | (A i).carrier ⊆ a.carrier}.Finite) :
+    Finite σ := by
+  classical
+  by_cases he : Nonempty σ
+  · obtain ⟨i⟩ := he
+    let p := (A i).start
+    let q := (A i).finish
+    obtain ⟨P, Q, hP, hQ, hcov, hmeet⟩ :=
+      (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs
+        (hsub i (arcEnd_mem (A i) false)) (hsub i (arcEnd_mem (A i) true))
+        (Alpha.arc_start_ne_finish (A i))
+    obtain ⟨b, hb, _, _⟩ := Alpha.arc_of_upstream hP
+    obtain ⟨d, hd', _, _⟩ := Alpha.arc_of_upstream hQ
+    have hp : {j | p ∈ arcOpen (A j)}.Finite := by
+      apply Set.Subsingleton.finite
+      intro j hj k hk
+      by_contra hn
+      exact Set.disjoint_left.mp (hd j k hn) hj hk
+    have hq : {j | q ∈ arcOpen (A j)}.Finite := by
+      apply Set.Subsingleton.finite
+      intro j hj k hk
+      by_contra hn
+      exact Set.disjoint_left.mp (hd j k hn) hj hk
+    have hfin := ((hlocal b).union (hlocal d)).union (hp.union hq)
+    apply Set.finite_univ_iff.mp
+    apply hfin.subset
+    intro j _
+    by_cases hpj : p ∈ arcOpen (A j)
+    · exact Or.inr (Or.inl hpj)
+    by_cases hqj : q ∈ arcOpen (A j)
+    · exact Or.inr (Or.inr hqj)
+    have hav : ∀ x ∈ arcOpen (A j), x ∉ ({p,q} : Set Plane) := by
+      intro x hx h
+      simp only [mem_insert_iff, mem_singleton_iff] at h
+      rcases h with h | h
+      · exact hpj (h ▸ hx)
+      · exact hqj (h ▸ hx)
+    have hside := preconnected_avoids_two_cuts hP.isArc.isClosed hQ.isArc.isClosed
+      hcov hmeet (Alpha.arc_upstream (A j)).isPreconnected_diff
+      (fun _ h => hsub j h.1) hav
+    left
+    rcases hside with h | h
+    · left
+      rw [hb, ← closure_arcOpen]
+      exact closure_minimal h hP.isArc.isClosed
+    · right
+      rw [hd', ← closure_arcOpen]
+      exact closure_minimal h hQ.isArc.isClosed
+  · letI : IsEmpty σ := not_nonempty_iff.mp he
+    infer_instance
+
+/-- Global diameter packing for disjoint open arcs of a Jordan curve,
+with no assumption on the length, tangent, or measure of the curve. -/
+theorem finite_large_arcs_in_jordan {σ : Type*} {C : Set Plane}
+    (hC : IsJordanCurve C) (A : σ → Arc) (hsub : ∀ i, (A i).carrier ⊆ C)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (δ : ℝ) (hδ : 0 < δ)
+    (hsize : ∀ i, ∃ x ∈ (A i).carrier, ∃ y ∈ (A i).carrier, δ ≤ dist x y) :
+    Finite σ := by
+  apply finite_arc_family_of_chart_finite hC A hsub hd
+  intro a
+  let W := {i | (A i).carrier ⊆ a.carrier}
+  change Finite W
+  exact finite_large_arcs_in_chart a (fun i : W => A i.val)
+    (fun i => i.property) (fun i j h => hd i.val j.val (fun he => h (Subtype.ext he)))
+    δ hδ (fun i => hsize i.val)
+
+/-- Finitely many interior-disjoint compact arcs meet a marked point
+on an arbitrary Jordan curve, even at their endpoints. -/
+theorem finite_arcs_at_point_in_jordan {σ : Type*} {C : Set Plane}
+    (hC : IsJordanCurve C) (A : σ → Arc) (hsub : ∀ i, (A i).carrier ⊆ C)
+    (hd : ∀ i j, i ≠ j → Disjoint (arcOpen (A i)) (arcOpen (A j)))
+    (x : Plane) (hx : ∀ i, x ∈ (A i).carrier) : Finite σ := by
+  apply finite_arc_family_of_chart_finite hC A hsub hd
+  intro a
+  let W := {i | (A i).carrier ⊆ a.carrier}
+  change Finite W
+  exact finite_arcs_at_point_in_chart a (fun i : W => A i.val)
+    (fun i => i.property) (fun i j h => hd i.val j.val (fun he => h (Subtype.ext he)))
+    x (fun i => hx i.val)
+
 end
 
 end CurvedDudeney.Beta
