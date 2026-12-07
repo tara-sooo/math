@@ -53,18 +53,18 @@ Verification history (2026-12-04 JST):
 Fixed common starting commit: `1c62850814f7c3e4ee95d5e7e7353588159b62f1`.
 Role branch: `research/dudeney-curved-formalization-v5-eta`.
 Paper: [enumeration-free-independent at 6fb9fd39](https://github.com/tara-sooo/math/tree/6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f/research/dudeney-curved/enumeration-free-independent), COMPRESSED-PROOF.md, AUDIT.md, LEAN-PLAN.md; common docs/ROLES.md.
-Code checkpoint: `e95f944d247b8b0f75cd6e6857c57c4204308ec2`.
+Code checkpoint: `21e7a669bbfdcbf9944b320c771f1e0378204525`.
 
 ## Provider status at this checkpoint
 
 | Required theorem | Source | Verification |
 | --- | --- | --- |
-| Eta.asymmetricNormalCrossing : AsymmetricNormalCrossing | Eta/EnumerationFree/Geometry.lean | Proof script; initial CI printed only the three standard axioms for this declaration; full module rebuild pending |
+| Eta.asymmetricNormalCrossing : AsymmetricNormalCrossing | Eta/EnumerationFree/Geometry.lean | Geometry.lean compiled in run 47745785649; standard axioms only |
 | Eta.noOppositeSquareCorners : NoOppositeSquareCorners | Eta/EnumerationFree/Vertex.lean | Proof script for the full provider, not yet compiled successfully |
 | Eta.squareTwoJunctionsOpposite : SquareTwoJunctionsOpposite | Eta/EnumerationFree/Square.lean | Proof script for the full provider, not yet compiled successfully |
 | Eta.certifiedStraightTerminal : CertifiedStraightTerminal | Eta/EnumerationFree/Terminal.lean and Geometry.lean | Not supplied. Component arithmetic and actual-cut contradiction implemented; physical corner graph and transport bridge remain open |
 
-None of the new provider declarations may be treated as a successfully built module until the new dedicated CI succeeds.
+Geometry.lean has compiled successfully; the remaining modules and the full transitive audit are not yet verified.
 
 ## Mathematical implementation
 
@@ -93,6 +93,9 @@ Workflow: .github/workflows/dudeney-curved-eta-v5.yml (branch-specific; common w
 - Base common dedicated run [47735329058](https://github.com/tara-sooo/math/actions/runs/47735329058) succeeded.
 - First role run [47744470907](https://github.com/tara-sooo/math/actions/runs/47744470907/job/146382999575) at 99d7249: pinned installation, cache, input/policy checks passed; dependencies built, Geometry.lean failed at lines 219 and 233 because unspaced comparison notation was parsed ambiguously. Individual axiom outputs for asymmetricNormalCrossing, actual_asymmetric_cut_normals_impossible and coincident_apex_barycentric_impossible were exactly [propext, Classical.choice, Quot.sound]; cone theorem depended on the failed earlier declaration (sorryAx from elaboration recovery). The full audit was skipped; this is NOT a passing build.
 - Repaired comparison notation in all three geometry modules and provided explicit coordinate inequalities at 703db647, accf8bd6, c5f0cb65. Added square and terminal targets to build/audit.
-- Latest code checkpoint run [47745785649](https://github.com/tara-sooo/math/actions/runs/47745785649/job/146387138831) was queued at last inspection. Compilation success and full transitive audit have not been established. No local Lean/Lake available. Do not report the new providers as verified until this run or a later repaired code checkpoint passes.
+- [Run 47745785649 / job 146398026214](https://github.com/tara-sooo/math/actions/runs/47745785649/job/146398026214) completed with failure on Vertex.lean. Geometry.lean built (8834/8838 jobs); asymmetricNormalCrossing, actual_asymmetric_cut_normals_impossible, square_diameter_cone_impossible and coincident_apex_barycentric_impossible all reported exactly propext, Classical.choice, Quot.sound. Vertex failed on unused binder, incomplete conjunction tactic, three unnecessary sequence-focus lints and two projection arithmetic proofs (inferred sqrt expression differed syntactically from equalAreaSide). Full audit skipped.
+- Commit `b0d96892ae41f026a6b72b17aad1c8ba2e419cf9`: repaired all seven logged Vertex errors without changing the theorem statements. [Run 47751013517](https://github.com/tara-sooo/math/actions/runs/47751013517) passed pins and policy; cancelled during build after the next source repair.
+- Commit `21e7a669bbfdcbf9944b320c771f1e0378204525`: inspected pinned Mathlib DenselyOrdered.lean, corrected closure_Ioo to use a ≠ b, made square frontier conjunction splitting and negation handling explicit. Both changed source blobs read back exactly.
+- Latest [run 47751331812 / job 146404695901](https://github.com/tara-sooo/math/actions/runs/47751331812/job/146404695901) passed fixed dependencies and policy; compiling at this inspection. Local Lean/Lake unavailable; full audit pending.
 
 No existing role branches, common definitions, or dependency pins were changed. Existing upper-bound development is retained above.
