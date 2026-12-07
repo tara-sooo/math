@@ -215,11 +215,41 @@ curved-to-polygonal dissection equivalence project. In particular:
    marked diameter, avoiding a separate finite-neighbor input to the
    reachability lemma. This is a proposed compression, not a proved
    replacement for the paper's neighbor argument.
+
+   Detailed proposed proof: take a positive overlap point in the two
+   placed carriers. If a maximal carrier a has no mark of the used color,
+   this point is ordinary on both owners. The new ordinary_whole_arc
+   transports all of a onto a straight subarc of the other owner's
+   boundary. Extend the image to a maximal segment and use the two-common-
+   points uniqueness theorem to identify that maximal segment with b.
+   If the inclusion is strict, at least one endpoint of the image lies
+   in a longer straight part of b. The reverse ordinary local chart at
+   that endpoint gives an actual extension of a along the same line,
+   contradicting maximality of a. This last extension is not yet a Lean
+   lemma. Thus in the intended strengthened proof an edge with an
+   unmarked end preserves diameter even when the other end is marked.
+   Induct over the selected reachability chain: on entering a marked
+   carrier its size is a marked size, and on entering an unmarked
+   carrier the size is unchanged. Finite marked carriers plus the
+   positive-size strata alone then suffice for the selected key family.
+   The original finite-neighbor statement also follows, since marked
+   neighbors belong to the finite marked set, while unmarked neighbors
+   have the fixed positive size of the starting carrier.
 4. The compact-arc square result is now independently implemented in
    Beta, with a proposed future extraction of generic compact-metric
    self-inclusion/arc holonomy, arc packing and relative gap components
-   to a shared earlier geometry module. No shared module, pin or old
-   role theorem is edited in this pass.
+   to a shared earlier geometry module. The compact-metric packing and
+   ordered arc arguments are independent of Euclidean dimension; only
+   the Jordan two-chart reduction presently uses the upstream planar
+   Jordan theorem. An abstract compact metric space with an embedded
+   circle should admit the same two-chart reduction by transporting the
+   standard circle decomposition under its homeomorphism onto the
+   image. In contrast, the plane-wide fourth-power assertion is genuinely
+   an ambient plane-isometry fact and cannot be inferred from the
+   square-on-arc statement in a general ambient metric space. A general
+   finiteization interface should isolate that local finite-order
+   holonomy input rather than silently assume it. No shared module, pin
+   or old role theorem is edited in this pass.
 5. The endpoint-port involution can be constructed from two-sided
    support transport and ordinary contact existence before constructing
    the two independent support partitions. Partition parity and
