@@ -1,0 +1,9 @@
+{
+  "mode": "fast",
+  "seed_run": 0,
+  "seed_commit": "68575dc6359f35e7f031db9ad73f2648de05b7e8",
+  "require_seed": false,
+  "targets": [
+    "CurvedDudeney.Statement"
+  ]
+}
