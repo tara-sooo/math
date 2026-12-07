@@ -40,7 +40,15 @@ theorem singleton_class_count (i : Fin (2*A.exterior.m))
       exact ⟨rfl,hj⟩
   unfold classCount
   rw [he]
-  by_cases hp : P i <;> simp [hp]
+  by_cases hp : P i
+  · have hf : ({i} : Finset _).filter P = {i} := by
+      apply Finset.filter_true_of_mem
+      intro k hk
+      have hk' := Finset.mem_singleton.mp hk
+      rw [hk']
+      exact hp
+    rw [hf,Finset.card_singleton,if_pos hp]
+  · simp [hp]
 
 /-- A singleton is a flat vertex in one of the two half-turn classes.
 This also excludes a singleton at an original polygon tip. -/
@@ -97,9 +105,12 @@ theorem exceptional_component_two_vertices (H : HalfTurnData A.holonomy)
     rcases hcover _ he with hk' | hk'
     · exact Or.inl (singleton_class_unique A i hi k hk')
     · exact Or.inr (singleton_class_unique A j hj k hk')
-  · rintro (rfl | rfl)
-    · exact (A.classes.cornerExact i).symm.trans hiC
-    · exact (A.classes.cornerExact j).symm.trans hjC
+  · intro hk
+    rcases hk with hk | hk
+    · rw [hk]
+      exact (A.classes.cornerExact i).symm.trans hiC
+    · rw [hk]
+      exact (A.classes.cornerExact j).symm.trans hjC
 
 theorem exceptional_component_count (H : HalfTurnData A.holonomy)
     {i j : Fin (2*A.exterior.m)} (hne : i≠j)
@@ -116,7 +127,27 @@ theorem exceptional_component_count (H : HalfTurnData A.holonomy)
     simp [exceptional_component_two_vertices A H hne hi hj k]
   unfold CornerComponents.extCount
   rw [he]
-  by_cases hp : P i <;> by_cases hq : P j <;> simp [hp,hq,hne]
+  by_cases hp : P i <;> by_cases hq : P j
+  · have hf : ({i,j} : Finset _).filter P = {i,j} := by
+      apply Finset.filter_true_of_mem
+      intro k hk
+      simp only [Finset.mem_insert,Finset.mem_singleton] at hk
+      rcases hk with hk | hk
+      · rw [hk]; exact hp
+      · rw [hk]; exact hq
+    rw [hf,if_pos hp,if_pos hq,Finset.card_insert_of_notMem
+      (by simpa only [Finset.mem_singleton] using hne),Finset.card_singleton]
+  · have hf : ({i,j} : Finset _).filter P = {i} := by
+      ext k
+      simp only [Finset.mem_filter,Finset.mem_insert,Finset.mem_singleton]
+      grind
+    rw [hf,Finset.card_singleton,if_pos hp,if_neg hq]
+  · have hf : ({i,j} : Finset _).filter P = {j} := by
+      ext k
+      simp only [Finset.mem_filter,Finset.mem_insert,Finset.mem_singleton]
+      grind
+    rw [hf,Finset.card_singleton,if_neg hp,if_pos hq]
+  · simp [hp,hq]
 
 /-- Two original singleton flats cannot be on the same polygon:
 their rank-one component has no leaves, hence no branches, whereas
