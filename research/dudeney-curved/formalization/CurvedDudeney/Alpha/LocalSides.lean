@@ -72,9 +72,89 @@ theorem straighten_arc_endpoints {P A : Set Plane} {p q : Plane}
   · rw [← hf1, ← hu1]
     exact hm 1 Schoenflies.one_mem_I
 
+private theorem model_endpoint_bounds (y : Plane)
+    (hy : y ∈ sideBottom) (hSW : y ≠ cornerSW) (hSE : y ≠ cornerSE) :
+    -1 < y 0 ∧ y 0 < 1 := by
+  have hc := mem_sideBottom.mp hy
+  constructor
+  · apply lt_of_le_of_ne (abs_le.mp hc.2).1
+    intro he
+    apply hSW
+    ext j
+    fin_cases j
+    · change y 0 = -1
+      exact he.symm
+    · change y 1 = -1
+      exact hc.1
+  · apply lt_of_le_of_ne (abs_le.mp hc.2).2
+    intro he
+    apply hSE
+    ext j
+    fin_cases j
+    · change y 0 = 1
+      exact he
+    · change y 1 = -1
+      exact hc.1
+
+private theorem model_ball_halves (y : Plane) (e : ℝ)
+    (hball : Metric.ball y e ⊆ {z : Plane | -1 < z 0 ∧ z 0 < 1}) :
+    ∃ U V : Set Plane, IsPreconnected U ∧ IsPreconnected V ∧
+      Metric.ball y e \ sideBottom = U ∪ V := by
+  have hlin : IsLinearMap ℝ (fun z : Plane => z 1) := by
+    have heq : (fun z : Plane => z 1) = Eta.lin 0 1 := by
+      funext z
+      simp [Eta.lin]
+    rw [heq]
+    exact Eta.lin_linear 0 1
+  let U : Set Plane := Metric.ball y e ∩ {z : Plane | z 1 < -1}
+  let V : Set Plane := Metric.ball y e ∩ {z : Plane | -1 < z 1}
+  have hUc : Convex ℝ U := (convex_ball _ _).inter (convex_halfSpace_lt hlin (-1))
+  have hVc : Convex ℝ V := (convex_ball _ _).inter (convex_halfSpace_gt hlin (-1))
+  refine ⟨U,V,hUc.isPreconnected,hVc.isPreconnected,?_⟩
+  ext z
+  constructor
+  · rintro ⟨hz,hnot⟩
+    have hb := hball hz
+    have hn : z 1 ≠ -1 := fun h => hnot (mem_sideBottom.mpr
+      ⟨h,abs_le.mpr ⟨hb.1.le,hb.2.le⟩⟩)
+    rcases lt_or_gt_of_ne hn with hl | hg
+    · exact Or.inl ⟨hz,hl⟩
+    · exact Or.inr ⟨hz,hg⟩
+  · rintro (⟨hz,hl⟩ | ⟨hz,hg⟩)
+    · exact ⟨hz,fun h => (ne_of_lt hl) (mem_sideBottom.mp h).1⟩
+    · exact ⟨hz,fun h => (ne_of_gt hg) (mem_sideBottom.mp h).1⟩
+
+private theorem pullback_arc_halves (H : Plane ≃ₜ Plane)
+    {P B U V : Set Plane} (hP : H '' P = sideBottom)
+    (hparts : B \ sideBottom = U ∪ V) :
+    H ⁻¹' B \ P = H.symm '' U ∪ H.symm '' V := by
+  have hmem (y : Plane) : H y ∈ sideBottom ↔ y ∈ P := by
+    rw [← hP]
+    constructor
+    · rintro ⟨z,hz,he⟩
+      exact (H.injective he) ▸ hz
+    · exact fun h => mem_image_of_mem H h
+  ext y
+  constructor
+  · rintro ⟨hy,hn⟩
+    have h := hparts.le ⟨hy,fun h => hn ((hmem y).mp h)⟩
+    rcases h with hu | hv
+    · exact Or.inl ⟨H y,hu,H.symm_apply_apply y⟩
+    · exact Or.inr ⟨H y,hv,H.symm_apply_apply y⟩
+  · intro h
+    have h' : H y ∈ U ∪ V := by
+      rcases h with ⟨z,hz,he⟩ | ⟨z,hz,he⟩
+      · left
+        rw [← he,H.apply_symm_apply]
+        exact hz
+      · right
+        rw [← he,H.apply_symm_apply]
+        exact hz
+    have hh := hparts.ge h'
+    exact ⟨hh.1,fun hp => hh.2 ((hmem y).mpr hp)⟩
+
 /-- A local two-sided chart on an arbitrary embedded arc with a Jordan
 completion. The neighborhood may be smaller than the original disk. -/
-set_option maxHeartbeats 4000000 in
 theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
     (hP : IsArcBetween P p q) (hA : IsArcBetween A q p)
     (hmeet : ∀ z ∈ P, z ∈ A → z = p ∨ z = q)
@@ -84,31 +164,9 @@ theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
       IsPreconnected U ∧ IsPreconnected V ∧ W \ P = U ∪ V := by
   obtain ⟨H,hH,hp,hq⟩ := straighten_arc_endpoints hP hA hmeet
   have hxB : H x ∈ sideBottom := hH.le (mem_image_of_mem H hx)
-  have hxcoord := mem_sideBottom.mp hxB
-  have hleft : -(1 : ℝ) < H x 0 := by
-    apply lt_of_le_of_ne (abs_le.mp hxcoord.2).1
-    intro he
-    apply hxp
-    apply H.injective
-    rw [hp]
-    ext j
-    fin_cases j
-    · change H x 0 = -1
-      exact he.symm
-    · change H x 1 = -1
-      exact hxcoord.1
-  have hright : H x 0 < (1 : ℝ) := by
-    apply lt_of_le_of_ne (abs_le.mp hxcoord.2).2
-    intro he
-    apply hxq
-    apply H.injective
-    rw [hq]
-    ext j
-    fin_cases j
-    · change H x 0 = 1
-      exact he
-    · change H x 1 = -1
-      exact hxcoord.1
+  have hnep : H x ≠ cornerSW := fun h => hxp (H.injective (h.trans hp.symm))
+  have hneq : H x ≠ cornerSE := fun h => hxq (H.injective (h.trans hq.symm))
+  have hb := model_endpoint_bounds (H x) hxB hnep hneq
   let N : Set Plane := (H.symm ⁻¹' Metric.ball x δ) ∩
     ({y : Plane | -1 < y 0} ∩ {y : Plane | y 0 < 1})
   have hc0 := PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0
@@ -116,50 +174,23 @@ theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
     (Metric.isOpen_ball.preimage H.symm.continuous).inter
       ((isOpen_lt continuous_const hc0).inter (isOpen_lt hc0 continuous_const))
   have hxN : H x ∈ N := by
-    exact ⟨by change H.symm (H x) ∈ Metric.ball x δ; rw [H.symm_apply_apply]; exact Metric.mem_ball_self hδ,
-      hleft,hright⟩
+    refine ⟨?_,hb.1,hb.2⟩
+    change H.symm (H x) ∈ Metric.ball x δ
+    rw [H.symm_apply_apply]
+    exact Metric.mem_ball_self hδ
   obtain ⟨e,he,hball⟩ := Metric.isOpen_iff.mp hN (H x) hxN
-  let B := Metric.ball (H x) e
-  let U0 : Set Plane := B ∩ {y : Plane | y 1 < -1}
-  let V0 : Set Plane := B ∩ {y : Plane | -1 < y 1}
-  let W : Set Plane := H ⁻¹' B
-  let U : Set Plane := H.symm '' U0
-  let V : Set Plane := H.symm '' V0
-  have hlin : IsLinearMap ℝ (fun y : Plane => y 1) := by
-    convert Eta.lin_linear 0 1 using 1
-    funext y
-    simp [Eta.lin]
-  have hUc : Convex ℝ U0 := (convex_ball _ _).inter (convex_halfSpace_lt hlin (-1))
-  have hVc : Convex ℝ V0 := (convex_ball _ _).inter (convex_halfSpace_gt hlin (-1))
-  have hmem (y : Plane) (hy : H y ∈ B) : y ∈ P ↔ H y 1 = -1 := by
-    have hn := hball hy
-    constructor
-    · intro hyP
-      exact (mem_sideBottom.mp (hH.le (mem_image_of_mem H hyP))).1
-    · intro hy1
-      have hside : H y ∈ sideBottom := mem_sideBottom.mpr
-        ⟨hy1,abs_le.mpr ⟨hn.2.1.le,hn.2.2.le⟩⟩
-      obtain ⟨z,hz,hzy⟩ := hH.ge hside
-      exact (H.injective hzy) ▸ hz
-  refine ⟨W,U,V,Metric.isOpen_ball.preimage H.continuous,Metric.mem_ball_self he,?_,
-    hUc.isPreconnected.image _ H.symm.continuous.continuousOn,
-    hVc.isPreconnected.image _ H.symm.continuous.continuousOn,?_⟩
-  · intro y hy
-    have hn := (hball hy).1
-    change H.symm (H y) ∈ Metric.ball x δ at hn
-    rwa [H.symm_apply_apply] at hn
-  · ext y
-    constructor
-    · rintro ⟨hy,hnot⟩
-      have hne : H y 1 ≠ -1 := fun hh => hnot ((hmem y hy).mpr hh)
-      rcases lt_or_gt_of_ne hne with hl | hg
-      · exact Or.inl ⟨H y,⟨hy,hl⟩,H.symm_apply_apply y⟩
-      · exact Or.inr ⟨H y,⟨hy,hg⟩,H.symm_apply_apply y⟩
-    · rintro (⟨z,⟨hz,hl⟩,rfl⟩ | ⟨z,⟨hz,hg⟩,rfl⟩)
-      · have hy : H (H.symm z) ∈ B := by rw [H.apply_symm_apply]; exact hz
-        exact ⟨hy,fun hp' => (ne_of_lt hl) (by simpa only [H.apply_symm_apply] using (hmem _ hy).mp hp')⟩
-      · have hy : H (H.symm z) ∈ B := by rw [H.apply_symm_apply]; exact hz
-        exact ⟨hy,fun hp' => (ne_of_gt hg) (by simpa only [H.apply_symm_apply] using (hmem _ hy).mp hp')⟩
+  have hs : Metric.ball (H x) e ⊆ {z : Plane | -1 < z 0 ∧ z 0 < 1} :=
+    fun z hz => (hball hz).2
+  obtain ⟨U,V,hU,hV,hparts⟩ := model_ball_halves (H x) e hs
+  refine ⟨H ⁻¹' Metric.ball (H x) e,H.symm '' U,H.symm '' V,
+    Metric.isOpen_ball.preimage H.continuous,Metric.mem_ball_self he,?_,
+    hU.image _ H.symm.continuous.continuousOn,
+    hV.image _ H.symm.continuous.continuousOn,
+    pullback_arc_halves H hH hparts⟩
+  intro y hy
+  have hn := (hball hy).1
+  change H.symm (H y) ∈ Metric.ball x δ at hn
+  rwa [H.symm_apply_apply] at hn
 
 /-- If a chart exhausts the local complement, then the two halves
 are exactly the actual interior/exterior labels on a smaller ball. -/
