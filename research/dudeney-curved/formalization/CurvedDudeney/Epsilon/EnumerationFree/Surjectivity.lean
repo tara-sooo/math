@@ -10,6 +10,7 @@ theorem unit_mulVec_surjective (A : LinearGroup) :
     Function.Surjective (fun v : Vec2 => A.val *ᵥ v) := by
   intro y
   refine ⟨(A⁻¹).val *ᵥ y,?_⟩
+  change A.val *ᵥ ((A⁻¹).val *ᵥ y)=y
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel,
     Units.val_one, Matrix.one_mulVec]
 
@@ -66,6 +67,7 @@ theorem vector_d1_surjective (eT : Fin E.m)
   · have ht : pairContribution B eT vT 0=vT-(B.pairLinear eT).val *ᵥ vT := by
       simp [pairContribution,ht0,ht1]
     change pairContribution B eT vT 0+pairContribution B eX vX 0=y 0
+    change vT-(B.pairLinear eT).val *ᵥ vT=y 0-pairContribution B eX vX 0 at hvT
     rw [ht,hvT]
     abel
   · have ht : pairContribution B eT vT 1=0 := by
