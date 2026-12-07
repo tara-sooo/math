@@ -1,0 +1,102 @@
+name: CI queue maintenance
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ci-queue-cleanup.yml
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: ci-queue-maintenance
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.repository == 'tara-sooo/math' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Cancel retired and superseded CI only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.parse
+          repo = os.environ["GH_REPO"]
+          assert repo == "tara-sooo/math"
+          root_id = 437700995
+          common_id = 440522014
+          prefix = "research/dudeney-curved-formalization-v5-"
+          role_files = {
+              "alpha": "dudeney-curved-v5-alpha.yml",
+              "beta": "dudeney-curved-v5-beta.yml",
+              "gamma": "dudeney-curved-formalization-v5-gamma.yml",
+              "delta": "dudeney-curved-v5-delta.yml",
+              "epsilon": "dudeney-curved-formalization-v5-epsilon.yml",
+              "zeta": "dudeney-curved-v5-zeta.yml",
+              "eta": "dudeney-curved-eta-v5.yml",
+          }
+          active = {"queued", "in_progress", "pending", "requested", "waiting"}
+          def api(path, **query):
+              url = f"repos/{repo}/{path}"
+              if query:
+                  url += "?" + urllib.parse.urlencode(query)
+              return json.loads(subprocess.check_output(["gh", "api", url], text=True))
+          # Keep the newest push-triggered role run even if already finished.
+          # If a role workflow is missing, do not cancel its role runs.
+          keep = {}
+          for role, filename in role_files.items():
+              branch = prefix + role
+              try:
+                  workflow = api(f"actions/workflows/{filename}")
+                  runs = api(f"actions/workflows/{workflow['id']}/runs",
+                             branch=branch, event="push", per_page=1)["workflow_runs"]
+                  if runs:
+                      keep[(branch, workflow["id"])] = runs[0]["id"]
+              except subprocess.CalledProcessError:
+                  print("No confirmed replacement run for", branch, flush=True)
+          candidates = {}
+          for status in sorted(active):
+              page = 1
+              while True:
+                  runs = api("actions/runs", status=status, per_page=100, page=page)["workflow_runs"]
+                  for run in runs:
+                      candidates[run["id"]] = run
+                  if len(runs) < 100:
+                      break
+                  page += 1
+          selected = []
+          for run in candidates.values():
+              wid, branch, rid = run["workflow_id"], run["head_branch"], run["id"]
+              # Retired repo-wide Lean workflow; all other research workflows stay.
+              if wid == root_id:
+                  reason = "retired global Lean CI"
+              elif run["event"] != "push":
+                  continue
+              elif wid == common_id and branch in {prefix + r for r in role_files}:
+                  reason = "duplicate automatic integration CI on role branch"
+              elif (branch, wid) in keep and rid < keep[(branch, wid)]:
+                  reason = "superseded automatic role CI"
+              else:
+                  continue
+              selected.append((rid, branch, reason))
+          failures = []
+          for rid, branch, reason in selected:
+              run = api(f"actions/runs/{rid}")
+              if run["status"] not in active:
+                  continue
+              print(f"Cancel {rid} {branch}: {reason}", flush=True)
+              p = subprocess.run(["gh", "api", "-X", "POST",
+                                  f"repos/{repo}/actions/runs/{rid}/cancel"],
+                                 capture_output=True, text=True)
+              if p.returncode != 0 and api(f"actions/runs/{rid}")["status"] in active:
+                  failures.append(rid)
+                  print(p.stderr, flush=True)
+          print(f"Selected {len(selected)} obsolete runs; cancellation errors: {len(failures)}")
+          print("Kept latest role runs:", keep)
+          if failures:
+              raise SystemExit(f"Cancellation requests failed: {failures}")
+          PY
