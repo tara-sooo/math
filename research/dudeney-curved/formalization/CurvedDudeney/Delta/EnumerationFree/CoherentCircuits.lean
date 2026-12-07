@@ -198,7 +198,8 @@ theorem coherentPrefixWord_period (a : Fin (2*E.m)) (q : Fin (actualEndpointQuot
     coherentPrefixWord E a q (boundaryPeriod (coherentPerm E) (coherentRepresentative E q))=
       coherentNWord E a q := by
   simp only [coherentPrefixWord,coherentNWord,coherentCircuit,boundaryList,
-    List.map_reverse,List.map_ofFn,Function.comp_apply]
+    List.map_reverse,List.map_ofFn]
+  rfl
 
 /-- The linear frame at a vertex in its actual coherent boundary orbit
 is the image of the reference-contracted prefix word. -/
