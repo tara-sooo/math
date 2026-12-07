@@ -12,6 +12,7 @@ variable {X : Type} (r s : X → X)
 
 /-- A directed boundary step is crossing a band and switching sides at
 its terminal disk. Crossing reverses the traversal. -/
+include hr hs in
 theorem boundary_reverse_step (x : X) :
     (s ∘ r) (r ((s ∘ r) x)) = r x := by
   change s (r (r (s (r x)))) = r x
@@ -29,6 +30,7 @@ theorem boundary_path_iterate {p : X → X} {x y : X}
 /-- A reversing fixed-point-free pair of involutions produces two
 distinct directed orbits per unoriented circuit. No assumption on the
 length of a circuit (including the two-flag case) is needed. -/
+include hr hs in
 theorem boundary_reverse_not_iterate
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
     (n : ℕ) (x : X) : r x≠iterateMap (s ∘ r) n x := by
@@ -53,6 +55,7 @@ theorem boundary_reverse_not_iterate
           exact hstep.trans (he.trans hiter)
         exact ih n (by omega) (p x) hh
 
+include hr hs in
 theorem boundary_reverse_distinct
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x) (x : X) :
     ¬ Relation.ReflTransGen (fun a b => (s ∘ r) a=b) x (r x) := by
@@ -75,7 +78,7 @@ theorem exteriorFlag_bit_distinct (i j : Fin (2*E.m)) :
   subst j
   have hb := congrArg Prod.snd h
   change globalStartBit S (E.leaf i).val = !globalStartBit S (E.leaf i).val at hb
-  cases globalStartBit S (E.leaf i).val <;> contradiction
+  cases hbit : globalStartBit S (E.leaf i).val <;> simp [hbit] at hb
 
 theorem ribbonSwitch_ne (f : RibbonFlag S.diagram) : ribbonSwitch E f≠f := by
   by_cases h : S.overlap.twin f.1=f.1
@@ -244,13 +247,13 @@ theorem exteriorFlagPath_exact (f g : ExteriorFlagType E) :
   · exact exteriorFlagPath_class E
   · intro he
     have h := ((actualEndpointQuotient E).exactClass _ _).1 he
-    have lift : Relation.ReflTransGen (exteriorFlagLink E)
-        (exteriorFlagVertex E f,false) (exteriorFlagVertex E g,false) := by
-      induction h with
+    have lift {i j : Fin (2*E.m)} (hij : Relation.ReflTransGen E.endpointRelation i j) :
+        Relation.ReflTransGen (exteriorFlagLink E) (i,false) (j,false) := by
+      induction hij with
       | refl => exact .refl
       | tail _ hs ih => exact ih.trans (endpointRelation_flagPath E hs)
     exact (exteriorFlag_to_vertex E f).trans
-      (lift.trans (symmetric_path (fun _ _ => exteriorFlagLink_symm E) (exteriorFlag_to_vertex E g)))
+      ((lift h).trans (symmetric_path (fun _ _ => exteriorFlagLink_symm E) (exteriorFlag_to_vertex E g)))
 
 end ExteriorRibbon
 end CurvedDudeney.Delta
