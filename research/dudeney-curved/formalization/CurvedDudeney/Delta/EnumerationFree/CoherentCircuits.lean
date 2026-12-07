@@ -138,7 +138,7 @@ theorem coherentNWord_ab (h : ∀ i, E.reverseEnds i=true)
     ext i
     simp [coherentCircuit_exact E h q i]
   unfold coherentNWord nBoundaryAb
-  rw [map_list_prod, List.map_map, ← List.map_reverse, List.prod_reverse, ← he]
+  rw [map_list_prod, List.map_map, List.map_reverse, List.prod_reverse, ← he]
   exact (List.prod_toFinset _ (coherentCircuit_nodup E q)).symm
 
 /-- The total actual circuit word is trivial in N's own abelianization.
@@ -198,7 +198,7 @@ theorem coherentPrefixWord_period (a : Fin (2*E.m)) (q : Fin (actualEndpointQuot
     coherentPrefixWord E a q (boundaryPeriod (coherentPerm E) (coherentRepresentative E q))=
       coherentNWord E a q := by
   simp only [coherentPrefixWord,coherentNWord,coherentCircuit,boundaryList,
-    ← List.map_reverse,List.map_ofFn]
+    List.map_reverse,List.map_ofFn]
 
 /-- The linear frame at a vertex in its actual coherent boundary orbit
 is the image of the reference-contracted prefix word. -/
@@ -279,7 +279,8 @@ theorem freeGroup_ab_one_image
   have hker : commutator (FreeGroup J) ≤ f.ker := by
     rw [commutator_eq_closure,Subgroup.closure_le]
     rintro x ⟨u,v,rfl⟩
-    rw [MonoidHom.mem_ker,map_commutatorElement]
+    change f ⁅u,v⁆=1
+    rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_commute.mpr (freeGroup_image_commute f h u v)
   have hw' : w∈commutator (FreeGroup J) := by
     rw [← Abelianization.ker_of]
