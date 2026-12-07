@@ -39,7 +39,7 @@ jobs:
           python3 scripts/check-v5-pins.py
           python3 scripts/check-policy.py
       - name: Compile epsilon proof modules
-        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.LengthBudget
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.LengthBudget +CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
       - name: Transitive axiom audit
         run: |
           set -o pipefail

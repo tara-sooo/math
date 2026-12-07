@@ -11,11 +11,12 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 - PairLengths.lean: finite pair sum reindexing, actual side-pair real solution, separation over an arbitrary real subfield excluding the side scale, and decoding the separated row as a signed occurrence sum.
 - Frames.lean: unit matrix action, fixed vector exclusion for a nonidentity rotation, surjectivity of the identity-minus-rotation endomorphism, explicit evaluation of d0 and d1, paired endpoint potential relation, face telescoping, zero composite, existence of an actual cross pair and d0 injectivity from a source-source pair with trivial fixed space.
 - LengthBudget.lean: generic fiber reindexing and weighted side sum, actual perimeters, existence of a source-source pair from the strict perimeter inequality. No pairing enumeration.
+- CoordinateRows.lean: general indicator row evaluation for a ring homomorphism; field chart from rational motion coefficients and actual side heads; actual coordinate vector; real affine rows from retained endpoints; all actual rows with explicit chart displacement and tip equalities; separated affine, exterior and tip equations. No assumed positivity/injectivity of separated coordinates.
 - Audit.lean: transitive kernel axiom audit of all declarations in epsilon v5 modules. Allowed: propext, Classical.choice, Quot.sound.
 - Separate branch-specific CI; no shared files or dependency pins modified.
 
 ## Provider status
-- certifiedFirstArea: open. Construct chart and prove row equations, reconstruct signed chains and owner/twin permutation from actual synchronized diagram.
+- certifiedFirstArea: open. Aligned target coefficient/direction and tip equalities, and reconstruction of signed chains and owner/twin permutations from the actual synchronized diagram remain. Row encoding and decoding now have proof code.
 - certifiedIdentityArea: open. Side-pair length system implemented; frame construction, source-source nonidentity rotation from physical lengths/tangents, d1 surjectivity and determinant decoding remain. The zero composite and d0 injectivity (with explicit frame and fixed-space hypotheses) now have proof code.
 - Shared finite separation, vector exactness and both area contradictions already supplied in the fixed base.
 
