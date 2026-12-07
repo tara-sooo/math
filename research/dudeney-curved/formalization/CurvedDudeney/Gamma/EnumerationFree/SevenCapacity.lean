@@ -55,18 +55,18 @@ capacity, using only the integral leaf equations, parity, exact
 global counts and the fact that every cut lies in a branch component.
 The index type is arbitrary; invisible rank-one components are allowed. -/
 theorem seven_component_distribution
-    (Y : X) (b t s σ k r : X → ℕ) (d K split : ℕ)
+    (Y : X) (b t s σ k r : X → ℕ) (d K splitCount : ℕ)
     (hd : d≤3) (hb : (∑ q, b q)≤d)
     (hkTotal : (∑ q, k q)=K) (hsTotal : (∑ q, s q)=4)
-    (hσTotal : (∑ q, σ q)=split)
+    (hσTotal : (∑ q, σ q)=splitCount)
     (ht : ∀ q, t q=if q=Y then 3 else 0)
     (hY : r Y=0) (hr : ∀ q, r q≤1)
     (hpar : ∀ q, s q%2=0) (hσle : ∀ q, σ q≤s q)
     (hleaf : ∀ q, b q+σ q+2=t q+s q+k q+2*r q)
-    (hk : K≤d) (hcount : K+1=d+split)
-    (hpass : 2≤K → split=0)
+    (hk : K≤d) (hcount : K+1=d+splitCount)
+    (hpass : 2≤K → splitCount=0)
     (hlink : ∀ q, 0<k q → 0<b q) :
-    split=0 ∧ K+1=d ∧
+    splitCount=0 ∧ K+1=d ∧
       ∃ U V : X, U≠V ∧ U≠Y ∧ V≠Y ∧
         r U=0 ∧ r V=0 ∧ s U=2 ∧ s V=2 ∧
         ∀ q, q≠U → q≠V → s q=0 := by
@@ -76,7 +76,7 @@ theorem seven_component_distribution
     have := hσle Y
     omega
   have hbYle := single_sum_le b Y
-  have hsplit : split=0 := by
+  have hsplit : splitCount=0 := by
     by_contra h
     have hK : K<2 := by
       by_contra hn
