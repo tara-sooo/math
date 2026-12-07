@@ -96,8 +96,8 @@ theorem exists_side_head (E : ExteriorData S) (r : Fin 7) :
 theorem triangle_coord_mem (i : Fin 3) (j : Fin 2) :
     (if j=0 then (triangleVertex i).1 else (triangleVertex i).2) ∈
       Zeta.realCyclotomic := by
-  fin_cases i <;> fin_cases j <;> norm_num [triangleVertex] <;>
-    exact Zeta.sqrt_three_mem_realCyclotomic
+  fin_cases i <;> fin_cases j <;>
+    (norm_num [triangleVertex]; exact Zeta.sqrt_three_mem_realCyclotomic)
 
 /-- Construct the field-valued chart coefficients and actual side-head
 indices. The aligned target directions and unit tips are the remaining
@@ -244,7 +244,13 @@ theorem separated_tip_row (A : CoordinateChart H)
   change (mappedCoordinateMatrix H A Zeta.realCyclotomic.subtype *ᵥ realVector x)
     (.inr (.inr (r,j)))=(coordinateRhs0 H A (.inr (.inr (r,j))) : ℝ) at he
   rw [coordinate_tip_row] at he
-  simpa [realVector,coordinateRhs0] using he
+  change (x (.inl (exteriorSite E (A.tip r),j)) : ℝ) =
+    (coordinateRhs0 H A (.inr (.inr (r,j))) : ℝ) at he
+  by_cases hr : r.val<3
+  · rw [if_pos hr]
+    rwa [coordinateRhs0,if_pos hr] at he
+  · rw [if_neg hr]
+    rwa [coordinateRhs0,if_neg hr,Subfield.coe_zero] at he
 
 end Coordinates
 end CurvedDudeney.Epsilon
