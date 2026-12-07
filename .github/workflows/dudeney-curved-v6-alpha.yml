@@ -44,7 +44,7 @@ jobs:
           python3 scripts/check-v6-role-snapshots.py
           python3 scripts/check-policy.py
       - name: Compile Alpha v6
-        run: lake build +CurvedDudeney.Alpha.ActualSide
+        run: lake build +CurvedDudeney.Alpha.ActualAngle
       - name: Audit Alpha v6 and transitive first-party axioms
         run: |
           set -o pipefail
