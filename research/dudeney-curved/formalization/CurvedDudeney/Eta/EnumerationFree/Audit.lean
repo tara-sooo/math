@@ -1,4 +1,4 @@
-import CurvedDudeney.Eta.EnumerationFree.Square
+import CurvedDudeney.Eta.EnumerationFree.Terminal
 
 set_option autoImplicit false
 set_option maxHeartbeats 0 in
@@ -32,3 +32,5 @@ run_cmd do
 
 #check (CurvedDudeney.Eta.squareTwoJunctionsOpposite : CurvedDudeney.SquareTwoJunctionsOpposite)
 #print axioms CurvedDudeney.Eta.squareTwoJunctionsOpposite
+
+#print axioms CurvedDudeney.Eta.three_tip_tree_of_component_counts
