@@ -129,7 +129,7 @@ theorem seven_component_distribution
   obtain ⟨U,hU⟩ := hexU
   have hUY : U≠Y := by
     intro h
-    exact hU (h ▸ hySquare)
+    exact hU (by simpa [h] using hySquare)
   obtain ⟨hUr,hUs⟩ := other U hUY (by omega)
   have hexV : ∃ q, q≠U ∧ s q≠0 := by
     by_contra h
@@ -141,7 +141,7 @@ theorem seven_component_distribution
   obtain ⟨V,hVU,hV⟩ := hexV
   have hVY : V≠Y := by
     intro h
-    exact hV (h ▸ hySquare)
+    exact hV (by simpa [h] using hySquare)
   obtain ⟨hVr,hVs⟩ := other V hVY (by omega)
   refine ⟨hsplit,hkCount,U,V,Ne.symm hVU,hUY,hVY,hUr,hVr,hUs,hVs,?_⟩
   intro q hqU hqV
