@@ -62,3 +62,5 @@ The previous epsilon and r2-epsilon branches used finite model checkers; these a
 
 ## Length-budget CI milestone and repair
 - [Run 47756967706/job146422422383](https://github.com/tara-sooo/math/actions/runs/47756967706/job/146422422383) passed PairLengths, its 18-declaration axiom audit, CoordinateRows, and Frames compilation. LengthBudget failed on unnecessarySeqFocus at 88 and the reindexing rewrite at 117 (firstOccurrence/secondOccurrence not unfolded). Apply ring only to residual goals and explicitly unfold the occurrence definitions in the inequality before reindexing. No statement, pin or shared definition changes. Surjectivity compilation and full audits pending.
+
+- LengthBudget repair [3838992384464fc0125d4b67a4f5dbc4d633086a](https://github.com/tara-sooo/math/commit/3838992384464fc0125d4b67a4f5dbc4d633086a) source readback verified. [CI 47761098939/job146435489853](https://github.com/tara-sooo/math/actions/runs/47761098939/job/146435489853) running at checkpoint. LengthBudget, Surjectivity and full audits pending.
