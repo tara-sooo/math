@@ -144,7 +144,7 @@ theorem corner_square_tip_total (C : CornerComponents E) : (∑ q, C.s q)=4 := b
 theorem corner_source_tip_exact (C : CornerComponents E) (q : Fin C.count) :
     C.t q=if q=C.Y then 3 else 0 := by
   classical
-  have hzero (p : Fin C.count) (hp : p≠C.Y) : C.t p=0 := by
+  have hzero (p : Fin C.count) (hp : p ≠ C.Y) : C.t p=0 := by
     unfold CornerComponents.t CornerComponents.extCount
     apply Finset.card_eq_zero.mpr
     apply Finset.eq_empty_iff_forall_notMem.mpr
@@ -170,7 +170,7 @@ theorem corner_split_total (C : CornerComponents E) :
   corner_extCount_total C (fun i => ¬ E.onSource i ∧ E.tip i ∧ E.junction i)
 
 theorem corner_split_le_tips (C : CornerComponents E) (q : Fin C.count) :
-    C.sigma q≤C.s q := by
+    C.sigma q ≤ C.s q := by
   classical
   unfold CornerComponents.sigma CornerComponents.s CornerComponents.extCount
   apply Finset.card_le_card
@@ -236,9 +236,9 @@ are supplied. Neither endpoint classes nor holonomy require a
 construction here. The two geometric obligations are explicit. -/
 theorem seven_rigidity_of_branch_bound (B : ExteriorBudget E) (K : CornerBalances C)
     (Q : EndpointClasses C) (hm : E.m=7)
-    (hbranch : (∑ q, (C.branches q .source+C.branches q .target))≤
+    (hbranch : (∑ q, (C.branches q .source+C.branches q .target)) ≤
       8-(E.jT+E.jS))
-    (hfull : E.splitS=0 → ∀ a b : Fin 7, 3≤a.val → b.val=a.val+1 →
+    (hfull : E.splitS=0 → ∀ a b : Fin 7, 3 ≤ a.val → b.val=a.val+1 →
       E.sideDegree a=1 → E.sideDegree b=1 → False) :
     Nonempty (SevenRigidity Q) := by
   have hcount := (seven_count_balance B hm).2
