@@ -1,0 +1,62 @@
+name: Curved Dudeney v5 zeta
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-v5-zeta
+    paths:
+      - research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/**
+      - research/dudeney-curved/formalization/docs/ZETA-v5.md
+      - .github/workflows/dudeney-curved-v5-zeta.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zeta:
+    if: github.ref == 'refs/heads/research/dudeney-curved-formalization-v5-zeta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Verify fixed inputs and policy
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-policy.py
+      - name: Compile zeta and exact v5 dependencies
+        run: lake build +CurvedDudeney.Zeta.EnumerationFree.Mixed
+      - name: Audit transitive axioms and proof dependencies
+        run: |
+          set -o pipefail
+          lake env lean CurvedDudeney/Zeta/EnumerationFree/Audit.lean | tee /tmp/zeta-v5-audit.log
+          grep -q ZETA_V5_DEPENDENCY_AUDIT_OK /tmp/zeta-v5-audit.log
+          python3 - <<'PY'
+          import pathlib, re
+          log = pathlib.Path('/tmp/zeta-v5-audit.log').read_text()
+          source = pathlib.Path('CurvedDudeney/Zeta/EnumerationFree/Audit.lean').read_text()
+          names = re.findall(r'^#print axioms (\S+)$', source, re.M)
+          assert names, 'no named declarations'
+          allowed = {'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", log)
+              if m:
+                  bad = {x.strip() for x in m[1].split(',') if x.strip()} - allowed
+                  assert not bad, (name,bad)
+              else:
+                  assert f"'{name}' does not depend on any axioms" in log, name
+          print(f'ZETA_V5_AXIOM_AUDIT_OK: {len(names)} named declarations')
+          PY
