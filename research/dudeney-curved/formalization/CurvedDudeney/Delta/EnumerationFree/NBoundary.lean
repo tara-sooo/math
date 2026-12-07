@@ -68,7 +68,9 @@ theorem cross_band_exists : ∃ a, E.onSource a ∧ ¬ E.onSource (E.mate a) := 
       cases h : (E.leaf (E.mate i)).val.1
       · rfl
       · exact (hp (hs'.trans h.symm)).elim
-    exact ⟨E.mate i,ht,by simpa only [E.mate_involutive] using hs⟩
+    refine ⟨E.mate i,ht,?_⟩
+    rw [E.mate_involutive i]
+    exact hs
 
 def coherentPerm : Equiv.Perm (Fin (2*E.m)) :=
   (⟨E.mate,E.mate,E.mate_involutive,E.mate_involutive⟩ :
@@ -93,7 +95,10 @@ theorem endpointRelation_coherentPath (h : ∀ i, E.reverseEnds i=true)
     cases b
     · exact .single (by simp [ExteriorData.partnerVertex,h,coherentPerm_apply])
     · have hp := permutation_step_reverse (coherentPerm E) (E.mate k)
-      simpa [coherentPerm_apply,E.mate_involutive,ExteriorData.partnerVertex,h] using hp
+      have hstart : coherentPerm E (E.mate k)=E.next k := by
+        rw [coherentPerm_apply,E.mate_involutive k]
+      rw [hstart] at hp
+      simpa [ExteriorData.partnerVertex,h] using hp
   rcases hr with ⟨k,b,rfl,rfl⟩ | ⟨k,b,rfl,rfl⟩
   · exact step k b
   · exact permutation_path_symmetric (coherentPerm E) (step k b)
@@ -108,6 +113,7 @@ theorem coherentPerm_exact (h : ∀ i, E.reverseEnds i=true)
   constructor
   · intro he
     have hp := ((actualEndpointQuotient E).exactClass i j).1 he
+    clear he
     induction hp with
     | refl => exact .refl
     | tail _ hs ih => exact ih.trans (endpointRelation_coherentPath E h hs)
