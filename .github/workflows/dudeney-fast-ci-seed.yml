@@ -1,0 +1,36 @@
+name: Curved Dudeney fast CI seed
+on:
+  push:
+    branches: [research/dudeney-curved-formalization-fast-ci]
+    paths:
+      - .github/workflows/dudeney-fast-ci-seed.yml
+      - research/dudeney-curved/formalization/scripts/fast-ci/seed.sh
+      - research/dudeney-curved/formalization/scripts/fast-ci/common.sh
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Cold pinned build, full validation and package immutable seed
+        run: bash scripts/fast-ci/seed.sh
+      - name: Publish verified seed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dudeney-fast-ci-v1
+          path: ${{ runner.temp }}/dudeney-fast-ci/seed.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
