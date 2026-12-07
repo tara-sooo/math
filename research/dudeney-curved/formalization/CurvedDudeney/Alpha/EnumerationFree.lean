@@ -945,4 +945,248 @@ theorem exitAngle_motion_negative {x p q : Plane} {r u v : ℝ}
     (mul_left_cancel₀ (pow_ne_zero 2 (ne_of_gt hr)) hs')
 
 
+
+/-! ### Connectivity of the actual face link, including the unbounded face -/
+
+/-- Punctured contact, phrased in the ambient topology: the two closed
+sets have common points other than x arbitrarily close to x. -/
+def LocalContactAt (x : Plane) (A B : Set Plane) : Prop :=
+  x ∈ closure ((A ∩ B) \ {x})
+
+theorem localContactAt_symm {x : Plane} {A B : Set Plane}
+    (h : LocalContactAt x A B) : LocalContactAt x B A := by
+  simpa only [LocalContactAt,inter_comm B A] using h
+
+/-- A reusable connected-link lemma for a finite closed cover of the
+plane. Any partition of the faces that has an actual arc from x on
+each side has a punctured contact across the partition. Connectedness
+of the small circle suffices: no finite circle-intersection assumption. -/
+theorem finite_closed_cover_link_connected {ι : Type*} [Finite ι]
+    (P : ι → Set Plane) (hclosed : ∀ i, IsClosed (P i))
+    (hcover : (⋃ i, P i) = univ) (L : Set ι) {i j : ι}
+    (hi : i ∈ L) (hj : j ∉ L) {x : Plane}
+    (a b : Arc) (ha : a.start = x) (hb : b.start = x)
+    (haP : a.carrier ⊆ P i) (hbP : b.carrier ⊆ P j) :
+    ∃ k ∈ L, ∃ l ∉ L, LocalContactAt x (P k) (P l) := by
+  classical
+  let A : Set Plane := ⋃ k : {k : ι // k ∈ L}, P k.val
+  let B : Set Plane := ⋃ l : {l : ι // l ∉ L}, P l.val
+  have hAc : IsClosed A := isClosed_iUnion_of_finite fun k => hclosed k.val
+  have hBc : IsClosed B := isClosed_iUnion_of_finite fun l => hclosed l.val
+  have hAB : A ∪ B = univ := by
+    apply eq_univ_of_forall
+    intro y
+    obtain ⟨k,hk⟩ := mem_iUnion.mp (hcover.ge (mem_univ y))
+    by_cases hkL : k ∈ L
+    · exact Or.inl (mem_iUnion.mpr ⟨⟨k,hkL⟩,hk⟩)
+    · exact Or.inr (mem_iUnion.mpr ⟨⟨k,hkL⟩,hk⟩)
+  have hrank : 1 < Module.rank ℝ Plane := by
+    rw [← Module.finrank_eq_rank]
+    norm_num [finrank_euclideanSpace_fin]
+  have hcontact : LocalContactAt x A B := by
+    unfold LocalContactAt
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    have hda : 0 < dist a.finish a.start :=
+      dist_pos.mpr (arc_start_ne_finish a).symm
+    have hdb : 0 < dist b.finish b.start :=
+      dist_pos.mpr (arc_start_ne_finish b).symm
+    let r := min ε (min (dist a.finish a.start) (dist b.finish b.start)) / 2
+    have hr : 0 < r := half_pos (lt_min hε (lt_min hda hdb))
+    have hr' : r < min ε (min (dist a.finish a.start) (dist b.finish b.start)) :=
+      half_lt_self (lt_min hε (lt_min hda hdb))
+    have hrε : r < ε := hr'.trans_le (min_le_left _ _)
+    have hrab := hr'.le.trans (min_le_right ε (min (dist a.finish a.start) (dist b.finish b.start)))
+    obtain ⟨E⟩ := firstExit_exists a hr (hrab.trans (min_le_left _ _))
+    obtain ⟨F⟩ := firstExit_exists b hr (hrab.trans (min_le_right _ _))
+    have hEa : E.point ∈ A := mem_iUnion.mpr ⟨⟨i,hi⟩,haP ⟨E.parameter,rfl⟩⟩
+    have hFb : F.point ∈ B := mem_iUnion.mpr ⟨⟨j,hj⟩,hbP ⟨F.parameter,rfl⟩⟩
+    have hEs : E.point ∈ Metric.sphere x r := by
+      rw [← ha]
+      exact Metric.mem_sphere.mpr E.distance
+    have hFs : F.point ∈ Metric.sphere x r := by
+      rw [← hb]
+      exact Metric.mem_sphere.mpr F.distance
+    obtain ⟨y,hy,hyA,hyB⟩ := isPreconnected_closed_iff.mp
+      (isPreconnected_sphere hrank x r) A B hAc hBc
+      (by rw [hAB]; exact subset_univ _)
+      ⟨E.point,hEs,hEa⟩ ⟨F.point,hFs,hFb⟩
+    have hyd := Metric.mem_sphere.mp hy
+    refine ⟨y,⟨⟨hyA,hyB⟩,?_⟩,?_⟩
+    · intro he
+      change y = x at he
+      rw [he,dist_self] at hyd
+      exact (ne_of_gt hr) hyd.symm
+    · rw [dist_comm,hyd]
+      exact hrε
+  have hdecomp : (A ∩ B) \ {x} =
+      ⋃ k : {k : ι // k ∈ L}, ⋃ l : {l : ι // l ∉ L},
+        (P k.val ∩ P l.val) \ {x} := by
+    ext y
+    constructor
+    · rintro ⟨⟨hyA,hyB⟩,hne⟩
+      obtain ⟨k,hk⟩ := mem_iUnion.mp hyA
+      obtain ⟨l,hl⟩ := mem_iUnion.mp hyB
+      exact mem_iUnion.mpr ⟨k,mem_iUnion.mpr ⟨l,⟨⟨hk,hl⟩,hne⟩⟩⟩
+    · intro hy
+      obtain ⟨k,hk⟩ := mem_iUnion.mp hy
+      obtain ⟨l,hl⟩ := mem_iUnion.mp hk
+      exact ⟨⟨mem_iUnion.mpr ⟨k,hl.1.1⟩,mem_iUnion.mpr ⟨l,hl.1.2⟩⟩,hl.2⟩
+  unfold LocalContactAt at hcontact
+  rw [hdecomp,closure_iUnion_of_finite] at hcontact
+  obtain ⟨k,hk⟩ := mem_iUnion.mp hcontact
+  rw [closure_iUnion_of_finite] at hk
+  obtain ⟨l,hl⟩ := mem_iUnion.mp hk
+  exact ⟨k.val,k.property,l.val,l.property,hl⟩
+
+/-- The extra face is the closed exterior, not a fourth piece. -/
+abbrev LinkFace := Option (Fin 3)
+
+def linkFaceRegion (D : Three) (c : Placement) : LinkFace → Set Plane
+  | none => (interior (outerRegion c))ᶜ
+  | some i => D.placed c i
+
+def linkFaceIncident (D : Three) (c : Placement) (x : Plane) : LinkFace → Prop
+  | none => x ∈ frontier (outerRegion c)
+  | some i => i ∈ actualOwners D c x
+
+theorem linkFace_closed (D : Three) (c : Placement) (f : LinkFace) :
+    IsClosed (linkFaceRegion D c f) := by
+  cases f with
+  | none => exact isOpen_interior.isClosed_compl
+  | some i => exact placedClosed D c i
+
+theorem linkFace_cover (D : Three) (c : Placement) :
+    (⋃ f : LinkFace, linkFaceRegion D c f) = univ := by
+  apply eq_univ_of_forall
+  intro y
+  by_cases hy : y ∈ interior (outerRegion c)
+  · obtain ⟨i,hi⟩ := mem_iUnion.mp ((placedCover D c).ge (interior_subset hy))
+    exact mem_iUnion.mpr ⟨some i,hi⟩
+  · exact mem_iUnion.mpr ⟨none,hy⟩
+
+theorem linkFace_incident_of_mem {D : Three} {c : Placement} {x : Plane}
+    (h : (actualOwners D c x).Nonempty) {f : LinkFace}
+    (hf : x ∈ linkFaceRegion D c f) : linkFaceIncident D c x f := by
+  obtain ⟨i,hi⟩ := h
+  have hiP := frontierPlacedSubset D c i ((mem_actualOwners D c x i).mp hi)
+  cases f with
+  | none =>
+    change x ∈ frontier (outerRegion c)
+    rw [(outerClosed D c).frontier_eq]
+    exact ⟨placedSubset D c i hiP,hf⟩
+  | some j =>
+    change j ∈ actualOwners D c x
+    by_cases hji : j = i
+    · rwa [hji]
+    · exact (mem_actualOwners D c x j).mpr (common_point_frontier hji hf hiP)
+
+theorem linkFace_incident_arc {D : Three} {c : Placement} {x : Plane}
+    {f : LinkFace} (hf : linkFaceIncident D c x f) :
+    ∃ a : Arc, a.start = x ∧ a.carrier ⊆ linkFaceRegion D c f := by
+  cases f with
+  | none =>
+    change x ∈ frontier (outerRegion c) at hf
+    have hseg : ∃ y : Plane, x ≠ y ∧ segment ℝ x y ⊆ frontier (outerRegion c) := by
+      cases c
+      · exact triangle_frontier_segment hf
+      · exact square_frontier_segment (Real.sqrt_pos.2 (Real.sqrt_pos.2 (by norm_num))) hf
+    obtain ⟨y,hy,hsub⟩ := hseg
+    refine ⟨straightSegmentArc x y hy,?_,?_⟩
+    · change x + (0 : ℝ) • (y-x) = x
+      simp
+    · rw [straightSegmentArc_carrier]
+      exact hsub.trans (fun _ hz => hz.2)
+  | some i =>
+    change i ∈ actualOwners D c x at hf
+    obtain ⟨G⟩ := boundaryGerms_exists hf
+    exact ⟨G.incoming,G.incomingStart,
+      G.incomingBoundary.trans (frontierPlacedSubset D c i)⟩
+
+/-- The actual local face graph (including the exterior) is connected
+in the cut characterization of graph connectedness. The vertices are
+precisely the incident faces, and edges are actual punctured contacts.
+This rules out a disjoint union of local links. -/
+theorem actual_face_link_connected {D : Three} {c : Placement} {x : Plane}
+    (h : (actualOwners D c x).Nonempty) (L : Set LinkFace)
+    {f g : LinkFace} (hf : linkFaceIncident D c x f)
+    (hg : linkFaceIncident D c x g) (hfL : f ∈ L) (hgL : g ∉ L) :
+    ∃ k ∈ L, ∃ l ∉ L, linkFaceIncident D c x k ∧ linkFaceIncident D c x l ∧
+      LocalContactAt x (linkFaceRegion D c k) (linkFaceRegion D c l) := by
+  obtain ⟨a,ha,haP⟩ := linkFace_incident_arc hf
+  obtain ⟨b,hb,hbP⟩ := linkFace_incident_arc hg
+  obtain ⟨k,hk,l,hl,hcontact⟩ := finite_closed_cover_link_connected
+    (linkFaceRegion D c) (linkFace_closed D c) (linkFace_cover D c)
+    L hfL hgL a b ha hb haP hbP
+  have hkx : x ∈ linkFaceRegion D c k :=
+    (linkFace_closed D c k).closure_eq.le
+      (closure_mono (show (linkFaceRegion D c k ∩ linkFaceRegion D c l) \ {x} ⊆
+        linkFaceRegion D c k from fun _ hy => hy.1.1) hcontact)
+  have hlx : x ∈ linkFaceRegion D c l :=
+    (linkFace_closed D c l).closure_eq.le
+      (closure_mono (show (linkFaceRegion D c k ∩ linkFaceRegion D c l) \ {x} ⊆
+        linkFaceRegion D c l from fun _ hy => hy.1.2) hcontact)
+  exact ⟨k,hk,l,hl,linkFace_incident_of_mem h hkx,linkFace_incident_of_mem h hlx,hcontact⟩
+
+/-- A punctured contact between actual arcs is a common germ, not an
+accumulation of independent crossings of two arbitrary curves. -/
+theorem actual_arc_contact_sameGerm {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c)) {i j : Fin 3} {a b : Arc}
+    (ha : a.start = x) (hb : b.start = x)
+    (hA : a.carrier ⊆ frontier (D.placed c i))
+    (hB : b.carrier ⊆ frontier (D.placed c j))
+    (h : LocalContactAt x a.carrier b.carrier) : SameGermAt x a b := by
+  rcases actualGerms_equal_or_disjoint T ha hb hA hB with he | ⟨δ,hδ,hd⟩
+  · exact he
+  · obtain ⟨y,hy,hyD⟩ := Metric.mem_closure_iff.mp h δ hδ
+    have hyb : y ∈ Metric.ball x δ := Metric.mem_ball.mpr (by rwa [dist_comm])
+    exact (hy.2 (hd y hyb hy.1.1 hy.1.2)).elim
+
+/-- Every edge between two actual owner vertices in the contact graph
+is realized by one of their two actual boundary germs. -/
+theorem actual_face_contact_matches_germ {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c)) {i j : Fin 3} (hij : i ≠ j)
+    (G : BoundaryGerms D c x i) (H : BoundaryGerms D c x j)
+    (h : LocalContactAt x (D.placed c i) (D.placed c j)) :
+    (SameGermAt x G.incoming H.incoming ∨ SameGermAt x G.incoming H.outgoing) ∨
+      (SameGermAt x G.outgoing H.incoming ∨ SameGermAt x G.outgoing H.outgoing) := by
+  obtain ⟨ρ,hρ,hG⟩ := G.exhausts
+  obtain ⟨tau,htau,hH⟩ := H.exhausts
+  have h' : LocalContactAt x (G.incoming.carrier ∪ G.outgoing.carrier)
+      (H.incoming.carrier ∪ H.outgoing.carrier) := by
+    unfold LocalContactAt
+    rw [Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨y,hy,hyD⟩ := Metric.mem_closure_iff.mp h
+      (min ε (min ρ tau)) (lt_min hε (lt_min hρ htau))
+    have hyb : y ∈ Metric.ball x (min ε (min ρ tau)) :=
+      Metric.mem_ball.mpr (by rwa [dist_comm])
+    have hym := Metric.ball_subset_ball (min_le_right ε (min ρ tau)) hyb
+    have hi := common_point_frontier hij hy.1.1 hy.1.2
+    have hj := common_point_frontier hij.symm hy.1.2 hy.1.1
+    exact ⟨y,⟨⟨(hG.le ⟨hi,Metric.ball_subset_ball (min_le_left _ _) hym⟩).1,
+      (hH.le ⟨hj,Metric.ball_subset_ball (min_le_right _ _) hym⟩).1⟩,hy.2⟩,
+      hyD.trans_le (min_le_left _ _)⟩
+  have heq : ((G.incoming.carrier ∪ G.outgoing.carrier) ∩
+        (H.incoming.carrier ∪ H.outgoing.carrier)) \ {x} =
+      (((G.incoming.carrier ∩ H.incoming.carrier) \ {x}) ∪
+        ((G.incoming.carrier ∩ H.outgoing.carrier) \ {x})) ∪
+      (((G.outgoing.carrier ∩ H.incoming.carrier) \ {x}) ∪
+        ((G.outgoing.carrier ∩ H.outgoing.carrier) \ {x})) := by
+    ext y
+    simp only [mem_diff,mem_inter_iff,mem_union]
+    tauto
+  unfold LocalContactAt at h'
+  rw [heq,closure_union,closure_union,closure_union] at h'
+  rcases h' with (h' | h') | (h' | h')
+  · exact Or.inl (Or.inl (actual_arc_contact_sameGerm T G.incomingStart H.incomingStart
+      G.incomingBoundary H.incomingBoundary h'))
+  · exact Or.inl (Or.inr (actual_arc_contact_sameGerm T G.incomingStart H.outgoingStart
+      G.incomingBoundary H.outgoingBoundary h'))
+  · exact Or.inr (Or.inl (actual_arc_contact_sameGerm T G.outgoingStart H.incomingStart
+      G.outgoingBoundary H.incomingBoundary h'))
+  · exact Or.inr (Or.inr (actual_arc_contact_sameGerm T G.outgoingStart H.outgoingStart
+      G.outgoingBoundary H.outgoingBoundary h'))
+
+
 end CurvedDudeney.Alpha
