@@ -1,3 +1,4 @@
+import Mathlib.Topology.MetricSpace.Thickening
 import CurvedDudeney.ArcPacking
 import CurvedDudeney.StraightClosure
 import CurvedDudeney.Alpha.Extraction
@@ -1383,6 +1384,369 @@ theorem certifiedSkeleton : CertifiedSkeletonConstruction := by
   intro D I J
   exact skeleton_of_finite_keys_outer J (finite_straightKeys_actual J)
     (exterior_straight_reachable J)
+
+
+/-- An entire compact, globally unmarked ordinary carrier admits one
+uniform metric neighborhood for its prescribed matching placement. -/
+theorem compact_ordinary_neighborhood {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (c : Placement) (i j : Fin 3) {K : Set Plane}
+    (hK : IsCompact K) (hb : K ⊆ frontier (D.pieces i))
+    (hm : ∀ x ∈ K, ∀ d : Placement, x ∉ I.marks d i)
+    (hord : ∀ (x : Plane) (hx : x ∈ K), ∃ q : IntrinsicPoint D,
+        q.owner = j ∧ Ordinary I c ⟨i,x,hb hx⟩ q) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ p : IntrinsicPoint D, p.owner = i →
+      p.point ∈ Metric.thickening δ K →
+      ¬ Marked I p ∧ ∃ q : IntrinsicPoint D, q.owner = j ∧
+        q.point = ordinaryTransport D c i j p.point ∧ Ordinary I c p q := by
+  classical
+  have hloc (x : K) : ∃ U : Set Plane, IsOpen U ∧ x.val ∈ U ∧
+      ∀ p : IntrinsicPoint D, p.owner = i → p.point ∈ U →
+        ¬ Marked I p ∧ ∃ q : IntrinsicPoint D, q.owner = j ∧
+          q.point = ordinaryTransport D c i j p.point ∧ Ordinary I c p q := by
+    obtain ⟨q,hqo,hOrd⟩ := hord x.val x.property
+    obtain ⟨V,hV,hxV,hchart⟩ := ordinary_chart_at J hOrd
+    let U := V ∩ (↑(I.marks .source i) : Set Plane)ᶜ ∩
+      (↑(I.marks .target i) : Set Plane)ᶜ
+    have hU : IsOpen U :=
+      (hV.inter (I.marks .source i).finite_toSet.isClosed.isOpen_compl).inter
+        (I.marks .target i).finite_toSet.isClosed.isOpen_compl
+    refine ⟨U,hU,⟨⟨hxV,hm x.val x.property .source⟩,hm x.val x.property .target⟩,?_⟩
+    intro p hp hpU
+    refine ⟨?_,?_⟩
+    · rintro ⟨d,hd⟩
+      rw [hp] at hd
+      cases d
+      · exact hpU.1.2 hd
+      · exact hpU.2 hd
+    · obtain ⟨s,hso,hsp,hOrd'⟩ := hchart p hp hpU.1.1
+      change s.point = ordinaryTransport D c i q.owner p.point at hsp
+      rw [hqo] at hsp
+      exact ⟨s,hso.trans hqo,hsp,hOrd'⟩
+  choose U hU hxU hchart using hloc
+  let V := ⋃ x : K, U x
+  have hV : IsOpen V := isOpen_iUnion hU
+  have hsub : K ⊆ V := fun x hx => mem_iUnion.mpr ⟨⟨x,hx⟩,hxU ⟨x,hx⟩⟩
+  obtain ⟨δ,hδ,hthick⟩ := hK.exists_thickening_subset_open hV hsub
+  refine ⟨δ,hδ,?_⟩
+  intro p hp hpK
+  obtain ⟨x,hx⟩ := mem_iUnion.mp (hthick hpK)
+  exact hchart x p hp hx
+
+/-- Finite invariant compact whole-match families are separated from the
+residual closure. The same positive metric thickening works for every
+carrier in both placements. No finite-order isometry premise is needed. -/
+theorem finite_whole_family_misses_residualClosure
+    {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {σ : Type*} [Finite σ] (owner : σ → Fin 3) (C : σ → Set Plane)
+    (hcompact : ∀ s, IsCompact (C s))
+    (hb : ∀ s, C s ⊆ frontier (D.pieces (owner s)))
+    (hm : ∀ s x, x ∈ C s → ∀ c : Placement, x ∉ I.marks c (owner s))
+    (hmatch : ∀ s c, ∃ t,
+      owner s ≠ owner t ∧ ordinaryTransport D c (owner s) (owner t) '' C s = C t)
+    (s₀ : σ) : Disjoint (C s₀) (residualClosure F (owner s₀)) := by
+  classical
+  letI : Fintype σ := Fintype.ofFinite σ
+  letI : Nonempty σ := ⟨s₀⟩
+  choose target hne hwhole using hmatch
+  have hlocal (s : σ) (c : Placement) : ∃ δ : ℝ, 0 < δ ∧
+      ∀ p : IntrinsicPoint D, p.owner = owner s →
+        p.point ∈ Metric.thickening δ (C s) →
+        ¬ Marked I p ∧ ∃ q : IntrinsicPoint D, q.owner = owner (target s c) ∧
+          q.point = ordinaryTransport D c (owner s) (owner (target s c)) p.point ∧
+          Ordinary I c p q := by
+    apply compact_ordinary_neighborhood J c (owner s) (owner (target s c))
+      (hcompact s) (hb s) (hm s)
+    intro x hx
+    let f := ordinaryTransport D c (owner s) (owner (target s c))
+    have hfx : f x ∈ C (target s c) := by
+      rw [← hwhole s c]
+      exact ⟨x,hx,rfl⟩
+    let q : IntrinsicPoint D := ⟨owner (target s c),f x,hb _ hfx⟩
+    refine ⟨q,rfl,hne s c,?_,hm s x hx c,hm (target s c) (f x) hfx c⟩
+    rw [physical_eq_motion,physical_eq_motion]
+    exact (ordinaryTransport_actual D c (owner s) (owner (target s c)) x).symm
+  choose R hR hN using hlocal
+  obtain ⟨δ,hδ,hmin⟩ := Alpha.finite_common_radius
+    (fun s => min (R s .source) (R s .target))
+    (fun s => lt_min (hR s .source) (hR s .target))
+  have hle (s : σ) (c : Placement) : δ ≤ R s c := by
+    cases c
+    · exact (hmin s).trans (min_le_left _ _)
+    · exact (hmin s).trans (min_le_right _ _)
+  let U : Set (IntrinsicPoint D) := {p | ∃ s, p.owner = owner s ∧
+    p.point ∈ Metric.thickening δ (C s)}
+  have hunmarked : ∀ p ∈ U, ¬ Marked I p := by
+    rintro p ⟨s,ho,hp⟩
+    exact (hN s .source p ho (Metric.thickening_mono (hle s .source) _ hp)).1
+  have hpaired : ∀ p ∈ U, ∀ c : Placement, ∃ q ∈ U, Ordinary I c p q := by
+    rintro p ⟨s,ho,hp⟩ c
+    obtain ⟨_,q,hqo,hqp,hOrd⟩ :=
+      hN s c p ho (Metric.thickening_mono (hle s c) _ hp)
+    obtain ⟨z,hz,hd⟩ := Metric.mem_thickening_iff.mp hp
+    let f := ordinaryTransport D c (owner s) (owner (target s c))
+    have hfz : f z ∈ C (target s c) := by
+      rw [← hwhole s c]
+      exact ⟨z,hz,rfl⟩
+    refine ⟨q,⟨target s c,hqo,Metric.mem_thickening_iff.mpr ⟨f z,hfz,?_⟩⟩,hOrd⟩
+    rw [hqp]
+    change dist (f p.point) (f z) < δ
+    rwa [f.isometry.dist_eq]
+  apply Set.disjoint_left.mpr
+  intro x hx hk
+  unfold residualClosure at hk
+  obtain ⟨y,⟨p,hp,ho,he⟩,hd⟩ := Metric.mem_closure_iff.mp hk δ hδ
+  have hpU : p ∈ U := ⟨s₀,ho,Metric.mem_thickening_iff.mpr ⟨x,hx,by
+    rw [← he,dist_comm]
+    exact hd⟩⟩
+  exact residual_misses_ordinary_pocket J S U hunmarked hpaired hpU hp
+
+/-- Every unmarked occurrence of the residual closure has an ordinary
+partner: a sole-owner exterior neighborhood would consist of straight
+germs and hence miss that closure. -/
+theorem residualClosure_unmarked_not_exterior {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    (c : Placement) (p : IntrinsicPoint D)
+    (hk : p.point ∈ residualClosure F p.owner)
+    (hm : p.point ∉ I.marks c p.owner) :
+    physical c p ∉ frontier (outerRegion c) := by
+  intro hext
+  obtain ⟨ρ,hρ,hnear,_⟩ := Alpha.exterior_sole_owner_near hext (J.actualBoundary c p)
+    (fun h => hm ((J.markExact c p).mpr (Or.inr (Or.inl h))))
+  let f := placementMotion D c p.owner
+  let U := f ⁻¹' Metric.ball (physical c p) ρ ∩
+    (↑(I.marks c p.owner) : Set Plane)ᶜ
+  have hU : IsOpen U := (Metric.isOpen_ball.preimage f.continuous).inter
+    (I.marks c p.owner).finite_toSet.isClosed.isOpen_compl
+  have hpU : p.point ∈ U := ⟨by
+    change f p.point ∈ Metric.ball (physical c p) ρ
+    rw [physical_eq_motion]
+    exact Metric.mem_ball_self hρ,hm⟩
+  apply residualClosure_misses_straight_neighborhood S p.owner hU hpU ?_ hk
+  intro q hqo hqU
+  have hqball : physical c q ∈ Metric.ball (physical c p) ρ := by
+    rw [physical_eq_motion,hqo]
+    exact hqU.1
+  have hfront : physical c q ∈ frontier (D.placed c p.owner) := by
+    rw [← hqo]
+    exact (mem_actualOwners D c (physical c q) q.owner).mp (J.actualBoundary c q)
+  have hqouter := Alpha.placedSubset D c p.owner
+    (placed_frontier_subset D c p.owner hfront)
+  have hnotint : physical c q ∉ interior (outerRegion c) := by
+    intro hi
+    have hsub : interior (outerRegion c) ∩ Metric.ball (physical c p) ρ ⊆
+        D.placed c p.owner := fun z hz => hnear ⟨interior_subset hz.1,hz.2⟩
+    exact hfront.2 (interior_maximal hsub (isOpen_interior.inter Metric.isOpen_ball)
+      ⟨hi,hqball⟩)
+  have hmark : q.point ∉ I.marks c q.owner := by rw [hqo]; exact hqU.2
+  exact outerCovered_requiresStraightGerm S c q
+    (Alpha.unmarkedExteriorStraight J c q hmark ⟨subset_closure hqouter,hnotint⟩)
+
+theorem ordinary_exists_of_not_exterior {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (c : Placement) (p : IntrinsicPoint D)
+    (hm : p.point ∉ I.marks c p.owner)
+    (hext : physical c p ∉ frontier (outerRegion c)) :
+    ∃ q : IntrinsicPoint D, Ordinary I c p q := by
+  have hp := (mem_actualOwners D c (physical c p) p.owner).mp (J.actualBoundary c p)
+  have ho := Alpha.placedSubset D c p.owner (placed_frontier_subset D c p.owner hp)
+  have hi : physical c p ∈ interior (outerRegion c) := by
+    by_contra hn
+    exact hext ⟨subset_closure ho,hn⟩
+  obtain ⟨j,hjne,hj⟩ := Alpha.interior_boundary_other_owner (J.actualBoundary c p) hi
+  obtain ⟨q,hqo,hqp⟩ := J.allPlacedBoundary c (physical c p) j hj
+  exact ⟨q,fun h => hjne (hqo.symm.trans h.symm),hqp.symm,hm,
+    fun h => hm ((marks_match J hqp.symm).mpr h)⟩
+
+/-- Every closed gap unmarked in the chosen placement has an actual
+whole-gap match. Both distinct endpoints transport into the target
+residual closure, so the target remains in the nontrivial-closure class. -/
+theorem residualGap_nonexceptional_match {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F) (i : Fin 3)
+    (hK : (residualClosure F i).Nontrivial)
+    {U : Set Plane} (hU : U ∈ residualGaps F i) (c : Placement)
+    (hu : ∀ x ∈ closure U, x ∉ I.marks c i) :
+    ∃ j : Fin 3, ∃ V ∈ residualGaps F j, i ≠ j ∧
+      (residualClosure F j).Nontrivial ∧
+      ordinaryTransport D c i j '' closure U = closure V ∧
+      Metric.diam (closure V) = Metric.diam (closure U) := by
+  obtain ⟨a,ha,has,hat,hopen⟩ := residualGap_actual_arc F i hK hU
+  have hcl : closure U = a.carrier := by rw [← hopen,closure_arcOpen]
+  let A : IntrinsicArc D := ⟨i,a,ha⟩
+  let p : IntrinsicPoint D := ⟨i,a.start,ha (arcEnd_mem a false)⟩
+  have hpU : p.point ∈ closure U := by rw [hcl]; exact arcEnd_mem a false
+  have hpmark : p.point ∉ I.marks c p.owner := hu p.point hpU
+  obtain ⟨q,hOrd⟩ := ordinary_exists_of_not_exterior J c p hpmark
+    (residualClosure_unmarked_not_exterior J S c p has hpmark)
+  obtain ⟨V,hV,_,hwhole,hdiam⟩ := residualGap_whole_match J S i hK hU c hu rfl hpU hOrd
+  let f := ordinaryTransport D c i q.owner
+  have hm := ordinary_whole_arc J A c (fun x hx => hu x (hcl.symm ▸ hx))
+    (p := p) (q := q) rfl (arcEnd_mem a false) hOrd
+  have hcarry (x : Plane) (hx : x ∈ a.carrier) (hk : x ∈ residualClosure F i) :
+      f x ∈ residualClosure F q.owner := by
+    obtain ⟨z,hzo,hzp,hOrd'⟩ := hm x hx
+    change z.point = f x at hzp
+    rw [← hzp,← hzo]
+    exact residualClosure_forward J S hOrd' hk
+  refine ⟨q.owner,V,hV,hOrd.1,?_,hwhole,hdiam⟩
+  exact ⟨f a.start,hcarry _ (arcEnd_mem a false) has,
+    f a.finish,hcarry _ (arcEnd_mem a true) hat,f.injective.ne (Alpha.arc_start_ne_finish a)⟩
+
+/-- Owner-tagged actual gaps with nontrivial closure and a fixed diameter. -/
+def gapDiameterFibre {D : Three} {I : Incidence D} (F : Skeleton I) (r : ℝ) :
+    Set (Fin 3 × Set Plane) :=
+  {k | k.2 ∈ residualGaps F k.1 ∧ (residualClosure F k.1).Nontrivial ∧
+    Metric.diam (closure k.2) = r}
+
+theorem gapDiameterFibre_finite {D : Three} {I : Incidence D} (F : Skeleton I)
+    (r : ℝ) (hr : 0 < r) : (gapDiameterFibre F r).Finite := by
+  classical
+  let W (i : Fin 3) := {U : Set Plane | U ∈ residualGaps F i ∧
+    (residualClosure F i).Nontrivial ∧ Metric.diam (closure U) = r}
+  have hW (i : Fin 3) : (W i).Finite := by
+    by_cases hi : (residualClosure F i).Nontrivial
+    · exact (residualGap_large_finite F i hi r hr).subset
+        (fun U h => ⟨h.1,h.2.2.ge⟩)
+    · exact Set.finite_empty.subset (fun U h => (hi h.2.1).elim)
+  letI (i : Fin 3) : Fintype (W i) := (hW i).fintype
+  let f : gapDiameterFibre F r → Σ i : Fin 3, W i :=
+    fun k => ⟨k.val.1,⟨k.val.2,k.property⟩⟩
+  exact Finite.of_injective f (fun k l h =>
+    Subtype.ext (congrArg (fun z : Σ i : Fin 3, W i => (z.1,z.2.val)) h))
+
+def exceptionalGapDiameters {D : Three} {I : Incidence D} (F : Skeleton I) : Set ℝ :=
+  {r | ∃ (i : Fin 3) (U : Set Plane), U ∈ residualGaps F i ∧
+    (residualClosure F i).Nontrivial ∧
+    (∃ c : Placement, ∃ x ∈ I.marks c i, x ∈ closure U) ∧
+    Metric.diam (closure U) = r}
+
+theorem exceptionalGapDiameters_finite {D : Three} {I : Incidence D} (F : Skeleton I) :
+    (exceptionalGapDiameters F).Finite := by
+  classical
+  let E (i : Fin 3) := {U : Set Plane | U ∈ residualGaps F i ∧
+    (residualClosure F i).Nontrivial ∧ ∃ c : Placement, ∃ x ∈ I.marks c i, x ∈ closure U}
+  have hE (i : Fin 3) : (E i).Finite := by
+    by_cases hi : (residualClosure F i).Nontrivial
+    · exact (residualGap_exceptional_finite F i hi).subset (fun U h => ⟨h.1,h.2.2⟩)
+    · exact Set.finite_empty.subset (fun U h => (hi h.2.1).elim)
+  have hfin := (Set.finite_univ (α := Fin 3)).biUnion
+    (fun i _ => (hE i).image (fun U : Set Plane => Metric.diam (closure U)))
+  apply hfin.subset
+  rintro r ⟨i,U,hU,hi,hmark,hr⟩
+  exact mem_iUnion₂.mpr ⟨i,mem_univ _,U,⟨hU,hi,hmark⟩,hr⟩
+
+/-- No phase or finite-order return is needed: a diameter not represented
+by an exceptional gap would itself give a finite invariant pocket. -/
+theorem gap_diameter_exceptional {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F) (i : Fin 3)
+    (hi : (residualClosure F i).Nontrivial) {U : Set Plane}
+    (hU : U ∈ residualGaps F i) :
+    Metric.diam (closure U) ∈ exceptionalGapDiameters F := by
+  classical
+  by_contra hn
+  let r := Metric.diam (closure U)
+  let σ := gapDiameterFibre F r
+  letI : Finite σ := gapDiameterFibre_finite F r (residualGap_diam_pos F i hi hU)
+  let owner (s : σ) := s.val.1
+  let C (s : σ) := closure s.val.2
+  have hc (s : σ) : IsCompact (C s) := by
+    obtain ⟨a,_,_,_,he⟩ := residualGap_actual_arc F s.val.1 s.property.2.1 s.property.1
+    change IsCompact (closure s.val.2)
+    rw [← he,closure_arcOpen]
+    exact (Alpha.arc_upstream a).isArc.isCompact
+  have hb (s : σ) : C s ⊆ frontier (D.pieces (owner s)) := by
+    obtain ⟨a,ha,_,_,he⟩ := residualGap_actual_arc F s.val.1 s.property.2.1 s.property.1
+    change closure s.val.2 ⊆ _
+    rw [← he,closure_arcOpen]
+    exact ha
+  have hm (s : σ) (x : Plane) (hx : x ∈ C s) (c : Placement) :
+      x ∉ I.marks c (owner s) := by
+    intro h
+    exact hn ⟨s.val.1,s.val.2,s.property.1,s.property.2.1,
+      ⟨c,x,h,hx⟩,s.property.2.2⟩
+  have hmatch (s : σ) (c : Placement) : ∃ t : σ, owner s ≠ owner t ∧
+      ordinaryTransport D c (owner s) (owner t) '' C s = C t := by
+    obtain ⟨j,V,hV,hne,hK,hwhole,hd⟩ := residualGap_nonexceptional_match J S s.val.1
+      s.property.2.1 s.property.1 c (fun x hx => hm s x hx c)
+    let t : σ := ⟨(j,V),hV,hK,hd.trans s.property.2.2⟩
+    exact ⟨t,hne,hwhole⟩
+  let s₀ : σ := ⟨(i,U),hU,hi,rfl⟩
+  have hd := finite_whole_family_misses_residualClosure J S owner C hc hb hm hmatch s₀
+  obtain ⟨a,_,has,_,he⟩ := residualGap_actual_arc F i hi hU
+  have hx : a.start ∈ C s₀ := by
+    change a.start ∈ closure U
+    rw [← he,closure_arcOpen]
+    exact arcEnd_mem a false
+  exact Set.disjoint_left.mp hd hx has
+
+/-- A Jordan circle punctured at a single point remains preconnected. -/
+theorem jordan_puncture_preconnected {C : Set Plane} (hC : IsJordanCurve C)
+    {p : Plane} (hp : p ∈ C) : IsPreconnected (C \ {p}) := by
+  have hnot : ¬ C ⊆ ({p} : Set Plane) :=
+    fun h => Alpha.curve_infinite hC ((Set.finite_singleton p).subset h)
+  obtain ⟨q,hq,hqn⟩ := Set.not_subset.mp hnot
+  have hpq : p ≠ q := fun h => hqn (Set.mem_singleton_iff.mpr h.symm)
+  obtain ⟨A,B,hA,hB,hcov,_⟩ := (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs hp hq hpq
+  have hpart (X : Set Plane) (hX : Schoenflies.IsArcBetween X p q) :
+      IsPreconnected (X \ {p}) := by
+    apply hX.isPreconnected_diff.subset_closure
+    · intro x hx
+      exact ⟨hx.1,fun h => hx.2 (Or.inl (Set.mem_singleton_iff.mp h))⟩
+    · intro x hx
+      by_cases h : x = q
+      · exact h.symm ▸ hX.right_mem_closure_diff
+      · apply subset_closure
+        exact ⟨hx.1,by
+          intro hn
+          rcases hn with he | he
+          · exact hx.2 (Set.mem_singleton_iff.mpr he)
+          · exact h (Set.mem_singleton_iff.mp he)⟩
+  have he : (A \ {p}) ∪ (B \ {p}) = C \ {p} := by
+    rw [← hcov]
+    ext x
+    simp only [mem_union,mem_sdiff]
+    tauto
+  rw [← he]
+  exact IsPreconnected.union q ⟨hA.right_mem,hqn⟩ ⟨hB.right_mem,hqn⟩
+    (hpart A hA) (hpart B hB)
+
+theorem residualGaps_of_singleton {D : Three} {I : Incidence D} (F : Skeleton I)
+    (i : Fin 3) {p : Plane} (hK : residualClosure F i = {p}) :
+    (residualGaps F i).Finite := by
+  have hp : p ∈ frontier (D.pieces i) := residualClosure_subset_frontier F i
+    (hK.symm ▸ Set.mem_singleton p)
+  have hpre := jordan_puncture_preconnected (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2 hp
+  apply (Set.finite_singleton (frontier (D.pieces i) \ {p})).subset
+  rintro U ⟨x,hx,rfl⟩
+  rw [hK] at hx ⊢
+  exact Set.mem_singleton_iff.mpr (hpre.connectedComponentIn hx)
+
+/-- The full closure-gap provider. Exceptional diameters and finite
+positive-diameter packing replace a return-word analysis. -/
+theorem finiteClosureGaps {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {F : Skeleton I}
+    (S : SkeletonCertificate F) : FiniteClosureGaps F := by
+  classical
+  intro i hK
+  by_cases hi : (residualClosure F i).Nontrivial
+  · let W (r : ℝ) := {U : Set Plane | U ∈ residualGaps F i ∧ Metric.diam (closure U) = r}
+    have hW (r : ℝ) (hr : r ∈ exceptionalGapDiameters F) : (W r).Finite := by
+      obtain ⟨j,V,hV,hj,_,he⟩ := hr
+      have hpos : 0 < r := he ▸ residualGap_diam_pos F j hj hV
+      exact (residualGap_large_finite F i hi r hpos).subset (fun U h => ⟨h.1,h.2.ge⟩)
+    apply ((exceptionalGapDiameters_finite F).biUnion hW).subset
+    intro U hU
+    exact mem_iUnion₂.mpr ⟨Metric.diam (closure U),gap_diameter_exceptional J S i hi hU,hU,rfl⟩
+  · obtain ⟨p,hp⟩ := hK
+    have he : residualClosure F i = {p} := by
+      ext x
+      constructor
+      · intro hx
+        apply Set.mem_singleton_iff.mpr
+        by_contra hn
+        exact hi ⟨x,hx,p,hp,hn⟩
+      · intro hx
+        exact (Set.mem_singleton_iff.mp hx).symm ▸ hp
+    exact residualGaps_of_singleton F i he
 
 end
 
