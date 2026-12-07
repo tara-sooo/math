@@ -14,8 +14,8 @@ variable {X : Type} {C I : X → X} {x : X}
 
 /-- Equal-phase repeated states can be propagated back to the initial
 endpoint. A first-stop path cannot return to that endpoint. -/
-private theorem no_repeat_same_phase (freeC : ∀ y, C y≠y) (hx : I x=x)
-    (j k : ℕ) (hjk : j<k) (hk : k≤p.length)
+private theorem no_repeat_same_phase (freeC : ∀ y, C y ≠ y) (hx : I x=x)
+    (j k : ℕ) (hjk : j<k) (hk : k ≤ p.length)
     (hpar : j%2=k%2)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) : False := by
   induction j generalizing k with
@@ -37,15 +37,15 @@ private theorem no_repeat_same_phase (freeC : ∀ y, C y≠y) (hx : I x=x)
       · have hk0 : k%2=0 := by omega
         simp only [if_pos h,if_pos hk0] at he
         exact ih k (by omega) (by omega) hphase (hC.injective he)
-      · have hk0 : k%2≠0 := by omega
+      · have hk0 : k%2 ≠ 0 := by omega
         simp only [if_neg h,if_neg hk0] at he
         exact ih k (by omega) (by omega) hphase (hI.injective he)
 
 /-- Opposite-phase repetition would force a fixed middle congruence
 or a fixed interior overlap, by shrinking the repeated interval. -/
-private theorem no_repeat_opposite_phase (freeC : ∀ y, C y≠y)
-    (j k : ℕ) (hjk : j<k) (hk : k≤p.length)
-    (hpar : j%2≠k%2)
+private theorem no_repeat_opposite_phase (freeC : ∀ y, C y ≠ y)
+    (j k : ℕ) (hjk : j<k) (hk : k ≤ p.length)
+    (hpar : j%2 ≠ k%2)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) : False := by
   by_cases hadj : k=j+1
   · subst k
@@ -67,7 +67,7 @@ private theorem no_repeat_opposite_phase (freeC : ∀ y, C y≠y)
       by_cases h : j%2=0
       · have hk0 : (k-1)%2=0 := by omega
         rw [if_pos h,he,hstep,if_pos hk0,hC]
-      · have hk0 : (k-1)%2≠0 := by omega
+      · have hk0 : (k-1)%2 ≠ 0 := by omega
         rw [if_neg h,he,hstep,if_neg hk0,hI]
     exact no_repeat_opposite_phase freeC (j+1) (k-1) (by omega)
       (by omega) (by omega) hnew
@@ -76,11 +76,11 @@ decreasing_by omega
 
 /-- A first-stop path in an arbitrary state space is simple. Finiteness
 of the state space is unnecessary once the return is known. -/
-theorem firstStop_noRepeat (freeC : ∀ y, C y≠y) (hx : I x=x)
-    (j k : ℕ) (hj : j≤p.length) (hk : k≤p.length)
+theorem firstStop_noRepeat (freeC : ∀ y, C y ≠ y) (hx : I x=x)
+    (j k : ℕ) (hj : j ≤ p.length) (hk : k ≤ p.length)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) :
     j=k := by
-  have hlt (a b : ℕ) (hab : a<b) (hb : b≤p.length)
+  have hlt (a b : ℕ) (hab : a<b) (hb : b ≤ p.length)
       (hh : Delta.alternatingWalk C I x a=Delta.alternatingWalk C I x b) : False := by
     by_cases hp : a%2=b%2
     · exact no_repeat_same_phase p hC hI freeC hx a b hab hb hp hh
@@ -91,8 +91,8 @@ theorem firstStop_noRepeat (freeC : ∀ y, C y≠y) (hx : I x=x)
   · exact hlt k j h hj he.symm
 
 /-- Every congruence link at a path state stays in the path. -/
-theorem firstStop_congruent_closed (j : ℕ) (hj : j≤p.length) :
-    ∃ k≤p.length, Delta.alternatingWalk C I x k =
+theorem firstStop_congruent_closed (j : ℕ) (hj : j ≤ p.length) :
+    ∃ k ≤ p.length, Delta.alternatingWalk C I x k =
       C (Delta.alternatingWalk C I x j) := by
   have ho := p.odd
   by_cases h : j%2=0
@@ -106,8 +106,8 @@ theorem firstStop_congruent_closed (j : ℕ) (hj : j≤p.length) :
 
 /-- Every overlap link at a path state stays in the path, including
 the fixed degree-one endpoints. -/
-theorem firstStop_overlap_closed (hx : I x=x) (j : ℕ) (hj : j≤p.length) :
-    ∃ k≤p.length, Delta.alternatingWalk C I x k =
+theorem firstStop_overlap_closed (hx : I x=x) (j : ℕ) (hj : j ≤ p.length) :
+    ∃ k ≤ p.length, Delta.alternatingWalk C I x k =
       I (Delta.alternatingWalk C I x j) := by
   by_cases hz : j=0
   · subst j
@@ -116,7 +116,7 @@ theorem firstStop_overlap_closed (hx : I x=x) (j : ℕ) (hj : j≤p.length) :
   · subst j
     exact ⟨p.length,le_rfl,p.last.symm⟩
   by_cases h : j%2=0
-  · have h0 : (j-1)%2≠0 := by omega
+  · have h0 : (j-1)%2 ≠ 0 := by omega
     have he : j-1+1=j := by omega
     have hs : Delta.alternatingWalk C I x j=I (Delta.alternatingWalk C I x (j-1)) := by
       conv_lhs => rw [← he]
@@ -138,7 +138,7 @@ def passPathUnion : Finset X :=
 
 theorem mem_passPathUnion (y : X) :
     y ∈ passPathUnion C I P paths ↔
-      ∃ q : P, ∃ j≤(paths q).length, Delta.alternatingWalk C I q.val j=y := by
+      ∃ q : P, ∃ j ≤ (paths q).length, Delta.alternatingWalk C I q.val j=y := by
   classical
   unfold passPathUnion
   constructor
@@ -174,7 +174,7 @@ theorem carrierC_involutive : Function.Involutive (@carrierC D J F W) := by
   rintro ⟨c,i,p,hs,hi⟩
   cases c <;> rfl
 
-theorem carrierC_ne (x : CarrierState W) : carrierC x≠x := by
+theorem carrierC_ne (x : CarrierState W) : carrierC x ≠ x := by
   intro he
   have hp := congrArg CarrierState.placement he
   rcases x with ⟨c,i,p,hs,hi⟩
@@ -205,7 +205,7 @@ the local geometric inputs. -/
 def openItinerary_of_firstStop (I : CarrierState W → CarrierState W)
     (hI : Function.Involutive I)
     (hfix : ∀ x, I x=x ↔ carrierPass x ∨ carrierExterior x)
-    (hoverlap : ∀ x, I x≠x → carrierOverlap x (I x))
+    (hoverlap : ∀ x, I x ≠ x → carrierOverlap x (I x))
     (x : CarrierState W) (hx : carrierPass x ∨ carrierExterior x)
     (p : Delta.FirstStop carrierC I x) : OpenItinerary x where
   length := p.length
