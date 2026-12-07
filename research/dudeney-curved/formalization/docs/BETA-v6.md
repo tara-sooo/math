@@ -43,3 +43,33 @@ The carrier-key specialization uses Jordan topology only through shared ArcPacki
 An analogous local-to-global connected-arc transport for actual gaps is already in v6. These can be reused for curved/polygonal dissection equivalence without triangle/square assumptions. Only exterior corner marking uses actual polygons. Plane-wide fourth power is genuinely a Euclidean-plane fact; it must not be conflated with the square-on-arc statement in a general metric space.
 
 No shared API modification is requested at this stage. Dedicated branch CI is adapted from v5 beta and keeps the pinned-input, policy and complete transitive axiom audit. The integration-only snapshot script verifies the *old exact role snapshots* and is not used to reject new owned beta code. Other roles, dependency pins, Statement, and old branches are untouched.
+
+
+## Alternative finiteization: diameter fibres and invariant thickened pockets
+
+This is a proof-design refinement of the periodic-word argument, not yet a new Lean provider at the skeleton checkpoint.
+
+Let (K_i) be the actual residual closure on owner (i), and let a gap mean a connected component of its complement in the intrinsic Jordan boundary. Restrict to owners for which (K_i) has two distinct points, so every gap closure is an actual nondegenerate compact arc with both endpoints in (K_i). Call a gap exceptional if its closure contains any original mark of either placement. The already-verified packing theorems give a finite set of exceptional gaps and finite fibres for every positive diameter, globally over owners.
+
+If a diameter (d>0) occurs but does not occur among exceptional gaps, take the entire finite family of owner-tagged closed gaps of diameter (d). Every member is unmarked in both placements. For each placement, existence of an ordinary contact at a closure endpoint and whole-gap transport send that member to another member of the same family: the target closure has two distinct endpoints, and diameter is preserved. No choice of a phase, cycle, or return word is needed.
+
+For each member and each placement, the actual local ordinary charts cover the compact carrier, with a fixed destination owner and rigid map. Intersect each chart with the complements of the two finite mark sets. The union of these open charts contains the compact carrier, so there is a positive uniform radius whose metric thickening is contained in the union (IsCompact.exists_thickening_subset_open). Take the minimum of the finitely many radii. For every intrinsic boundary point in this common-radius thickening of any carrier, the ordinary partner exists and belongs to the common-radius thickening of the matched carrier, because the rigid map preserves distance and maps the entire carrier onto the target. The union of the owner-tagged relative thickenings is therefore unmarked and closed under both actual ordinary matches. The verified residual_misses_ordinary_pocket theorem excludes the residual from this union. An endpoint in (K_i) has a residual point in every neighborhood, giving a contradiction.
+
+Consequently every gap diameter occurs among finitely many exceptional gaps, and the finite positive-diameter packing theorem gives finite total gaps. This argument does not require the ambient isometry's fourth power, and in fact uses only isometries of a metric space, local whole-carrier matches, compactness, finite colors/owners, and the marked reachability definition. It is useful independently of Dudeney-specific angle and incidence constraints. A natural proposed API (illustrative; exact types should be checked in the implementation) is:
+
+```lean
+theorem finite_whole_family_misses_residualClosure
+    {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {σ : Type*} [Finite σ]
+    (owner : σ → Fin 3) (C : σ → Set Plane)
+    (hcompact : ∀ s, IsCompact (C s))
+    (hb : ∀ s, C s ⊆ frontier (D.pieces (owner s)))
+    (hm : ∀ s x, x ∈ C s → ∀ c, x ∉ I.marks c (owner s))
+    (hmatch : ∀ s c, ∃ t,
+      owner s ≠ owner t ∧
+      ordinaryTransport D c (owner s) (owner t) '' C s = C t)
+    (s : σ) : Disjoint (C s) (residualClosure F (owner s))
+```
+
+Here whole-image equality and the mark-free hypotheses produce actual ordinary contacts at every point of each carrier. No unproved common theorem or stronger residual-finiteness assumption is used in this proof design. The original plane-wide fourth-power statement remains a separate geometric theorem if a literal periodic-point construction is wanted.
