@@ -92,13 +92,11 @@ theorem side_bipartite_type_balance (U V : Finset (Fin 7))
   rw [sideDemand_sum,sideDemand_sum] at hb
   have hz : (u : ℝ)+equalAreaSide*(v : ℝ)=0 := by
     dsimp [u,v]
-    push_cast
     linear_combination hb
   obtain ⟨hu,hv⟩ := separate_scalar K equalAreaSide scale_not_realCyclotomic u v hz
   have hu' := congrArg (fun x : K => (x : ℝ)) hu
   have hv' := congrArg (fun x : K => (x : ℝ)) hv
   dsimp [u,v] at hu' hv'
-  push_cast at hu' hv'
   constructor
   · exact_mod_cast (show (sourceSideCount U : ℝ)=(sourceSideCount V : ℝ) by linarith)
   · exact_mod_cast (show (targetSideCount U : ℝ)=(targetSideCount V : ℝ) by linarith)
