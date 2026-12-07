@@ -187,8 +187,8 @@ theorem returnWord_gauge (i : Fin (2*E.m)) :
   have h1 : P.edge P.length=(E.leaf (E.mate i)).val := by
     change (occurrencePath S.overlap (E.leaf i)).edge
       (occurrencePath S.overlap (E.leaf i)).length=_
-    rw [occurrencePath_finish]
-    exact congrArg Subtype.val (E.mateExact i).symm
+    exact (occurrencePath_finish S.overlap (E.leaf i)).trans
+      (congrArg Subtype.val (E.mateExact i).symm)
   have h := relativeLinear_path D P P.length (le_refl _)
   rw [h0,h1] at h
   exact h
