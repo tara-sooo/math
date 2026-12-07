@@ -643,7 +643,7 @@ theorem actualGerms_equal_or_disjoint {D : Three} {c : Placement} {x : Plane}
           ((mem_actualOwners D c y i).mpr (hA hya))
           ((mem_actualOwners D c y j).mpr (hB hyb))
           ((mem_actualOwners D c y k).mpr (hk ⟨hya,Metric.ball_subset_ball (min_le_right _ _) hy⟩))
-          hij hki.symm hkj.symm))
+          hij hki.symm (fun he => hkj he.symm)))
 
 /-- For separated germs, their actual truncated first exits are disjoint
 except for the vertex. They need not exhaust their untruncated arcs in the disk. -/
@@ -711,13 +711,13 @@ theorem local_two_sides {K U V : Set Plane} {x : Plane} {δ : ℝ}
   · left
     refine ⟨hUi,?_⟩
     rcases connected_boundary_side hK hV hv with hVi | hVo
-    · exact (hq (interior_subset (hqUV.elim hUi hVi))).elim
+    · exact (hq (interior_subset (hqUV.elim (fun h => hUi h) (fun h => hVi h)))).elim
     · exact hVo
   · right
     refine ⟨?_,hUo⟩
     rcases connected_boundary_side hK hV hv with hVi | hVo
     · exact hVi
-    · exact ((hpUV.elim hUo hVo) (interior_subset hp)).elim
+    · exact ((hpUV.elim (fun h => hUo h) (fun h => hVo h)) (interior_subset hp)).elim
 
 
 
@@ -1174,7 +1174,7 @@ theorem actual_face_contact_matches_germ {D : Three} {c : Placement} {x : Plane}
       (((G.outgoing.carrier ∩ H.incoming.carrier) \ {x}) ∪
         ((G.outgoing.carrier ∩ H.outgoing.carrier) \ {x})) := by
     ext y
-    simp only [mem_diff,mem_inter_iff,mem_union]
+    simp only [mem_sdiff,mem_inter_iff,mem_union]
     tauto
   unfold LocalContactAt at h'
   rw [heq,closure_union,closure_union,closure_union] at h'
