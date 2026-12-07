@@ -1,4 +1,5 @@
 import CurvedDudeney.Gamma.EnumerationFree.SevenRigidity
+import CurvedDudeney.Gamma.EnumerationFree.PassPaths
 import Lean.Util.CollectAxioms
 
 #print axioms CurvedDudeney.Gamma.congruent_vertex_transport
@@ -30,6 +31,17 @@ import Lean.Util.CollectAxioms
 #print axioms CurvedDudeney.Gamma.corner_added_total
 #print axioms CurvedDudeney.Gamma.corner_added_branch
 #print axioms CurvedDudeney.Gamma.seven_rigidity_of_branch_bound
+
+#print axioms CurvedDudeney.Gamma.firstStop_noRepeat
+#print axioms CurvedDudeney.Gamma.firstStop_congruent_closed
+#print axioms CurvedDudeney.Gamma.firstStop_overlap_closed
+#print axioms CurvedDudeney.Gamma.mem_passPathUnion
+#print axioms CurvedDudeney.Gamma.passPathUnion_closed
+#print axioms CurvedDudeney.Gamma.carrierC_involutive
+#print axioms CurvedDudeney.Gamma.carrierC_ne
+#print axioms CurvedDudeney.Gamma.carrierC_exact
+#print axioms CurvedDudeney.Gamma.carrierOverlap_symm
+#print axioms CurvedDudeney.Gamma.openItinerary_of_firstStop
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in
