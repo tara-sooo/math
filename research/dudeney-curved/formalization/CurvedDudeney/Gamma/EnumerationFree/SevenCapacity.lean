@@ -217,7 +217,8 @@ theorem full_square_bound_of_no_consecutive
     · exact h a.val b.val ha.1 hor ha.2 hb.2
     · exact h b.val a.val hb.1 hor hb.2 ha.2
   have hc := Fintype.card_le_of_injective f hinj
-  simpa [A,fullSquareCount] using hc
+  rw [Fintype.card_coe A, Fintype.card_fin] at hc
+  exact hc
 
 end ActualCounts
 end CurvedDudeney.Gamma
