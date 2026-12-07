@@ -34,37 +34,37 @@ theorem square_edge_frontier {s : ℝ} {p : Plane}
   rcases he with h0 | h0 | h1 | h1
   · have hq := hnear (point (p 0-ε/2) (p 1)) (by
       rw [plane_dist_sq,point_zero,point_one]; ring)
-    change 0≤point (p 0-ε/2) (p 1) 0 ∧ _ at hq
+    change 0 ≤ point (p 0-ε/2) (p 1) 0 ∧ _ at hq
     have hc := hq.1
     simp only [point_zero] at hc
     linarith
   · have hq := hnear (point (p 0+ε/2) (p 1)) (by
       rw [plane_dist_sq,point_zero,point_one]; ring)
-    change 0≤point (p 0+ε/2) (p 1) 0 ∧ point (p 0+ε/2) (p 1) 0≤s ∧ _ at hq
+    change 0 ≤ point (p 0+ε/2) (p 1) 0 ∧ point (p 0+ε/2) (p 1) 0 ≤ s ∧ _ at hq
     have hc := hq.2.1
     simp only [point_zero] at hc
     linarith
   · have hq := hnear (point (p 0) (p 1-ε/2)) (by
       rw [plane_dist_sq,point_zero,point_one]; ring)
-    change 0≤point (p 0) (p 1-ε/2) 0 ∧ point (p 0) (p 1-ε/2) 0≤s ∧
-      0≤point (p 0) (p 1-ε/2) 1 ∧ _ at hq
+    change 0 ≤ point (p 0) (p 1-ε/2) 0 ∧ point (p 0) (p 1-ε/2) 0 ≤ s ∧
+      0 ≤ point (p 0) (p 1-ε/2) 1 ∧ _ at hq
     have hc := hq.2.2.1
     simp only [point_one] at hc
     linarith
   · have hq := hnear (point (p 0) (p 1+ε/2)) (by
       rw [plane_dist_sq,point_zero,point_one]; ring)
-    change 0≤point (p 0) (p 1+ε/2) 0 ∧ point (p 0) (p 1+ε/2) 0≤s ∧
-      0≤point (p 0) (p 1+ε/2) 1 ∧ point (p 0) (p 1+ε/2) 1≤s at hq
+    change 0 ≤ point (p 0) (p 1+ε/2) 0 ∧ point (p 0) (p 1+ε/2) 0 ≤ s ∧
+      0 ≤ point (p 0) (p 1+ε/2) 1 ∧ point (p 0) (p 1+ε/2) 1 ≤ s at hq
     have hc := hq.2.2.2
     simp only [point_one] at hc
     linarith
 
 theorem halfPath_frontier (s : ℝ) (hs : 0<s) (j : Fin 4) (t : ℝ)
-    (ht0 : 0≤t) (ht1 : t≤2*s) : halfPath s j t∈frontier (square s) := by
-  have hu0 : 0≤min t s := le_min ht0 hs.le
-  have hu1 : min t s≤s := min_le_right _ _
-  have hv0 : 0≤max (t-s) 0 := le_max_right _ _
-  have hv1 : max (t-s) 0≤s := max_le (by linarith) hs.le
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 2*s) : halfPath s j t∈frontier (square s) := by
+  have hu0 : 0 ≤ min t s := le_min ht0 hs.le
+  have hu1 : min t s ≤ s := min_le_right _ _
+  have hv0 : 0 ≤ max (t-s) 0 := le_max_right _ _
+  have hv1 : max (t-s) 0 ≤ s := max_le (by linarith) hs.le
   have he : min t s=s ∨ max (t-s) 0=0 := by
     rcases le_total t s with h | h
     · exact Or.inr (max_eq_right (by linarith))
@@ -89,17 +89,17 @@ theorem halfPath_end_dist (s : ℝ) (hs : 0<s) (j : Fin 4) :
 is included, but both antipodal endpoints are excluded. -/
 def halfRegion (s : ℝ) (j : Fin 4) (p : Plane) : Prop :=
   if j.val=0 then
-    (p 1=0 ∧ 0<p 0 ∧ p 0≤s) ∨ (p 0=s ∧ 0≤p 1 ∧ p 1<s)
+    (p 1=0 ∧ 0<p 0 ∧ p 0 ≤ s) ∨ (p 0=s ∧ 0 ≤ p 1 ∧ p 1<s)
   else if j.val=1 then
-    (p 0=s ∧ 0<p 1 ∧ p 1≤s) ∨ (p 1=s ∧ 0<p 0 ∧ p 0≤s)
+    (p 0=s ∧ 0<p 1 ∧ p 1 ≤ s) ∨ (p 1=s ∧ 0<p 0 ∧ p 0 ≤ s)
   else if j.val=2 then
-    (p 1=s ∧ 0≤p 0 ∧ p 0<s) ∨ (p 0=0 ∧ 0<p 1 ∧ p 1≤s)
+    (p 1=s ∧ 0 ≤ p 0 ∧ p 0<s) ∨ (p 0=0 ∧ 0<p 1 ∧ p 1 ≤ s)
   else
-    (p 0=0 ∧ 0≤p 1 ∧ p 1<s) ∨ (p 1=0 ∧ 0≤p 0 ∧ p 0<s)
+    (p 0=0 ∧ 0 ≤ p 1 ∧ p 1<s) ∨ (p 1=0 ∧ 0 ≤ p 0 ∧ p 0<s)
 
 theorem halfPath_open_region (s : ℝ) (j : Fin 4) (t : ℝ)
     (ht0 : 0<t) (ht1 : t<2*s) : halfRegion s j (halfPath s j t) := by
-  by_cases ht : t≤s
+  by_cases ht : t ≤ s
   · have hu : min t s=t := min_eq_left ht
     have hv : max (t-s) 0=0 := max_eq_right (by linarith)
     fin_cases j <;> norm_num [halfPath,halfRegion,hu,hv] <;>
