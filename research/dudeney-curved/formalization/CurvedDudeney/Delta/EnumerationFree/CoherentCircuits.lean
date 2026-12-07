@@ -151,6 +151,96 @@ theorem coherentNWord_product_ab (h : ∀ i, E.reverseEnds i=true)
 
 end ActualCircuit
 
+section Frames
+variable {D : Three} {I : Incidence D} {F : Skeleton I}
+  {W : WholeArcPartition F} {S : SynchronizedIncidence W} (E : ExteriorData S)
+
+/-- Actual vertex coordinates in the same aligned cap frames used
+by alignedReturnWord_exact. -/
+def alignedVertex (a i : Fin (2*E.m)) : Plane :=
+  capAlignment E a (E.leaf i).val.1 (E.vertex i)
+
+theorem alignedMotion_vertex (a i : Fin (2*E.m)) (b : Bool) :
+    actualAlignedMotion E a i (alignedVertex E a (if b then E.next i else i)) =
+      alignedVertex E a (E.partnerVertex i b) := by
+  have hs : (E.leaf (if b then E.next i else i)).val.1=(E.leaf i).val.1 := by
+    cases b
+    · rfl
+    · exact E.nextPlacement i
+  have ht : (E.leaf (E.partnerVertex i b)).val.1=(E.leaf (E.mate i)).val.1 := by
+    unfold ExteriorData.partnerVertex
+    split
+    · exact E.nextPlacement _
+    · rfl
+  unfold actualAlignedMotion alignedVertex
+  rw [hs,ht]
+  change capAlignment E a (E.leaf (E.mate i)).val.1
+    (actualReturnMotion E i ((capAlignment E a (E.leaf i).val.1).symm
+      (capAlignment E a (E.leaf i).val.1 (E.vertex (if b then E.next i else i)))))=_
+  rw [IsometryEquiv.symm_apply_apply]
+  exact congrArg (capAlignment E a (E.leaf (E.mate i)).val.1) (E.transportEndpoints i b)
+
+def coherentPrefixWord (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotient E).count)
+    (n : ℕ) : NWord E a :=
+  (List.ofFn (fun j : Fin n =>
+    nBandLetter E a (iterateMap (coherentPerm E) j.val (coherentRepresentative E q)))).reverse.prod
+
+theorem coherentPrefixWord_succ (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotient E).count)
+    (n : ℕ) :
+    coherentPrefixWord E a q (n+1)=
+      nBandLetter E a (iterateMap (coherentPerm E) n (coherentRepresentative E q))*
+        coherentPrefixWord E a q n := by
+  unfold coherentPrefixWord
+  rw [List.ofFn_succ']
+  simp [List.concat_eq_append]
+
+theorem coherentPrefixWord_period (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotient E).count) :
+    coherentPrefixWord E a q (boundaryPeriod (coherentPerm E) (coherentRepresentative E q))=
+      coherentNWord E a q := by
+  unfold coherentPrefixWord coherentNWord coherentCircuit boundaryList
+  rw [← List.map_reverse,List.map_ofFn]
+  rfl
+
+/-- The linear frame at a vertex in its actual coherent boundary orbit
+is the image of the reference-contracted prefix word. -/
+def coherentFrame (a : Fin (2*E.m)) (q : Fin (actualEndpointQuotient E).count)
+    (n : ℕ) : LinearGroup :=
+  relativeLinear D (nEvaluation E a (coherentPrefixWord E a q n))
+
+theorem coherentFrame_step (a : Fin (2*E.m))
+    (ha : E.onSource a ∧ ¬ E.onSource (E.mate a))
+    (q : Fin (actualEndpointQuotient E).count)
+    (hidentity : relativeLinear D (nEvaluation E a (coherentNWord E a q))=1)
+    (j : Fin (boundaryPeriod (coherentPerm E) (coherentRepresentative E q))) :
+    coherentFrame E a q ((j.val+1)%boundaryPeriod (coherentPerm E) (coherentRepresentative E q)) =
+      motionUnit (actualAlignedMotion E a
+        (iterateMap (coherentPerm E) j.val (coherentRepresentative E q))) *
+        coherentFrame E a q j.val := by
+  let p := boundaryPeriod (coherentPerm E) (coherentRepresentative E q)
+  have hs : coherentFrame E a q (j.val+1)=
+      motionUnit (actualAlignedMotion E a
+        (iterateMap (coherentPerm E) j.val (coherentRepresentative E q))) *
+        coherentFrame E a q j.val := by
+    unfold coherentFrame
+    rw [coherentPrefixWord_succ,map_mul,map_mul,nEvaluation_letter E a _ ha,
+      alignedReturnWord_exact E a _ ha]
+  change coherentFrame E a q ((j.val+1)%p)=_
+  by_cases h : j.val+1<p
+  · rw [Nat.mod_eq_of_lt h]
+    exact hs
+  · have hj : j.val<p := j.isLt
+    have he : j.val+1=p := by omega
+    rw [he,Nat.mod_self]
+    have hz : coherentFrame E a q 0=1 := by simp [coherentFrame,coherentPrefixWord]
+    have hp : coherentFrame E a q p=1 := by
+      unfold coherentFrame p
+      rw [coherentPrefixWord_period,hidentity]
+    rw [he,hp] at hs
+    rw [hz]
+    exact hs
+
+end Frames
+
 section CommutingImage
 variable {J G : Type} [Group G] (f : FreeGroup J →* G)
 
