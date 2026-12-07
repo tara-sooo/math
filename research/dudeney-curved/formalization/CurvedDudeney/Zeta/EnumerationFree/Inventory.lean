@@ -30,20 +30,26 @@ theorem classCount_split (q : Fin A.classes.c)
       classCount A.classes q (fun i => P i ∧ ¬ R i) := by
   classical
   let U := Finset.univ.filter (fun i => A.classes.classOf i=q ∧ P i)
-  have h₁ : U.filter R = Finset.univ.filter
-      (fun i => A.classes.classOf i=q ∧ (P i ∧ R i)) := by
-    ext i
-    simp only [U,Finset.mem_filter,Finset.mem_univ,true_and]
-    tauto
-  have h₂ : U.filter (fun i => ¬ R i) = Finset.univ.filter
-      (fun i => A.classes.classOf i=q ∧ (P i ∧ ¬ R i)) := by
-    ext i
-    simp only [U,Finset.mem_filter,Finset.mem_univ,true_and]
-    tauto
   have he := Finset.card_filter_add_card_filter_not (s := U) R
-  rw [h₁,h₂] at he
-  unfold classCount
-  exact he.symm
+  calc
+    classCount A.classes q P = U.card := by
+      unfold classCount
+      apply congrArg Finset.card
+      ext i
+      simp only [U,Finset.mem_filter]
+    _ = (U.filter R).card+(U.filter (fun i => ¬ R i)).card := he.symm
+    _ = _ := by
+      congr 1
+      · unfold classCount
+        apply congrArg Finset.card
+        ext i
+        simp only [U,Finset.mem_filter,Finset.mem_univ,true_and]
+        tauto
+      · unfold classCount
+        apply congrArg Finset.card
+        ext i
+        simp only [U,Finset.mem_filter,Finset.mem_univ,true_and]
+        tauto
 
 theorem classSize_inventory (q : Fin A.classes.c) :
     classSize A.classes q =
@@ -64,7 +70,10 @@ theorem classSize_positive (q : Fin A.classes.c) : 0<classSize A.classes q := by
   classical
   obtain ⟨i,hi⟩ := A.classes.onto q
   unfold classSize classCount
-  exact Finset.card_pos.mpr ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi,trivial⟩⟩
+  apply Finset.card_pos.mpr
+  refine ⟨i,?_⟩
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and,and_true]
+  exact hi
 
 theorem classSize_total :
     (∑ q : Fin A.classes.c, classSize A.classes q)=2*A.exterior.m := by
@@ -138,7 +147,7 @@ theorem classT_tree_or_zero (q : Fin A.classes.c) :
 /-- A local integer deficit estimate. Its proof is linear arithmetic
 with the modular angle identity, not a list of endpoint models. -/
 theorem identity_class_deficit (t s f g : ℕ)
-    (ht : t=0 ∨ t=3) (hs : s≤4) (hn : 0<t+s+f+g)
+    (_ht : t=0 ∨ t=3) (hs : s≤4) (hn : 0<t+s+f+g)
     (ha : (2*(t : ℤ)-3*(s : ℤ)+6*((f : ℤ)-(g : ℤ)))%12=0) :
     12+4*t+3*s ≤ 6*(t+s+f+g) := by
   omega
@@ -166,9 +175,10 @@ theorem identity_count_upper (hangle : ∀ q : Fin A.classes.c,
     exact identity_class_deficit _ _ _ _ hT hS hpos (hangle q)
   have hsum := Finset.sum_le_sum (fun q (_ : q∈(Finset.univ : Finset (Fin A.classes.c))) =>
     hlocal q)
-  simp only [Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_const,
-    Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at hsum
-  rw [hs,ht,hn] at hsum
+  have hconst : (∑ _q : Fin A.classes.c, (12 : ℕ)) = 12*A.classes.c := by
+    simp [Nat.mul_comm]
+  simp only [Finset.sum_add_distrib,← Finset.mul_sum] at hsum
+  rw [hconst,hs,ht,hn] at hsum
   omega
 
 theorem mixed_exact_of_angle_residue (M : MixedInfiniteData A.holonomy)
@@ -321,7 +331,7 @@ theorem seven_singleton (H : HalfTurnData A.holonomy)
   have hsum := Finset.sum_le_sum (fun q (_ : q∈(Finset.univ : Finset (Fin A.classes.c))) =>
     hl q)
   have hleft : (∑ q : Fin A.classes.c,
-      1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0)) =
+      (1+(if q=H.H1 then 2 else 0)+(if q=H.H2 then 2 else 0) : ℕ)) =
       A.classes.c+4 := by
     simp [Finset.sum_add_distrib] <;> omega
   rw [hleft,htotal,hc] at hsum
