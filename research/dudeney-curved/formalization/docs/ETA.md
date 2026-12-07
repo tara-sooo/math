@@ -46,3 +46,53 @@ Verification history (2026-12-04 JST):
 - At `e8c60e431e975331d7efc980505ebcc1470f2f65`, [run 47284972126](https://github.com/tara-sooo/math/actions/runs/47284972126/job/144879332597) printed `CurvedDudeney.Eta.upper` with exactly [propext, Classical.choice, Quot.sound]. Compilation failed only on three unreachable-tactic lint diagnostics, not on an unsolved mathematical goal.
 - Code checkpoint `bac7a3cf1f9a0ff64703e8114a7708abd751d85a`, blob `a4adfb791ec7ed064eda397ff7fc20219a0f50ef`: the three unreachable tactics were removed, and the remote source was read back exactly. [Dedicated run 47285294950](https://github.com/tara-sooo/math/actions/runs/47285294950) checks this exact code. Consult the run for its final status. No proof parameter is left in the unconditional theorem; the vertex-list convex-hull identification is an auxiliary provenance lemma not needed by UpperBound.
 
+
+
+# η — v5 independent geometry and straight terminal (2026-12-07 JST)
+
+Fixed common starting commit: `1c62850814f7c3e4ee95d5e7e7353588159b62f1`.
+Role branch: `research/dudeney-curved-formalization-v5-eta`.
+Paper: [enumeration-free-independent at 6fb9fd39](https://github.com/tara-sooo/math/tree/6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f/research/dudeney-curved/enumeration-free-independent), COMPRESSED-PROOF.md, AUDIT.md, LEAN-PLAN.md; common docs/ROLES.md.
+Code checkpoint: `e95f944d247b8b0f75cd6e6857c57c4204308ec2`.
+
+## Provider status at this checkpoint
+
+| Required theorem | Source | Verification |
+| --- | --- | --- |
+| Eta.asymmetricNormalCrossing : AsymmetricNormalCrossing | Eta/EnumerationFree/Geometry.lean | Proof script; initial CI printed only the three standard axioms for this declaration; full module rebuild pending |
+| Eta.noOppositeSquareCorners : NoOppositeSquareCorners | Eta/EnumerationFree/Vertex.lean | Proof script for the full provider, not yet compiled successfully |
+| Eta.squareTwoJunctionsOpposite : SquareTwoJunctionsOpposite | Eta/EnumerationFree/Square.lean | Proof script for the full provider, not yet compiled successfully |
+| Eta.certifiedStraightTerminal : CertifiedStraightTerminal | Eta/EnumerationFree/Terminal.lean and Geometry.lean | Not supplied. Component arithmetic and actual-cut contradiction implemented; physical corner graph and transport bridge remain open |
+
+None of the new provider declarations may be treated as a successfully built module until the new dedicated CI succeeds.
+
+## Mathematical implementation
+
+Geometry.lean proves the asymmetric normal-intersection inequalities by multiplication with positive height, then obtains the intersection of actual normalized normals from the two linear equations. The actual-cut theorem `actual_asymmetric_cut_normals_impossible` handles both same-cut and both different-cut assignments. The same-cut obstruction is factored as `crossing_segments_not_in_arc`: two injective continuous parametrizations with a unique common interior point give three disjoint arms of a Jordan arc, using the existing Gamma.TerminalR2 lemmas. Different-cut cases use `Gamma.actual_two_cut_interiors_disjoint` and the interior-point theorem. Explicit hypotheses specify the normalized normals and their containment in each actual cut; the physical transport bridge is not assumed proved.
+
+Vertex.lean uses three barycentric charts on the equilateral triangle. Their common squared metric is 4(u²+uv+v²). For two rays the coordinate bounds give the sixty-degree cone inequality. A positive square cannot have three mutually diametral points. For a coincident triangle apex, the actual uniquely owning piece contains a relative ball by finite closedness and exact coverage; two short side rays belong to it. Applying the square diagonal projection inequality to these rays forces a ≤ 2u+v and a ≤ u+2v. Together with u,v ≥ 0, u+v ≤ 1 and squared distance 4(u²+uv+v²)=2a², these contradict the exact height bounds (a=equalAreaSide). The three-case argument uses Alpha.triangleCorners_unique and actual motion distance invariance. No angle-branch/trig inverse or extra regularity assumption.
+
+Square.lean uses the four open half-perimeters between antipodal corners, each connected by an explicit continuous two-edge parametrization. Each must contain a genuine exterior junction, otherwise Alpha.outer_arc_one_owner and closedness give one owner containing both opposite corners. Opposite open half-perimeters are disjoint; two points meeting all four must lie on opposite open sides. This supplies the exact provider rather than a weakened location statement. Four half-perimeters are geometric arcs, not an enumeration of dissection models.
+
+Terminal.lean proves that three triangle tips concentrate in a single component even if one component lacks the angle congruence; the degree-excess identity and at most one trivalent vertex then force a three-leaf tree of rank zero. `other_component_branchless` gives the consequence for the remaining components. This uses abstract finite component sums, not a finite residual or a catalogue of models. The arguments for actual components must still be derived from the physical geometry, not postulated as a provider.
+
+## Dependencies and unresolved proof obligations
+
+Existing base results (unchanged): Eta.upper, prior Eta area/rigidity development, Alpha.triangleCorners_unique, Alpha.outer_arc_one_owner, Alpha.placedClosed, Gamma.TerminalR2 arc/normal lemmas, Alpha.jordanPieceTopology, common StraightClosure contracts. The new proofs do not rely on a completed new role theorem. No change to shared APIs requested at this checkpoint.
+
+Remaining certifiedStraightTerminal bridge:
+1. Construct finite actual bipartite nonflat straight-corner graph from selected maximal intervals and the true source/target incidences; prove local degree and angle balance, with at most one exceptional component under TwoBadTriples.
+2. Derive the component counts, all balance equations, and one degree-three vertex, then j_T=3 and j_S=2 and the two square-tip paths. Prove the selected-segment endpoint constraints and exclusion of through vertices.
+3. Construct whole-interval matches and alternating endpoint traces using actual rigid motions and geometric overlap; derive the two distinct triangle-side inward normals of length equalAreaSide from a whole square side. No assumption of FiniteResidual.
+4. Normalize the actual pair by an equilateral-triangle symmetry, justify full cut assignments, then apply the existing/new actual-cut contradiction. The component arithmetic and normal endgame are not by themselves a proof of the provider.
+
+## Dedicated CI and audit
+
+Workflow: .github/workflows/dudeney-curved-eta-v5.yml (branch-specific; common workflow unchanged). Uses fixed Lean and package manifest, pin/policy checks and explicit build of Eta.EnumerationFree.Terminal, then Audit.lean. The audit collects transitive axioms of all declarations defined in the new Eta.EnumerationFree modules, including generated declarations; allowed list is propext, Classical.choice, Quot.sound. Exact provider types checked. The code contains no intentionally introduced proof placeholders or extra axioms.
+
+- Base common dedicated run [47735329058](https://github.com/tara-sooo/math/actions/runs/47735329058) succeeded.
+- First role run [47744470907](https://github.com/tara-sooo/math/actions/runs/47744470907/job/146382999575) at 99d7249: pinned installation, cache, input/policy checks passed; dependencies built, Geometry.lean failed at lines 219 and 233 because unspaced comparison notation was parsed ambiguously. Individual axiom outputs for asymmetricNormalCrossing, actual_asymmetric_cut_normals_impossible and coincident_apex_barycentric_impossible were exactly [propext, Classical.choice, Quot.sound]; cone theorem depended on the failed earlier declaration (sorryAx from elaboration recovery). The full audit was skipped; this is NOT a passing build.
+- Repaired comparison notation in all three geometry modules and provided explicit coordinate inequalities at 703db647, accf8bd6, c5f0cb65. Added square and terminal targets to build/audit.
+- Latest code checkpoint run [47745785649](https://github.com/tara-sooo/math/actions/runs/47745785649/job/146387138831) was queued at last inspection. Compilation success and full transitive audit have not been established. No local Lean/Lake available. Do not report the new providers as verified until this run or a later repaired code checkpoint passes.
+
+No existing role branches, common definitions, or dependency pins were changed. Existing upper-bound development is retained above.
