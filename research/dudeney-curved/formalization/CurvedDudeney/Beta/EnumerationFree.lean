@@ -8,6 +8,8 @@ namespace CurvedDudeney.Beta
 
 open Set
 
+set_option autoImplicit false
+
 noncomputable section
 
 theorem residual_ordinary_forward {D : Three} {I : Incidence D}
@@ -71,7 +73,7 @@ theorem ordinary_chart_at {D : Three} {I : Incidence D}
   have hsmark : s.point ∉ I.marks c s.owner :=
     fun he => hrmark ((marks_match J hphys).mpr he)
   refine ⟨s, rfl, rfl, ?_⟩
-  exact ⟨ho.trans_ne h.1, hphys, hrmark, hsmark⟩
+  exact ⟨fun he => h.1 (ho.symm.trans he), hphys, hrmark, hsmark⟩
 
 /-- Local isometries preserve the closure of the entire residual set. -/
 theorem residualClosure_forward {D : Three} {I : Incidence D}
@@ -91,7 +93,7 @@ theorem residualClosure_forward {D : Three} {I : Incidence D}
     exact lt_of_lt_of_le hd (min_le_right ε δ))
   obtain ⟨s, hso, hsp, hrs⟩ := hchart r ho (he ▸ hzU)
   refine ⟨s.point, ⟨s, residual_ordinary_forward S hrs hr, hso, rfl⟩, ?_⟩
-  rw [hsp, ← he, ← ordinaryTransport_point h,
+  rw [hsp, he, ← ordinaryTransport_point h,
     (ordinaryTransport D c p.owner q.owner).isometry.dist_eq]
   exact lt_of_lt_of_le hd (min_le_left ε δ)
 
@@ -162,7 +164,8 @@ theorem residual_misses_ordinary_pocket {D : Three} {I : Incidence D}
     have he : b = q :=
       J.localUnique c a b q (fun hm => unmarked a ha ⟨c, hm⟩)
         hab.2.2.1 haq.1 hc haq.2.1
-    exact he ▸ hq
+    rw [he]
+    exact hq
   apply residual_misses_closed_unmarked S U _ unmarked hp
   intro a b h
   constructor
@@ -207,6 +210,147 @@ theorem finiteResidual_of_finite_closures {D : Three} {I : Incidence D}
     · exact congrArg (fun z : Σ i : Fin 3, K i => z.2.val) hpq
   change Finite F.residual
   exact Finite.of_injective f hf
+
+/-- The finite actual set of two-sided marked cuts. -/
+def residualCuts {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Finset (IntrinsicPoint D) :=
+  (marked_finite.subset (show {p : IntrinsicPoint D | TwoSidedSupport F p ∧ Marked I p} ⊆
+    {p : IntrinsicPoint D | Marked I p} from fun _ h => h.2)).toFinset
+
+theorem residualCuts_exact {D : Three} {I : Incidence D} (F : Skeleton I)
+    (p : IntrinsicPoint D) :
+    p ∈ residualCuts F ↔ TwoSidedSupport F p ∧ Marked I p := by
+  simp [residualCuts]
+
+/-- Each cut has exactly two ports, even if one port is not marked. -/
+def residualCutPorts {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Finset (ResidualPort D) :=
+  (residualCuts F).product {Placement.source, Placement.target}
+
+theorem residualCutPorts_exact {D : Three} {I : Incidence D} (F : Skeleton I)
+    (p : ResidualPort D) : p ∈ residualCutPorts F ↔ p.1 ∈ residualCuts F := by
+  rcases p with ⟨p, c⟩
+  cases c <;> simp [residualCutPorts]
+
+theorem residualCutPorts_card {D : Three} {I : Incidence D} (F : Skeleton I) :
+    (residualCutPorts F).card = 2 * (residualCuts F).card := by
+  rw [residualCutPorts, Finset.card_product]
+  simp [Nat.mul_comm]
+
+def residualMarkedPorts {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Finset (ResidualPort D) := by
+  classical
+  exact (residualCutPorts F).filter (MarkedPort I)
+
+theorem residualMarkedPorts_exact {D : Three} {I : Incidence D} (F : Skeleton I)
+    (p : ResidualPort D) :
+    p ∈ residualMarkedPorts F ↔ p.1 ∈ residualCuts F ∧ MarkedPort I p := by
+  classical
+  simp [residualMarkedPorts, residualCutPorts_exact]
+
+def residualAddedPorts {D : Three} {I : Incidence D} (F : Skeleton I) :
+    Finset (ResidualPort D) := by
+  classical
+  exact (residualCutPorts F).filter fun p => ¬ MarkedPort I p ∧
+    ∃ q : IntrinsicPoint D, Ordinary I p.2 p.1 q ∧
+      TwoSidedSupport F q ∧ ¬ Marked I q
+
+theorem residualAddedPorts_exact {D : Three} {I : Incidence D} (F : Skeleton I)
+    (p : ResidualPort D) :
+    p ∈ residualAddedPorts F ↔ p.1 ∈ residualCuts F ∧ ¬ MarkedPort I p ∧
+    ∃ q : IntrinsicPoint D, Ordinary I p.2 p.1 q ∧
+      TwoSidedSupport F q ∧ ¬ Marked I q := by
+  classical
+  simp [residualAddedPorts, residualCutPorts_exact]
+
+def residualAddedTarget {D : Three} {I : Incidence D} {F : Skeleton I}
+    (p : {p : ResidualPort D // p ∈ residualAddedPorts F}) :
+    IntrinsicPoint D :=
+  Classical.choose ((residualAddedPorts_exact F p.val).mp p.property).2.2
+
+theorem residualAddedTarget_spec {D : Three} {I : Incidence D} {F : Skeleton I}
+    (p : {p : ResidualPort D // p ∈ residualAddedPorts F}) :
+    Ordinary I p.val.2 p.val.1 (residualAddedTarget p) ∧
+      TwoSidedSupport F (residualAddedTarget p) ∧ ¬ Marked I (residualAddedTarget p) :=
+  Classical.choose_spec ((residualAddedPorts_exact F p.val).mp p.property).2.2
+
+theorem residualAddedTarget_injective {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) :
+    Function.Injective (fun p : {p : ResidualPort D // p ∈ residualAddedPorts F} =>
+      (residualAddedTarget p, p.val.2)) :=
+  ordinary_port_target_injective J residualAddedTarget
+    (fun p => (residualAddedTarget_spec p).1)
+
+/-- The injection uses the original cut and the opposite color. It
+does not identify distinct colors at one physical point. -/
+theorem residualAdded_le_marked {D : Three} {I : Incidence D}
+    (F : Skeleton I) : (residualAddedPorts F).card ≤ (residualMarkedPorts F).card := by
+  classical
+  let f : {p : ResidualPort D // p ∈ residualAddedPorts F} →
+      {p : ResidualPort D // p ∈ residualMarkedPorts F} := fun p =>
+    ⟨(p.val.1, p.val.2.other), (residualMarkedPorts_exact F _).mpr
+      ⟨((residualAddedPorts_exact F p.val).mp p.property).1,
+        marked_other_of_not_used p.val.1 p.val.2
+          ((residualCuts_exact F p.val.1).mp
+            ((residualAddedPorts_exact F p.val).mp p.property).1).2
+          ((residualAddedPorts_exact F p.val).mp p.property).2.1⟩⟩
+  have hf : Function.Injective f := by
+    intro p q he
+    apply Subtype.ext
+    have h1 : p.val.1 = q.val.1 := congrArg (fun x => x.val.1) he
+    have h2 : p.val.2.other = q.val.2.other := congrArg (fun x => x.val.2) he
+    apply Prod.ext h1
+    cases hp : p.val.2 <;> cases hq : q.val.2 <;>
+      simp_all [Placement.other]
+  simpa only [Fintype.card_coe] using Fintype.card_le_of_injective f hf
+
+/-- Reusable periodic orbit exclusion. The index set can be a finite
+cycle; both ordinary partners are supplied by the successor permutation
+and its inverse. -/
+theorem residual_misses_alternating_cycle {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {σ : Type*} (next : σ ≃ σ) (p : σ → IntrinsicPoint D) (c : σ → Placement)
+    (hstep : ∀ s, Ordinary I (c s) (p s) (p (next s)))
+    (hflip : ∀ s, c (next s) = (c s).other)
+    (hu : ∀ s, ¬ Marked I (p s)) (s : σ) : p s ∉ F.residual := by
+  apply residual_misses_ordinary_pocket J S (Set.range p) _ _ ⟨s, rfl⟩
+  · rintro _ ⟨t, rfl⟩
+    exact hu t
+  · rintro _ ⟨t, rfl⟩ d
+    by_cases hd : d = c t
+    · exact ⟨p (next t), ⟨next t, rfl⟩, hd.symm ▸ hstep t⟩
+    · have he : d = c (next.symm t) := by
+        have hh := hflip (next.symm t)
+        rw [next.apply_symm_apply] at hh
+        rw [eq_other_of_ne d (c t) hd, hh]
+        cases c (next.symm t) <;> rfl
+      have hh := ordinary_symm (hstep (next.symm t))
+      rw [next.apply_symm_apply, ← he] at hh
+      exact ⟨p (next.symm t), ⟨next.symm t, rfl⟩, hh⟩
+
+/-- Packing plus exclusion of repeated nonexceptional states. No
+infinite orbit or recurrence hypothesis enters the conclusion. -/
+theorem finite_gap_family_of_no_repeat {σ A : Type*}
+    (f : σ → σ) (size : σ → A) (E : Set σ) (hE : E.Finite)
+    (hfiber : ∀ a, {x | size x = a}.Finite)
+    (hpres : ∀ x, x ∉ E → size (f x) = size x)
+    (hrepeat : ∀ s i j, i < j → walk f s i = walk f s j →
+      ∃ n, walk f s n ∈ E) : (Set.univ : Set σ).Finite := by
+  apply finite_gap_family f size E hE hfiber hpres
+  intro s
+  by_contra hn
+  rcases finite_or_hits_exception f size E s hfiber hpres with hf | he
+  · have hinj : Function.Injective (walk f s) := by
+      intro i j h
+      rcases lt_trichotomy i j with hlt | he | hgt
+      · exact (hn (hrepeat s i j hlt h)).elim
+      · exact he
+      · exact (hn (hrepeat s j i hgt h.symm)).elim
+    letI : Finite (Set.range (walk f s)) := hf
+    let g : ℕ → Set.range (walk f s) := fun i => ⟨walk f s i, ⟨i, rfl⟩⟩
+    have hg : Function.Injective g := fun i j h => hinj (congrArg Subtype.val h)
+    exact (not_finite ℕ) (Finite.of_injective g hg)
+  · exact hn he
 
 end
 
