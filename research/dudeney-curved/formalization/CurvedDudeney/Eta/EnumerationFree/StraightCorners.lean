@@ -27,7 +27,7 @@ theorem rooted_segments_nested {x y z w : Plane}
   have htu : t • (y-x) = u • (z-x) := add_left_cancel (he.trans hf.symm)
   have hsub (a b : Plane) (s r : ℝ) (hs : 0 < s) (hr : 0 ≤ r) (hle : r ≤ s)
       (h : s • (a-x) = r • (b-x)) : segment ℝ x a ⊆ segment ℝ x b := by
-    apply (convex_segment ℝ x b).segment_subset (left_mem_segment ℝ x b)
+    apply (convex_segment (𝕜 := ℝ) x b).segment_subset (left_mem_segment ℝ x b)
     rw [segment_eq_image']
     refine ⟨r/s,⟨div_nonneg hr hs.le,(div_le_iff₀ hs).mpr (by simpa using hle)⟩,?_⟩
     have hscale : (r/s) • (b-x) = a-x := by
@@ -88,14 +88,16 @@ theorem straight_endpoint_segment (a : Arc) (ha : a.IsStraight) {x : Plane}
 
 /-- The actual selected corner consists of two maximal rays with neither
 a positive overlap nor a straight continuation through their common root. -/
-theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
+theorem straightCorner_intrinsic_selected_rays {D : Three} {I : Incidence D}
     {F : Skeleton I} (S : Beta.SkeletonCertificate F) {p : IntrinsicPoint D}
     (hp : StraightCorner F p) :
     ∃ y z : Plane, p.point ≠ y ∧ p.point ≠ z ∧
       segment ℝ p.point y ⊆ frontier (D.pieces p.owner) ∧
       segment ℝ p.point z ⊆ frontier (D.pieces p.owner) ∧
       (segment ℝ p.point y ∩ segment ℝ p.point z ⊆ {p.point}) ∧
-      p.point ∉ segment ℝ y z := by
+      p.point ∉ segment ℝ y z ∧
+      (∃ a ∈ F.selected, a.owner = p.owner ∧ a.arc.carrier = segment ℝ p.point y) ∧
+      (∃ b ∈ F.selected, b.owner = p.owner ∧ b.arc.carrier = segment ℝ p.point z) := by
   obtain ⟨a,ha,b,hb,hoa,hob,hne,hpa,hpb⟩ := hp
   have hma := S.maximal a ha
   have hmb := S.maximal b hb
@@ -116,7 +118,7 @@ theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
       exact hne (hma.2 b (hob.trans hoa.symm) hmb.1 h)
     · rw [← hay,← hbz] at h
       exact hne (hmb.2 a (hoa.trans hob.symm) hma.1 h).symm
-  refine ⟨y,z,hy,hz,hA,hB,hd,?_⟩
+  refine ⟨y,z,hy,hz,hA,hB,hd,?_,⟨a,ha,hoa,hay⟩,⟨b,hb,hob,hbz⟩⟩
   intro hflat
   have hyz : y ≠ z := by
     intro he
@@ -130,7 +132,7 @@ theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
   have haSub : a.arc.carrier ⊆ A.arc.carrier := by
     change a.arc.carrier ⊆ d.carrier
     rw [hay,hc]
-    exact (convex_segment ℝ y z).segment_subset hflat (left_mem_segment ℝ _ _)
+    exact (convex_segment (𝕜 := ℝ) y z).segment_subset hflat (left_mem_segment ℝ _ _)
   have he := hma.2 A hoa.symm (Alpha.straightSegmentArc_straight y z hyz) haSub
   have hzA : z ∈ a.arc.carrier := by
     rw [he]
@@ -139,6 +141,17 @@ theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
     exact right_mem_segment ℝ _ _
   rw [hay] at hzA
   exact hz (hd ⟨hzA,right_mem_segment ℝ _ _⟩).symm
+
+theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) {p : IntrinsicPoint D}
+    (hp : StraightCorner F p) :
+    ∃ y z : Plane, p.point ≠ y ∧ p.point ≠ z ∧
+      segment ℝ p.point y ⊆ frontier (D.pieces p.owner) ∧
+      segment ℝ p.point z ⊆ frontier (D.pieces p.owner) ∧
+      (segment ℝ p.point y ∩ segment ℝ p.point z ⊆ {p.point}) ∧
+      p.point ∉ segment ℝ y z := by
+  obtain ⟨y,z,hy,hz,hA,hB,hd,hflat,_,_⟩ := straightCorner_intrinsic_selected_rays S hp
+  exact ⟨y,z,hy,hz,hA,hB,hd,hflat⟩
 
 /-- A genuine rigid image of the intrinsic segment lies in the actual
 placed piece boundary, including reflected placements. -/
@@ -311,7 +324,7 @@ theorem flat_exit_forces_root_between {x y z u v : Plane} {r : ℝ}
   rw [← he,← hf] at h0 h1
   simp only [PiLp.add_apply,PiLp.smul_apply,PiLp.sub_apply,smul_eq_mul] at h0 h1
   refine ⟨t/(t+s),s/(t+s),div_nonneg ht.1 hts.le,div_nonneg hs.1 hts.le,?_,?_⟩
-  · field_simp
+  · rw [← add_div,div_self (ne_of_gt hts)]
   · ext i
     fin_cases i
     · simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
@@ -390,7 +403,7 @@ theorem straightCorner_nonflat_firstExits {D : Three} {I : Incidence D}
     have hV : dist V.point x = r := by rw [← G.outgoingStart]; exact V.distance
     have hdot' : Alpha.exitDot x V.point E.point = -r^2 := by
       unfold Alpha.exitDot at hdot ⊢
-      linarith only [hdot]
+      nlinarith only [hdot]
     exact hflat (flat_exit_forces_root_between E.radius_pos
       (exit_mem a _ y ρ r (hr.trans_le (min_le_left _ _)) G.outgoingStart hac he V)
       (exit_mem b _ z δ r (hr.trans_le (min_le_right _ _)) G.incomingStart hbc hf E)
