@@ -1,0 +1,44 @@
+name: Curved Dudeney v5 Alpha
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-v5-alpha
+    paths:
+      - research/dudeney-curved/formalization/CurvedDudeney/Alpha/**
+      - .github/workflows/dudeney-curved-v5-alpha.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  alpha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows/dudeney-curved-v5-alpha.yml
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies and Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Check pinned inputs and source policy
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-policy.py
+      - name: Compile Alpha v5
+        run: lake build +CurvedDudeney.Alpha.EnumerationFree
+      - name: Audit Alpha v5 and transitive first-party axioms
+        run: |
+          set -o pipefail
+          lake env lean CurvedDudeney/Alpha/AuditEnumerationFree.lean | tee /tmp/alpha-v5-audit.log
+          grep -q ALPHA_V5_TRANSITIVE_AXIOM_AUDIT_OK /tmp/alpha-v5-audit.log
