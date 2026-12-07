@@ -120,7 +120,7 @@ theorem straightCorner_intrinsic_rays {D : Three} {I : Incidence D}
   intro hflat
   have hyz : y ≠ z := by
     intro he
-    exact hy (hd ⟨right_mem_segment ℝ _ _,he ▸ right_mem_segment ℝ p.point z⟩).symm
+    exact hy (hd ⟨right_mem_segment ℝ _ _,by rw [he]; exact right_mem_segment ℝ _ _⟩).symm
   let d := Alpha.straightSegmentArc y z hyz
   have hc : d.carrier = segment ℝ y z := Alpha.straightSegmentArc_carrier y z hyz
   have hdB : d.carrier ⊆ frontier (D.pieces p.owner) := by
@@ -170,11 +170,11 @@ theorem straightCorner_placed_rays {D : Three} {I : Incidence D}
   obtain ⟨y,z,hy,hz,hA,hB,hd,hflat⟩ := straightCorner_intrinsic_rays S hp
   let g := Beta.placementMotion D c p.owner
   have hg : physical c p = g p.point := Beta.physical_eq_motion c p
+  have imageSeg (u v : Plane) : g '' segment ℝ u v = segment ℝ (g u) (g v) :=
+    image_segment ℝ g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap u v
   refine ⟨g y,g z,fun he => hy (g.injective (hg.symm.trans he)),
     fun he => hz (g.injective (hg.symm.trans he)),placed_rooted_segment c p y hA,
     placed_rooted_segment c p z hB,?_,?_⟩
-  have imageSeg (u v : Plane) : g '' segment ℝ u v = segment ℝ (g u) (g v) :=
-    image_segment ℝ g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap u v
   · rw [hg,← imageSeg,← imageSeg]
     rintro w ⟨⟨a,ha,he⟩,⟨b,hb,hf⟩⟩
     have hab := g.injective (he.trans hf.symm)
@@ -229,8 +229,8 @@ theorem straightCorner_twoStraightGerms {D : Three} {I : Incidence D}
   exact twoStraightGerms_of_local_arcs (Alpha.actualBoundary c p) a b ha hb
     ⟨a,Alpha.straightSegmentArc_straight x y hy,rfl,1,by norm_num,rfl⟩
     ⟨b,Alpha.straightSegmentArc_straight x z hz,rfl,1,by norm_num,rfl⟩ hne
-    ⟨1,by norm_num,inter_subset_left.trans (hac ▸ hA)⟩
-    ⟨1,by norm_num,inter_subset_left.trans (hbc ▸ hB)⟩
+    ⟨1,by norm_num,inter_subset_left.trans (by rw [hac]; exact hA)⟩
+    ⟨1,by norm_num,inter_subset_left.trans (by rw [hbc]; exact hB)⟩
 
 /-- The two straight flags transfer at an ordinary site. The equality
 here is equality of actual local placed boundaries, not of fitted rays. -/
