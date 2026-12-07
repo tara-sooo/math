@@ -121,3 +121,24 @@ All four remote readbacks matched. New dedicated run
 has passed fixed dependency retrieval and pin/source-policy checks,
 and is compiling the role roots as of this observation.
 Full build and axiom audit are still pending.
+
+### CI repair — first-stop hypotheses and finite cardinality (2026-12-07 JST)
+
+Run [47750523927/job 146402072426](https://github.com/tara-sooo/math/actions/runs/47750523927/job/146402072426)
+completed failure at 13:48 JST. All fixed inputs and source-policy checks passed.
+The entire `FiniteStage.lean` compiled successfully (8837/8840).
+`PassPaths.lean` failed because the section hypotheses hC/hI occurred
+only in the proof bodies, so Lean omitted them from declaration contexts;
+the later argument mismatches were cascading errors. Made the requisite
+involution hypotheses explicit in the five theorem signatures, including
+the recursive call, in `1c45586e043b9384f12f8ea69d256f4580b0dd13`.
+`SevenCapacity.lean` had exactly one error at line 220, the coercion
+between subtype cardinality and Finset cardinality for the full-side
+bound. Rewrote the cardinalities before unfolding the local Finset,
+using `Fintype.card_coe A` and `Fintype.card_fin`, in
+`509bf8874bed87b0c8f0f0f7d0f8d03a6665a81d`.
+The general seven-pair distribution proof emitted no errors. Neither
+mathematical result nor geometric assumptions were weakened.
+Both source readbacks matched. New run
+[47751968334](https://github.com/tara-sooo/math/actions/runs/47751968334)
+is in progress. SevenRigidity has not yet compiled; both audits pending.
