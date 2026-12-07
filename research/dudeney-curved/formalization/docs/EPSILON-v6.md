@@ -27,3 +27,7 @@ Both obstructions have a common pattern: finite field-linear feasibility, separa
 Dedicated workflow builds all new proof modules and both transitive audits. The initial run 47799266466 reached successful pin/policy checks and was superseded. New code compilation and audit success are pending; the successful common baseline is not a verification of these additions.
 
 Full implementation checkpoint: `45c7283541bcdfc8e805c06d827dec5881230ed4`. All ten new Lean source/audit files were read back from that commit; source token scan found no forbidden placeholders. Full dedicated CI: https://github.com/tara-sooo/math/actions/runs/47802216018 (verification pending at checkpoint).
+
+## CI repair 1
+
+Run 47802216018/job 146571063693 completed failure: pins/policy, all five v5 modules, early pair audit, and new SidePaths passed. CycleFrames failed three goals because simplification unfolded occurrence indices before rewriting mate_firstOccurrence. FirstDecode failed two unused simp arguments and four orientation goals because simp_all unfolded the orientedForward equation into a Boolean conditional. Keep the equation intact and rewrite before case simplification. Providers had a wrong RoundFive import path. Fixed those diagnostics without changing theorem statements or shared APIs. Later modules were blocked; new compilation and full audits pending.

@@ -104,13 +104,13 @@ theorem ownerTag_closed (J : OwnerWalks S) (c : Placement) (flipAll : Bool)
     rw [List.map_map]
     apply List.map_congr_left
     intro e he
-    simp [Function.comp_def,ownerTag,hF e he]
+    simp [ownerTag,hF e he]
   have h1 : (((J.order i).map (ownerTag S c flipAll)).map Prod.snd)=
       (J.order i).map (fun e => physicalSite c e f) := by
     rw [List.map_map]
     apply List.map_congr_left
     intro e he
-    simp [Function.comp_def,ownerTag,hF e he]
+    simp [ownerTag,hF e he]
   rw [h0,h1]
   cases f
   · exact h.symm
@@ -224,8 +224,14 @@ theorem separated_owner_transport (A : CoordinateChart H)
     rw [ho] at hf
     change orientedForward S .target (alignedFlip H) e=
       (if M.det=1 then S.forward .source i else !S.forward .source i) at hf
+    have hs : orientedForward S .source false e=S.forward .source i := by
+      change S.forward .source (S.diagram.owner e)=S.forward .source i
+      rw [ho]
+    rw [ho] at ha
+    simp only [mapTagEdge,ownerTag]
+    rw [hf,hs]
     by_cases hd : M.det=1 <;> cases hb : S.forward .source i <;>
-      simp_all [mapTagEdge,ownerTag,orientedForward,M]
+      simp [hd,hb,ha,M]
   unfold positiveTransport
   by_cases hd : (separatedMotion H A x i).det=1
   · simp only [hd,if_true,List.map_map]

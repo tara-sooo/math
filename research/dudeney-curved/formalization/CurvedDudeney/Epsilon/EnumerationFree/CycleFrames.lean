@@ -91,7 +91,8 @@ def framesOfCircuit (P : PreservingData H) (A : EndpointCircuitSupply H)
     intro e
     have he := cycleFrame_step A.order H.returnLinear
       (actual_cycle_identity H A h) (firstOccurrence E e)
-    simpa only [endpointSuccessor,mate_firstOccurrence,firstOccurrence,secondOccurrence] using he
+    rw [endpointSuccessor,mate_firstOccurrence] at he
+    exact he
   frameEnd := by
     intro e
     have he := cycleFrame_step A.order H.returnLinear
@@ -107,13 +108,15 @@ def framesOfCircuit (P : PreservingData H) (A : EndpointCircuitSupply H)
   preservedStart := by
     intro e
     have he := class_partner Q (firstOccurrence E e) false
-    simpa [ExteriorData.partnerVertex,P.reversed,mate_firstOccurrence,
-      firstOccurrence,secondOccurrence] using he.symm
+    simp [ExteriorData.partnerVertex,P.reversed] at he
+    rw [mate_firstOccurrence] at he
+    exact he.symm
   preservedEnd := by
     intro e
     have he := class_partner Q (firstOccurrence E e) true
-    simpa [ExteriorData.partnerVertex,P.reversed,mate_firstOccurrence,
-      firstOccurrence,secondOccurrence] using he.symm
+    simp [ExteriorData.partnerVertex,P.reversed] at he
+    rw [mate_firstOccurrence] at he
+    exact he.symm
 
 end ActualFrames
 end CurvedDudeney.Epsilon
