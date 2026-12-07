@@ -1,0 +1,41 @@
+# ζ — exterior endpoints and structural exclusions (v5)
+
+Status: **partial implementation**, 2026-12-07 (JST).
+Base: `1c62850814f7c3e4ee95d5e7e7353588159b62f1`.
+Paper: `6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f`, COMPRESSED-PROOF §§6–9, AUDIT, LEAN-PLAN.
+Branch: `research/dudeney-curved-formalization-v5-zeta`.
+
+## Implemented proof scripts
+
+All statements use the actual EF instance or abstract algebra, not a finite-model catalogue. Source files have been committed and read back. Kernel verification is tracked separately below.
+
+* `EndpointCycles.lean` (8fa06b2): actual mate permutation and σπ; identify endpoint relation/classes with permutation cycles in the preserving case; singleton/adjacent-pair equivalence, disjoint singleton pairs (explicit no-two-cycle hypothesis), odd endpoint-type obstruction, subset and full-side length bounds, impossibility of pairing a full side to a proper interval on a side of the same demand.
+* `Mixed.lean` (2e131cf): factor any abelian character of the free group through integral abelianization; conjugation invariance and cancellation of doubling in ℤ²; exclude all-disk and single-Möbius complementary configurations using actual StripWords, evenAbelian and parity character; derive m ≤ c+2 and equality given the separate geometric upper bound.
+* `Terminal.lean` (6e60046): singleton class counts, flatness and exceptional membership from half-turn residue; if two distinct singleton classes exhaust the exceptional classes, determine their corner component's exterior vertex set exactly; exclude two original singleton flats on the same polygon by leaf and charge equations. Construct TerminalData from its remaining two explicit fields.
+* `SideBalance.lean` (fb2c2fc): sums over actual interval occurrences and the mate involution; bipartite balance of length demands and separate equality of triangle/square counts via scalar separation and the existing cyclotomic field theorem; 1<a<2; two complete square sides cannot pair into one triangle side; positive triangle demand and the middle-cross residual triangle contradiction.
+
+## Provider obligations
+
+| Provider required by ROLES.md | Status |
+| --- | --- |
+| certifiedMixedInfinite | Partial: lower bound on c from strip words and parity character proved in script; geometric deficit upper bound, equality-case reflection fixed-side length contradiction remain. |
+| certifiedPreservingCount | Partial: actual endpoint classes identified with σπ cycles; cycle-count upper bound and equality localization remain. |
+| certifiedMaximalCountExclusion | Open: localized extremal pairing and charge/length contradiction remain. |
+| certifiedTerminalData | Partial: two original-singleton fields supplied by terminalData_of_singleton_and_tip_bound; singleton existence and Y/H tip bound remain. |
+| sixPairCases | Partial: structural length and odd-type obstructions; full case coverage and instantiation from actual side-degree/endpoint data remain. |
+| sevenPairCases | Partial: shared full-side and singleton obstructions; full case coverage and instantiation remain. |
+
+None of the six unconditional provider declarations is claimed complete. Other-role data are explicit parameters via ActualFiniteInstance, PreservingData, MixedInfiniteData, HalfTurnData and the relevant existing EF records.
+
+## Dependencies and API
+
+Reuse the common v5 Endpoint, Exterior, StripWords, RoundFive, FiniteGraph, LinearAlgebra and existing Zeta.Field lemmas, with no changes to shared definitions, fixed package pins or other role files. No legacy model/coverage checker is invoked. The role's import chain is EndpointCycles → Mixed → Terminal → SideBalance (each later module imports the previous one). Audit roots traverse types and proof bodies and reject forbidden legacy dependencies.
+
+Remaining supply to derive: angleUnits identities outside HalfTurnData, global branch inventory, seven-pair tip/flat inventory, localization of preserving extremal pairing. The paper uses these as proved intermediate facts; they must not be introduced as unconditional new premises to the final theorem. If a common-interface extension is needed, propose it separately to the responsible role (actual side tangent transport and original/added branch incidence would be mathematically useful); no shared API edit is made.
+
+## CI
+
+Dedicated workflow: .github/workflows/dudeney-curved-v5-zeta.yml.
+It checks pinned inputs and repository policy, builds SideBalance and its imports, then runs the role Audit.lean with 36 named proof roots, requiring standard Lean axioms only and the enumeration-free dependency-closure marker.
+First run [47744483831](https://github.com/tara-sooo/math/actions/runs/47744483831) at 0733963 (EndpointCycles and Mixed only): pinned dependency retrieval and input/policy checks succeeded; compilation in progress when last observed. No successful role kernel or transitive audit result has yet been established.
+The common base's successful CI is not a verification of these new files.
