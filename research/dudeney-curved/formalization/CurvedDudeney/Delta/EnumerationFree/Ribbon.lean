@@ -113,7 +113,7 @@ theorem ribbonSwitch_involutive : Function.Involutive (ribbonSwitch E) := by
     rw [ribbonSwitch_internal E f h]
     rw [ribbonSwitch_internal E _ h']
     simp only [S.overlap.involution f.1,S.overlap.bitSymmetric f.1]
-    cases f <;> rename_i e b
+    rcases f with ⟨e,b⟩
     cases S.overlap.flip e <;> cases b <;> rfl
 
 def ribbonSwitchPerm : Equiv.Perm (RibbonFlag S.diagram) :=
@@ -138,6 +138,10 @@ def ribbonCircuit : Equiv.Perm (RibbonFlag S.diagram) :=
 and exact finite orbit classes. No assumption about an exterior leaf
 on every occurrence component is imposed. -/
 def certifiedRibbonIncidence : RibbonIncidence E := by
+  letI : Fintype Placement := Fintype.ofEquiv Bool
+    ⟨(fun b => if b then .target else .source),
+      (fun p => match p with | .source => false | .target => true),
+      (by intro b; cases b <;> rfl), (by intro p; cases p <;> rfl)⟩
   let p := ribbonCircuit E
   let Q := finiteRelationClasses (Relation.ReflTransGen (fun a b => p a=b))
     (permutation_path_symmetric p)
