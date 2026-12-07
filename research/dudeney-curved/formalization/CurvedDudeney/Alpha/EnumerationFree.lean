@@ -720,4 +720,229 @@ theorem local_two_sides {K U V : Set Plane} {x : Plane} {δ : ℝ}
     · exact ((hpUV.elim hUo hVo) (interior_subset hp)).elim
 
 
+
+/-- A common positive radius for a nonempty finite family of local
+requirements. No particular finite graph is enumerated. -/
+theorem finite_common_radius {ι : Type*} [Fintype ι] [Nonempty ι]
+    (R : ι → ℝ) (hR : ∀ i, 0 < R i) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ i, δ ≤ R i := by
+  classical
+  obtain ⟨i,_,hi⟩ := Finset.exists_min_image Finset.univ R Finset.univ_nonempty
+  exact ⟨R i,hR i,fun j => hi j (Finset.mem_univ j)⟩
+
+/-- Synchronized embedded star of any finite collection of actual
+boundary arcs: all equal germs have identical truncated carriers and
+all distinct germs intersect exactly in the vertex. In particular,
+the exit points are an injective index for the distinct branches. -/
+theorem finite_actual_prefix_star {ι : Type*} [Fintype ι] [Nonempty ι]
+    {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c))
+    (owner : ι → Fin 3) (a : ι → Arc)
+    (ha : ∀ i, (a i).start = x)
+    (hB : ∀ i, (a i).carrier ⊆ frontier (D.placed c (owner i))) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ r : ℝ, 0 < r → r < δ →
+      ∃ E : (i : ι) → FirstExit (a i) r,
+        (∀ i j, SameGermAt x (a i) (a j) ↔ (E i).point = (E j).point) ∧
+        (∀ i j, SameGermAt x (a i) (a j) →
+          arcPrefix (a i) (E i).parameter = arcPrefix (a j) (E j).parameter) ∧
+        (∀ i j, ¬ SameGermAt x (a i) (a j) →
+          arcPrefix (a i) (E i).parameter ∩ arcPrefix (a j) (E j).parameter = {x}) := by
+  classical
+  have hp (ij : ι × ι) : ∃ R : ℝ, 0 < R ∧
+      ((a ij.1).carrier ∩ Metric.ball x R = (a ij.2).carrier ∩ Metric.ball x R ∨
+        (∀ y ∈ Metric.ball x R, y ∈ (a ij.1).carrier → y ∈ (a ij.2).carrier → y = x)) := by
+    rcases actualGerms_equal_or_disjoint T (ha ij.1) (ha ij.2) (hB ij.1) (hB ij.2) with
+      ⟨R,hR,h⟩ | ⟨R,hR,h⟩
+    · exact ⟨R,hR,Or.inl h⟩
+    · exact ⟨R,hR,Or.inr h⟩
+  choose R hR hsep using hp
+  obtain ⟨δ,hδ,hmin⟩ := finite_common_radius R hR
+  obtain ⟨ε,hε,hemin⟩ := finite_common_radius
+    (fun i => dist (a i).finish (a i).start)
+    (fun i => dist_pos.mpr (arc_start_ne_finish (a i)).symm)
+  refine ⟨min δ ε,lt_min hδ hε,?_⟩
+  intro r hr hsmall
+  let E (i : ι) : FirstExit (a i) r := Classical.choice
+    (firstExit_exists (a i) hr (hsmall.le.trans ((min_le_right _ _).trans (hemin i))))
+  have hrad (i j : ι) : r < R (i,j) :=
+    hsmall.trans_le ((min_le_left _ _).trans (hmin (i,j)))
+  have hdis (i j : ι)
+      (h : ∀ y ∈ Metric.ball x (R (i,j)), y ∈ (a i).carrier →
+        y ∈ (a j).carrier → y = x) :
+      ¬ SameGermAt x (a i) (a j) := by
+    rintro ⟨tau,htau,he⟩
+    obtain ⟨y,hy,hyb,hne⟩ := germ_nonstart_in_ball (a i) (ha i)
+      (lt_min (hR (i,j)) htau)
+    exact hne (h y (Metric.ball_subset_ball (min_le_left _ _) hyb) hy
+      (he.le ⟨hy,Metric.ball_subset_ball (min_le_right _ _) hyb⟩).1)
+  have hneq (i j : ι)
+      (h : ∀ y ∈ Metric.ball x (R (i,j)), y ∈ (a i).carrier →
+        y ∈ (a j).carrier → y = x) : (E i).point ≠ (E j).point := by
+    intro he
+    have hmeet := firstExit_prefix_meet (ha i) (ha j) (hrad i j) h (E i) (E j)
+    have hy : (E i).point ∈ arcPrefix (a i) (E i).parameter ∩
+        arcPrefix (a j) (E j).parameter :=
+      ⟨⟨(E i).parameter,⟨unitInterval.nonneg',le_rfl⟩,rfl⟩,
+        ⟨(E j).parameter,⟨unitInterval.nonneg',le_rfl⟩,he.symm⟩⟩
+    exact firstExit_ne_start (E i) ((hmeet.le hy).trans (ha i).symm)
+  refine ⟨E,?_,?_,?_⟩
+  · intro i j
+    rcases hsep (i,j) with h | h
+    · exact ⟨fun _ => firstExit_sameGerm (ha i) (ha j) h (hrad i j) (E i) (E j),
+        fun _ => ⟨R (i,j),hR (i,j),h⟩⟩
+    · exact ⟨fun he => (hdis i j h he).elim,fun he => (hneq i j h he).elim⟩
+  · intro i j he
+    rcases hsep (i,j) with h | h
+    · exact firstExit_prefix_eq (ha i) (ha j) h (hrad i j) (E i) (E j)
+    · exact (hdis i j h he).elim
+  · intro i j he
+    rcases hsep (i,j) with h | h
+    · exact (he ⟨R (i,j),hR (i,j),h⟩).elim
+    · exact firstExit_prefix_meet (ha i) (ha j) (hrad i j) h (E i) (E j)
+
+/-- An actual prefix is a simple arc in the upstream vocabulary. -/
+theorem firstExit_prefix_arc {a : Arc} {r : ℝ} (E : FirstExit a r) :
+    Schoenflies.IsArcBetween (arcPrefix a E.parameter) a.start E.point := by
+  classical
+  let f : ℝ → Plane := fun t => if ht : t ∈ I then a.point ⟨t,ht⟩ else 0
+  have hf (t : ℝ) (ht : t ∈ I) : f t = a.point ⟨t,ht⟩ := dif_pos ht
+  have hc : ContinuousOn f I := by
+    rw [continuousOn_iff_continuous_restrict]
+    have he : Set.restrict I f = a.point := by funext t; exact hf t t.property
+    rw [he]
+    exact a.continuous
+  have hi : InjOn f I := by
+    intro s hs t ht h
+    rw [hf s hs,hf t ht] at h
+    exact congrArg Subtype.val (a.injective h)
+  have hpos : 0 < E.parameter := by
+    apply unitInterval.pos_iff_ne_zero.mpr
+    intro he
+    exact firstExit_ne_start E (congrArg a.point he)
+  have ht : 0 < (E.parameter : ℝ) := hpos
+  have hArc := Schoenflies.isArcBetween_subarc_of_injOn_I hc hi
+    Schoenflies.zero_mem_I E.parameter.property (ne_of_lt ht)
+  rw [uIcc_of_le ht.le] at hArc
+  have he : f '' Icc 0 (E.parameter : ℝ) = arcPrefix a E.parameter := by
+    ext y
+    constructor
+    · rintro ⟨t,ht,rfl⟩
+      have htI : t ∈ I := ⟨ht.1,ht.2.trans E.parameter.property.2⟩
+      exact ⟨⟨t,htI⟩,⟨ht.1,ht.2⟩,(hf t htI).symm⟩
+    · rintro ⟨t,ht,rfl⟩
+      exact ⟨t,ht,hf t t.property⟩
+  rw [he,hf 0 Schoenflies.zero_mem_I,hf _ E.parameter.property] at hArc
+  exact hArc
+
+/-- The two actual first-exit prefixes of a Jordan boundary form one
+crosscut of the small disk. All non-endpoints lie strictly inside the
+disk, regardless of returns by the untruncated boundary. -/
+theorem firstExit_pair_crosscut {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} {r : ℝ} (G : BoundaryGerms D c x i)
+    (E : FirstExit G.incoming r) (F : FirstExit G.outgoing r) :
+    Schoenflies.IsArcBetween
+      (arcPrefix G.incoming E.parameter ∪ arcPrefix G.outgoing F.parameter) E.point F.point ∧
+    (arcPrefix G.incoming E.parameter ∪ arcPrefix G.outgoing F.parameter) \
+        {E.point,F.point} ⊆ Metric.ball x r := by
+  have hA := (firstExit_prefix_arc E).reverse
+  have hB := firstExit_prefix_arc F
+  rw [G.incomingStart] at hA
+  rw [G.outgoingStart] at hB
+  refine ⟨hA.concatenate hB (fun y hy hz =>
+    G.meet.le ⟨image_subset_range _ _ hy,image_subset_range _ _ hz⟩),?_⟩
+  rintro y ⟨hy,hn⟩
+  rcases hy with hy | hy
+  · have hd := firstExit_prefix_dist_le E hy
+    rw [G.incomingStart] at hd
+    refine Metric.mem_ball.mpr (lt_of_le_of_ne hd ?_)
+    intro he
+    apply hn
+    exact Or.inl (firstExit_prefix_sphere_unique E hy (G.incomingStart.symm ▸ he))
+  · have hd := firstExit_prefix_dist_le F hy
+    rw [G.outgoingStart] at hd
+    refine Metric.mem_ball.mpr (lt_of_le_of_ne hd ?_)
+    intro he
+    apply hn
+    exact Or.inr (firstExit_prefix_sphere_unique F hy (G.outgoingStart.symm ▸ he))
+
+/-- The first-exit pair exhausts the genuine boundary on some (possibly
+much smaller) neighborhood of the vertex. This is the compact-tail
+argument needed for a local chart; it does not assert exhaustion of
+the original boundary on the entire first-exit disk. -/
+theorem firstExit_pair_boundary_germ {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} {r : ℝ} (G : BoundaryGerms D c x i)
+    (E : FirstExit G.incoming r) (F : FirstExit G.outgoing r) :
+    ∃ δ : ℝ, 0 < δ ∧
+      frontier (D.placed c i) ∩ Metric.ball x δ =
+      (arcPrefix G.incoming E.parameter ∪ arcPrefix G.outgoing F.parameter) ∩
+        Metric.ball x δ := by
+  have ep : 0 < E.parameter := by
+    apply unitInterval.pos_iff_ne_zero.mpr
+    intro he
+    exact firstExit_ne_start E (congrArg G.incoming.point he)
+  have fp : 0 < F.parameter := by
+    apply unitInterval.pos_iff_ne_zero.mpr
+    intro he
+    exact firstExit_ne_start F (congrArg G.outgoing.point he)
+  obtain ⟨ρ,hρ,hA⟩ := arcPrefix_local G.incoming E.parameter ep
+  obtain ⟨tau,htau,hB⟩ := arcPrefix_local G.outgoing F.parameter fp
+  rw [G.incomingStart] at hA
+  rw [G.outgoingStart] at hB
+  obtain ⟨ε,hε,hG⟩ := G.exhausts
+  refine ⟨min ε (min ρ tau),lt_min hε (lt_min hρ htau),subset_antisymm ?_ ?_⟩
+  · rintro y ⟨hy,hyb⟩
+    have h := (hG.le ⟨hy,Metric.ball_subset_ball (min_le_left _ _) hyb⟩).1
+    have hm := Metric.ball_subset_ball (min_le_right ε (min ρ tau)) hyb
+    refine ⟨?_,hyb⟩
+    rcases h with h | h
+    · exact Or.inl (hA ⟨h,Metric.ball_subset_ball (min_le_left _ _) hm⟩)
+    · exact Or.inr (hB ⟨h,Metric.ball_subset_ball (min_le_right _ _) hm⟩)
+  · rintro y ⟨hy,hyb⟩
+    exact ⟨hy.elim (fun h => G.incomingBoundary (image_subset_range _ _ h))
+      (fun h => G.outgoingBoundary (image_subset_range _ _ h)),hyb⟩
+
+/-- The oriented angle in a single full turn is determined uniquely
+by the two trigonometric equations. -/
+theorem exitAngle_unique {u v : ℝ}
+    (hu : 0 < u) (hu' : u < 2 * Real.pi) (hv : 0 < v) (hv' : v < 2 * Real.pi)
+    (hc : Real.cos u = Real.cos v) (hs : Real.sin u = Real.sin v) : u = v := by
+  have h : Real.cos (u-v) = 1 := by
+    rw [Real.cos_sub,hc,hs]
+    nlinarith [Real.sin_sq_add_cos_sq v]
+  have he := (Real.cos_eq_one_iff_of_lt_of_lt
+    (show -(2 * Real.pi) < u-v by linarith)
+    (show u-v < 2 * Real.pi by linarith)).mp h
+  linarith
+
+/-- The numerical angle is unchanged by a positive isometry and by a
+negative isometry with reversed traversal. This is the metric part
+of the orientation law, separate from the actual interior-side test. -/
+theorem exitAngle_motion_positive {x p q : Plane} {r u v : ℝ}
+    (g : Plane ≃ᵢ Plane) (hg : motionDet g = 1) (hr : 0 < r)
+    (hu : 0 < u) (hu' : u < 2 * Real.pi) (hv : 0 < v) (hv' : v < 2 * Real.pi)
+    (hc : exitDot x p q = r^2 * Real.cos u)
+    (hs : exitDet x p q = r^2 * Real.sin u)
+    (hc' : exitDot (g x) (g p) (g q) = r^2 * Real.cos v)
+    (hs' : exitDet (g x) (g p) (g q) = r^2 * Real.sin v) : u = v := by
+  rw [motion_exitDot,hc] at hc'
+  rw [motion_exitDet,hg,one_mul,hs] at hs'
+  exact exitAngle_unique hu hu' hv hv'
+    (mul_left_cancel₀ (pow_ne_zero 2 (ne_of_gt hr)) hc')
+    (mul_left_cancel₀ (pow_ne_zero 2 (ne_of_gt hr)) hs')
+
+theorem exitAngle_motion_negative {x p q : Plane} {r u v : ℝ}
+    (g : Plane ≃ᵢ Plane) (hg : motionDet g = -1) (hr : 0 < r)
+    (hu : 0 < u) (hu' : u < 2 * Real.pi) (hv : 0 < v) (hv' : v < 2 * Real.pi)
+    (hc : exitDot x p q = r^2 * Real.cos u)
+    (hs : exitDet x p q = r^2 * Real.sin u)
+    (hc' : exitDot (g x) (g q) (g p) = r^2 * Real.cos v)
+    (hs' : exitDet (g x) (g q) (g p) = r^2 * Real.sin v) : u = v := by
+  have hd : exitDot x q p = exitDot x p q := by unfold exitDot; ring
+  rw [motion_exitDot,hd,hc] at hc'
+  rw [motion_reversed_exitDet,hg,neg_neg,one_mul,hs] at hs'
+  exact exitAngle_unique hu hu' hv hv'
+    (mul_left_cancel₀ (pow_ne_zero 2 (ne_of_gt hr)) hc')
+    (mul_left_cancel₀ (pow_ne_zero 2 (ne_of_gt hr)) hs')
+
+
 end CurvedDudeney.Alpha
