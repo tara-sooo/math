@@ -260,11 +260,11 @@ def d1 {D : Three} {I : Incidence D} {F : Skeleton I}
     {W : WholeArcPartition F} {S : SynchronizedIncidence W} {E : ExteriorData S}
     {C : CornerComponents E} {Q : EndpointClasses C} (B : VectorFrames Q) :
     PairVectors E.m →ₗ[ℝ] FaceSums :=
-  LinearMap.pi fun c => ∑ e : Fin E.m,
+  LinearMap.pi fun (c : Fin 2) => ∑ e : Fin E.m,
     ((if faceIndex ((E.leaf (E.pairCount.symm (e,false))).val.1)=c
-      then LinearMap.proj e else 0) -
+      then (LinearMap.proj e : PairVectors E.m →ₗ[ℝ] Vec2) else 0) -
     (if faceIndex ((E.leaf (E.pairCount.symm (e,true))).val.1)=c
-      then (B.pairLinear e).val.mulVecLin.comp (LinearMap.proj e) else 0))
+      then (B.pairLinear e).val.mulVecLin.comp (LinearMap.proj e : PairVectors E.m →ₗ[ℝ] Vec2) else 0))
 
 theorem vector_dimension (n : ℕ) : Module.finrank ℝ (Fin n → Vec2)=2*n := by
   simp [Module.finrank_pi_fintype,Vec2,Nat.mul_comm]
