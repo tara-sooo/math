@@ -139,3 +139,11 @@ compression remains in use.
   is in progress at this checkpoint. New declarations remain pending
   compile and transitive axiom audit. Fixed-base success does not count
   as validation of this continuation.
+
+
+### First v6 CI repair (2026-12-07 JST)
+
+- [Run 47801339764 / job 146568047722](https://github.com/tara-sooo/math/actions/runs/47801339764/job/146568047722) at 2acdbe1743df3f20feb03192a995793114a805f9 completed failure. Fixed Lean, dependency cache, fixed inputs, role snapshot and policy checks all passed. Inherited Terminal compiled with standard axioms, including actual_equal_normals_boundary_impossible. StraightCorners.lean had 17 source diagnostics: unreduced segment_eq_image' lambda applications (20,25,38,55,60,62,73,78,314,320), coordinate normalization (332,335), dependent first-exit distance rewrites (394,395,402,403), and an unreduced sector projection obstructing subst (431). ordinary_twoStraightGerms printed precisely [propext, Classical.choice, Quot.sound]; other affected declarations printed recovery sorryAx after preceding errors, not explicit source placeholders. MaximalSegments and the full audit were not reached.
+- Repair commit `b169e76243abece107d2df738a48cd8672f315e7` explicitly changes the segment expressions to their beta-reduced form, uses concrete Fin 2 coordinates in the final field_simp calculation, transports the exit distance via congrArg and equality composition rather than dependent rewriting, and reduces the LocalSector.germs projection before subst. StraightCorners blob `68527d20de7c22550591b04cb80721336efc0d48`.
+- Repair commit `e118b3d4db36a2b9137bc9a931e792965b46ccaa` also normalizes the same segment-parameter expressions in MaximalSegments and uses exact carrier inclusion via equality. MaximalSegments blob `da8da55e70dfee8758b2adcb902bc74237c8ea1c`. Both remote source readbacks match exactly. No theorem statements, dependencies, audit conditions or shared files changed.
+- [Repair run 47805204433 / job 146581368113](https://github.com/tara-sooo/math/actions/runs/47805204433/job/146581368113) started on e118b3d4. Full compile and transitive audit not yet confirmed. CertifiedStraightTerminal remains open.
