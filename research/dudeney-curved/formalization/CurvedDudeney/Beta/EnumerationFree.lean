@@ -1,6 +1,7 @@
 import CurvedDudeney.ArcPacking
 import CurvedDudeney.StraightClosure
 import CurvedDudeney.Alpha.Extraction
+import CurvedDudeney.Alpha.EnumerationFree
 
 /-! # Whole residual saturation, v5
 No ray selection or recurrence hypothesis occurs in these arguments. -/
@@ -899,7 +900,7 @@ theorem maximalStraight_absorb_line {D : Three} (a : IntrinsicArc D)
     refine ⟨Metric.ball z.val δ, Metric.isOpen_ball, Metric.mem_ball_self hδ, ?_⟩
     intro w hw hwball
     have hsegB : segment ℝ z.val w ⊆ B :=
-      (convex_segment ℝ u v).segment_subset z.property.1 hw
+      (convex_segment (𝕜 := ℝ) u v).segment_subset z.property.1 hw
     have hsegU : segment ℝ z.val w ⊆ Metric.ball z.val δ :=
       (convex_ball z.val δ).segment_subset (Metric.mem_ball_self hδ) hwball
     have hsegP : segment ℝ z.val w ⊆ P := by
@@ -1118,6 +1119,268 @@ theorem finite_straightKeys_actual {D : Three} {I : Incidence D}
   obtain ⟨b,hb,hm,he⟩ := reachable_diam_marked J ha
   exact mem_iUnion₂.mpr ⟨Metric.diam a.arc.carrier,
     ⟨straightKey b,⟨b,hb,hm,rfl⟩,he⟩,⟨a,ha,rfl⟩,rfl⟩
+
+/-- A planar affine line can be parametrized using either nonconstant
+coordinate. This only uses the supporting line equation. -/
+theorem lineMap_of_common_linear_level (a b d : ℝ) (x y z : Plane)
+    (hne : a ≠ 0 ∨ b ≠ 0) (hxy : x ≠ y)
+    (hx : Eta.lin a b x = d) (hy : Eta.lin a b y = d) (hz : Eta.lin a b z = d) :
+    ∃ t : ℝ, AffineMap.lineMap x y t = z := by
+  have hcoord (t : ℝ) (i : Fin 2) :
+      (AffineMap.lineMap x y t) i = (1-t)*x i+t*y i := by
+    rw [AffineMap.lineMap_apply_module]
+    simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+  have hlevel (t : ℝ) : Eta.lin a b (AffineMap.lineMap x y t) = d := by
+    simp only [Eta.lin] at hx hy ⊢
+    rw [hcoord,hcoord]
+    calc
+      _ = (1-t)*(a*x 0+b*x 1)+t*(a*y 0+b*y 1) := by ring
+      _ = d := by rw [hx,hy]; ring
+  by_cases h0 : x 0 = y 0
+  · have h1 : x 1 ≠ y 1 := by
+      intro he
+      apply hxy
+      ext i
+      fin_cases i <;> assumption
+    have ha : a ≠ 0 := by
+      intro he
+      have hb := hne.resolve_left he
+      simp only [Eta.lin,he,zero_mul,zero_add] at hx hy
+      exact h1 (mul_left_cancel₀ hb (hx.trans hy.symm))
+    let t := (z 1-x 1)/(y 1-x 1)
+    have ht : (AffineMap.lineMap x y t) 1 = z 1 := by
+      rw [hcoord]
+      dsimp [t]
+      field_simp [sub_ne_zero.mpr h1.symm]
+      <;> ring
+    have hh := hlevel t
+    simp only [Eta.lin] at hh hz
+    rw [ht] at hh
+    have ht0 : (AffineMap.lineMap x y t) 0 = z 0 :=
+      mul_left_cancel₀ ha (by linarith only [hh,hz])
+    refine ⟨t,?_⟩
+    ext i
+    fin_cases i <;> assumption
+  · have hb : b ≠ 0 := by
+      intro he
+      have ha := hne.resolve_right he
+      simp only [Eta.lin,he,zero_mul,add_zero] at hx hy
+      exact h0 (mul_left_cancel₀ ha (hx.trans hy.symm))
+    let t := (z 0-x 0)/(y 0-x 0)
+    have ht : (AffineMap.lineMap x y t) 0 = z 0 := by
+      rw [hcoord]
+      dsimp [t]
+      field_simp [sub_ne_zero.mpr h0.symm]
+      <;> ring
+    have hh := hlevel t
+    simp only [Eta.lin] at hh hz
+    rw [ht] at hh
+    have ht1 : (AffineMap.lineMap x y t) 1 = z 1 :=
+      mul_left_cancel₀ hb (by linarith only [hh,hz])
+    refine ⟨t,?_⟩
+    ext i
+    fin_cases i <;> assumption
+
+theorem lin_lineMap (a b : ℝ) (x y : Plane) (t : ℝ) :
+    Eta.lin a b (AffineMap.lineMap x y t) =
+      (1-t)*Eta.lin a b x+t*Eta.lin a b y := by
+  rw [AffineMap.lineMap_apply_module]
+  simp only [Eta.lin,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+  ring
+
+/-- Each supporting line active at an outer boundary point contains a
+true marked polygon corner. This is the only polygon-specific input
+to the following exterior reachability argument. -/
+theorem outer_supporting_corner (c : Placement) {x : Plane}
+    (hx : x ∈ frontier (outerRegion c)) :
+    ∃ a b d : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ outerRegion c ⊆ Eta.lo a b d ∧
+      Eta.lin a b x = d ∧ ∃ z : Plane, z ∈ outerRegion c ∧ OuterCorner c z ∧
+        Eta.lin a b z = d := by
+  cases c with
+  | source =>
+    let a : Fin 3 → ℝ := ![0,-Real.sqrt 3,Real.sqrt 3]
+    let b : Fin 3 → ℝ := ![-1,1,1]
+    let d : Fin 3 → ℝ := ![0,0,2*Real.sqrt 3]
+    have hK : triangle = ⋂ j, Eta.lo (a j) (b j) (d j) := by
+      ext z
+      rw [mem_iInter]
+      change (0 ≤ z 1 ∧ z 1 ≤ Real.sqrt 3*z 0 ∧
+        z 1 ≤ Real.sqrt 3*(2-z 0)) ↔ ∀ j, Eta.lin (a j) (b j) z ≤ d j
+      constructor
+      · intro hz j
+        fin_cases j <;> simp [a,b,d,Eta.lin] <;> linarith [hz.1,hz.2.1,hz.2.2]
+      · intro hz
+        have h0 := hz 0
+        have h1 := hz 1
+        have h2 := hz 2
+        simp [a,b,d,Eta.lin] at h0 h1 h2
+        exact ⟨by linarith,by linarith,by linarith⟩
+    obtain ⟨j,hj⟩ := Alpha.frontier_active_halfspace a b d hK hx
+    refine ⟨a j,b j,d j,?_,?_,hj,?_⟩
+    · right
+      fin_cases j <;> norm_num [b]
+    · change triangle ⊆ _
+      rw [hK]
+      intro z hz
+      exact mem_iInter.mp hz j
+    · fin_cases j
+      · refine ⟨triangleCorner 0,triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,triangleCorner]
+        · norm_num [a,b,d,Eta.lin,triangleCorner]
+      · refine ⟨triangleCorner 0,triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,triangleCorner]
+        · norm_num [a,b,d,Eta.lin,triangleCorner]
+      · refine ⟨triangleCorner 1,triangleCorner_mem _,?_,?_⟩
+        · norm_num [OuterCorner,triangleCorner]
+        · change Real.sqrt 3 * 2 + 1 * 0 = 2 * Real.sqrt 3
+          ring
+  | target =>
+    let s := equalAreaSide
+    let a : Fin 4 → ℝ := ![-1,1,0,0]
+    let b : Fin 4 → ℝ := ![0,0,-1,1]
+    let d : Fin 4 → ℝ := ![0,s,0,s]
+    have hK : square s = ⋂ j, Eta.lo (a j) (b j) (d j) := by
+      ext z
+      rw [mem_iInter]
+      change (0 ≤ z 0 ∧ z 0 ≤ s ∧ 0 ≤ z 1 ∧ z 1 ≤ s) ↔
+        ∀ j, Eta.lin (a j) (b j) z ≤ d j
+      constructor
+      · intro hz j
+        fin_cases j <;> simp [a,b,d,Eta.lin] <;>
+          linarith [hz.1,hz.2.1,hz.2.2.1,hz.2.2.2]
+      · intro hz
+        have h0 := hz 0
+        have h1 := hz 1
+        have h2 := hz 2
+        have h3 := hz 3
+        simp [a,b,d,Eta.lin] at h0 h1 h2 h3
+        exact ⟨by linarith,by linarith,by linarith,by linarith⟩
+    obtain ⟨j,hj⟩ := Alpha.frontier_active_halfspace a b d hK hx
+    have hs : 0 < s := Eta.s_pos
+    have hm (u v : ℝ) (hu : 0 ≤ u ∧ u ≤ s) (hv : 0 ≤ v ∧ v ≤ s) :
+        Eta.point u v ∈ square s := by
+      simpa only [square,mem_setOf_eq,Eta.point_zero,Eta.point_one] using
+        And.intro hu.1 (And.intro hu.2 hv)
+    have h0 : 0 ≤ (0 : ℝ) ∧ 0 ≤ s := ⟨le_rfl,hs.le⟩
+    have h1 : 0 ≤ s ∧ s ≤ s := ⟨hs.le,le_rfl⟩
+    refine ⟨a j,b j,d j,?_,?_,hj,?_⟩
+    · fin_cases j <;> norm_num [a,b]
+    · change square s ⊆ _
+      rw [hK]
+      intro z hz
+      exact mem_iInter.mp hz j
+    · fin_cases j
+      · exact ⟨Eta.point 0 0,hm _ _ h0 h0,
+          by simp [OuterCorner,Eta.point_zero,Eta.point_one],
+          by simp [a,b,d,Eta.lin]⟩
+      · exact ⟨Eta.point s 0,hm _ _ h1 h0,
+          by simp [OuterCorner,s,Eta.point_zero,Eta.point_one],
+          by simp [a,b,d,Eta.lin]⟩
+      · exact ⟨Eta.point 0 0,hm _ _ h0 h0,
+          by simp [OuterCorner,Eta.point_zero,Eta.point_one],
+          by simp [a,b,d,Eta.lin]⟩
+      · exact ⟨Eta.point 0 s,hm _ _ h0 h1,
+          by simp [OuterCorner,s,Eta.point_zero,Eta.point_one],
+          by simp [a,b,d,Eta.lin]⟩
+
+/-- Isometries preserve affine line parameters, not just segment sets. -/
+theorem isometry_lineMap_actual (f : Plane ≃ᵢ Plane) (x y : Plane) (t : ℝ) :
+    f (AffineMap.lineMap x y t) = AffineMap.lineMap (f x) (f y) t := by
+  let A := f.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap
+  exact A.apply_lineMap x y t
+
+/-- Any maximal carrier containing an actual nondegenerate exterior
+interval is marked. Continue the supporting line to a polygon corner:
+if the carrier has no mark, the sole-owner local chart forces it to
+absorb that entire interval, including the corner. -/
+theorem exterior_maximal_marked {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (c : Placement) (a e : IntrinsicArc D)
+    (ha : MaximalStraight a) (he : e.arc.IsStraight) (ho : e.owner = a.owner)
+    (hsub : e.arc.carrier ⊆ a.arc.carrier)
+    (hext : arcPhysical c e ⊆ frontier (outerRegion c)) : MarkedArc I a := by
+  classical
+  by_contra hn
+  let f := placementMotion D c a.owner
+  let x := e.arc.start
+  let y := e.arc.finish
+  have hxy : x ≠ y := Alpha.arc_start_ne_finish e.arc
+  have hsegA : segment ℝ x y ⊆ a.arc.carrier := by
+    change segment ℝ e.arc.start e.arc.finish ⊆ _
+    rw [← he]
+    exact hsub
+  have hext' : segment ℝ (f x) (f y) ⊆ frontier (outerRegion c) := by
+    rw [← isometry_segment]
+    change f '' segment ℝ e.arc.start e.arc.finish ⊆ _
+    rw [← he, ← ho]
+    rw [arcPhysical_image] at hext
+    exact hext
+  let m := AffineMap.lineMap (f x) (f y) (1/2 : ℝ)
+  have hm : m ∈ frontier (outerRegion c) := hext' (lineMap_mem_segment ℝ _ _ (by norm_num))
+  obtain ⟨A,B,d,hAB,hhalf,hlevel,z,hz,hcorner,hzlevel⟩ := outer_supporting_corner c hm
+  have hxK : f x ∈ outerRegion c := (Alpha.outerClosed D c).closure_eq.le
+    (frontier_subset_closure (hext' (left_mem_segment ℝ _ _)))
+  have hyK : f y ∈ outerRegion c := (Alpha.outerClosed D c).closure_eq.le
+    (frontier_subset_closure (hext' (right_mem_segment ℝ _ _)))
+  have hxle : Eta.lin A B (f x) ≤ d := hhalf hxK
+  have hyle : Eta.lin A B (f y) ≤ d := hhalf hyK
+  change Eta.lin A B (AffineMap.lineMap (f x) (f y) (1/2 : ℝ)) = d at hlevel
+  rw [lin_lineMap] at hlevel
+  have hxlevel : Eta.lin A B (f x) = d := by linarith only [hxle,hyle,hlevel]
+  have hylevel : Eta.lin A B (f y) = d := by linarith only [hxle,hyle,hlevel]
+  obtain ⟨t,ht⟩ := lineMap_of_common_linear_level A B d (f x) (f y) z
+    hAB (f.injective.ne hxy) hxlevel hylevel hzlevel
+  let L : ℝ →ᵃ[ℝ] Plane := AffineMap.lineMap x y
+  have hfz : f (L t) = z := (isometry_lineMap_actual f x y t).trans ht
+  have hB : f '' (L '' segment ℝ (0 : ℝ) t) ⊆ frontier (outerRegion c) := by
+    have hEq : L '' segment ℝ (0 : ℝ) t = segment ℝ x (L t) := by
+      rw [image_segment]
+      simp [L]
+    rw [hEq,isometry_segment,hfz]
+    have hconv : Convex ℝ (outerRegion c) := by
+      cases c
+      · exact Eta.audited_triangle_convex
+      · exact Eta.audited_square_convex _
+    exact Alpha.supporting_face_segment hconv hhalf hAB hxK hz hxlevel hzlevel
+  have hfill : L '' segment ℝ (0 : ℝ) t ⊆ a.arc.carrier := by
+    apply maximalStraight_absorb_line a ha x y hxy hsegA 0 t (left_mem_segment ℝ _ _)
+    intro w hw
+    let p : IntrinsicPoint D := ⟨a.owner,w,a.boundary hw.1⟩
+    have hwp : physical c p ∈ frontier (outerRegion c) := by
+      rw [physical_eq_motion]
+      exact hB ⟨w,hw.2,rfl⟩
+    have hmark : ¬ ActualMark D c (physical c p) :=
+      fun h => hn ⟨c,w,(J.markExact c p).mpr h,hw.1⟩
+    obtain ⟨ρ,hρ,_,hnear⟩ := Alpha.exterior_sole_owner_near hwp (J.actualBoundary c p)
+      (fun h => hmark (Or.inr (Or.inl h)))
+    refine ⟨f ⁻¹' Metric.ball (physical c p) ρ,
+      Metric.isOpen_ball.preimage f.continuous,?_,?_⟩
+    · change f w ∈ Metric.ball (physical c p) ρ
+      rw [physical_eq_motion]
+      exact Metric.mem_ball_self hρ
+    · rintro v ⟨hv,hvU⟩
+      apply (placed_frontier_iff D c a.owner v).mp
+      exact hnear ⟨hB ⟨v,hv,rfl⟩,hvU⟩
+  have htA : L t ∈ a.arc.carrier := hfill ⟨t,right_mem_segment ℝ _ _,rfl⟩
+  let p : IntrinsicPoint D := ⟨a.owner,L t,a.boundary htA⟩
+  have hphys : physical c p = z := by rw [physical_eq_motion]; exact hfz
+  exact hn ⟨c,L t,(J.markExact c p).mpr (Or.inl (hphys.symm ▸ hcorner)),htA⟩
+
+theorem exterior_straight_reachable {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (c : Placement) (p : IntrinsicPoint D)
+    (hp : ExteriorStraight c p) :
+    ∃ a : IntrinsicArc D, StraightReach I a ∧ a.owner = p.owner ∧ p.point ∈ a.arc.carrier := by
+  obtain ⟨e,heo,he,hpE,hext⟩ := hp
+  obtain ⟨a,ha,hao,hsub⟩ := maximalStraight_extension e he
+  have hm := exterior_maximal_marked J c a e ha he hao.symm hsub hext
+  exact ⟨a,⟨ha,a,ha,hm,Relation.ReflTransGen.refl⟩,hao.trans heo,hsub hpE⟩
+
+/-- The actual certified skeleton: all selected maximal keys are finite,
+seeds and residual are exactly the actual marked reachability sets.
+No residual-finiteness or recurrence premise is used. -/
+theorem certifiedSkeleton : CertifiedSkeletonConstruction := by
+  intro D I J
+  exact skeleton_of_finite_keys_outer J (finite_straightKeys_actual J)
+    (exterior_straight_reachable J)
 
 end
 
