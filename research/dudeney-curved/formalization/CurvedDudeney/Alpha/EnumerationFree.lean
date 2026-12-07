@@ -52,20 +52,20 @@ theorem exterior_sole_owner_near {D : Three} {c : Placement} {x : Plane}
 theorem sameGermAt_trans {x : Plane} {a b d : Arc}
     (hab : SameGermAt x a b) (hbd : SameGermAt x b d) : SameGermAt x a d := by
   obtain ⟨ρ,hρ,h₁⟩ := hab
-  obtain ⟨σ,hσ,h₂⟩ := hbd
-  refine ⟨min ρ σ,lt_min hρ hσ,?_⟩
+  obtain ⟨tau,htau,h₂⟩ := hbd
+  refine ⟨min ρ tau,lt_min hρ htau,?_⟩
   have restrict_eq (u v : Arc) (R : ℝ)
       (h : u.carrier ∩ Metric.ball x R = v.carrier ∩ Metric.ball x R)
-      (hle : min ρ σ ≤ R) :
-      u.carrier ∩ Metric.ball x (min ρ σ) =
-        v.carrier ∩ Metric.ball x (min ρ σ) := by
+      (hle : min ρ tau ≤ R) :
+      u.carrier ∩ Metric.ball x (min ρ tau) =
+        v.carrier ∩ Metric.ball x (min ρ tau) := by
     apply subset_antisymm
     · rintro y ⟨hy,hyb⟩
       exact ⟨(h.le ⟨hy,Metric.ball_subset_ball hle hyb⟩).1,hyb⟩
     · rintro y ⟨hy,hyb⟩
       exact ⟨(h.ge ⟨hy,Metric.ball_subset_ball hle hyb⟩).1,hyb⟩
   exact (restrict_eq a b ρ h₁ (min_le_left _ _)).trans
-    (restrict_eq b d σ h₂ (min_le_right _ _))
+    (restrict_eq b d tau h₂ (min_le_right _ _))
 
 theorem sameGermAt_symm {x : Plane} {a b : Arc}
     (h : SameGermAt x a b) : SameGermAt x b a := by
@@ -225,11 +225,15 @@ theorem triangle_frontier_segment {x : Plane} (hx : x ∈ frontier triangle) :
       triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
       norm_num [a,b,d,triangleCorner,Eta.lin]
   · refine ⟨triangleCorner 0,triangleCorner 2,hne 0 2 (by decide),
-      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
-      norm_num [a,b,d,triangleCorner,Eta.lin]
+      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩
+    · norm_num [a,b,d,triangleCorner,Eta.lin]
+    · change -Real.sqrt 3 * 1 + 1 * Real.sqrt 3 = 0
+      ring
   · refine ⟨triangleCorner 1,triangleCorner 2,hne 1 2 (by decide),
-      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩ <;>
-      norm_num [a,b,d,triangleCorner,Eta.lin] <;> ring
+      triangleCorner_mem _,triangleCorner_mem _,?_,?_⟩
+    · norm_num [a,b,d,triangleCorner,Eta.lin]
+    · change Real.sqrt 3 * 1 + 1 * Real.sqrt 3 = 2 * Real.sqrt 3
+      ring
 
 /-- The same supporting-face argument applies to any positive square. -/
 theorem square_frontier_segment {s : ℝ} (hs : 0 < s) {x : Plane}
@@ -362,7 +366,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
     have hb : a.carrier ⊆ frontier (D.pieces p.owner) := by
       rw [hc]
       exact hB
-    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight _ _ _,?_,?_⟩
+    refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight p.point y hne,?_,?_⟩
     · change p.point ∈ a.carrier
       rw [hc]
       exact left_mem_segment ℝ _ _
@@ -379,7 +383,7 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
     have hc : a.carrier = segment ℝ p.point z := straightSegmentArc_carrier _ _ _
     have hmap : g '' a.carrier = segment ℝ (g p.point) y := by
       rw [hc]
-      have he := (g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap).image_segment p.point z
+      have he := image_segment g.toRealAffineIsometryEquiv.toAffineEquiv.toAffineMap p.point z
       change g '' segment ℝ p.point z = segment ℝ (g p.point) (g z) at he
       rw [hgz] at he
       exact he
@@ -414,8 +418,8 @@ theorem exteriorStraight_of_nonjunction {D : Three} (c : Placement)
   exact exteriorStraight_of_physical_segment c p hz (hsmall.trans hnear)
     (hsmall.trans inter_subset_left)
 
-theorem unmarkedExteriorStraight {D : Three} {I : Incidence D}
-    (J : IncidenceGeometry I) : UnmarkedExteriorStraight I := by
+theorem unmarkedExteriorStraight {D : Three} {inc : Incidence D}
+    (J : IncidenceGeometry inc) : UnmarkedExteriorStraight inc := by
   intro c p hm hx
   apply exteriorStraight_of_nonjunction c p hx
   intro hj
@@ -436,7 +440,7 @@ theorem ownerExteriorStraight (D : Three) : OwnerExteriorStraight D := by
     exact triangleCorner_not_junction D j
 
 theorem exteriorIntervals : ExteriorIntervalSupply := by
-  intro D I J
+  intro D inc J
   exact ⟨unmarkedExteriorStraight J,ownerExteriorStraight D⟩
 
 
