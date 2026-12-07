@@ -32,6 +32,12 @@ theorem sum_fiber_card {X Y : Type} [Fintype X] [Fintype Y]
       · simp [hp]
     _ = _ := by rw [← Finset.sum_filter]; simp
 
+/-- Cardinality respects extensional membership independently of the
+decidability instances used to construct the two finite sets. -/
+private theorem card_eq_of_mem {X : Type} {A B : Finset X}
+    (h : ∀ i, i ∈ A ↔ i ∈ B) : A.card = B.card :=
+  congrArg Finset.card (Finset.ext h)
+
 section Actual
 
 variable {D : Three} {I : Incidence D} {F : Skeleton I}
@@ -39,8 +45,16 @@ variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {E : ExteriorData S} {C : CornerComponents E}
 
 theorem corner_extCount_total (C : CornerComponents E) (P : Fin (2*E.m) → Prop) :
-    (∑ q, C.extCount q P)=(Finset.univ.filter P).card :=
-  sum_fiber_card (fun i => C.component (E.siteOf i)) P
+    (∑ q, C.extCount q P)=(Finset.univ.filter P).card := by
+  classical
+  have h := sum_fiber_card (fun i => C.component (E.siteOf i)) P
+  refine Eq.trans ?_ h
+  apply Finset.sum_congr rfl
+  intro q _
+  unfold CornerComponents.extCount
+  apply card_eq_of_mem
+  intro i
+  simp only [Finset.mem_filter]
 
 theorem exterior_source_side (E : ExteriorData S) (i : Fin (2*E.m)) :
     E.onSource i ↔ (E.side i).val<3 := by
@@ -104,7 +118,9 @@ private theorem card_square_sides :
   let e : A ≃ Fin 4 :=
     { toFun := fun r => ⟨r.val.val-3,by have := r.val.isLt; omega⟩
       invFun := fun j => ⟨⟨j.val+3,by have := j.isLt; omega⟩,
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _,by omega⟩⟩
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _,by
+          change ¬ j.val+3<3
+          omega⟩⟩
       left_inv := by
         intro r
         have hr := (Finset.mem_filter.mp r.property).2
@@ -121,25 +137,33 @@ private theorem card_square_sides :
 
 theorem corner_source_tip_total (C : CornerComponents E) : (∑ q, C.t q)=3 := by
   classical
+  simp only [CornerComponents.t]
   have h := corner_extCount_total C (fun i => E.onSource i ∧ E.tip i)
-  change (∑ q, C.t q)=(Finset.univ.filter (fun i => E.onSource i ∧ E.tip i)).card at h
-  rw [h]
-  have he : (Finset.univ.filter (fun i => E.onSource i ∧ E.tip i)) =
-      Finset.univ.filter (fun i => E.tip i ∧ (E.side i).val<3) := by
-    ext i
+  refine h.trans ?_
+  have ht := exterior_tip_card E (fun r => r.val<3)
+  refine Eq.trans ?_ (ht.trans ?_)
+  · apply card_eq_of_mem
+    intro i
     simp [exterior_source_side,and_comm]
-  rw [he,exterior_tip_card,card_triangle_sides]
+  · refine Eq.trans ?_ card_triangle_sides
+    apply card_eq_of_mem
+    intro i
+    simp only [Finset.mem_filter]
 
 theorem corner_square_tip_total (C : CornerComponents E) : (∑ q, C.s q)=4 := by
   classical
+  simp only [CornerComponents.s]
   have h := corner_extCount_total C (fun i => ¬ E.onSource i ∧ E.tip i)
-  change (∑ q, C.s q)=(Finset.univ.filter (fun i => ¬ E.onSource i ∧ E.tip i)).card at h
-  rw [h]
-  have he : (Finset.univ.filter (fun i => ¬ E.onSource i ∧ E.tip i)) =
-      Finset.univ.filter (fun i => E.tip i ∧ ¬ (E.side i).val<3) := by
-    ext i
+  refine h.trans ?_
+  have ht := exterior_tip_card E (fun r => ¬ r.val<3)
+  refine Eq.trans ?_ (ht.trans ?_)
+  · apply card_eq_of_mem
+    intro i
     simp [exterior_source_side,and_comm]
-  rw [he,exterior_tip_card,card_square_sides]
+  · refine Eq.trans ?_ card_square_sides
+    apply card_eq_of_mem
+    intro i
+    simp only [Finset.mem_filter]
 
 theorem corner_source_tip_exact (C : CornerComponents E) (q : Fin C.count) :
     C.t q=if q=C.Y then 3 else 0 := by
@@ -149,8 +173,8 @@ theorem corner_source_tip_exact (C : CornerComponents E) (q : Fin C.count) :
     apply Finset.card_eq_zero.mpr
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro i hi
-    have hm := (Finset.mem_filter.mp hi).2
-    exact hp (hm.1.symm.trans (C.sourceTips i hm.2.1 hm.2.2))
+    simp only [Finset.mem_filter,Finset.mem_univ,true_and] at hi
+    exact hp (hi.1.symm.trans (C.sourceTips i hi.2.1 hi.2.2))
   by_cases hq : q=C.Y
   · subst q
     rw [if_pos rfl]
@@ -166,8 +190,14 @@ theorem corner_source_tip_exact (C : CornerComponents E) (q : Fin C.count) :
     exact hzero q hq
 
 theorem corner_split_total (C : CornerComponents E) :
-    (∑ q, C.sigma q)=E.splitS :=
-  corner_extCount_total C (fun i => ¬ E.onSource i ∧ E.tip i ∧ E.junction i)
+    (∑ q, C.sigma q)=E.splitS := by
+  classical
+  simp only [CornerComponents.sigma]
+  refine (corner_extCount_total C (fun i => ¬ E.onSource i ∧ E.tip i ∧ E.junction i)).trans ?_
+  unfold ExteriorData.splitS
+  apply card_eq_of_mem
+  intro i
+  simp only [Finset.mem_filter]
 
 theorem corner_split_le_tips (C : CornerComponents E) (q : Fin C.count) :
     C.sigma q ≤ C.s q := by
@@ -175,23 +205,26 @@ theorem corner_split_le_tips (C : CornerComponents E) (q : Fin C.count) :
   unfold CornerComponents.sigma CornerComponents.s CornerComponents.extCount
   apply Finset.card_le_card
   intro i hi
-  have hm := Finset.mem_filter.mp hi
-  exact Finset.mem_filter.mpr ⟨hm.1,hm.2.1,hm.2.2.1,hm.2.2.2.1⟩
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and] at hi ⊢
+  exact ⟨hi.1,hi.2.1,hi.2.2.1⟩
 
 theorem corner_added_total (C : CornerComponents E) :
     (∑ q, (C.KT q+C.KS q))=E.added.card := by
   classical
   rw [Finset.sum_add_distrib]
-  have ht := corner_extCount_total C (fun i => E.onSource i ∧ i∈E.added)
-  have hs := corner_extCount_total C (fun i => ¬ E.onSource i ∧ i∈E.added)
-  change (∑ q,C.KT q)=_ at ht
-  change (∑ q,C.KS q)=_ at hs
+  have ht : (∑ q, C.KT q)=(E.added.filter E.onSource).card := by
+    simp only [CornerComponents.KT]
+    refine (corner_extCount_total C (fun i => E.onSource i ∧ i∈E.added)).trans ?_
+    apply card_eq_of_mem
+    intro i
+    simp [and_comm]
+  have hs : (∑ q, C.KS q)=(E.added.filter (fun i => ¬ E.onSource i)).card := by
+    simp only [CornerComponents.KS]
+    refine (corner_extCount_total C (fun i => ¬ E.onSource i ∧ i∈E.added)).trans ?_
+    apply card_eq_of_mem
+    intro i
+    simp [and_comm]
   rw [ht,hs]
-  have ha : (Finset.univ.filter (fun i => E.onSource i ∧ i∈E.added)) =
-      E.added.filter E.onSource := by ext i; simp [and_comm]
-  have hb : (Finset.univ.filter (fun i => ¬ E.onSource i ∧ i∈E.added)) =
-      E.added.filter (fun i => ¬ E.onSource i) := by ext i; simp [and_comm]
-  rw [ha,hb]
   have hd : Disjoint (E.added.filter E.onSource)
       (E.added.filter (fun i => ¬ E.onSource i)) := by
     apply Finset.disjoint_left.mpr
@@ -210,17 +243,15 @@ theorem corner_added_branch (C : CornerComponents E) (q : Fin C.count)
   classical
   have hex : ∃ i ∈ E.added, C.component (E.siteOf i)=q := by
     by_cases ht : 0<C.KT q
-    · change 0<(Finset.univ.filter (fun i =>
-        C.component (E.siteOf i)=q ∧ E.onSource i ∧ i∈E.added)).card at ht
+    · unfold CornerComponents.KT CornerComponents.extCount at ht
       obtain ⟨i,hi⟩ := Finset.card_pos.mp ht
-      have hm := (Finset.mem_filter.mp hi).2
-      exact ⟨i,hm.2.2,hm.1⟩
+      simp only [Finset.mem_filter,Finset.mem_univ,true_and] at hi
+      exact ⟨i,hi.2.2,hi.1⟩
     · have hs : 0<C.KS q := by omega
-      change 0<(Finset.univ.filter (fun i =>
-        C.component (E.siteOf i)=q ∧ ¬ E.onSource i ∧ i∈E.added)).card at hs
+      unfold CornerComponents.KS CornerComponents.extCount at hs
       obtain ⟨i,hi⟩ := Finset.card_pos.mp hs
-      have hm := (Finset.mem_filter.mp hi).2
-      exact ⟨i,hm.2.2,hm.1⟩
+      simp only [Finset.mem_filter,Finset.mem_univ,true_and] at hi
+      exact ⟨i,hi.2.2,hi.1⟩
   obtain ⟨i,hi,hq⟩ := hex
   obtain ⟨c,s,he,hd⟩ := C.addedBranch i hi
   have heq := he.trans hq
@@ -248,7 +279,9 @@ theorem seven_rigidity_of_branch_bound (B : ExteriorBudget E) (K : CornerBalance
       C.t C.s C.sigma (fun q => C.KT q+C.KS q) C.rank
       (8-(E.jT+E.jS)) E.added.card E.splitS
       B.branchBudget hbranch (corner_added_total C) (corner_square_tip_total C)
-      (corner_split_total C) (corner_source_tip_exact C) C.Ytree C.rankLeOne
+      (corner_split_total C)
+      (by intro q; by_cases hq : q=C.Y <;> simpa [hq] using corner_source_tip_exact C q)
+      C.Ytree C.rankLeOne
       (fun q => (corner_tip_congruence K q).2) (corner_split_le_tips C)
       (corner_leaf_nat K) B.cutBudget hcount (two_added_unsplit B)
       (corner_added_branch C)
