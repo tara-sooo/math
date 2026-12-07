@@ -132,10 +132,13 @@ The five provider obligations are unchanged.
 
 ## Second implementation pass — topology and global packing
 
-Source checkpoint [8e5e682931716668493bd8386e4777be0e2fc0fc](https://github.com/tara-sooo/math/commit/8e5e682931716668493bd8386e4777be0e2fc0fc).
+Source checkpoint [6cd303d164d80e54d566c43c899fbc0b45acf782](https://github.com/tara-sooo/math/commit/6cd303d164d80e54d566c43c899fbc0b45acf782).
 The previous verified checkpoint ca5854e619d44a3e3794c44fb2ce73f8e1af41be
-remains the baseline. The new proof bodies are being checked by
-[dedicated run 47754209334](https://github.com/tara-sooo/math/actions/runs/47754209334);
+remains the baseline. Run 47754209334 reported eight elaboration errors.
+The next run 47755093036 reported only two monotonicity type errors in
+the independent compact-arc self-isometry proof, fixed by explicit
+inequalities in 6cd303d. The new proof bodies are being checked by
+[dedicated run 47755885445](https://github.com/tara-sooo/math/actions/runs/47755885445);
 this section is a source-level checkpoint, not a new CI success.
 
 * `arc_eq_of_contained_endpoints`, `closure_arcOpen`,
@@ -174,11 +177,23 @@ this section is a source-level checkpoint, not a new CI success.
   unmarked in the used color. One ordinary match extends over the
   entire arc. Existence of that match for every nonexceptional gap
   still needs the exterior/ordinary endpoint argument.
+* `finite_diam_arcs_in_jordan`, `residualGap_actual_arc`,
+  `residualGaps_disjoint`, `residualGap_diam_pos`, `residualGap_large_finite`,
+  `residualGap_at_point_finite`, `residualGap_exceptional_finite`:
+  actual owner-specific residual gap closures are compact arcs for nontrivial K;
+  positive diameter strata are finite, and finitely many meet any finite mark
+  set. The same proof does not assume rectifiability.
+* `residualGap_whole_match`: given one ordinary match on a closed gap
+  unmarked in the used placement, actual rigid transport maps both the
+  open component and its compact closure to the corresponding actual gap,
+  preserving diameter. Uses local invariance of the full residual closure,
+  not a recurrence hypothesis or a fitted isometry.
 
 ### Dependency compression and reuse
 
 The current paper at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f,
-COMPRESSED-PROOF.md §2.1, separates topological packing, metric
+COMPRESSED-PROOF.md §2.1 (the live independent-proof branch has the
+same blob 0394b0a60bf098ab1709a3d208b00f347398b340 as this pinned revision), separates topological packing, metric
 holonomy, residual saturation, and incidence parity. These can be
 shared between the skeleton and gap parts, and also with the general
 curved-to-polygonal dissection equivalence project. In particular:
@@ -209,6 +224,33 @@ curved-to-polygonal dissection equivalence project. In particular:
    support transport and ordinary contact existence before constructing
    the two independent support partitions. Partition parity and
    positivity then remain the separate geometric assertions.
+
+### Exact remaining provider obligations
+
+* `certifiedSkeleton`: specialize global packing to actual maximal
+  owner/carrier keys, prove marked-key and adjacent-key finiteness or the
+  stronger size-preservation compression above, and establish exterior
+  reachability. `skeleton_of_finite_keys_outer` already builds the exact
+  certified residual once these inputs are proved.
+* `finiteClosureGaps`: singleton closure, existence of an ordinary match
+  on nonexceptional gaps (exterior exclusion), actual six-phase gap map,
+  plane-wide finite-order holonomy and finite ordinary itinerary extension
+  through a gap endpoint in K. Then the existing `finite_gap_family_of_no_repeat`
+  supplies finiteness using the new actual diameter fibres and exceptional sets.
+* `closureDecomposition`: finite complementary interval components give
+  compact arcs and isolated points, then cut at the actual finite marks.
+  The properness and open-straight exclusion fields now have separate proofs
+  given the explicit owner exterior input.
+* `certifiedWholeArcPartition`: use the same complement construction for
+  the closed union of selected carriers and finite residual points, retain
+  selected maximal carrier identifiers, and prove actual whole matches of
+  the resulting intervals (including endpoint marks). No arbitrary fitted
+  matching may replace the geometric equality.
+* `certifiedTwoBadFromInfinite`: ordinary cut-port pairing, parity of added
+  cuts in the independent support partitions, positivity by the same periodic
+  itinerary exclusion, and site-by-site local sector contributions. The
+  existing exact cut sets, injection, and odd-contribution arithmetic are
+  available; no new provider is asserted as a premise or conclusion.
 
 ---
 
