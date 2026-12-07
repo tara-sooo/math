@@ -1,0 +1,58 @@
+name: Curved Dudeney v6 gamma
+on:
+  push:
+    branches:
+      - research/dudeney-curved-formalization-v6-gamma
+    paths:
+      - research/dudeney-curved/formalization/**/*.lean
+      - research/dudeney-curved/formalization/lean-toolchain
+      - research/dudeney-curved/formalization/lakefile.toml
+      - research/dudeney-curved/formalization/lake-manifest.json
+      - research/dudeney-curved/formalization/scripts/**
+      - .github/workflows/dudeney-curved-formalization-v6-gamma.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gamma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            research/dudeney-curved/formalization
+            .github/workflows
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch fixed dependencies
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Verify fixed inputs and inherited role snapshots
+        run: |
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-v6-role-snapshots.py
+          python3 scripts/check-policy.py
+      - name: Build gamma v6
+        run: lake build +CurvedDudeney.Gamma.EnumerationFree.ActualRigidity +CurvedDudeney.Gamma.EnumerationFree.PassPaths
+      - name: Provider and transitive audits
+        run: |
+          set -o pipefail
+          lake env lean CurvedDudeney/Gamma/EnumerationFree/AuditV6.lean | tee /tmp/gamma-v6-audit.log
+          grep -q GAMMA_V6_AXIOM_AUDIT_OK /tmp/gamma-v6-audit.log
+          grep -q GAMMA_V6_DEPENDENCY_AUDIT_OK /tmp/gamma-v6-audit.log
+      - name: Verify shared enumeration-free assembly
+        run: |
+          set -o pipefail
+          lake env lean AuditEnumerationFree.lean | tee /tmp/ef-audit.log
+          grep -q ENUMERATION_FREE_DEPENDENCY_AUDIT_OK /tmp/ef-audit.log
