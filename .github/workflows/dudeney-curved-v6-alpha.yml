@@ -39,10 +39,18 @@ jobs:
           lean --version
           lake exe cache get
       - name: Check pinned inputs and source policy
+        id: pins
         run: |
           python3 scripts/check-v5-pins.py
           python3 scripts/check-v6-role-snapshots.py
           python3 scripts/check-policy.py
+      - name: Restore compiled pinned Schoenflies dependency
+        id: schoenflies-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
+        with:
+          path: research/dudeney-curved/formalization/.lake/packages/schoenflies-lean/.lake/build
+          key: alpha-v6-schoenflies-${{ runner.os }}-lean4.32.2-mathlib905b958-schoenflies05a43d2
       - name: Compile Alpha v6
         run: lake build +CurvedDudeney.Alpha.PositiveSector
       - name: Audit Alpha v6 and transitive first-party axioms
@@ -50,3 +58,10 @@ jobs:
           set -o pipefail
           lake env lean CurvedDudeney/Alpha/AuditV6.lean | tee /tmp/alpha-v6-audit.log
           grep -q ALPHA_V6_TRANSITIVE_AXIOM_AUDIT_OK /tmp/alpha-v6-audit.log
+      - name: Save compiled pinned Schoenflies dependency
+        if: always() && steps.pins.outcome == 'success' && steps.schoenflies-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        continue-on-error: true
+        with:
+          path: research/dudeney-curved/formalization/.lake/packages/schoenflies-lean/.lake/build
+          key: alpha-v6-schoenflies-${{ runner.os }}-lean4.32.2-mathlib905b958-schoenflies05a43d2

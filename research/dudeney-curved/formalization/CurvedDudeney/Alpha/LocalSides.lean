@@ -165,8 +165,10 @@ private theorem chart_model_ball (H : Plane ≃ₜ Plane) (x : Plane)
     PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0
   have hbo : IsOpen (Metric.ball x δ) := Metric.isOpen_ball
   have h₁ : IsOpen N₁ := hbo.preimage H.symm.continuous
-  have h₂ : IsOpen N₂ := isOpen_lt (continuous_const (c := (-1 : ℝ))) hc
-  have h₃ : IsOpen N₃ := isOpen_lt hc (continuous_const (c := (1 : ℝ)))
+  have hlow : Continuous (fun _ : Plane => (-1 : ℝ)) := continuous_const
+  have hhigh : Continuous (fun _ : Plane => (1 : ℝ)) := continuous_const
+  have h₂ : IsOpen N₂ := isOpen_lt hlow hc
+  have h₃ : IsOpen N₃ := isOpen_lt hc hhigh
   have h₄ : IsOpen (N₂ ∩ N₃) := h₂.inter h₃
   have hN : IsOpen (N₁ ∩ (N₂ ∩ N₃)) := h₁.inter h₄
   have hx₁ : H x ∈ N₁ := by
@@ -192,7 +194,9 @@ private theorem chart_pullback_neighborhood (H : Plane ≃ₜ Plane)
   let W : Set Plane := H ⁻¹' Metric.ball (H x) e
   have hbo : IsOpen (Metric.ball (H x) e) := Metric.isOpen_ball
   have hW : IsOpen W := hbo.preimage H.continuous
-  have hxW : x ∈ W := Metric.mem_ball_self he
+  have hxW : x ∈ W := by
+    change H x ∈ Metric.ball (H x) e
+    exact Metric.mem_ball_self he
   have hWsmall : W ⊆ Metric.ball x δ := by
     intro y hy
     change H y ∈ Metric.ball (H x) e at hy
