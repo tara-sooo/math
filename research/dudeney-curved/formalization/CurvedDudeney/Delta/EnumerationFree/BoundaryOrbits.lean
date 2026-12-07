@@ -70,6 +70,7 @@ theorem exteriorFlag_bit_distinct (i j : Fin (2*E.m)) :
     exteriorFlag E i false ≠ exteriorFlag E j true := by
   intro h
   have hf := congrArg Prod.fst h
+  change (E.leaf i).val=(E.leaf j).val at hf
   have hij : i=j := E.leaf.injective (Subtype.ext hf)
   subst j
   have hb := congrArg Prod.snd h
@@ -180,6 +181,76 @@ directions are the start flags. The actual successor is sigma pi. -/
 theorem exteriorCircuit_coherent (h : ∀ i, E.reverseEnds i=true)
     (i : Fin (2*E.m)) : exteriorCircuit E (i,false)=(E.next (E.mate i),false) := by
   simp [exteriorCircuit,exteriorCross,exteriorSwitch,h]
+
+/-- Undirected flag adjacency retains loops and parallel links. -/
+def exteriorFlagLink (f g : ExteriorFlagType E) : Prop :=
+  exteriorCross E f=g ∨ exteriorSwitch E f=g
+
+theorem exteriorFlagLink_symm {f g : ExteriorFlagType E}
+    (h : exteriorFlagLink E f g) : exteriorFlagLink E g f := by
+  rcases h with h | h
+  · exact Or.inl (by rw [← h,exteriorCross_involutive])
+  · exact Or.inr (by rw [← h,exteriorSwitch_involutive])
+
+theorem exteriorFlagLink_class {f g : ExteriorFlagType E}
+    (h : exteriorFlagLink E f g) :
+    (actualEndpointQuotient E).index (exteriorFlagVertex E f)=
+      (actualEndpointQuotient E).index (exteriorFlagVertex E g) := by
+  rcases h with rfl | rfl
+  · rcases f with ⟨i,b⟩
+    rw [exteriorCross_vertex]
+    exact actualEndpoint_partner E i b
+  · rw [exteriorSwitch_vertex]
+
+theorem exteriorFlagPath_class {f g : ExteriorFlagType E}
+    (h : Relation.ReflTransGen (exteriorFlagLink E) f g) :
+    (actualEndpointQuotient E).index (exteriorFlagVertex E f)=
+      (actualEndpointQuotient E).index (exteriorFlagVertex E g) := by
+  induction h with
+  | refl => rfl
+  | tail _ hs ih => exact ih.trans (exteriorFlagLink_class E hs)
+
+/-- Every flag is linked to the canonical start flag of its vertex.
+No global orientation of N is required. -/
+theorem exteriorFlag_to_vertex (f : ExteriorFlagType E) :
+    Relation.ReflTransGen (exteriorFlagLink E) f (exteriorFlagVertex E f,false) := by
+  rcases f with ⟨i,b⟩
+  cases b
+  · exact .refl
+  · exact .single (Or.inr rfl)
+
+theorem endpointRelation_flagPath {i j : Fin (2*E.m)}
+    (h : E.endpointRelation i j) :
+    Relation.ReflTransGen (exteriorFlagLink E) (i,false) (j,false) := by
+  have step (k : Fin (2*E.m)) (b : Bool) :
+      Relation.ReflTransGen (exteriorFlagLink E)
+        (exteriorFlagVertex E (k,b),false) (E.partnerVertex k b,false) := by
+    have h1 := symmetric_path (fun _ _ => exteriorFlagLink_symm E)
+      (exteriorFlag_to_vertex E (k,b))
+    have h2 : Relation.ReflTransGen (exteriorFlagLink E) (k,b) (exteriorCross E (k,b)) :=
+      .single (Or.inl rfl)
+    exact h1.trans (h2.trans (exteriorFlag_to_vertex E (exteriorCross E (k,b))))
+  rcases h with ⟨k,b,rfl,rfl⟩ | ⟨k,b,rfl,rfl⟩
+  · exact step k b
+  · exact symmetric_path (fun _ _ => exteriorFlagLink_symm E) (step k b)
+
+/-- The undirected compressed ribbon components are exactly the actual
+endpoint classes, even in the nonorientable case. -/
+theorem exteriorFlagPath_exact (f g : ExteriorFlagType E) :
+    Relation.ReflTransGen (exteriorFlagLink E) f g ↔
+    (actualEndpointQuotient E).index (exteriorFlagVertex E f)=
+      (actualEndpointQuotient E).index (exteriorFlagVertex E g) := by
+  constructor
+  · exact exteriorFlagPath_class E
+  · intro he
+    have h := ((actualEndpointQuotient E).exactClass _ _).1 he
+    have lift : Relation.ReflTransGen (exteriorFlagLink E)
+        (exteriorFlagVertex E f,false) (exteriorFlagVertex E g,false) := by
+      induction h with
+      | refl => exact .refl
+      | tail _ hs ih => exact ih.trans (endpointRelation_flagPath E hs)
+    exact (exteriorFlag_to_vertex E f).trans
+      (lift.trans (symmetric_path (fun _ _ => exteriorFlagLink_symm E) (exteriorFlag_to_vertex E g)))
 
 end ExteriorRibbon
 end CurvedDudeney.Delta
