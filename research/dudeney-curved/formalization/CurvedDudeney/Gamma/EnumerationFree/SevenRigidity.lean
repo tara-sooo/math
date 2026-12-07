@@ -283,7 +283,8 @@ theorem seven_rigidity_of_branch_bound (B : ExteriorBudget E) (K : CornerBalance
       (by intro q; by_cases hq : q=C.Y <;> simpa [hq] using corner_source_tip_exact C q)
       C.Ytree C.rankLeOne
       (fun q => (corner_tip_congruence K q).2) (corner_split_le_tips C)
-      (corner_leaf_nat K) B.cutBudget hcount (two_added_unsplit B)
+      (fun q => by simpa only [Nat.add_assoc] using corner_leaf_nat K q)
+      B.cutBudget hcount (two_added_unsplit B)
       (corner_added_branch C)
   exact ⟨⟨hs,hk,U,V,⟨hUV,hUY,hVY⟩,⟨hUr,hVr⟩,
     ⟨hUs,hVs⟩,hOther,full_square_bound_of_no_consecutive (hfull hs)⟩⟩
