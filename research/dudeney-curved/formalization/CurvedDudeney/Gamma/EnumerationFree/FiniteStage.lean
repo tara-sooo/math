@@ -106,7 +106,7 @@ theorem corner_tip_congruence (B : CornerBalances C) (q : Fin C.count) :
     exact_mod_cast hr
   omega
 
-/-- Integral leaf equation, retaining split tips and both cut colors. -/
+/-- Integral leaf equation, retaining splitCount tips and both cut colors. -/
 theorem corner_leaf_nat (B : CornerBalances C) (q : Fin C.count) :
     C.branches q .source+C.branches q .target+C.sigma q+2 =
       C.t q+C.s q+C.KT q+C.KS q+2*C.rank q := by
@@ -116,7 +116,7 @@ theorem corner_leaf_nat (B : CornerBalances C) (q : Fin C.count) :
     linarith only [B.leaf q]
   exact_mod_cast h
 
-/-- The seven-pair count already limits split square tips to one.
+/-- The seven-pair count already limits splitCount square tips to one.
 The extra branch/cut capacity proof below is what removes that one. -/
 theorem seven_count_balance (B : ExteriorBudget E) (hm : E.m=7) :
     E.splitS≤1 ∧ E.added.card+1=8-(E.jT+E.jS)+E.splitS := by
@@ -128,42 +128,42 @@ theorem seven_count_balance (B : ExteriorBudget E) (hm : E.m=7) :
 /-- Generic capacity lemma for a connected degree-1--3 component
 with three distinguished leaves. Split-tip and added-cut counts are
 kept separate; the equality is the integral leaf identity. -/
-theorem three_tip_capacity (b s split k rank : ℕ)
-    (hs : split≤s) (h : b+split+2=3+s+k+2*rank) :
+theorem three_tip_capacity (b s splitCount k rank : ℕ)
+    (hs : splitCount≤s) (h : b+splitCount+2=3+s+k+2*rank) :
     1+k+2*rank≤b := by omega
 
 /-- If the only available branch is in the three-tip tree, a single
-added leaf there is impossible. This is the split-tip case of §7.2. -/
-theorem seven_split_impossible (D split k b s localSplit localK : ℕ)
-    (hd : D≤3) (hk : k≤D) (hcount : k+1=D+split)
-    (hpass : 2≤k → split=0)
-    (hb : b≤D) (hs : localSplit≤s)
+added leaf there is impossible. This is the splitCount-tip case of §7.2. -/
+theorem seven_split_impossible (budget splitCount k b s localSplit localK : ℕ)
+    (hd : budget≤3) (hk : k≤budget) (hcount : k+1=budget+splitCount)
+    (hpass : 2≤k → splitCount=0)
+    (hb : b≤budget) (hs : localSplit≤s)
     (hleaf : b+localSplit+2=3+s+localK)
-    (hconnected : D=1 → k≤localK) : split=0 := by
+    (hconnected : budget=1 → k≤localK) : splitCount=0 := by
   by_contra h
   have hk2 : k<2 := by
     by_contra hn
     exact h (hpass (by omega))
   have hbpos : 1≤b := by omega
-  have hD : D=1 := by omega
+  have hD : budget=1 := by omega
   have hl := hconnected hD
   omega
 
 /-- If a three-tip tree also contains two unsplit square tips, it
 uses the entire three-branch budget and has no capacity for an added cut. -/
-theorem three_tip_tree_exhausts (D k b s localK : ℕ)
-    (hd : D≤3) (hb : b≤D) (hs : 2≤s)
-    (hleaf : b+2=3+s+localK) (hk : k+1=D) :
-    D=3 ∧ b=3 ∧ s=2 ∧ localK=0 ∧ k=2 := by omega
+theorem three_tip_tree_exhausts (budget k b s localK : ℕ)
+    (hd : budget≤3) (hb : b≤budget) (hs : 2≤s)
+    (hleaf : b+2=3+s+localK) (hk : k+1=budget) :
+    budget=3 ∧ b=3 ∧ s=2 ∧ localK=0 ∧ k=2 := by omega
 
 /-- A unicyclic component with two unsplit square tips needs at least
 two branches; together with the source-tip tree it exhausts the budget. -/
-theorem cycle_tip_exhausts (D k byTree byCycle sTree sCycle kTree kCycle : ℕ)
-    (hd : D≤3) (hb : byTree+byCycle≤D) (hs : 2≤sCycle)
-    (hy : byTree+2=3+sTree+kTree)
-    (hc : byCycle+2=sCycle+kCycle+2) (hk : k+1=D) :
-    D=3 ∧ byTree=1 ∧ byCycle=2 ∧ sTree=0 ∧
-      sCycle=2 ∧ kTree=0 ∧ kCycle=0 ∧ k=2 := by omega
+theorem cycle_tip_exhausts (budget k treeBranches cycleBranches treeTips cycleTips treeCuts cycleCuts : ℕ)
+    (hd : budget≤3) (hb : treeBranches+cycleBranches≤budget) (hs : 2≤cycleTips)
+    (hy : treeBranches+2=3+treeTips+treeCuts)
+    (hc : cycleBranches+2=cycleTips+cycleCuts+2) (hk : k+1=budget) :
+    budget=3 ∧ treeBranches=1 ∧ cycleBranches=2 ∧ treeTips=0 ∧
+      cycleTips=2 ∧ treeCuts=0 ∧ cycleCuts=0 ∧ k=2 := by omega
 
 end CornerArithmetic
 end CurvedDudeney.Gamma
