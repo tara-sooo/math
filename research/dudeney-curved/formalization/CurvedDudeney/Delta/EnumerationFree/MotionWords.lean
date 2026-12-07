@@ -116,6 +116,59 @@ theorem relativeLinear_path {G : RetainedDiagram D} {O : Overlap G}
     · rw [pathWord,pathMotion,if_neg he,if_neg he,P.step n hlt,if_neg he,
         O.samePlacement,ih (by omega)]
 
+/-- Orthogonality is closed under products and inversion in the matrix
+unit group. These facts are independent of the number of owners. -/
+theorem orthogonal_unit_mul (a b : LinearGroup)
+    (ha : a.val.transpose*a.val=1) (hb : b.val.transpose*b.val=1) :
+    (a*b).val.transpose*(a*b).val=1 := by
+  change (a.val*b.val).transpose*(a.val*b.val)=1
+  rw [Matrix.transpose_mul]
+  calc
+    _ = b.val.transpose*(a.val.transpose*a.val)*b.val := by simp only [mul_assoc]
+    _ = 1 := by rw [ha,mul_one,hb]
+
+theorem orthogonal_unit_inv (a : LinearGroup)
+    (ha : a.val.transpose*a.val=1) :
+    (a⁻¹).val.transpose*(a⁻¹).val=1 := by
+  have he : a.val.transpose=(a⁻¹).val := by
+    calc
+      _ = a.val.transpose*(a.val*(a⁻¹).val) := by rw [a.val_inv,mul_one]
+      _ = (a.val.transpose*a.val)*(a⁻¹).val := by rw [mul_assoc]
+      _ = _ := by rw [ha,one_mul]
+  rw [← he,Matrix.transpose_transpose,he]
+  exact a.val_inv
+
+theorem relativeLinear_orthogonal (w : Word) :
+    (relativeLinear D w).val.transpose*(relativeLinear D w).val=1 := by
+  refine FreeGroup.induction_on w ?_ ?_ ?_ ?_
+  · simp
+  · intro i
+    rw [relativeLinear,FreeGroup.lift_apply_of]
+    exact motionUnit_orthogonal _
+  · intro i ih
+    rw [map_inv]
+    exact orthogonal_unit_inv _ ih
+  · intro x y hx hy
+    rw [map_mul]
+    exact orthogonal_unit_mul _ _ hx hy
+
+def relativeDeterminant : Word →* ℝˣ :=
+  (Units.map Matrix.detMonoidHom).comp (relativeLinear D)
+
+theorem relativeDeterminant_exact (w : Word) :
+    (relativeDeterminant D w).val=(relativeLinear D w).val.det := rfl
+
+theorem relativeDeterminant_sign (w : Word) :
+    (relativeDeterminant D w).val=1 ∨ (relativeDeterminant D w).val= -1 := by
+  rw [relativeDeterminant_exact]
+  have h := congrArg Matrix.det (relativeLinear_orthogonal D w)
+  rw [Matrix.det_mul,Matrix.det_transpose,Matrix.det_one] at h
+  have hz : ((relativeLinear D w).val.det-1)*
+      ((relativeLinear D w).val.det+1)=0 := by nlinarith only [h]
+  rcases mul_eq_zero.mp hz with h | h
+  · left; linarith
+  · right; linarith
+
 end Relative
 
 section Aligned
