@@ -24,6 +24,8 @@ theorem segment_eq_of_containment_length {a b u v : Plane}
   rw [segment_eq_image'] at ha hb
   obtain ⟨s,hs,he⟩ := ha
   obtain ⟨t,ht,hf⟩ := hb
+  change u+s • (v-u)=a at he
+  change u+t • (v-u)=b at hf
   have hd : dist a b = |s-t|*dist v u := by
     rw [← he,← hf,segment_parameter_distance]
   have huv : 0 < dist v u := by
@@ -173,6 +175,7 @@ theorem rooted_member_sameRay {x y z : Plane} (h : z ∈ segment ℝ x y) :
   rw [segment_eq_image'] at h
   obtain ⟨t,ht,rfl⟩ := h
   have he : (x+t • (y-x))-x=t • (y-x) := by abel
+  change SameRay ℝ ((x+t • (y-x))-x) (y-x)
   rw [he]
   exact SameRay.sameRay_nonneg_smul_left _ ht.1
 
@@ -209,12 +212,14 @@ theorem not_sameRay_of_disjoint_rooted {x y z : Plane}
   · have hw : y ∈ segment ℝ x z := by
       rw [segment_eq_image']
       refine ⟨t,⟨ht.le,ht1⟩,?_⟩
+      change x+t • (z-x)=y
       rw [← he]
       abel
     exact hy (hd ⟨right_mem_segment ℝ _ _,hw⟩).symm
   · have hw : z ∈ segment ℝ x y := by
       rw [segment_eq_image']
       refine ⟨t⁻¹,⟨(inv_pos.mpr ht).le,(inv_le_one₀ ht).mpr (le_of_lt (lt_of_not_ge ht1))⟩,?_⟩
+      change x+t⁻¹ • (y-x)=z
       rw [he,smul_smul,inv_mul_cancel₀ (ne_of_gt ht),one_smul]
       abel
     exact hz (hd ⟨hw,right_mem_segment ℝ _ _⟩).symm
@@ -435,9 +440,9 @@ theorem ordinary_straightCorner {D : Three} {I : Incidence D}
   obtain ⟨y,z,hy,hz,_,_,hd,hflat,⟨a,ha,hoa,hA⟩,⟨b,hb,hob,hB⟩⟩ :=
     straightCorner_intrinsic_selected_rays S hp
   obtain ⟨u,hu,huy,a',ha',hoa',hA'⟩ :=
-    selected_segment_ordinary_extension J S H a ha hoa y hy (by rw [hA])
+    selected_segment_ordinary_extension J S H a ha hoa y hy hA.ge
   obtain ⟨v,hv,hvz,b',hb',hob',hB'⟩ :=
-    selected_segment_ordinary_extension J S H b hb hob z hz (by rw [hB])
+    selected_segment_ordinary_extension J S H b hb hob z hz hB.ge
   obtain ⟨hsmall,hflat'⟩ := nonflat_shrink hu hv huy hvz hd hflat
   let g := Beta.ordinaryTransport D c p.owner q.owner
   have hg : g p.point = q.point := Beta.ordinaryTransport_point H
