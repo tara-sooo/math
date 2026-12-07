@@ -98,7 +98,7 @@ theorem boundary_two_orbits (hr : Function.Involutive r) (hs : Function.Involuti
           (hv : u=x ∨ u=r x) : directedBoundaryPath r s x b ∨
             directedBoundaryPath r s (r x) b := by
         have hru := directedBoundary_reverse r s hr hs hu
-        have hsb : (s ∘ r) (r a)=s a := by simp only [Function.comp_apply,hr]
+        have hsb : (s ∘ r) (r a)=s a := by exact congrArg s (hr a)
         have hnext : directedBoundaryPath r s (r u) (s a) := hru.tail hsb
         have hb : directedBoundaryPath r s (r u) b := by
           rcases hab with h | h
@@ -119,7 +119,8 @@ theorem boundary_two_orbits (hr : Function.Involutive r) (hs : Function.Involuti
         exact (ih.tail (Or.inl rfl)).tail (Or.inr hab)
     rintro (h | h)
     · exact lift h
-    · exact (Relation.ReflTransGen.single (Or.inl rfl)).trans (lift h)
+    · have hfirst : Relation.ReflTransGen (fun a b => r a=b ∨ s a=b) x (r x) := .single (Or.inl rfl)
+      exact hfirst.trans (lift h)
 
 theorem boundary_orbits_disjoint (hr : Function.Involutive r) (hs : Function.Involutive s)
     (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
