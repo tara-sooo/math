@@ -44,7 +44,7 @@ jobs:
           python3 scripts/check-v6-role-snapshots.py
           python3 scripts/check-policy.py
       - name: Compile Alpha v6
-        run: lake build +CurvedDudeney.Alpha.OuterLink
+        run: lake build +CurvedDudeney.Alpha.FlagCycle
       - name: Audit Alpha v6 and transitive first-party axioms
         run: |
           set -o pipefail
