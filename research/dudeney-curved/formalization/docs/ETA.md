@@ -104,13 +104,13 @@ No existing role branches, common definitions, or dependency pins were changed. 
 
 ## Straight-terminal continuation (2026-12-07 JST)
 
-The verified baseline remains `835b0268728c82f592a1af2828cb12ed75237593` (run 47752441988). The continuation is confined to Eta/EnumerationFree/Terminal.lean. New proof scripts are at `3bc7acadcb116a3d1e0b6b8f655f03636894fd9a`; dedicated [run 47755606761](https://github.com/tara-sooo/math/actions/runs/47755606761) is in progress at this recording. They are not yet a verified addition to the baseline.
+The verified baseline remains `835b0268728c82f592a1af2828cb12ed75237593` (run 47752441988). The continuation is confined to Eta/EnumerationFree/Terminal.lean. The first continuation checkpoint `3bc7acadcb116a3d1e0b6b8f655f03636894fd9a` failed compilation in [run 47755606761](https://github.com/tara-sooo/math/actions/runs/47755606761). The graph definition, degree upper bound, internal-boundary cut-union membership, and cut-intersection endpoint lemma individually reported only the three standard axioms. Other declarations depended on failed proofs and the full audit did not run. Subsequent repairs and the tight junction count lemma are at `5bfe52905e6cd42a15c89b4a66973a9315ae20e7`. [Run 47756891374](https://github.com/tara-sooo/math/actions/runs/47756891374) is in progress. The new continuation is not yet a fully verified addition to the baseline.
 
 ### Construction and proof compression
 
 - `selectedEnds`, `straightCorners`, `straightSites`, `actualStraightGraph`: finite intrinsic endpoint-derived corner edges and actual physical source/target sites. Deduplicate by intrinsic point (owner plus boundary point), not by the two physical endpoint sites; thus parallel edges of distinct owners are retained. `straightAt_card_le_owners` bounds the actual vertex incidence by its physical owner count.
 - `open_boundary_path_has_junction` is independent of the selected graph and applies to any continuous exterior path with endpoints that cannot share an owner. The triangle side specializations and the already proved square half-perimeter obstruction yield lower bounds of three source and two target junctions.
-- `junction_triple_budget`, `total_triple_budget`, `twoBad_unique_remaining_triple` use the actual port identity, including exterior double junctions; the total number of triple sites is at most three. The possible remaining nonbad triple is unique. This is not yet the assertion that every exceptional graph component contains that site.
+- `junction_triple_budget`, `total_triple_budget`, `twoBad_unique_remaining_triple` use the actual port identity, including exterior double junctions; the total number of triple sites is at most three. The possible remaining nonbad triple is unique. The additional `three_triples_force_junction_counts` derives j_T=3 and j_S=2 directly from existence of three triple sites and the port budget. These statements do not yet prove that a third triple exists, or that every exceptional graph component contains it.
 - `four_parametric_arms_not_in_two_cuts`, `crossing_not_in_cut_union`: for two sequential simple cuts meeting only at endpoints of the second, four disjoint arms at a common point cannot lie in the union. Restrict each arm to an initial subarc avoiding the finite other meeting points; connectedness forces its assignment to one of the two arcs locally. Each arc can contain at most two arms, and the second arc at an endpoint cannot contain two. Therefore global assignment of each complete normal to a single cut is unnecessary.
 - `heightBary`, `sideNormal`, `sideNormals_cross`: signed distances to the three side lines sum to h=sqrt(3). Inward displacement of length r changes its own coordinate by r and both other coordinates by -r/2. The two normal intersection parameters solve a two-by-two linear system; endpoint containment and the asymmetric length inequalities ensure strictly interior parameters for any distinct side indices. This removes the need to construct a triangle symmetry and conjugate the whole dissection.
 - `sideNormal_boundary_mem_cut_union` uses actual owner boundaries, the fact that an interior boundary point cannot have a unique owner, and closedness of the cut union. `actual_equal_normals_boundary_impossible` combines this with the crossing theorem and 3a>2h. It takes two actual whole inward normals of length a on different triangle sides, each contained in an actual piece frontier. It does not assume a finite residual or a global cut assignment.
@@ -126,3 +126,29 @@ The verified baseline remains `835b0268728c82f592a1af2828cb12ed75237593` (run 47
 
 No API change is made. In particular neither WholeArcPartition (which requires FiniteResidual) nor any finite dissection-model enumeration is invoked. A potential cross-role lemma would express intrinsic equality of actual oriented sector angles for two nonflat straight germs under an actual placement isometry, allowing interchange of incoming/outgoing when orientation reverses. The present SectorFamily fields give trig equations and total angle sums, but proving the orientation/inside-side correspondence for the same piece remains necessary; it is not an added provider hypothesis.
 
+
+### Exact candidate local-angle bridge (proposal, not a new axiom)
+
+A useful intermediate theorem would be the following predicate, proved from the existing geometry rather than appended as a field to the target:
+
+```lean
+def StraightCornerAngleSupply : Prop :=
+  ∀ (D : Three) (I : Incidence D) (J : IncidenceGeometry I)
+    (F : Skeleton I), Beta.SkeletonCertificate F →
+    ∃ θ : IntrinsicPoint D → ℝ,
+      (∀ p, StraightCorner F p →
+        0 < θ p ∧ θ p < 2 * Real.pi ∧ θ p ≠ Real.pi) ∧
+      ∀ (c : Placement) (x : Plane), (actualOwners D c x).Nonempty →
+        ∃ r : ℝ, 0 < r ∧ ∃ S : SectorFamily D c x r,
+          ∀ (p : IntrinsicPoint D) (hp : physical c p = x),
+            StraightCorner F p →
+            (S.sector ⟨p.owner, hp ▸ J.actualBoundary c p⟩).angle = θ p
+```
+
+This is a proposed lemma interface only. It permits coherent choices of sector families rather than asserting equality for arbitrary orientation choices. In addition to this lemma, the missing local straightness and flat-pass characterization must still be proved. The exact common CertifiedStraightTerminal predicate and its existing provider contract have not changed.
+
+### CI repair history
+
+- Run 47755606761: fixed dependencies/policy passed; Terminal failed on one unreachable tactic, normalization of the apex coordinates and positive-side disjointness, an unqualified difference-subset identifier, multiplication-by-zero simplification in the perpendicular identity, concrete Fin-index normalization in side root bounds/two-coordinate uniqueness, unreduced true branches of the normal equations, explicit PiLp continuity parameters, and explicit placement inference. This was a failed module build, not a successful audit.
+- `f1e56c425d95d679d0c6c391e182601b00d87634`: opened Set, made graph membership and classical instances explicit, refined the side-frontier tactic, and added `three_triples_force_junction_counts`.
+- `5bfe52905e6cd42a15c89b4a66973a9315ae20e7`: repaired the remaining logged errors; remote Terminal.lean readback matches exactly (blob e1d1c646bdc7d67f72a0fdbfdd32f4c88536b2b3). Dedicated run 47756891374 is in progress. No final successful continuation audit is claimed.
