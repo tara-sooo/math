@@ -22,13 +22,13 @@ private theorem pair_sum_le (f : X → ℕ) {q r : X} (h : q ≠ r) :
   simpa [h] using sub_sum_le f {q,r}
 
 private theorem triple_sum_le (f : X → ℕ) {q r t : X}
-    (hqr : q≠r) (hqt : q≠t) (hrt : r≠t) :
+    (hqr : q ≠ r) (hqt : q ≠ t) (hrt : r ≠ t) :
     f q+f r+f t ≤ ∑ p, f p := by
   simpa [hqr,hqt,hrt, Nat.add_assoc] using sub_sum_le f {q,r,t}
 
 /-- If a subset uses the entire available budget, all other terms vanish. -/
 private theorem exhausted_outside (b : X → ℕ) (A : Finset X) (d : ℕ)
-    (hb : (∑ q, b q)≤d) (ha : d≤∑ q ∈ A, b q)
+    (hb : (∑ q, b q) ≤ d) (ha : d ≤ ∑ q ∈ A, b q)
     (q : X) (hq : q∉A) : b q=0 := by
   have h := sub_sum_le b (insert q A)
   rw [Finset.sum_insert hq] at h
@@ -40,8 +40,8 @@ private theorem sum_supported (f : X → ℕ) (A : Finset X)
   exact Finset.sum_subset (Finset.subset_univ _) (fun q _ hq => h q hq)
 
 private theorem supported_cuts (b k : X → ℕ) (A : Finset X) (d : ℕ)
-    (hb : (∑ q, b q)≤d) (ha : d≤∑ q ∈ A, b q)
-    (hlink : ∀ q, 0<k q → 0<b q) :
+    (hb : (∑ q, b q) ≤ d) (ha : d ≤ ∑ q ∈ A, b q)
+    (hlink : ∀ q, 0 < k q → 0 < b q) :
     (∑ q, k q)=∑ q ∈ A, k q := by
   apply sum_supported
   intro q hq
@@ -56,34 +56,34 @@ global counts and the fact that every cut lies in a branch component.
 The index type is arbitrary; invisible rank-one components are allowed. -/
 theorem seven_component_distribution
     (Y : X) (b t s σ k r : X → ℕ) (d K splitCount : ℕ)
-    (hd : d≤3) (hb : (∑ q, b q)≤d)
+    (hd : d ≤ 3) (hb : (∑ q, b q) ≤ d)
     (hkTotal : (∑ q, k q)=K) (hsTotal : (∑ q, s q)=4)
     (hσTotal : (∑ q, σ q)=splitCount)
     (ht : ∀ q, t q=if q=Y then 3 else 0)
-    (hY : r Y=0) (hr : ∀ q, r q≤1)
-    (hpar : ∀ q, s q%2=0) (hσle : ∀ q, σ q≤s q)
+    (hY : r Y=0) (hr : ∀ q, r q ≤ 1)
+    (hpar : ∀ q, s q%2=0) (hσle : ∀ q, σ q ≤ s q)
     (hleaf : ∀ q, b q+σ q+2=t q+s q+k q+2*r q)
-    (hk : K≤d) (hcount : K+1=d+splitCount)
-    (hpass : 2≤K → splitCount=0)
-    (hlink : ∀ q, 0<k q → 0<b q) :
+    (hk : K ≤ d) (hcount : K+1=d+splitCount)
+    (hpass : 2 ≤ K → splitCount=0)
+    (hlink : ∀ q, 0 < k q → 0 < b q) :
     splitCount=0 ∧ K+1=d ∧
-      ∃ U V : X, U≠V ∧ U≠Y ∧ V≠Y ∧
+      ∃ U V : X, U ≠ V ∧ U ≠ Y ∧ V ≠ Y ∧
         r U=0 ∧ r V=0 ∧ s U=2 ∧ s V=2 ∧
-        ∀ q, q≠U → q≠V → s q=0 := by
+        ∀ q, q ≠ U → q ≠ V → s q=0 := by
   have hy := hleaf Y
   rw [ht,if_pos rfl,hY] at hy
-  have hbY : 1≤b Y := by
+  have hbY : 1 ≤ b Y := by
     have := hσle Y
     omega
   have hbYle := single_sum_le b Y
   have hsplit : splitCount=0 := by
     by_contra h
-    have hK : K<2 := by
+    have hK : K < 2 := by
       by_contra hn
       exact h (hpass (by omega))
     have hd1 : d=1 := by omega
     have hks := supported_cuts b k {Y} d hb
-      (by simpa using (show d≤b Y by omega)) hlink
+      (by simpa using (show d ≤ b Y by omega)) hlink
     have hkY : K=k Y := by simpa [hkTotal] using hks
     have := hσle Y
     omega
@@ -97,41 +97,41 @@ theorem seven_component_distribution
   have hySquare : s Y=0 := by
     by_contra hn
     have hp := hpar Y
-    have h2 : 2≤s Y := by omega
+    have h2 : 2 ≤ s Y := by omega
     have hd3 : d=3 := by omega
     have hz : k Y=0 := by omega
     have hks := supported_cuts b k {Y} d hb
-      (by simpa using (show d≤b Y by omega)) hlink
+      (by simpa using (show d ≤ b Y by omega)) hlink
     have hkY : K=k Y := by simpa [hkTotal] using hks
     omega
-  have other (q : X) (hq : q≠Y) (hp : 0<s q) : r q=0 ∧ s q=2 := by
+  have other (q : X) (hq : q ≠ Y) (hp : 0 < s q) : r q=0 ∧ s q=2 := by
     have hqleaf := hleaf q
     rw [ht,if_neg hq,hσzero q] at hqleaf
     have hqpar := hpar q
     have hqr := hr q
     have hbs := pair_sum_le b (Ne.symm hq)
     by_contra hn
-    have hlarge : 4≤s q+2*r q := by omega
-    have hbq : 2≤b q := by omega
+    have hlarge : 4 ≤ s q+2*r q := by omega
+    have hbq : 2 ≤ b q := by omega
     have hd3 : d=3 := by omega
     have hky : k Y=0 := by omega
     have hkq : k q=0 := by omega
     have hks := supported_cuts b k {Y,q} d hb
-      (by simpa [Ne.symm hq] using (show d≤b Y+b q by omega)) hlink
+      (by simpa [Ne.symm hq] using (show d ≤ b Y+b q by omega)) hlink
     have hkSum : K=k Y+k q := by simpa [hkTotal,Ne.symm hq] using hks
     omega
-  have hexU : ∃ q, s q≠0 := by
+  have hexU : ∃ q, s q ≠ 0 := by
     by_contra h
     have hz (q : X) : s q=0 := by
       by_contra hn
       exact h ⟨q,hn⟩
     simp [hz] at hsTotal
   obtain ⟨U,hU⟩ := hexU
-  have hUY : U≠Y := by
+  have hUY : U ≠ Y := by
     intro h
     exact hU (by simpa [h] using hySquare)
   obtain ⟨hUr,hUs⟩ := other U hUY (by omega)
-  have hexV : ∃ q, q≠U ∧ s q≠0 := by
+  have hexV : ∃ q, q ≠ U ∧ s q ≠ 0 := by
     by_contra h
     have hz (q : X) (hq : q∉({U} : Finset X)) : s q=0 := by
       by_contra hn
@@ -139,7 +139,7 @@ theorem seven_component_distribution
     have hs := sum_supported s {U} hz
     simp [hsTotal,hUs] at hs
   obtain ⟨V,hVU,hV⟩ := hexV
-  have hVY : V≠Y := by
+  have hVY : V ≠ Y := by
     intro h
     exact hV (by simpa [h] using hySquare)
   obtain ⟨hVr,hVs⟩ := other V hVY (by omega)
@@ -186,7 +186,7 @@ theorem added_le_passes (E : ExteriorData S) :
     E.added.card ≤ S.cutData.passes.card :=
   (added_le_exteriorCuts E).trans S.cutData.exteriorBound
 
-theorem two_added_unsplit (B : ExteriorBudget E) (h : 2≤E.added.card) :
+theorem two_added_unsplit (B : ExteriorBudget E) (h : 2 ≤ E.added.card) :
     E.splitS=0 := by
   have hc := added_le_passes E
   have hp := S.cutData.passBound
@@ -197,11 +197,11 @@ tip is unsplit. Once that geometric condition is proved, this purely
 combinatorial count uses the two disjoint adjacent-side pairs, not
 a list of exterior profiles. -/
 theorem full_square_bound_of_no_consecutive
-    (h : ∀ a b : Fin 7, 3≤a.val → b.val=a.val+1 →
+    (h : ∀ a b : Fin 7, 3 ≤ a.val → b.val=a.val+1 →
       E.sideDegree a=1 → E.sideDegree b=1 → False) :
-    fullSquareCount E≤2 := by
+    fullSquareCount E ≤ 2 := by
   classical
-  let A := Finset.univ.filter (fun r : Fin 7 => 3≤r.val ∧ E.sideDegree r=1)
+  let A := Finset.univ.filter (fun r : Fin 7 => 3 ≤ r.val ∧ E.sideDegree r=1)
   let f (r : A) : Fin 2 := ⟨(r.val.val-3)/2,by have := r.val.isLt; omega⟩
   have hinj : Function.Injective f := by
     intro a b he
