@@ -34,12 +34,12 @@ jobs:
       - name: Check fixed inputs
         run: python3 scripts/check-v5-pins.py
       - name: Compile delta and shared contracts
-        run: lake build +CurvedDudeney.Delta.EnumerationFree.StripCore
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.Ribbon
       - name: Audit all transitive axioms of first-party declarations
         run: |
           set -o pipefail
           cat > /tmp/DeltaV5Audit.lean <<'LEAN'
-          import CurvedDudeney.Delta.EnumerationFree.StripCore
+          import CurvedDudeney.Delta.EnumerationFree.Ribbon
           import Lean.Util.CollectAxioms
           set_option maxHeartbeats 0 in
           open Lean Elab Command in
@@ -53,7 +53,8 @@ jobs:
                 if modName.toString.startsWith "CurvedDudeney" then name :: acc else acc
               | none => acc) ([] : List Name)
             let delta := names.filter (fun n => n.toString.startsWith "CurvedDudeney.Delta.")
-            unless delta.contains `CurvedDudeney.Delta.middle_exceptional_pair do
+            unless delta.contains `CurvedDudeney.Delta.middle_exceptional_pair &&
+                delta.contains `CurvedDudeney.Delta.certifiedRibbonIncidence do
               throwError "Delta implementation missing from environment"
             let allow := ["propext", "Classical.choice", "Quot.sound"]
             for name in names do
