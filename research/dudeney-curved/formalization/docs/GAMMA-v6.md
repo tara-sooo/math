@@ -66,6 +66,30 @@ adjacent_square_rows, unsplit_no_consecutive_full_square.
 These are endpoint and row provenance, not an assumption that remote
 chords equal local tangents of curved arcs.
 
+## New synchronization reductions (proof sources, CI pending)
+
+- `CarrierOverlap.lean` (dcd3005aea2f31e8bab3a35c9f391c071ea6886e):
+  construct an intrinsic boundary point from each open selected carrier;
+  owner and placed point determine the carrier state by disjoint open
+  interiors and injective placement motion. At a regular state there
+  are at most two actual owners; hence physical overlap has at most
+  one partner. Regularity is invariant under overlap. With explicit
+  regular overlap existence, carrierIOf is an involution and its fixed
+  states are exactly pass or exterior. With terminal overlap exclusion
+  it identifies every overlap link exactly.
+- `TerminalPairing.lean` (f601ae020bec3d85e3c173519a211c27e41f5511):
+  use only the finite saturated union of first-stop paths. Its fixed
+  terminals are their endpoints, and the forced stopping length
+  determines a fixed-point-free involution. Each non-seed terminal
+  pairs with a seed, giving the bound and parity by injection and
+  evenness of the terminal set. The adapter passCuts_of_firstStops
+  constructs the exact shared PassCuts W with cut closure, itinerary
+  simplicity, exterior bound and parity, conditional on the actual
+  geometric pass set/bound, regular overlap existence, terminal
+  overlap exclusion and finite first-stop witnesses.
+  No finiteness assumption on the ambient carrier state space is used.
+  These are conditional reductions, not certifiedSynchronization.
+
 ## Remaining provider obligations
 
 - certifiedSynchronization: v5 first-stop simplicity, closure and
@@ -73,7 +97,7 @@ chords equal local tangents of curved arcs.
   open selected carriers (maximality and actual local matching),
   absence of terminal overlap, finite first stops at every pass
   using length packing and exclusion of the two infinite paths,
-  actual score bound, endpoint parity, and actual cut-induced
+  actual score/pass bound, and actual cut-induced
   partition with residual arcs unchanged. Need true sector and
   orientation construction from α. Do not apply finite-state
   firstStop_nonempty to the continuous carrier state space.
@@ -101,7 +125,8 @@ The old finite profile enumeration is not invoked by the new proofs.
 `.github/workflows/dudeney-curved-formalization-v6-gamma.yml`
 (code commit `2dcff255d07814e404a046584aa6d586f03b9147`).
 Pin, inherited v6 snapshot and source-policy checks, explicit build
-of ActualRigidity and PassPaths, AuditV6.lean with exact provider
+of ActualRigidity and TerminalPairing (which imports CarrierOverlap
+and PassPaths), AuditV6.lean with exact provider
 type check, proof dependency traversal from the new provider and
 other γ lemmas (including required actual eta dependencies), and
 transitive first-party axiom audit; also the shared assembly audit.
@@ -110,7 +135,20 @@ of warningAsError or source policy.
 
 [Run 47799100216/job 146560263766](https://github.com/tara-sooo/math/actions/runs/47799100216/job/146560263766):
 fixed dependency retrieval, pin / v6 snapshot / source policy passed;
-compilation running at checkpoint. Local environment has no Lean/Lake
-and no direct GitHub DNS; no local kernel result is claimed.
-All new remote source reads matched exact writes. This is not yet a
-verified completion of the v6 provider.
+8860 of 8861 build jobs completed before ActualRigidity failed.
+Errors were the exterior triple cardinal expression (let-bound x
+versus its expanded projection), unqualified Eta.point / point_zero /
+point_one and dependent simplification diagnostics in adjacent rows.
+All reported locations were addressed in
+8d03c9cc15bd52c943969334349d5635fd839c49. This is a repair attempt,
+not yet a successful build. Intermediate runs were superseded by
+the synchronization module additions.
+
+Latest source / CI configuration:
+5670232a22f8685adab63e746446394626019da9.
+[Run 47802006460](https://github.com/tara-sooo/math/actions/runs/47802006460)
+is in progress at this checkpoint, for ActualRigidity and TerminalPairing.
+No successful new-provider or new-module audit yet.
+Local environment has no Lean/Lake and no direct GitHub DNS; no local
+kernel result is claimed. All new remote source reads matched exact
+writes. The v6 base success is not a success for the new proof sources.
