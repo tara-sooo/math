@@ -31,3 +31,5 @@ Full implementation checkpoint: `45c7283541bcdfc8e805c06d827dec5881230ed4`. All 
 ## CI repair 1
 
 Run 47802216018/job 146571063693 completed failure: pins/policy, all five v5 modules, early pair audit, and new SidePaths passed. CycleFrames failed three goals because simplification unfolded occurrence indices before rewriting mate_firstOccurrence. FirstDecode failed two unused simp arguments and four orientation goals because simp_all unfolded the orientedForward equation into a Boolean conditional. Keep the equation intact and rewrite before case simplification. Providers had a wrong RoundFive import path. Fixed those diagnostics without changing theorem statements or shared APIs. Later modules were blocked; new compilation and full audits pending.
+
+Repair source commit: `6f7df4e4c016872447459312588021d8d0fd0098` (all three Lean files remotely read back). Repair CI: https://github.com/tara-sooo/math/actions/runs/47808843535 (job 146593705384), in progress at checkpoint; full audits not yet validated.
