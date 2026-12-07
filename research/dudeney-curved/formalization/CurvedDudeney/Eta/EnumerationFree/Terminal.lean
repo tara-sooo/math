@@ -707,4 +707,164 @@ theorem actual_asymmetric_normal_union_impossible {D : Three} (I : Incidence D)
 
 #print axioms actual_asymmetric_normal_union_impossible
 
+
+/-! Height-scaled barycentric coordinates remove the need to transport
+the entire actual dissection by a chosen triangle symmetry. The
+coordinates are signed distances from the three side lines. -/
+
+def heightBary (p : Plane) (i : Fin 3) : ℝ :=
+  if i.val=0 then h-(h*p 0+p 1)/2
+  else if i.val=1 then (h*p 0-p 1)/2
+  else p 1
+
+theorem heightBary_sum (p : Plane) : ∑ i : Fin 3, heightBary p i = h := by
+  rw [Fin.sum_univ_three]
+  norm_num [heightBary]
+  ring
+
+theorem heightBary_injective : Function.Injective heightBary := by
+  intro p q he
+  have h1 := congrFun he (1 : Fin 3)
+  have h2 := congrFun he (2 : Fin 3)
+  norm_num [heightBary] at h1 h2
+  have hh : h*(p 0-q 0)=0 := by linarith only [h1,h2]
+  have h0 := sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left (ne_of_gt h_pos))
+  ext i
+  fin_cases i
+  · exact h0
+  · exact h2
+
+theorem heightBary_nonneg {p : Plane} (hp : p∈triangle) (i : Fin 3) :
+    0 ≤ heightBary p i := by
+  change 0 ≤ p 1 ∧ p 1 ≤ h*p 0 ∧ p 1 ≤ h*(2-p 0) at hp
+  fin_cases i <;> norm_num [heightBary]
+  all_goals linarith [hp.1,hp.2.1,hp.2.2]
+
+theorem triangle_of_heightBary_nonneg {p : Plane}
+    (hp : ∀ i, 0 ≤ heightBary p i) : p∈triangle := by
+  have h0 := hp 0
+  have h1 := hp 1
+  have h2 := hp 2
+  norm_num [heightBary] at h0 h1 h2
+  change 0 ≤ p 1 ∧ p 1 ≤ h*p 0 ∧ p 1 ≤ h*(2-p 0)
+  exact ⟨h2,by linarith,by linarith⟩
+
+/-- Normal to the side opposite vertex i. The parameter is signed
+Euclidean distance, with positive sign pointing into the triangle. -/
+def sideNormal (i : Fin 3) (p : Plane) (r : ℝ) : Plane :=
+  if i.val=0 then point (p 0-h*r/2) (p 1-r/2)
+  else if i.val=1 then point (p 0+h*r/2) (p 1-r/2)
+  else point (p 0) (p 1+r)
+
+theorem sideNormal_heightBary (i j : Fin 3) (p : Plane) (r : ℝ) :
+    heightBary (sideNormal i p r) j = heightBary p j + (if j=i then r else -r/2) := by
+  have hh := congrArg (fun z : ℝ => z*r) h_sq
+  fin_cases i <;> fin_cases j <;> norm_num [sideNormal,heightBary] <;> nlinarith only [hh]
+
+theorem sideNormal_continuous (i : Fin 3) (p : Plane) : Continuous (sideNormal i p) := by
+  fin_cases i <;> unfold sideNormal <;> norm_num <;>
+    exact point_continuous (by fun_prop) (by fun_prop)
+
+theorem sideNormal_injective (i : Fin 3) (p : Plane) : Function.Injective (sideNormal i p) := by
+  intro r s he
+  have hh := congrArg (fun q => heightBary q i) he
+  rw [sideNormal_heightBary,sideNormal_heightBary] at hh
+  simpa using hh
+
+theorem sideNormal_dist_sq (i : Fin 3) (p : Plane) (r s : ℝ) :
+    dist (sideNormal i p r) (sideNormal i p s)^2=(r-s)^2 := by
+  rw [plane_dist_sq]
+  have hh := congrArg (fun z : ℝ => z*(r-s)^2) h_sq
+  fin_cases i <;> norm_num [sideNormal] <;> nlinarith only [hh]
+
+theorem sideNormal_perpendicular (i : Fin 3) (p q : Plane) (r : ℝ)
+    (hp : heightBary p i=0) (hq : heightBary q i=0) :
+    dist (sideNormal i p r) q ^ 2 = dist p q ^ 2+r^2 := by
+  rw [plane_dist_sq,plane_dist_sq]
+  have hh := congrArg (fun z : ℝ => z*r^2) h_sq
+  have ht := congrArg (fun z : ℝ => z*r) (sub_eq_zero.mpr (hp.trans hq.symm))
+  fin_cases i <;> norm_num [sideNormal,heightBary] at ht ⊢ <;> nlinarith only [hh,ht]
+
+theorem sideNormal_root_bounds (i j : Fin 3) (hij : i≠j) (p : Plane) (L : ℝ)
+    (hp : heightBary p i=0) (he : sideNormal i p L∈triangle) :
+    L/2 ≤ heightBary p j ∧ heightBary p j ≤ h-L/2 := by
+  have hLo (k : Fin 3) : (if k=i then 0 else L/2) ≤ heightBary p k := by
+    by_cases hk : k=i
+    · subst k
+      simp [hp]
+    · have hh := heightBary_nonneg he k
+      rw [sideNormal_heightBary,if_neg hk] at hh
+      rw [if_neg hk]
+      linarith
+  have h0 := hLo 0
+  have h1 := hLo 1
+  have h2 := hLo 2
+  have hs := heightBary_sum p
+  rw [Fin.sum_univ_three] at hs
+  fin_cases i <;> fin_cases j
+  all_goals try contradiction
+  all_goals norm_num at h0 h1 h2
+  all_goals exact ⟨by linarith,by linarith⟩
+
+theorem heightBary_eq_of_two {p q : Plane} {i j : Fin 3} (hij : i≠j)
+    (hi : heightBary p i=heightBary q i) (hj : heightBary p j=heightBary q j) : p=q := by
+  apply heightBary_injective
+  funext k
+  have hp := heightBary_sum p
+  have hq := heightBary_sum q
+  rw [Fin.sum_univ_three] at hp hq
+  fin_cases i <;> fin_cases j <;> fin_cases k
+  all_goals try contradiction
+  all_goals linarith
+
+/-- Symmetry-free version of asymmetric normal crossing, valid for
+any two distinct sides of the original triangle. -/
+theorem sideNormals_cross (i j : Fin 3) (hij : i≠j) (p q : Plane) (L M : ℝ)
+    (hp : heightBary p i=0) (hq : heightBary q j=0)
+    (he : sideNormal i p L∈triangle) (hf : sideNormal j q M∈triangle)
+    (hLM : 2*L+M>2*h) (hML : L+2*M>2*h) :
+    ∃ u v : ℝ, 0<u ∧ u<L ∧ 0<v ∧ v<M ∧ sideNormal i p u=sideNormal j q v := by
+  obtain ⟨ha,ha'⟩ := sideNormal_root_bounds i j hij p L hp he
+  obtain ⟨hb,hb'⟩ := sideNormal_root_bounds j i hij.symm q M hq hf
+  let u := (4*heightBary q i-2*heightBary p j)/3
+  let v := (4*heightBary p j-2*heightBary q i)/3
+  refine ⟨u,v,by dsimp [u]; linarith,by dsimp [u]; linarith,
+    by dsimp [v]; linarith,by dsimp [v]; linarith,?_⟩
+  apply heightBary_eq_of_two hij
+  · rw [sideNormal_heightBary,sideNormal_heightBary,if_pos rfl,if_neg hij,hp]
+    dsimp [u,v]
+    ring
+  · rw [sideNormal_heightBary,sideNormal_heightBary,if_neg hij.symm,if_pos rfl,hq]
+    dsimp [u,v]
+    ring
+
+theorem sideNormals_unique_intersection (i j : Fin 3) (hij : i≠j)
+    (p q : Plane) (u v r s : ℝ)
+    (he : sideNormal i p u=sideNormal j q v)
+    (hf : sideNormal i p r=sideNormal j q s) : r=u ∧ s=v := by
+  have e₁ := congrArg (fun z => heightBary z i) he
+  have e₂ := congrArg (fun z => heightBary z j) he
+  have f₁ := congrArg (fun z => heightBary z i) hf
+  have f₂ := congrArg (fun z => heightBary z j) hf
+  simp only [sideNormal_heightBary,if_pos rfl,if_neg hij,if_neg hij.symm] at e₁ e₂ f₁ f₂
+  exact ⟨by linarith,by linarith⟩
+
+theorem actual_sideNormals_union_impossible {D : Three} (I : Incidence D)
+    (i j : Fin 3) (hij : i≠j) (p q : Plane) (L M : ℝ)
+    (hp : heightBary p i=0) (hq : heightBary q j=0)
+    (he : sideNormal i p L∈triangle) (hf : sideNormal j q M∈triangle)
+    (hLM : 2*L+M>2*h) (hML : L+2*M>2*h)
+    (hb : ∀ r, 0 ≤ r → r ≤ L → sideNormal i p r∈
+      I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier)
+    (hc : ∀ r, 0 ≤ r → r ≤ M → sideNormal j q r∈
+      I.source.first.cut.arc.carrier ∪ I.source.second.cut.arc.carrier) : False := by
+  obtain ⟨u,v,hu,hu',hv,hv',heq⟩ := sideNormals_cross i j hij p q L M hp hq he hf hLM hML
+  exact crossing_not_in_cut_union _ _ _ _ (sideNormal_continuous i p) (sideNormal_continuous j q)
+    (sideNormal_injective i p) (sideNormal_injective j q) L M u v hu hu' hv hv' heq
+    (fun r s hs => sideNormals_unique_intersection i j hij p q u v r s heq hs)
+    (twoCuts_intersection_at_second_endpoints I.source) hb hc
+
+#print axioms sideNormals_cross
+#print axioms actual_sideNormals_union_impossible
+
 end CurvedDudeney.Eta
