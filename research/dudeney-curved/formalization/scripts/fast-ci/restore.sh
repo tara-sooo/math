@@ -2,6 +2,7 @@
 set -euo pipefail
 source scripts/fast-ci/common.sh
 verify_inputs
+git diff --exit-code "$BASE" -- Audit.lean AuditEnumerationFree.lean scripts/check-policy.py scripts/check-v5-pins.py scripts/check.sh
 identity > "$FAST_TMP/expected.json"
 echo "FAST_CI_IDENTITY $(cat "$FAST_TMP/expected.json")"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then printf '| phase | seconds | exit |\n|---|---:|---:|\n' >> "$GITHUB_STEP_SUMMARY"; fi
@@ -20,7 +21,8 @@ required="${cfg[2]}"
 mode="${cfg[3]}"
 [[ "$run" =~ ^[0-9]+$ && "$producer" =~ ^[a-f0-9]{40}$ && "$required" =~ ^(true|false)$ && "$mode" =~ ^(fast|full)$ ]]
 restore_seed() {
-  local state conclusion
+  local state conclusion wait_start
+  wait_start=$(date +%s)
   for ((i=0; i<90; i++)); do
     state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run") || return 1
     # Only the designated producer and exact producer commit are allowed.
@@ -35,16 +37,19 @@ restore_seed() {
     sleep 20
   done
   [[ "${conclusion:-}" == success ]] || return 1
-  mkdir -p "$FAST_TMP/download"
-  gh run download "$run" -R "$GITHUB_REPOSITORY" -n dudeney-fast-ci-v1 -D "$FAST_TMP/download" || return 1
+  echo "FAST_CI_TIME seed_wait seconds=$(($(date +%s)-wait_start)) exit=0"
+  mkdir -p "$FAST_TMP/download" "$FAST_TMP/stage"
+  timed download gh run download "$run" -R "$GITHUB_REPOSITORY" -n dudeney-fast-ci-v1 -D "$FAST_TMP/download" || return 1
   local archive="$FAST_TMP/download/seed.tar.zst"
-  tar -I zstd -xOf "$archive" fast-ci-identity.json > "$FAST_TMP/actual.json" || return 1
-  cmp "$FAST_TMP/expected.json" "$FAST_TMP/actual.json" || return 1
-  # The trusted producer archive contains .elan and .lake; no role source is overwritten.
-  tar -I zstd --no-same-owner -xf "$archive" -C "$HOME" .elan || return 1
-  tar -I zstd --no-same-owner -xf "$archive" -C "$PWD" .lake || return 1
+  # Extract once into disposable staging; validate identity before using binaries.
+  timed unpack tar -I zstd --no-same-owner -xf "$archive" -C "$FAST_TMP/stage" || return 1
+  cmp "$FAST_TMP/expected.json" "$FAST_TMP/stage/fast-ci-identity.json" || return 1
+  rm -rf "$HOME/.elan" .lake
+  mv "$FAST_TMP/stage/.elan" "$HOME/.elan" || return 1
+  mv "$FAST_TMP/stage/.lake" .lake || return 1
   rm -f "$archive"
   lean --version || return 1
+  lean --version | grep -F 'version 4.32.2' || return 1
   python3 scripts/check-policy.py || return 1
   echo "FAST_CI_SEED_HIT run=$run producer=$producer ref=$GITHUB_REF sha=$GITHUB_SHA"
 }
@@ -54,9 +59,10 @@ else
   if [[ "$required" == true ]]; then echo "Required seed was unavailable"; exit 1; fi
   echo "FAST_CI_SEED_MISS mode=$mode"
   # Only disposable GitHub-hosted job paths, never user worktrees.
-  rm -rf .lake "$HOME/.elan" "$FAST_TMP/download"
-  timed cold_dependencies cold_dependencies
+  rm -rf .lake "$HOME/.elan" "$FAST_TMP/download" "$FAST_TMP/stage"
+  timed cold_dependencies bash -euo pipefail -c 'source scripts/fast-ci/common.sh; cold_dependencies'
 fi
+lean --version | grep -F 'version 4.32.2'
 python3 scripts/check-v5-pins.py
 python3 scripts/check-policy.py
 echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
