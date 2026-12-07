@@ -13,11 +13,11 @@ private def efReferences (e : Expr) (acc : Array Name) : Array Name :=
   | .proj n _ b => efReferences b (acc.push n)
   | _ => acc
 
-/-- Audit the type AND proof dependency closure of the new assembly,
+/- Audit the type AND proof dependency closure of the new assembly,
 rather than banning imports needed to preserve old verified assets. -/
 set_option maxHeartbeats 0 in
 run_cmd do
-  let env ← getEnv
+  let env := (← getEnv).setExporting false
   let mods := env.allImportedModuleNames
   let bannedModules := ["CurvedDudeney.ModelUniverse", "CurvedDudeney.SharedChecker",
     "CurvedDudeney.Epsilon", "CurvedDudeney.Delta.GenerationProof",
@@ -49,7 +49,25 @@ run_cmd do
     count := count + 1
     let some ci := env.find? n | throwError "Missing declaration {n}"
     todo := efReferences ci.type todo
-    if let some v := ci.value? then
+    -- The default value? excludes theorem bodies; explicitly include them.
+    if let some v := ci.value? (allowOpaque := true) then
       todo := efReferences v todo
+    -- Structures and other inductives also carry dependencies in their constructors.
+    if let .inductInfo info := ci then
+      for ctor in info.ctors do
+        todo := todo.push ctor
+  -- These are witnesses of actual proof traversal, not additional roots.
+  -- The audit must fail if it sees only the statement types.
+  let required := #[`CurvedDudeney.EnumerationFree.Providers,
+    `CurvedDudeney.EnumerationFree.finite_contradiction,
+    `CurvedDudeney.EnumerationFree.first_area_from_actual_system,
+    `CurvedDudeney.EnumerationFree.second_area_from_system,
+    `CurvedDudeney.EnumerationFree.separate_finite_system,
+    `CurvedDudeney.EnumerationFree.vector_exactness,
+    `CurvedDudeney.EnumerationFree.finite_vector_completeness,
+    `CurvedDudeney.Eta.upper, `CurvedDudeney.Alpha.smallExclusion]
+  for n in required do
+    unless seen.contains n do
+      throwError "Incomplete proof dependency closure: {n} was not reached"
   if count == 0 then throwError "Empty dependency closure"
   logInfo m!"ENUMERATION_FREE_DEPENDENCY_AUDIT_OK: {count} first-party declarations"
