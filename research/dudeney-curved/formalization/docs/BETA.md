@@ -130,6 +130,86 @@ at 04:43:11 UTC. Fixed pins and policy checks also passed. Only
 propext, Classical.choice and Quot.sound were permitted by the audit.
 The five provider obligations are unchanged.
 
+## Second implementation pass — topology and global packing
+
+Source checkpoint [8e5e682931716668493bd8386e4777be0e2fc0fc](https://github.com/tara-sooo/math/commit/8e5e682931716668493bd8386e4777be0e2fc0fc).
+The previous verified checkpoint ca5854e619d44a3e3794c44fb2ce73f8e1af41be
+remains the baseline. The new proof bodies are being checked by
+[dedicated run 47754209334](https://github.com/tara-sooo/math/actions/runs/47754209334);
+this section is a source-level checkpoint, not a new CI success.
+
+* `arc_eq_of_contained_endpoints`, `closure_arcOpen`,
+  `preconnected_avoids_two_cuts`, `arcOpen_relative_jordan`:
+  use the pinned two-arcs theorem to show a compact subarc is precisely
+  one of the two arcs cut at its endpoints; its open part is relatively open.
+* `straightGerm_of_straight_carrier`,
+  `residualClosure_noStraightInterior`,
+  `residualClosure_proper_of_exterior`: specialize relative openness to
+  any straight arc, including unselected ones. Properness uses the
+  independent OwnerExteriorStraight input, not a polygonal restriction
+  on the pieces.
+* `increasing_arc_isometry_fixed_independent`,
+  `arc_self_isometry_square_independent`: compact metric packing
+  rules out strict isometric self-inclusion of a compact prefix/suffix.
+  The ordered square of an arbitrary self-isometry fixes the arc.
+  No Gamma import. The stronger plane-wide fourth power (needed for
+  the neighborhood across a gap endpoint) and finite itinerary extension
+  still require proof.
+* `arcOpen_eq_of_carrier_eq`, `arc_interval_open_of_containment`,
+  `disjoint_arc_intervals`, `finite_large_arcs_in_chart`,
+  `finite_arcs_at_point_in_chart`, `finite_arc_family_of_chart_finite`,
+  `finite_large_arcs_in_jordan`, `finite_arcs_at_point_in_jordan`:
+  general compact disjoint-arc packing. The globalization uses two
+  compact charts and at most one interior-disjoint arc crossing each
+  chart cut. Marked-point packing includes endpoints. No length
+  functional or boundary measure is used.
+* `arcOpen_is_component`, `gap_arc_in_chart`,
+  `jordan_gap_actual_arc`: the actual components of a Jordan circle
+  minus a closed set with two distinct points are open arcs, with their
+  closed endpoints in the set. Singleton closure requires separate
+  treatment.
+* `isometryArc`, `isometryArc_carrier`, `isometryArc_open`,
+  `ordinary_whole_arc`: the actual prescribed rigid transport and
+  local constancy of the destination branch on a compact connected arc
+  unmarked in the used color. One ordinary match extends over the
+  entire arc. Existence of that match for every nonexceptional gap
+  still needs the exterior/ordinary endpoint argument.
+
+### Dependency compression and reuse
+
+The current paper at 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f,
+COMPRESSED-PROOF.md §2.1, separates topological packing, metric
+holonomy, residual saturation, and incidence parity. These can be
+shared between the skeleton and gap parts, and also with the general
+curved-to-polygonal dissection equivalence project. In particular:
+
+1. A general Jordan-curve arc-packing theorem should not know Three,
+   the two placements, residual marks, or straightness. The new global
+   lemmas have just this separation (using Plane and Arc).
+2. The same complement-component construction can be applied to
+   closed K, or to the union of selected carriers and finite residual
+   points. Only the subsequent whole-match argument distinguishes
+   these applications. The singleton case and finite decomposition
+   into closed arcs/isolated points remain explicit.
+3. For straight skeleton selection, investigate the stronger statement
+   that positive overlap with a maximal carrier unmarked in the used
+   color forces its whole image to be maximal on the other owner
+   (endpoint local extension would contradict maximality).
+   If proved, every overlap with at least one globally unmarked
+   carrier preserves diameter; then every selected diameter is a
+   marked diameter, avoiding a separate finite-neighbor input to the
+   reachability lemma. This is a proposed compression, not a proved
+   replacement for the paper's neighbor argument.
+4. The compact-arc square result is now independently implemented in
+   Beta, with a proposed future extraction of generic compact-metric
+   self-inclusion/arc holonomy, arc packing and relative gap components
+   to a shared earlier geometry module. No shared module, pin or old
+   role theorem is edited in this pass.
+5. The endpoint-port involution can be constructed from two-sided
+   support transport and ordinary contact existence before constructing
+   the two independent support partitions. Partition parity and
+   positivity then remain the separate geometric assertions.
+
 ---
 
 # β — R2 §§2–4: progress and remaining obligations
