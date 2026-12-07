@@ -26,7 +26,7 @@ theorem segment_eq_of_containment_length {a b u v : Plane}
   obtain ⟨t,ht,hf⟩ := hb
   change u+s • (v-u)=a at he
   change u+t • (v-u)=b at hf
-  have hd : dist a b = |s-t|*dist v u := by
+  have hd : dist a b = |s-t| * dist v u := by
     rw [← he,← hf,segment_parameter_distance]
   have huv : 0 < dist v u := by
     by_contra! H
@@ -56,6 +56,7 @@ theorem segment_eq_of_containment_length {a b u v : Plane}
 /-- A maximal straight extension exists in every compact set containing
 a nondegenerate straight segment. Maximize length over actual endpoints
 and two segment parameters; no enumeration or finite-boundary assumption. -/
+set_option maxHeartbeats 2000000 in
 theorem compact_segment_maximal_extension {C : Set Plane} (hC : IsCompact C)
     {x y : Plane} (hxy : x ≠ y) (hseg : segment ℝ x y ⊆ C) :
     ∃ u v : Plane, u ≠ v ∧ segment ℝ x y ⊆ segment ℝ u v ∧
@@ -359,7 +360,8 @@ theorem straightCorner_of_marked_nonflat_rays {D : Three} {I : Incidence D}
 theorem arcPhysical_eq_image {D : Three} (c : Placement) (a : IntrinsicArc D) :
     Beta.arcPhysical c a = Beta.placementMotion D c a.owner '' a.arc.carrier := by
   cases c
-  · simp [Beta.arcPhysical,Beta.placementMotion]
+  · change a.arc.carrier = id '' a.arc.carrier
+    exact (Set.image_id _).symm
   · rfl
 
 /-- At an ordinary contact, a selected ray has a selected continuation
