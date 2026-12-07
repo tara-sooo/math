@@ -1,0 +1,185 @@
+import CurvedDudeney.Delta.EnumerationFree.MotionWords
+
+set_option autoImplicit false
+noncomputable section
+namespace CurvedDudeney.Delta
+open EnumerationFree
+open scoped Classical
+
+section TwoInvolutions
+variable {X : Type} (r s : X → X)
+  (hr : Function.Involutive r) (hs : Function.Involutive s)
+
+/-- A directed boundary step is crossing a band and switching sides at
+its terminal disk. Crossing reverses the traversal. -/
+theorem boundary_reverse_step (x : X) :
+    (s ∘ r) (r ((s ∘ r) x)) = r x := by
+  change s (r (r (s (r x)))) = r x
+  rw [hr,hs]
+
+theorem boundary_path_iterate {p : X → X} {x y : X}
+    (h : Relation.ReflTransGen (fun a b => p a=b) x y) :
+    ∃ n, iterateMap p n x=y := by
+  induction h with
+  | refl => exact ⟨0,rfl⟩
+  | tail _ hstep ih =>
+    obtain ⟨n,hn⟩ := ih
+    exact ⟨n+1,by change p (iterateMap p n x)=_; rw [hn,hstep]⟩
+
+/-- A reversing fixed-point-free pair of involutions produces two
+distinct directed orbits per unoriented circuit. No assumption on the
+length of a circuit (including the two-flag case) is needed. -/
+theorem boundary_reverse_not_iterate
+    (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x)
+    (n : ℕ) (x : X) : r x≠iterateMap (s ∘ r) n x := by
+  induction n using Nat.strong_induction_on generalizing x with
+  | h n ih =>
+    intro he
+    cases n with
+    | zero => exact hr0 x he
+    | succ n =>
+      cases n with
+      | zero => exact hs0 (r x) he.symm
+      | succ n =>
+        let p := s ∘ r
+        have hp : Function.Injective p := hs.injective.comp hr.injective
+        have hstep : p (r (p x))=r x := boundary_reverse_step r s hr hs x
+        have hiter : iterateMap p (n+2) x=p (iterateMap p n (p x)) := by
+          calc
+            _ = iterateMap p (n+1) (p x) := iterateMap_add p (n+1) 1 x
+            _ = _ := rfl
+        have hh : r (p x)=iterateMap p n (p x) := by
+          apply hp
+          exact hstep.trans (he.trans hiter)
+        exact ih n (by omega) (p x) hh
+
+theorem boundary_reverse_distinct
+    (hr0 : ∀ x, r x≠x) (hs0 : ∀ x, s x≠x) (x : X) :
+    ¬ Relation.ReflTransGen (fun a b => (s ∘ r) a=b) x (r x) := by
+  intro h
+  obtain ⟨n,hn⟩ := boundary_path_iterate h
+  exact boundary_reverse_not_iterate r s hr hs hr0 hs0 n x hn.symm
+
+end TwoInvolutions
+
+section ActualRibbon
+variable {D : Three} {I : Incidence D} {F : Skeleton I}
+  {W : WholeArcPartition F} {S : SynchronizedIncidence W} (E : ExteriorData S)
+
+theorem exteriorFlag_bit_distinct (i j : Fin (2*E.m)) :
+    exteriorFlag E i false ≠ exteriorFlag E j true := by
+  intro h
+  have hf := congrArg Prod.fst h
+  have hij : i=j := E.leaf.injective (Subtype.ext hf)
+  subst j
+  have hb := congrArg Prod.snd h
+  change globalStartBit S (E.leaf i).val = !globalStartBit S (E.leaf i).val at hb
+  cases globalStartBit S (E.leaf i).val <;> contradiction
+
+theorem ribbonSwitch_ne (f : RibbonFlag S.diagram) : ribbonSwitch E f≠f := by
+  by_cases h : S.overlap.twin f.1=f.1
+  · obtain ⟨i,b,rfl⟩ := exteriorFlag_covers E f h
+    cases b
+    · rw [ribbonSwitch_start]
+      exact Ne.symm (exteriorFlag_bit_distinct E i (E.next.symm i))
+    · rw [ribbonSwitch_end]
+      exact exteriorFlag_bit_distinct E (E.next i) i
+  · intro he
+    rw [ribbonSwitch_internal E f h] at he
+    exact h (congrArg Prod.fst he)
+
+theorem ribbonCross_ne (f : RibbonFlag S.diagram) :
+    ribbonCross (S := S) f≠f := by
+  intro h
+  exact congruent_ne f.1 (congrArg Prod.fst h)
+
+/-- Reversal of an actual full flag circuit, including internal slots. -/
+theorem ribbonCircuit_reverse_step (f : RibbonFlag S.diagram) :
+    ribbonCircuit E (ribbonCross (S := S) (ribbonCircuit E f))=
+      ribbonCross (S := S) f :=
+  boundary_reverse_step (ribbonCross (S := S)) (ribbonSwitch E)
+    (ribbonCross_involutive (S := S)) (ribbonSwitch_involutive E) f
+
+theorem ribbonCircuit_reverse_distinct (f : RibbonFlag S.diagram) :
+    (certifiedRibbonIncidence E).circuitOf f ≠
+      (certifiedRibbonIncidence E).circuitOf (ribbonCross (S := S) f) := by
+  intro h
+  have hp := ((certifiedRibbonIncidence E).circuitClass _ _).1 h
+  exact boundary_reverse_distinct (ribbonCross (S := S)) (ribbonSwitch E)
+    (ribbonCross_involutive (S := S)) (ribbonSwitch_involutive E)
+    (ribbonCross_ne (S := S)) (ribbonSwitch_ne E) f hp
+
+end ActualRibbon
+
+section ExteriorRibbon
+variable {D : Three} {I : Incidence D} {F : Skeleton I}
+  {W : WholeArcPartition F} {S : SynchronizedIncidence W} (E : ExteriorData S)
+
+abbrev ExteriorFlagType := Fin (2*E.m) × Bool
+
+def exteriorFlagVertex (f : ExteriorFlagType E) : Fin (2*E.m) :=
+  if f.2 then E.next f.1 else f.1
+
+/-- The two switches on the compressed N band graph. -/
+def exteriorCross (f : ExteriorFlagType E) : ExteriorFlagType E :=
+  (E.mate f.1, f.2 != E.reverseEnds f.1)
+
+def exteriorSwitch (f : ExteriorFlagType E) : ExteriorFlagType E :=
+  if f.2 then (E.next f.1,false) else (E.next.symm f.1,true)
+
+theorem exteriorCross_involutive : Function.Involutive (exteriorCross E) := by
+  rintro ⟨i,b⟩
+  apply Prod.ext
+  · exact E.mate_involutive i
+  · change ((b != E.reverseEnds i) != E.reverseEnds (E.mate i))=b
+    rw [E.pairReverse]
+    cases b <;> cases E.reverseEnds i <;> rfl
+
+theorem exteriorSwitch_involutive : Function.Involutive (exteriorSwitch E) := by
+  rintro ⟨i,b⟩
+  cases b
+  · simp [exteriorSwitch]
+  · simp [exteriorSwitch]
+
+theorem exteriorCross_ne (f : ExteriorFlagType E) : exteriorCross E f≠f := by
+  intro h
+  exact E.mate_ne f.1 (congrArg Prod.fst h)
+
+theorem exteriorSwitch_ne (f : ExteriorFlagType E) : exteriorSwitch E f≠f := by
+  rcases f with ⟨i,b⟩
+  cases b <;> simp [exteriorSwitch]
+
+def exteriorCircuit : ExteriorFlagType E → ExteriorFlagType E :=
+  exteriorSwitch E ∘ exteriorCross E
+
+theorem exteriorCircuit_reverse_distinct (f : ExteriorFlagType E) :
+    ¬ Relation.ReflTransGen (fun a b => exteriorCircuit E a=b) f (exteriorCross E f) :=
+  boundary_reverse_distinct (exteriorCross E) (exteriorSwitch E)
+    (exteriorCross_involutive E) (exteriorSwitch_involutive E)
+    (exteriorCross_ne E) (exteriorSwitch_ne E) f
+
+theorem exteriorSwitch_vertex (f : ExteriorFlagType E) :
+    exteriorFlagVertex E (exteriorSwitch E f)=exteriorFlagVertex E f := by
+  rcases f with ⟨i,b⟩
+  cases b <;> simp [exteriorSwitch,exteriorFlagVertex]
+
+theorem exteriorCross_vertex (i : Fin (2*E.m)) (b : Bool) :
+    exteriorFlagVertex E (exteriorCross E (i,b))=E.partnerVertex i b := rfl
+
+theorem exteriorCircuit_class (f : ExteriorFlagType E) :
+    (actualEndpointQuotient E).index (exteriorFlagVertex E (exteriorCircuit E f))=
+      (actualEndpointQuotient E).index (exteriorFlagVertex E f) := by
+  rcases f with ⟨i,b⟩
+  change (actualEndpointQuotient E).index
+    (exteriorFlagVertex E (exteriorSwitch E (exteriorCross E (i,b))))=_
+  rw [exteriorSwitch_vertex,exteriorCross_vertex]
+  exact (actualEndpoint_partner E i b).symm
+
+/-- When the N bands preserve orientation, the coherent boundary
+directions are the start flags. The actual successor is sigma pi. -/
+theorem exteriorCircuit_coherent (h : ∀ i, E.reverseEnds i=true)
+    (i : Fin (2*E.m)) : exteriorCircuit E (i,false)=(E.next (E.mate i),false) := by
+  simp [exteriorCircuit,exteriorCross,exteriorSwitch,h]
+
+end ExteriorRibbon
+end CurvedDudeney.Delta
