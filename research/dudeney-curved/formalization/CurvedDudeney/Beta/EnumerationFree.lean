@@ -279,7 +279,8 @@ theorem residualAddedTarget_injective {D : Three} {I : Incidence D}
     {F : Skeleton I} (J : IncidenceGeometry I) :
     Function.Injective (fun p : {p : ResidualPort D // p ∈ residualAddedPorts F} =>
       (residualAddedTarget p, p.val.2)) :=
-  ordinary_port_target_injective J residualAddedTarget
+  ordinary_port_target_injective J
+    (A := {p | p ∈ residualAddedPorts F}) (fun p => residualAddedTarget p)
     (fun p => (residualAddedTarget_spec p).1)
 
 /-- The injection uses the original cut and the opposite color. It
@@ -350,7 +351,8 @@ theorem finite_gap_family_of_no_repeat {σ A : Type*}
     letI : Finite (Set.range (walk f s)) := hf
     let g : ℕ → Set.range (walk f s) := fun i => ⟨walk f s i, ⟨i, rfl⟩⟩
     have hg : Function.Injective g := fun i j h => hinj (congrArg Subtype.val h)
-    exact (not_finite ℕ) (Finite.of_injective g hg)
+    letI : Finite ℕ := Finite.of_injective g hg
+    exact not_finite ℕ
   · exact hn he
 
 /-- Local two-sided support is invariant under an ordinary contact,
