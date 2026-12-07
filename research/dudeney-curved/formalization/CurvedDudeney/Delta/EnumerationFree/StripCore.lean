@@ -100,6 +100,85 @@ theorem uniform_bridge_zero (u v t : Word) (a b : ℤ)
   independent_bridge (wordAb u) (wordAb t) a b hu ht
     (heis_conjugate_inverse_obstruction u v t hv hp)
 
+theorem wordAb_generator (i : Fin 2) :
+    wordAb (FreeGroup.of i) = if i=0 then (1,0) else (0,1) := by
+  unfold wordAb heis
+  rw [FreeGroup.lift_apply_of]
+  split <;> rfl
+
+/-- Every homomorphism from the two-generator free group to an abelian
+group factors through the integer coordinates already used by Heisenberg.
+No presentation or commutator subgroup library is required. -/
+theorem wordAb_abelian_image {G : Type} [CommGroup G] (f : Word →* G)
+    (w : Word) :
+    f w = (f (FreeGroup.of (0 : Fin 2)))^(wordAb w).1 *
+      (f (FreeGroup.of (1 : Fin 2)))^(wordAb w).2 := by
+  refine FreeGroup.induction_on w ?_ ?_ ?_ ?_
+  · simp [wordAb_one]
+  · intro i
+    rw [wordAb_generator]
+    fin_cases i <;> simp
+  · intro i ih
+    rw [map_inv,wordAb_inv,ih]
+    change (_ * _)⁻¹ =
+      (f (FreeGroup.of (0 : Fin 2)))^(-(wordAb (FreeGroup.of i)).1) *
+      (f (FreeGroup.of (1 : Fin 2)))^(-(wordAb (FreeGroup.of i)).2)
+    simp [zpow_neg,mul_comm]
+  · intro u v hu hv
+    rw [map_mul,wordAb_mul,hu,hv]
+    change _ =
+      (f (FreeGroup.of (0 : Fin 2)))^((wordAb u).1+(wordAb v).1) *
+      (f (FreeGroup.of (1 : Fin 2)))^((wordAb u).2+(wordAb v).2)
+    rw [zpow_add,zpow_add]
+    ac_rfl
+
+theorem wordAb_zero_abelian_image {G : Type} [CommGroup G] (f : Word →* G)
+    (w : Word) (h : wordAb w=0) : f w=1 := by
+  rw [wordAb_abelian_image f w,h]
+  simp
+
+/-- Collinear abelianization vectors have commuting Heisenberg images.
+The integer line may be nonprimitive. -/
+theorem heis_commute_of_integer_line (u v : Word) (a b : ℤ)
+    (hn : a≠0 ∨ b≠0)
+    (hu : a*(wordAb u).1+b*(wordAb u).2=0)
+    (hv : a*(wordAb v).1+b*(wordAb v).2=0) :
+    Commute (heis u) (heis v) := by
+  let d := (wordAb u).1*(wordAb v).2-(wordAb v).1*(wordAb u).2
+  have ha : a*d=0 := by
+    calc
+      _ = (wordAb v).2*(a*(wordAb u).1+b*(wordAb u).2)-
+          (wordAb u).2*(a*(wordAb v).1+b*(wordAb v).2) := by dsimp [d]; ring
+      _ = 0 := by rw [hu,hv]; ring
+  have hb : b*d=0 := by
+    calc
+      _ = (wordAb u).1*(a*(wordAb v).1+b*(wordAb v).2)-
+          (wordAb v).1*(a*(wordAb u).1+b*(wordAb u).2) := by dsimp [d]; ring
+      _ = 0 := by rw [hu,hv]; ring
+  have hd : d=0 := hn.elim (fun h => (mul_eq_zero.mp ha).resolve_left h)
+    (fun h => (mul_eq_zero.mp hb).resolve_left h)
+  change heis u*heis v=heis v*heis u
+  apply Heisenberg.ext
+  · change (heis u).x+(heis v).x=(heis v).x+(heis u).x
+    ring
+  · change (heis u).y+(heis v).y=(heis v).y+(heis u).y
+    ring
+  · change (heis u).z+(heis v).z+(heis u).x*(heis v).y =
+      (heis v).z+(heis u).z+(heis v).x*(heis u).y
+    change (heis u).x*(heis v).y-(heis v).x*(heis u).y=0 at hd
+    linarith only [hd]
+
+/-- The uniform-sign contradiction in any abelian linear target, once
+coherent cancellation in the Heisenberg image of N and the integer
+character are supplied by the actual boundary paths. -/
+theorem uniform_bridge_identity {G : Type} [CommGroup G] (f : Word →* G)
+    (u v t : Word) (a b : ℤ)
+    (hu : a*(wordAb u).1+b*(wordAb u).2=0)
+    (ht : a*(wordAb t).1+b*(wordAb t).2≠0)
+    (hv : v=t*u⁻¹*t⁻¹) (hp : heis u*heis v=1) :
+    f u=1 :=
+  wordAb_zero_abelian_image f u (uniform_bridge_zero u v t a b hu ht hv hp)
+
 end GroupLemmas
 
 section Exceptional
