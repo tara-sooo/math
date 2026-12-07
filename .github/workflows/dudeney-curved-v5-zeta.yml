@@ -5,11 +5,13 @@ on:
       - research/dudeney-curved-formalization-v5-zeta
     paths:
       - research/dudeney-curved/formalization/CurvedDudeney/Zeta/EnumerationFree/**
-      - research/dudeney-curved/formalization/docs/ZETA-v5.md
       - .github/workflows/dudeney-curved-v5-zeta.yml
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   zeta:
     if: github.ref == 'refs/heads/research/dudeney-curved-formalization-v5-zeta'
