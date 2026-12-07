@@ -54,12 +54,12 @@ jobs:
             research/dudeney-curved/formalization/.lake/packages/schoenflies-lean/.lake/build
           key: delta-v6-base-3ddf1c523f5dfb93fac3f038b72909775ff32b9e-${{ runner.os }}-${{ runner.arch }}
       - name: Compile delta
-        run: lake build +CurvedDudeney.Delta.EnumerationFree.CoherentCircuits
+        run: lake build +CurvedDudeney.Delta.EnumerationFree.HolonomyReduction
       - name: Audit transitive axioms
         run: |
           set -o pipefail
           cat > /tmp/DeltaV6Audit.lean <<'LEAN'
-          import CurvedDudeney.Delta.EnumerationFree.CoherentCircuits
+          import CurvedDudeney.Delta.EnumerationFree.HolonomyReduction
           import Lean.Util.CollectAxioms
           set_option maxHeartbeats 0 in
           open Lean Elab Command in
@@ -78,6 +78,7 @@ jobs:
                 names.contains `CurvedDudeney.Delta.nCircuit_motion &&
                 names.contains `CurvedDudeney.Delta.coherentNWord_product_ab &&
                 names.contains `CurvedDudeney.Delta.freeGroup_ab_one_image &&
+                names.contains `CurvedDudeney.Delta.coherent_uniform_bridge_zero &&
                 names.contains `CurvedDudeney.Delta.aligned_owner_word do
               throwError "Delta declarations missing from environment"
             let allow := ["propext", "Classical.choice", "Quot.sound"]
