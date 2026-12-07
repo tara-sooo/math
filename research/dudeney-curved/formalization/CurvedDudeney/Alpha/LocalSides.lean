@@ -153,6 +153,59 @@ private theorem pullback_arc_halves (H : Plane ≃ₜ Plane)
     have hh := hparts.ge h'
     exact ⟨hh.1,fun hp => hh.2 ((hmem y).mpr hp)⟩
 
+private theorem chart_model_ball (H : Plane ≃ₜ Plane) (x : Plane)
+    {δ : ℝ} (hδ : 0 < δ) (hleft : -1 < H x 0) (hright : H x 0 < 1) :
+    ∃ e : ℝ, 0 < e ∧
+      Metric.ball (H x) e ⊆ H.symm ⁻¹' Metric.ball x δ ∧
+      Metric.ball (H x) e ⊆ {z : Plane | -1 < z 0 ∧ z 0 < 1} := by
+  let N₁ : Set Plane := H.symm ⁻¹' Metric.ball x δ
+  let N₂ : Set Plane := {y : Plane | -1 < y 0}
+  let N₃ : Set Plane := {y : Plane | y 0 < 1}
+  have hc : Continuous (fun y : Plane => y 0) :=
+    PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0
+  have hbo : IsOpen (Metric.ball x δ) := Metric.isOpen_ball
+  have h₁ : IsOpen N₁ := hbo.preimage H.symm.continuous
+  have h₂ : IsOpen N₂ := isOpen_lt (continuous_const (c := (-1 : ℝ))) hc
+  have h₃ : IsOpen N₃ := isOpen_lt hc (continuous_const (c := (1 : ℝ)))
+  have h₄ : IsOpen (N₂ ∩ N₃) := h₂.inter h₃
+  have hN : IsOpen (N₁ ∩ (N₂ ∩ N₃)) := h₁.inter h₄
+  have hx₁ : H x ∈ N₁ := by
+    change H.symm (H x) ∈ Metric.ball x δ
+    rw [H.symm_apply_apply]
+    exact Metric.mem_ball_self hδ
+  have hxN : H x ∈ N₁ ∩ (N₂ ∩ N₃) := ⟨hx₁,hleft,hright⟩
+  obtain ⟨e,he,hball⟩ := Metric.isOpen_iff.mp hN (H x) hxN
+  refine ⟨e,he,?_,?_⟩
+  · intro z hz
+    exact (hball hz).1
+  · intro z hz
+    exact (hball hz).2
+
+private theorem chart_pullback_neighborhood (H : Plane ≃ₜ Plane)
+    {P : Set Plane} (hP : H '' P = sideBottom) (x : Plane)
+    {δ e : ℝ} (he : 0 < e)
+    (hsmall : Metric.ball (H x) e ⊆ H.symm ⁻¹' Metric.ball x δ)
+    (hstrip : Metric.ball (H x) e ⊆ {z : Plane | -1 < z 0 ∧ z 0 < 1}) :
+    ∃ W U V : Set Plane, IsOpen W ∧ x ∈ W ∧ W ⊆ Metric.ball x δ ∧
+      IsPreconnected U ∧ IsPreconnected V ∧ W \ P = U ∪ V := by
+  obtain ⟨U,V,hU,hV,hparts⟩ := model_ball_halves (H x) e hstrip
+  let W : Set Plane := H ⁻¹' Metric.ball (H x) e
+  have hbo : IsOpen (Metric.ball (H x) e) := Metric.isOpen_ball
+  have hW : IsOpen W := hbo.preimage H.continuous
+  have hxW : x ∈ W := Metric.mem_ball_self he
+  have hWsmall : W ⊆ Metric.ball x δ := by
+    intro y hy
+    change H y ∈ Metric.ball (H x) e at hy
+    have hn : H.symm (H y) ∈ Metric.ball x δ := hsmall hy
+    simpa only [H.symm_apply_apply] using hn
+  have hU' : IsPreconnected (H.symm '' U) :=
+    hU.image H.symm H.symm.continuous.continuousOn
+  have hV' : IsPreconnected (H.symm '' V) :=
+    hV.image H.symm H.symm.continuous.continuousOn
+  have hparts' : W \ P = H.symm '' U ∪ H.symm '' V :=
+    pullback_arc_halves H hP hparts
+  exact ⟨W,H.symm '' U,H.symm '' V,hW,hxW,hWsmall,hU',hV',hparts'⟩
+
 /-- A local two-sided chart on an arbitrary embedded arc with a Jordan
 completion. The neighborhood may be smaller than the original disk. -/
 theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
@@ -166,31 +219,9 @@ theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
   have hxB : H x ∈ sideBottom := hH.le (mem_image_of_mem H hx)
   have hnep : H x ≠ cornerSW := fun h => hxp (H.injective (h.trans hp.symm))
   have hneq : H x ≠ cornerSE := fun h => hxq (H.injective (h.trans hq.symm))
-  have hb := model_endpoint_bounds (H x) hxB hnep hneq
-  let N : Set Plane := (H.symm ⁻¹' Metric.ball x δ) ∩
-    ({y : Plane | -1 < y 0} ∩ {y : Plane | y 0 < 1})
-  have hc0 := PiLp.continuous_apply 2 (fun _ : Fin 2 => ℝ) 0
-  have hN : IsOpen N :=
-    (Metric.isOpen_ball.preimage H.symm.continuous).inter
-      ((isOpen_lt continuous_const hc0).inter (isOpen_lt hc0 continuous_const))
-  have hxN : H x ∈ N := by
-    refine ⟨?_,hb.1,hb.2⟩
-    change H.symm (H x) ∈ Metric.ball x δ
-    rw [H.symm_apply_apply]
-    exact Metric.mem_ball_self hδ
-  obtain ⟨e,he,hball⟩ := Metric.isOpen_iff.mp hN (H x) hxN
-  have hs : Metric.ball (H x) e ⊆ {z : Plane | -1 < z 0 ∧ z 0 < 1} :=
-    fun z hz => (hball hz).2
-  obtain ⟨U,V,hU,hV,hparts⟩ := model_ball_halves (H x) e hs
-  refine ⟨H ⁻¹' Metric.ball (H x) e,H.symm '' U,H.symm '' V,
-    Metric.isOpen_ball.preimage H.continuous,Metric.mem_ball_self he,?_,
-    hU.image _ H.symm.continuous.continuousOn,
-    hV.image _ H.symm.continuous.continuousOn,
-    pullback_arc_halves H hH hparts⟩
-  intro y hy
-  have hn := (hball hy).1
-  change H.symm (H y) ∈ Metric.ball x δ at hn
-  rwa [H.symm_apply_apply] at hn
+  obtain ⟨hleft,hright⟩ := model_endpoint_bounds (H x) hxB hnep hneq
+  obtain ⟨e,he,hs,ht⟩ := chart_model_ball H x hδ hleft hright
+  exact chart_pullback_neighborhood H hH x he hs ht
 
 /-- If a chart exhausts the local complement, then the two halves
 are exactly the actual interior/exterior labels on a smaller ball. -/
