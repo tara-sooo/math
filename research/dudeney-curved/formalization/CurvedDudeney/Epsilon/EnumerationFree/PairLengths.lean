@@ -22,6 +22,11 @@ theorem sum_two_occurrences {X V : Type} [Fintype X] [AddCommMonoid V]
       rw [show (Finset.univ : Finset Bool) = {false,true} by decide]
       simp
 
+/-- Explicit numeral transport through the subfield inclusion. -/
+theorem subfield_coe_two (K : Subfield ℝ) : ((2 : K) : ℝ)=2 := by
+  change K.subtype (2 : K)=2
+  exact map_ofNat K.subtype 2
+
 section Pairs
 variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {W : WholeArcPartition F} {S : SynchronizedIncidence W}
@@ -68,7 +73,7 @@ theorem sidePair_actual (K : Subfield ℝ) :
       (sum_two_occurrences E.pairCount (fun i => if E.side i=r then E.length i else 0)).symm
     _ = sideDemand r := E.sideSum r
     _ = _ := by
-      by_cases h : r.val<3 <;> norm_num [sideDemand,Ttotals,Stotals,h]
+      by_cases h : r.val<3 <;> norm_num [sideDemand,Ttotals,Stotals,h,subfield_coe_two]
 
 /-- Recover the two separate feasible side-demand systems from actual
 lengths; no positivity requirement is imposed on either solution. -/
@@ -105,7 +110,7 @@ theorem sidePair_decode_row {K : Subfield ℝ} (x : Fin E.m → K)
       change _ = (↑((if E.side (firstOccurrence E e)=r then (1 : K) else 0) +
         (if E.side (secondOccurrence E e)=r then (1 : K) else 0)) : ℝ) * (x e : ℝ)
       simp only [occurrenceWeight,firstOccurrence,secondOccurrence,Equiv.apply_symm_apply]
-      split_ifs <;> norm_num <;> ring
+      split_ifs <;> norm_num [subfield_coe_two] <;> ring
     _ = _ := hr
 
 end Pairs

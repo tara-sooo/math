@@ -48,8 +48,12 @@ jobs:
           lake build +CurvedDudeney.Epsilon.EnumerationFree.PairLengths
           lake env lean CurvedDudeney/Epsilon/EnumerationFree/AuditPairLengths.lean | tee /tmp/epsilon-pairs-audit.log
           grep -q EPSILON_V5_PAIR_AXIOM_AUDIT_OK /tmp/epsilon-pairs-audit.log
-      - name: Compile epsilon proof modules
-        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.Surjectivity +CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
+      - name: Compile coordinate rows independently
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
+      - name: Compile frame and length proof modules
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.Surjectivity
       - name: Transitive axiom audit
         run: |
           set -o pipefail
