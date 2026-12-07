@@ -96,8 +96,8 @@ theorem exists_side_head (E : ExteriorData S) (r : Fin 7) :
 theorem triangle_coord_mem (i : Fin 3) (j : Fin 2) :
     (if j=0 then (triangleVertex i).1 else (triangleVertex i).2) ∈
       Zeta.realCyclotomic := by
-  fin_cases i <;> fin_cases j <;>
-    (norm_num [triangleVertex]; exact Zeta.sqrt_three_mem_realCyclotomic)
+  fin_cases i <;> fin_cases j <;> norm_num [triangleVertex]
+  all_goals exact Zeta.sqrt_three_mem_realCyclotomic
 
 /-- Construct the field-valued chart coefficients and actual side-head
 indices. The aligned target directions and unit tips are the remaining

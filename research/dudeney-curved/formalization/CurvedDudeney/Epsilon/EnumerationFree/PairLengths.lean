@@ -68,7 +68,8 @@ theorem sidePair_actual (K : Subfield ℝ) :
         E.length (firstOccurrence E e) = _
       by_cases h : E.side (firstOccurrence E e)=r <;>
         by_cases h' : E.side (secondOccurrence E e)=r <;>
-        (simp [h,h',hl]; ring)
+        simp [h,h',hl]
+      all_goals ring
     _ = ∑ i : Fin (2*E.m), if E.side i=r then E.length i else 0 :=
       (sum_two_occurrences E.pairCount (fun i => if E.side i=r then E.length i else 0)).symm
     _ = sideDemand r := E.sideSum r
@@ -110,7 +111,8 @@ theorem sidePair_decode_row {K : Subfield ℝ} (x : Fin E.m → K)
       change _ = (↑((if E.side (firstOccurrence E e)=r then (1 : K) else 0) +
         (if E.side (secondOccurrence E e)=r then (1 : K) else 0)) : ℝ) * (x e : ℝ)
       simp only [occurrenceWeight,firstOccurrence,secondOccurrence,Equiv.apply_symm_apply]
-      split_ifs <;> (norm_num [subfield_coe_two]; ring)
+      split_ifs <;> norm_num [subfield_coe_two]
+      all_goals ring
     _ = _ := hr
 
 end Pairs
