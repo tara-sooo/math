@@ -184,7 +184,7 @@ theorem frontier_segment_of_faces {ι : Type*} [Finite ι] {K : Set Plane}
     intro z hz
     exact mem_iInter.mp hz j
   by_cases he : x = u
-  · exact ⟨v,he.trans_ne huv,supporting_face_segment hconv hsub (hn j) hxK hv hj hv'⟩
+  · exact ⟨v,(fun h => huv (he.symm.trans h)),supporting_face_segment hconv hsub (hn j) hxK hv hj hv'⟩
   · exact ⟨u,he,supporting_face_segment hconv hsub (hn j) hxK hu hj hu'⟩
 
 private theorem triangle_corner_injective : Function.Injective triangleCorner := by
@@ -314,7 +314,7 @@ theorem small_frontier_segment {K : Set Plane} {x y : Plane} {ρ : ℝ}
     · exact hxy (sub_eq_zero.mp h).symm
   refine ⟨f t,hne,?_⟩
   intro z hz'
-  exact ⟨hsub ((convex_segment x y).segment_subset (left_mem_segment ℝ x y) hz hz'),
+  exact ⟨hsub ((convex_segment (𝕜 := ℝ) x y).segment_subset (left_mem_segment ℝ x y) hz hz'),
     (convex_ball x ρ).segment_subset (Metric.mem_ball_self hρ) (hball htb) hz'⟩
 
 /-- The parametrization of a nondegenerate segment is a compact arc. -/
@@ -359,7 +359,9 @@ theorem exteriorStraight_of_physical_segment {D : Three} (c : Placement)
   cases c
   · let a := straightSegmentArc p.point y hne
     have hc : a.carrier = segment ℝ p.point y := straightSegmentArc_carrier _ _ _
-    have hb : a.carrier ⊆ frontier (D.pieces p.owner) := hc ▸ hB
+    have hb : a.carrier ⊆ frontier (D.pieces p.owner) := by
+      rw [hc]
+      exact hB
     refine ⟨⟨p.owner,a,hb⟩,rfl,straightSegmentArc_straight _ _ _,?_,?_⟩
     · change p.point ∈ a.carrier
       rw [hc]
@@ -436,5 +438,68 @@ theorem ownerExteriorStraight (D : Three) : OwnerExteriorStraight D := by
 theorem exteriorIntervals : ExteriorIntervalSupply := by
   intro D I J
   exact ⟨unmarkedExteriorStraight J,ownerExteriorStraight D⟩
+
+
+/-- A germ contains a non-start point in every positive-radius neighborhood. -/
+theorem germ_nonstart_in_ball (a : Arc) {x : Plane} (ha : a.start = x)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ y ∈ a.carrier, y ∈ Metric.ball x ρ ∧ y ≠ x := by
+  obtain ⟨t,ht,hsmall⟩ := arcPrefix_small a hρ
+  refine ⟨a.point t,⟨t,rfl⟩,?_,?_⟩
+  · rw [← ha]
+    exact hsmall ⟨t,⟨unitInterval.nonneg',le_rfl⟩,rfl⟩
+  · intro he
+    exact (ne_of_gt ht) (a.injective (he.trans ha.symm))
+
+/-- The two flags of a Jordan boundary at a site are distinct as germs.
+This needs no choice of positive traversal. -/
+theorem boundaryGerms_distinct {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} (G : BoundaryGerms D c x i) :
+    ¬ SameGermAt x G.incoming G.outgoing := by
+  rintro ⟨ρ,hρ,he⟩
+  obtain ⟨y,hy,hyb,hne⟩ := germ_nonstart_in_ball G.incoming G.incomingStart hρ
+  exact hne (G.meet.le ⟨hy,(he.le ⟨hy,hyb⟩).1⟩)
+
+theorem sameGerm_unique_flag {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} (G : BoundaryGerms D c x i) {a : Arc}
+    (h : SameGermAt x a G.incoming) : ¬ SameGermAt x a G.outgoing :=
+  fun h' => boundaryGerms_distinct G (sameGermAt_trans (sameGermAt_symm h) h')
+
+/-- A punctured local branch cannot be shared by three distinct owners:
+true triple contacts are isolated. -/
+theorem local_germ_at_most_two_owners {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c)) (a : Arc) (ha : a.start = x)
+    {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    {ρ : ℝ} (hρ : 0 < ρ)
+    (hi : a.carrier ∩ Metric.ball x ρ ⊆ frontier (D.placed c i))
+    (hj : a.carrier ∩ Metric.ball x ρ ⊆ frontier (D.placed c j))
+    (hk : a.carrier ∩ Metric.ball x ρ ⊆ frontier (D.placed c k)) : False := by
+  obtain ⟨δ,hδ,hiso⟩ := actualMarks_isolated T x
+  obtain ⟨y,hy,hyb,hne⟩ := germ_nonstart_in_ball a ha (lt_min hρ hδ)
+  have hmem : y ∈ a.carrier ∩ Metric.ball x ρ :=
+    ⟨hy,Metric.ball_subset_ball (min_le_left _ _) hyb⟩
+  exact hiso y (Metric.ball_subset_ball (min_le_right _ _) hyb) hne
+    (actualMark_of_three_owners
+      (three_owners_card ((mem_actualOwners D c y i).mpr (hi hmem))
+        ((mem_actualOwners D c y j).mpr (hj hmem))
+        ((mem_actualOwners D c y k).mpr (hk hmem)) hij hik hjk))
+
+/-- An actual exterior germ can belong to only one owner locally.
+This excludes the middle owner of an exterior triple from either exterior flag. -/
+theorem outer_germ_unique_owner {D : Three} {c : Placement} {x : Plane}
+    (T : TwoCuts (outerRegion c) (D.placed c)) (a : Arc) (ha : a.start = x)
+    {i j : Fin 3} (hij : i ≠ j) {ρ : ℝ} (hρ : 0 < ρ)
+    (ho : a.carrier ∩ Metric.ball x ρ ⊆ frontier (outerRegion c))
+    (hi : a.carrier ∩ Metric.ball x ρ ⊆ frontier (D.placed c i))
+    (hj : a.carrier ∩ Metric.ball x ρ ⊆ frontier (D.placed c j)) : False := by
+  obtain ⟨δ,hδ,hiso⟩ := actualMarks_isolated T x
+  obtain ⟨y,hy,hyb,hne⟩ := germ_nonstart_in_ball a ha (lt_min hρ hδ)
+  have hmem : y ∈ a.carrier ∩ Metric.ball x ρ :=
+    ⟨hy,Metric.ball_subset_ball (min_le_left _ _) hyb⟩
+  have hc : 1 < (actualOwners D c y).card := Finset.one_lt_card.mpr
+    ⟨i,(mem_actualOwners D c y i).mpr (hi hmem),
+      j,(mem_actualOwners D c y j).mpr (hj hmem),hij⟩
+  exact hiso y (Metric.ball_subset_ball (min_le_right _ _) hyb) hne
+    (Or.inr (Or.inl ⟨ho hmem,hc⟩))
 
 end CurvedDudeney.Alpha
