@@ -136,9 +136,9 @@ theorem face_sum_displacement (w : Potentials Q.c) (f : Fin 2) :
     _ = 0 := by
       rw [Finset.sum_sub_distrib,Equiv.sum_comp E.next g,sub_self]
 
+set_option maxHeartbeats 2000000 in
 /-- The actual maps form a complex. Frame compatibility and the two face
 cycles suffice; no rank, dimension or angle assumption is needed. -/
-set_option maxHeartbeats 2000000 in
 theorem vector_zeroComposite : (d1 B).comp (d0 B)=0 := by
   apply LinearMap.ext
   intro w
@@ -157,7 +157,8 @@ theorem vector_zeroComposite : (d1 B).comp (d0 B)=0 := by
       unfold pairContribution
       split_ifs <;> abel
     _ = ∑ i : Fin (2*E.m), if faceOf E i=f then displacement B w i else 0 :=
-      (sum_two_occurrences E.pairCount _).symm
+      (sum_two_occurrences E.pairCount
+         (fun i => if faceOf E i=f then displacement B w i else 0)).symm
     _ = 0 := face_sum_displacement B w f
 
 theorem occurrence_cases (E : ExteriorData S) (i : Fin (2*E.m)) :
@@ -196,14 +197,15 @@ theorem potential_constant_of_kernel (w : Potentials Q.c) (hw : d0 B w=0)
   have hstep (i : Fin (2*E.m)) :
       potentialAt B w (E.next i)=potentialAt B w i := sub_eq_zero.mp (hs i)
   have hp := E.twoCycles i j (faceIndex_injective hij)
-  induction hp with
-  | refl => rfl
-  | tail _ h ih =>
-    rename_i u v
-    change E.next u=v at h
-    have huv : faceOf E u=faceOf E v := by
-      rw [← h,faceOf_next]
-    exact (ih (hij.trans huv.symm)).trans (by rw [← h,hstep])
+  have hpath : ∀ k, Relation.ReflTransGen (fun a b => E.next a=b) i k →
+      potentialAt B w i=potentialAt B w k := by
+    intro k hk
+    induction hk with
+    | refl => rfl
+    | tail _ h ih =>
+      rw [← h,hstep]
+      exact ih
+  exact hpath j hp
 
 /-- One source-source pair with no nonzero fixed vector kills the source
 constant; any actual cross pair then kills the target constant. -/
