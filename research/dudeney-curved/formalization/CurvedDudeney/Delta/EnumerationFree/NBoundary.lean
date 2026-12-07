@@ -19,6 +19,15 @@ abbrev NGenerator (a : Fin (2*E.m)) :=
 
 abbrev NWord (a : Fin (2*E.m)) := FreeGroup (NGenerator E a)
 
+theorem nGenerator_card (a : Fin (2*E.m)) :
+    Fintype.card (NGenerator E a)=E.m-1 := by
+  change Fintype.card {j : Fin E.m // ¬ j=(E.pairCount a).1}=E.m-1
+  rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_subtype_eq]
+
+/-- Reindex the physical non-reference bands in the shared API. -/
+def nGeneratorIndex (a : Fin (2*E.m)) : NGenerator E a ≃ Fin (E.m-1) :=
+  Fintype.equivFinOfCardEq (nGenerator_card E a)
+
 def nGeneratorWord (a : Fin (2*E.m)) (j : Fin E.m) : NWord E a :=
   if h : j=(E.pairCount a).1 then 1 else FreeGroup.of ⟨j,h⟩
 
@@ -131,7 +140,7 @@ theorem nBandAb_product (a : Fin (2*E.m)) :
       rw [Fintype.prod_prod_type]
       apply Finset.prod_eq_one
       intro j _
-      rw [prod_bool]
+      rw [Fintype.prod_bool]
       simp [f]
 
 /-- Coherent boundary cancellation before any map to the ambient F2.
