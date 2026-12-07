@@ -142,3 +142,23 @@ mathematical result nor geometric assumptions were weakened.
 Both source readbacks matched. New run
 [47751968334](https://github.com/tara-sooo/math/actions/runs/47751968334)
 is in progress. SevenRigidity has not yet compiled; both audits pending.
+
+### CI repair — extensional finite-set counts (2026-12-07 JST)
+
+Run [47751968334/job 146406668102](https://github.com/tara-sooo/math/actions/runs/47751968334/job/146406668102)
+completed failure at 13:59 JST. Pin and source-policy checks passed.
+The full `FiniteStage`, `PassPaths` and `SevenCapacity` modules compiled
+successfully (8837–8839/8840), including the general component-distribution
+proof and first-stop closure proofs. Only `SevenRigidity` failed, at
+lines 43, 107, 125, 136, 152, 170, 178, 179, 194, 213, 219 and 251.
+Most diagnostics concerned different decidability instances in filtered
+finite sets and the conditional triangle-tip count. The square-side
+bijection also needed an explicit natural-number goal before omega.
+Commit `b0eb99e24a355f785847cd231b5a9c1a924d2939` replaces the
+fragile definitional equalities by extensional membership and cardinality
+proofs, uses simplification on the actual filter membership hypotheses,
+and proves the conditional count by cases on component equality.
+No geometric premises or theorem statements were weakened.
+Exact remote readback matched. Dedicated run
+[47753540368](https://github.com/tara-sooo/math/actions/runs/47753540368)
+is in progress; SevenRigidity and the two audits remain unconfirmed.
