@@ -74,6 +74,7 @@ theorem straighten_arc_endpoints {P A : Set Plane} {p q : Plane}
 
 /-- A local two-sided chart on an arbitrary embedded arc with a Jordan
 completion. The neighborhood may be smaller than the original disk. -/
+set_option maxHeartbeats 4000000 in
 theorem relative_arc_chart {P A : Set Plane} {p q x : Plane}
     (hP : IsArcBetween P p q) (hA : IsArcBetween A q p)
     (hmeet : ∀ z ∈ P, z ∈ A → z = p ∨ z = q)
