@@ -26,7 +26,6 @@ theorem pathWord_step (P : EdgePath O) (n : ℕ) :
 
 /-- Reversing an odd alternating path reverses every word prefix. -/
 theorem pathWord_reverse_prefix (P R : EdgePath O)
-    (hlen : R.length=P.length)
     (hedge : ∀ j≤P.length, R.edge j=P.edge (P.length-j))
     (j : ℕ) (hj : j≤P.length) :
     pathWord R j=pathWord P (P.length-j)*(pathWord P P.length)⁻¹ := by
@@ -78,7 +77,7 @@ theorem returnWord_mate (i : Fin (2*E.m)) :
     rw [ht]
     exact alternatingWalk_reverse congruent S.overlap.twin congruent_involutive
       S.overlap.involution (E.leaf i).val P.length P.oddLength j hj
-  have h := pathWord_reverse_prefix P R hl he P.length (le_refl _)
+  have h := pathWord_reverse_prefix P R he P.length (le_refl _)
   change pathWord R R.length=(pathWord P P.length)⁻¹
   rw [hl,h,Nat.sub_self]
   simp [pathWord]
@@ -102,9 +101,10 @@ theorem alignedReturnWord_mate (a i : Fin (2*E.m)) :
 theorem alignedReturnWord_reference (a : Fin (2*E.m))
     (ha : E.onSource a ∧ ¬ E.onSource (E.mate a)) :
     alignedReturnWord E a a=1 := by
-  change (E.leaf a).val.1=.source at ha
+  have hs : (E.leaf a).val.1=.source := ha.1
+  have ht : (E.leaf (E.mate a)).val.1≠.source := ha.2
   unfold alignedReturnWord capWord
-  rw [if_pos ha.1,if_neg ha.2]
+  rw [if_pos hs,if_neg ht]
   group
 
 def capAlignment (a : Fin (2*E.m)) (c : Placement) : Plane ≃ᵢ Plane :=
@@ -137,9 +137,8 @@ theorem alignedReturnWord_exact (a i : Fin (2*E.m))
     (ha : E.onSource a ∧ ¬ E.onSource (E.mate a)) :
     relativeLinear D (alignedReturnWord E a i)=motionUnit (actualAlignedMotion E a i) := by
   unfold alignedReturnWord actualAlignedMotion
-  rw [map_mul,map_mul,map_inv,capWord_gauge E a ha,capWord_gauge E a ha,
-    returnWord_gauge,motionUnit_trans,motionUnit_trans,motionUnit_symm,
-    motionUnit_symm]
+  simp only [map_mul,map_inv,capWord_gauge E a ha,returnWord_gauge,
+    motionUnit_trans,motionUnit_symm]
   group
 
 /-- The homomorphism from N's own free group to the ambient theta
@@ -180,14 +179,14 @@ theorem nEvaluation_letter (a i : Fin (2*E.m))
           apply E.pairCount.injective
           rw [E.pairCountExact]
           exact Prod.ext hpair (by rw [ht,hb]; rfl)
-      rcases hta with rfl | hta
-      · rw [map_one,alignedReturnWord_reference E a ha]
-      · rw [hta,alignedReturnWord_mate,alignedReturnWord_reference E a ha,inv_one,map_one]
+      rcases hta with hta | hta
+      · rw [map_one,hta,alignedReturnWord_reference E a ha]
+      · rw [map_one,hta,alignedReturnWord_mate,alignedReturnWord_reference E a ha,inv_one]
     · rename_i hk
-      rw [nEvaluation,FreeGroup.lift_apply_of]
-      rfl
-  rcases hrep with rfl | hi
-  · exact hbase
+      simp [nEvaluation,t]
+  rcases hrep with hi | hi
+  · rw [hi]
+    exact hbase
   · rw [hi,nBandLetter_mate,map_inv,hbase,alignedReturnWord_mate]
 
 /-- The actual motion product in traversal order. The reverse list is
