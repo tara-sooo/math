@@ -45,7 +45,7 @@ theorem endpoint_type_even (U : Finset (Fin (2*E.m)))
     Subtype.ext (E.mate_involutive i.val)
   have hn : ∀ i, p i≠i := fun i he => E.mate_ne i.val (congrArg Subtype.val he)
   obtain ⟨n,hn⟩ := paired_card_even p hp hn
-  exact ⟨n,by simpa [V] using hn⟩
+  exact ⟨n,by rw [← Fintype.card_coe V]; exact hn⟩
 
 theorem singleton_adjacent_pair (i : Fin (2*E.m))
     (h : ∀ j, Q.classOf j=Q.classOf i → j=i)
@@ -73,7 +73,7 @@ end EndpointRules
 /-- The modular angle rule gives tip and flat parity without enumerating
 any partitions. The half-turn bit is 0 or 1. -/
 theorem angle_parity (t s f g h : ℤ)
-    (hh : h=0 ∨ h=1)
+    (_hh : h=0 ∨ h=1)
     (he : (2*t-3*s+6*(f-g))%12=6*h) :
     t%3=0 ∧ s%2=0 ∧ (f+g)%2=(s/2-t/3+h)%2 := by omega
 
@@ -144,7 +144,7 @@ theorem preserving_not_disks_only (P : PreservingData H) (hc : Q.c+4=E.m) : Fals
   have hg := B.generation
   simp only [ha,hb,Set.union_empty] at hg
   have hs : Subgroup.closure (Set.range B.Nloop) ≤ P.rotations12.comap H.linear := by
-    apply Subgroup.closure_le.mpr
+    apply (Subgroup.closure_le _).mpr
     rintro w ⟨j,rfl⟩
     exact P.NImage j
   rw [hg] at hs
