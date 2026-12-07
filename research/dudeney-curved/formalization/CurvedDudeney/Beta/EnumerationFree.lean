@@ -7,6 +7,7 @@ No ray selection or recurrence hypothesis occurs in these arguments. -/
 namespace CurvedDudeney.Beta
 
 open Set
+open scoped BigOperators
 
 set_option autoImplicit false
 
@@ -351,6 +352,91 @@ theorem finite_gap_family_of_no_repeat {σ A : Type*}
     have hg : Function.Injective g := fun i j h => hinj (congrArg Subtype.val h)
     exact (not_finite ℕ) (Finite.of_injective g hg)
   · exact hn he
+
+/-- Local two-sided support is invariant under an ordinary contact,
+including a mark of the opposite placement at either point. -/
+theorem twoSidedSupport_forward {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {c : Placement} {p q : IntrinsicPoint D} (h : Ordinary I c p q)
+    (hp : TwoSidedSupport F p) : TwoSidedSupport F q := by
+  obtain ⟨ε, hε, hsupport⟩ := hp
+  obtain ⟨U, hU, hqU, hchart⟩ := ordinary_chart_at J (ordinary_symm h)
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hU q.point hqU
+  refine ⟨min ε δ, lt_min hε hδ, ?_⟩
+  intro y hy
+  let r : IntrinsicPoint D := ⟨q.owner, y, hy.1⟩
+  have hyd : dist y q.point < min ε δ := hy.2
+  have hrU : r.point ∈ U :=
+    hball (by rw [Metric.mem_ball]; exact lt_of_lt_of_le hyd (min_le_right ε δ))
+  obtain ⟨s, hso, hsp, hrs⟩ := hchart r rfl hrU
+  have hsb : s.point ∈ frontier (D.pieces p.owner) := by
+    rw [← hso]
+    exact s.onBoundary
+  have hsd : s.point ∈ Metric.ball p.point ε := by
+    rw [Metric.mem_ball, hsp, ← ordinaryTransport_point (ordinary_symm h),
+      (ordinaryTransport D c q.owner p.owner).isometry.dist_eq]
+    exact lt_of_lt_of_le hyd (min_le_left ε δ)
+  have hs : s.point ∈ residualSupport F s.owner := by
+    rw [hso]
+    exact hsupport ⟨hsb, hsd⟩
+  exact residualSupport_forward J S (ordinary_symm hrs) hs
+
+theorem twoSidedSupport_ordinary_iff {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {c : Placement} {p q : IntrinsicPoint D} (h : Ordinary I c p q) :
+    TwoSidedSupport F p ↔ TwoSidedSupport F q :=
+  ⟨twoSidedSupport_forward J S h, twoSidedSupport_forward J S (ordinary_symm h)⟩
+
+/-- Construction of the actual port inventory once the three remaining
+geometric counting statements have been proved for these precise sets. -/
+def portInventory_of_counts {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (pairs : ℕ)
+    (hcount : 2 * (residualCuts F).card =
+      (residualMarkedPorts F).card + 2 * pairs + (residualAddedPorts F).card)
+    (heven : (residualAddedPorts F).card % 2 = 0)
+    (hpos : ¬ FiniteResidual F → 0 < (residualAddedPorts F).card) : PortInventory F where
+  cuts := residualCuts F
+  cutsExact := residualCuts_exact F
+  marked := residualMarkedPorts F
+  markedExact := residualMarkedPorts_exact F
+  added := residualAddedPorts F
+  addedExact := residualAddedPorts_exact F
+  addedTarget := residualAddedTarget
+  addedActual := fun p => (residualAddedTarget_spec p).1
+  addedInterior := fun p => (residualAddedTarget_spec p).2
+  addedInjective := residualAddedTarget_injective J
+  pairs := pairs
+  count := hcount
+  addedEven := heven
+  addedLeMarked := residualAdded_le_marked F
+  nonzeroOfInfinite := hpos
+
+/-- An odd positive contribution at each active site implies that a
+positive even total at at most three active sites uses exactly two.
+The site type may distinguish the same point in different placements. -/
+theorem two_active_sites_of_odd_contributions {X : Type*} (A : Finset X)
+    (weight : X → ℕ) (hw : ∀ x ∈ A, weight x = 1 ∨ weight x = 3)
+    (hbound : A.card ≤ 3) (hpos : 0 < ∑ x ∈ A, weight x)
+    (heven : (∑ x ∈ A, weight x) % 2 = 0) : A.card = 2 := by
+  classical
+  have hmod : ∀ B : Finset X, (∀ x ∈ B, weight x = 1 ∨ weight x = 3) →
+      (∑ x ∈ B, weight x) % 2 = B.card % 2 := by
+    intro B
+    induction B using Finset.induction_on with
+    | empty => simp
+    | @insert a B ha ih =>
+      intro hB
+      have hh := ih (fun x hx => hB x (Finset.mem_insert_of_mem hx))
+      have hwa := hB a (Finset.mem_insert_self a B)
+      rw [Finset.sum_insert ha, Finset.card_insert_of_notMem ha]
+      rcases hwa with h | h <;> omega
+  have hn : A.card ≠ 0 := by
+    intro h
+    have hA := Finset.card_eq_zero.mp h
+    simp [hA] at hpos
+  have hh := hmod A hw
+  omega
+
 
 end
 
