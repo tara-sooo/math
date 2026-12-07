@@ -4,7 +4,11 @@ on:
     branches:
       - research/dudeney-curved-formalization-v5-alpha
     paths:
-      - research/dudeney-curved/formalization/CurvedDudeney/Alpha/**
+      - research/dudeney-curved/formalization/**/*.lean
+      - research/dudeney-curved/formalization/lean-toolchain
+      - research/dudeney-curved/formalization/lakefile.toml
+      - research/dudeney-curved/formalization/lake-manifest.json
+      - research/dudeney-curved/formalization/scripts/**
       - .github/workflows/dudeney-curved-v5-alpha.yml
   workflow_dispatch:
 permissions:
