@@ -10,11 +10,11 @@ section Alternating
 
 variable {X : Type} {C I : X → X} {x : X}
   (p : Delta.FirstStop C I x)
-  (hC : Function.Involutive C) (hI : Function.Involutive I)
 
 /-- Equal-phase repeated states can be propagated back to the initial
 endpoint. A first-stop path cannot return to that endpoint. -/
-private theorem no_repeat_same_phase (freeC : ∀ y, C y ≠ y) (hx : I x=x)
+private theorem no_repeat_same_phase
+    (hC : Function.Involutive C) (hI : Function.Involutive I) (freeC : ∀ y, C y ≠ y) (hx : I x=x)
     (j k : ℕ) (hjk : j<k) (hk : k ≤ p.length)
     (hpar : j%2=k%2)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) : False := by
@@ -43,7 +43,8 @@ private theorem no_repeat_same_phase (freeC : ∀ y, C y ≠ y) (hx : I x=x)
 
 /-- Opposite-phase repetition would force a fixed middle congruence
 or a fixed interior overlap, by shrinking the repeated interval. -/
-private theorem no_repeat_opposite_phase (freeC : ∀ y, C y ≠ y)
+private theorem no_repeat_opposite_phase
+    (hC : Function.Involutive C) (hI : Function.Involutive I) (freeC : ∀ y, C y ≠ y)
     (j k : ℕ) (hjk : j<k) (hk : k ≤ p.length)
     (hpar : j%2 ≠ k%2)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) : False := by
@@ -69,14 +70,15 @@ private theorem no_repeat_opposite_phase (freeC : ∀ y, C y ≠ y)
         rw [if_pos h,he,hstep,if_pos hk0,hC]
       · have hk0 : (k-1)%2 ≠ 0 := by omega
         rw [if_neg h,he,hstep,if_neg hk0,hI]
-    exact no_repeat_opposite_phase freeC (j+1) (k-1) (by omega)
+    exact no_repeat_opposite_phase hC hI freeC (j+1) (k-1) (by omega)
       (by omega) (by omega) hnew
 termination_by k-j
 decreasing_by omega
 
 /-- A first-stop path in an arbitrary state space is simple. Finiteness
 of the state space is unnecessary once the return is known. -/
-theorem firstStop_noRepeat (freeC : ∀ y, C y ≠ y) (hx : I x=x)
+theorem firstStop_noRepeat
+    (hC : Function.Involutive C) (hI : Function.Involutive I) (freeC : ∀ y, C y ≠ y) (hx : I x=x)
     (j k : ℕ) (hj : j ≤ p.length) (hk : k ≤ p.length)
     (he : Delta.alternatingWalk C I x j=Delta.alternatingWalk C I x k) :
     j=k := by
@@ -91,7 +93,7 @@ theorem firstStop_noRepeat (freeC : ∀ y, C y ≠ y) (hx : I x=x)
   · exact hlt k j h hj he.symm
 
 /-- Every congruence link at a path state stays in the path. -/
-theorem firstStop_congruent_closed (j : ℕ) (hj : j ≤ p.length) :
+theorem firstStop_congruent_closed (hC : Function.Involutive C) (j : ℕ) (hj : j ≤ p.length) :
     ∃ k ≤ p.length, Delta.alternatingWalk C I x k =
       C (Delta.alternatingWalk C I x j) := by
   have ho := p.odd
@@ -106,7 +108,7 @@ theorem firstStop_congruent_closed (j : ℕ) (hj : j ≤ p.length) :
 
 /-- Every overlap link at a path state stays in the path, including
 the fixed degree-one endpoints. -/
-theorem firstStop_overlap_closed (hx : I x=x) (j : ℕ) (hj : j ≤ p.length) :
+theorem firstStop_overlap_closed (hI : Function.Involutive I) (hx : I x=x) (j : ℕ) (hj : j ≤ p.length) :
     ∃ k ≤ p.length, Delta.alternatingWalk C I x k =
       I (Delta.alternatingWalk C I x j) := by
   by_cases hz : j=0
