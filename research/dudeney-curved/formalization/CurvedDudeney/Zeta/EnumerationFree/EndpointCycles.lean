@@ -43,7 +43,8 @@ theorem endpointRelation_sameCycle (P : PreservingData A.holonomy)
     cases b
     · simpa [ExteriorData.partnerVertex, P.reversed k] using step k
     · have hs := (step (A.exterior.mate k)).symm
-      simpa [ExteriorData.partnerVertex, P.reversed k, A.exterior.mate_involutive] using hs
+      rw [A.exterior.mate_involutive k] at hs
+      simpa [ExteriorData.partnerVertex, P.reversed k] using hs
   rcases h with ⟨k,b,rfl,rfl⟩ | ⟨k,b,rfl,rfl⟩
   · exact link k b
   · exact (link k b).symm
@@ -54,6 +55,7 @@ theorem class_iff_sameCycle (P : PreservingData A.holonomy)
   constructor
   · intro h
     have hp := (A.classes.exactClass i j).mp h
+    clear h
     induction hp with
     | refl => exact Equiv.Perm.SameCycle.refl _ _
     | tail _ hstep ih => exact ih.trans (endpointRelation_sameCycle A P hstep)
