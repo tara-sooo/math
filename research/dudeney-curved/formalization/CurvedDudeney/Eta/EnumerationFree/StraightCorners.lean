@@ -271,4 +271,224 @@ theorem straightAt_badTriple_empty {D : Three} {I : Incidence D}
 #print axioms ordinary_twoStraightGerms
 #print axioms straightAt_badTriple_empty
 
+/-- Antipodal first exits of two rooted straight segments force their
+root to lie between the far endpoints. The proof uses only actual
+Euclidean distances and the scalar coefficients of the two points. -/
+theorem flat_exit_forces_root_between {x y z u v : Plane} {r : ℝ}
+    (hr : 0 < r) (hu : u ∈ segment ℝ x y) (hv : v ∈ segment ℝ x z)
+    (hdu : dist u x = r) (hdv : dist v x = r)
+    (hflat : Alpha.exitDot x u v = -r^2) : x ∈ segment ℝ y z := by
+  have hU := Alpha.dist_sq_coords u x
+  have hV := Alpha.dist_sq_coords v x
+  rw [hdu] at hU
+  rw [hdv] at hV
+  unfold Alpha.exitDot at hflat
+  have hzero :
+      (u 0-x 0+(v 0-x 0))^2 + (u 1-x 1+(v 1-x 1))^2 = 0 := by
+    nlinarith only [hU,hV,hflat]
+  have h0 : u 0-x 0+(v 0-x 0) = 0 := by
+    by_contra hn
+    nlinarith only [hzero,sq_pos_of_ne_zero hn,sq_nonneg (u 1-x 1+(v 1-x 1))]
+  have h1 : u 1-x 1+(v 1-x 1) = 0 := by
+    by_contra hn
+    nlinarith only [hzero,sq_pos_of_ne_zero hn,sq_nonneg (u 0-x 0+(v 0-x 0))]
+  rw [segment_eq_image'] at hu hv
+  obtain ⟨t,ht,he⟩ := hu
+  obtain ⟨s,hs,hf⟩ := hv
+  have ht0 : 0 < t := by
+    by_contra! H
+    have h : t=0 := le_antisymm H ht.1
+    rw [h,zero_smul,add_zero] at he
+    rw [← he,dist_self] at hdu
+    linarith
+  have hs0 : 0 < s := by
+    by_contra! H
+    have h : s=0 := le_antisymm H hs.1
+    rw [h,zero_smul,add_zero] at hf
+    rw [← hf,dist_self] at hdv
+    linarith
+  have hts : 0 < t+s := add_pos ht0 hs0
+  rw [← he,← hf] at h0 h1
+  simp only [PiLp.add_apply,PiLp.smul_apply,PiLp.sub_apply,smul_eq_mul] at h0 h1
+  refine ⟨t/(t+s),s/(t+s),div_nonneg ht.1 hts.le,div_nonneg hs.1 hts.le,?_,?_⟩
+  · field_simp
+  · ext i
+    fin_cases i
+    · simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+      field_simp
+      nlinarith only [h0]
+    · simp only [PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+      field_simp
+      nlinarith only [h1]
+
+/-- The two actual boundary germs, in either choice of traversal, have
+nonflat first exits for all sufficiently small radii. No orientation
+of the interior is inferred merely from the cosine equation. -/
+theorem straightCorner_nonflat_firstExits {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) {p : IntrinsicPoint D}
+    (hp : StraightCorner F p) (c : Placement)
+    (G : BoundaryGerms D c (physical c p) p.owner) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ (r : ℝ), r < ρ →
+      ∀ (E : FirstExit G.incoming r) (V : FirstExit G.outgoing r),
+        Alpha.exitDot (physical c p) E.point V.point ≠ -r^2 := by
+  obtain ⟨y,z,hy,hz,hA,hB,hd,hflat⟩ := straightCorner_placed_rays S hp c
+  let x := physical c p
+  let a := Alpha.straightSegmentArc x y hy
+  let b := Alpha.straightSegmentArc x z hz
+  have ha : a.start=x := by change x+(0:ℝ) • (y-x)=x; simp
+  have hb : b.start=x := by change x+(0:ℝ) • (z-x)=x; simp
+  have hac : a.carrier=segment ℝ x y := Alpha.straightSegmentArc_carrier x y hy
+  have hbc : b.carrier=segment ℝ x z := Alpha.straightSegmentArc_carrier x z hz
+  have hne : ¬ SameGermAt x a b := by
+    rintro ⟨ρ,hρ,he⟩
+    obtain ⟨w,hw,hwB,hn⟩ := Alpha.germ_nonstart_in_ball a ha hρ
+    have hw' := (he.le ⟨hw,hwB⟩).1
+    rw [hac] at hw
+    rw [hbc] at hw'
+    exact hn (hd ⟨hw,hw'⟩)
+  have hlocalA : ∃ δ : ℝ, 0 < δ ∧
+      a.carrier ∩ Metric.ball x δ ⊆ frontier (D.placed c p.owner) := by
+    refine ⟨1,by norm_num,?_⟩
+    rw [hac]
+    exact inter_subset_left.trans hA
+  have hlocalB : ∃ δ : ℝ, 0 < δ ∧
+      b.carrier ∩ Metric.ball x δ ⊆ frontier (D.placed c p.owner) := by
+    refine ⟨1,by norm_num,?_⟩
+    rw [hbc]
+    exact inter_subset_left.trans hB
+  have hmatch :
+      (SameGermAt x a G.incoming ∧ SameGermAt x b G.outgoing) ∨
+      (SameGermAt x a G.outgoing ∧ SameGermAt x b G.incoming) := by
+    rcases Alpha.sameGerm_of_local_boundary G a ha hlocalA with h | h
+    · rcases Alpha.sameGerm_of_local_boundary G b hb hlocalB with k | k
+      · exact (hne (Alpha.sameGermAt_trans h (Alpha.sameGermAt_symm k))).elim
+      · exact Or.inl ⟨h,k⟩
+    · rcases Alpha.sameGerm_of_local_boundary G b hb hlocalB with k | k
+      · exact Or.inr ⟨h,k⟩
+      · exact (hne (Alpha.sameGermAt_trans h (Alpha.sameGermAt_symm k))).elim
+  have exit_mem (d e : Arc) (w : Plane) (δ r : ℝ) (hr : r < δ)
+      (he : e.start=x) (hdc : d.carrier=segment ℝ x w)
+      (hmatch : d.carrier ∩ Metric.ball x δ = e.carrier ∩ Metric.ball x δ)
+      (E : FirstExit e r) : E.point ∈ segment ℝ x w := by
+    have hdist : dist E.point x = r := by rw [← he]; exact E.distance
+    have hmem : E.point ∈ e.carrier ∩ Metric.ball x δ :=
+      ⟨⟨E.parameter,rfl⟩,Metric.mem_ball.mpr (hdist.trans_lt hr)⟩
+    rw [← hdc]
+    exact (hmatch.ge hmem).1
+  rcases hmatch with ⟨⟨ρ,hρ,he⟩,⟨δ,hδ,hf⟩⟩ | ⟨⟨ρ,hρ,he⟩,⟨δ,hδ,hf⟩⟩
+  · refine ⟨min ρ δ,lt_min hρ hδ,?_⟩
+    intro r hr E V hdot
+    have hE : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
+    have hV : dist V.point x = r := by rw [← G.outgoingStart]; exact V.distance
+    exact hflat (flat_exit_forces_root_between E.radius_pos
+      (exit_mem a _ y ρ r (hr.trans_le (min_le_left _ _)) G.incomingStart hac he E)
+      (exit_mem b _ z δ r (hr.trans_le (min_le_right _ _)) G.outgoingStart hbc hf V)
+      hE hV hdot)
+  · refine ⟨min ρ δ,lt_min hρ hδ,?_⟩
+    intro r hr E V hdot
+    have hE : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
+    have hV : dist V.point x = r := by rw [← G.outgoingStart]; exact V.distance
+    have hdot' : Alpha.exitDot x V.point E.point = -r^2 := by
+      unfold Alpha.exitDot at hdot ⊢
+      linarith only [hdot]
+    exact hflat (flat_exit_forces_root_between E.radius_pos
+      (exit_mem a _ y ρ r (hr.trans_le (min_le_left _ _)) G.outgoingStart hac he V)
+      (exit_mem b _ z δ r (hr.trans_le (min_le_right _ _)) G.incomingStart hbc hf E)
+      hV hE hdot')
+
+/-- The same actual vertex carries a genuine nonflat sector whenever
+the chosen sector uses these two germs at a sufficiently small radius. -/
+theorem straightCorner_nonflat_sector {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) {p : IntrinsicPoint D}
+    (hp : StraightCorner F p) (c : Placement)
+    (G : BoundaryGerms D c (physical c p) p.owner) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ (r : ℝ), r < ρ →
+      ∀ (A : LocalSector D c (physical c p) p.owner r),
+        A.germs = G → A.angle ≠ Real.pi := by
+  obtain ⟨ρ,hρ,h⟩ := straightCorner_nonflat_firstExits S hp c G
+  refine ⟨ρ,hρ,?_⟩
+  intro r hr A he hπ
+  have hcos := A.cosine
+  rw [hπ,Real.cos_pi,mul_neg_one] at hcos
+  have hcos' : Alpha.exitDot (physical c p) A.incomingExit.point A.outgoingExit.point = -r^2 := by
+    unfold Alpha.exitDot
+    nlinarith only [hcos]
+  cases A with
+  | mk germs incomingExit outgoingExit angle positive lessFull cosine sine =>
+    subst germs
+    exact h r hr incomingExit outgoingExit hcos'
+
+/-- A degree-three site of the actual selected-corner graph is a genuine
+triple site. The graph uses owner-labelled edges, so this statement
+also holds for parallel edges. -/
+theorem degree_three_is_triple {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) (F : Skeleton I) (c : Placement) (x : Plane)
+    (hd : 3 ≤ (straightAt F c x).card) : TripleSite D c x := by
+  classical
+  have hc : (actualOwners D c x).card = 3 := by
+    have hl := straightAt_card_le_owners J F c x
+    have hu := Alpha.owners_card_le_three D c x
+    omega
+  obtain ⟨i,hi⟩ := Finset.card_pos.mp (show 0 < (actualOwners D c x).card by omega)
+  have hx := Alpha.placedSubset D c i
+    (Alpha.frontierPlacedSubset D c i ((mem_actualOwners D c x i).mp hi))
+  by_cases hI : x ∈ interior (outerRegion c)
+  · exact Or.inl ⟨hI,hc⟩
+  · exact Or.inr ⟨⟨by rw [(Alpha.outerClosed D c).frontier_eq]; exact ⟨hx,hI⟩,by omega⟩,hc⟩
+
+theorem degree_three_not_bad {D : Three} {I : Incidence D}
+    {F : Skeleton I} (S : Beta.SkeletonCertificate F) (c : Placement) (x : Plane)
+    (hd : 3 ≤ (straightAt F c x).card) : ¬ BadTriple D c x := by
+  intro H
+  rw [straightAt_badTriple_empty S c x H,Finset.card_empty] at hd
+  omega
+
+theorem twoBad_unique_branch_site {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {F : Skeleton I} (S : Beta.SkeletonCertificate F)
+    (H : TwoBadTriples D) (c d : Placement) (x y : Plane)
+    (hx : 3 ≤ (straightAt F c x).card) (hy : 3 ≤ (straightAt F d y).card) :
+    (c,x) = (d,y) :=
+  twoBad_unique_remaining_triple J H c d x y (degree_three_is_triple J F c x hx)
+    (degree_three_is_triple J F d y hy) (degree_three_not_bad S c x hx)
+    (degree_three_not_bad S d y hy)
+
+/-- Existence of a single actual graph branch, together with the two
+bad sites, saturates the entire triple and exterior-junction budget. -/
+theorem twoBad_branch_forces_three_triples {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {F : Skeleton I} (S : Beta.SkeletonCertificate F)
+    (H : TwoBadTriples D) (c : Placement) (x : Plane)
+    (hd : 3 ≤ (straightAt F c x).card) : 3 ≤ (tripleSites J).card := by
+  classical
+  obtain ⟨a,b,p,q,hab,hp,hq⟩ := H
+  have hn := degree_three_not_bad S c x hd
+  have hpa : (a,p) ≠ (c,x) := by
+    intro he
+    cases Prod.mk.inj he with
+    | intro h₁ h₂ => subst c; subst x; exact hn hp
+  have hqa : (b,q) ≠ (c,x) := by
+    intro he
+    cases Prod.mk.inj he with
+    | intro h₁ h₂ => subst c; subst x; exact hn hq
+  have hsub : ({(a,p),(b,q),(c,x)} : Finset (Placement × Plane)) ⊆ tripleSites J := by
+    intro z hz
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl
+    · exact (mem_tripleSites J a p).mpr hp.1
+    · exact (mem_tripleSites J b q).mpr hq.1
+    · exact (mem_tripleSites J c x).mpr (degree_three_is_triple J F c x hd)
+  have hcard := Finset.card_le_card hsub
+  simpa [hab,hpa,hqa] using hcard
+
+theorem twoBad_branch_forces_junction_counts {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {F : Skeleton I} (S : Beta.SkeletonCertificate F)
+    (H : TwoBadTriples D) (c : Placement) (x : Plane)
+    (hd : 3 ≤ (straightAt F c x).card) :
+    (J.junctions .source).card = 3 ∧ (J.junctions .target).card = 2 :=
+  three_triples_force_junction_counts J (twoBad_branch_forces_three_triples J S H c x hd)
+
+#print axioms straightCorner_nonflat_sector
+#print axioms twoBad_unique_branch_site
+#print axioms twoBad_branch_forces_junction_counts
+
+
 end CurvedDudeney.Eta
