@@ -1,4 +1,4 @@
-import CurvedDudeney.RoundFive
+import CurvedDudeney.EnumerationFree.Area
 
 set_option autoImplicit false
 noncomputable section
@@ -68,7 +68,7 @@ theorem sidePair_actual (K : Subfield ℝ) :
       (sum_two_occurrences E.pairCount (fun i => if E.side i=r then E.length i else 0)).symm
     _ = sideDemand r := E.sideSum r
     _ = _ := by
-      by_cases h : r.val<3 <;> simp [sideDemand,Ttotals,Stotals,h]
+      by_cases h : r.val<3 <;> norm_num [sideDemand,Ttotals,Stotals,h]
 
 /-- Recover the two separate feasible side-demand systems from actual
 lengths; no positivity requirement is imposed on either solution. -/
@@ -104,9 +104,8 @@ theorem sidePair_decode_row {K : Subfield ℝ} (x : Fin E.m → K)
       intro e _
       change _ = (↑((if E.side (firstOccurrence E e)=r then (1 : K) else 0) +
         (if E.side (secondOccurrence E e)=r then (1 : K) else 0)) : ℝ) * (x e : ℝ)
-      by_cases h : E.side (firstOccurrence E e)=r <;>
-        by_cases h' : E.side (secondOccurrence E e)=r <;>
-        simp [h,h',occurrenceWeight,firstOccurrence,secondOccurrence] <;> ring
+      simp only [occurrenceWeight,firstOccurrence,secondOccurrence,Equiv.apply_symm_apply]
+      split_ifs <;> norm_num <;> ring
     _ = _ := hr
 
 end Pairs

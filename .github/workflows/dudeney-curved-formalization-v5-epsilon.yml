@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: dudeney-v5-epsilon-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   epsilon:
     runs-on: ubuntu-latest
@@ -36,7 +39,7 @@ jobs:
           python3 scripts/check-v5-pins.py
           python3 scripts/check-policy.py
       - name: Compile epsilon proof modules
-        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.Frames
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.LengthBudget
       - name: Transitive axiom audit
         run: |
           set -o pipefail

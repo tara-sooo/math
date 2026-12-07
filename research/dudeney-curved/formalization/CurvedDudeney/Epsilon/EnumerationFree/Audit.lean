@@ -1,4 +1,4 @@
-import CurvedDudeney.Epsilon.EnumerationFree.Frames
+import CurvedDudeney.Epsilon.EnumerationFree.LengthBudget
 
 #print axioms CurvedDudeney.Epsilon.sum_two_occurrences
 #print axioms CurvedDudeney.Epsilon.sidePair_actual
@@ -9,6 +9,9 @@ import CurvedDudeney.Epsilon.EnumerationFree.Frames
 #print axioms CurvedDudeney.Epsilon.rotation_difference_surjective
 #print axioms CurvedDudeney.Epsilon.vector_zeroComposite
 #print axioms CurvedDudeney.Epsilon.vector_d0_injective
+
+#print axioms CurvedDudeney.Epsilon.source_pair_exists
+#print axioms CurvedDudeney.Epsilon.weighted_side_sum
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in

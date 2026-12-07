@@ -22,8 +22,11 @@ theorem rotation_fixed_zero (a b x y : ℝ) (hn : a≠1 ∨ b≠0)
   have h1 : b*x+(a-1)*y=0 := by linarith only [hy]
   have hd : (a-1)^2+b^2≠0 := by
     intro h
-    have ha : a=1 := by nlinarith [sq_nonneg b]
-    have hb : b=0 := by nlinarith [sq_nonneg (a-1)]
+    have hA : (a-1)^2=0 := by nlinarith only [h,sq_nonneg (a-1),sq_nonneg b]
+    have hB : b^2=0 := by nlinarith only [h,sq_nonneg (a-1),sq_nonneg b]
+    rw [pow_two] at hA hB
+    have ha : a=1 := sub_eq_zero.mp ((mul_eq_zero.mp hA).elim id id)
+    have hb : b=0 := (mul_eq_zero.mp hB).elim id id
     exact hn.elim (fun h => h ha) (fun h => h hb)
   have hx' : ((a-1)^2+b^2)*x=0 := by
     calc
@@ -127,7 +130,9 @@ theorem face_sum_displacement (w : Potentials Q.c) (f : Fin 2) :
       intro i _
       dsimp only [g]
       rw [faceOf_next]
-      split_ifs <;> simp [displacement]
+      split_ifs
+      · rfl
+      · simp
     _ = 0 := by
       rw [Finset.sum_sub_distrib,E.next.sum_comp g,sub_self]
 
