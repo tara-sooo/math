@@ -717,6 +717,408 @@ theorem residualGap_whole_match {D : Three} {I : Incidence D} {F : Skeleton I}
   · change Metric.diam (closure (arcOpen (isometryArc f a))) = Metric.diam (closure U)
     rw [closure_arcOpen, isometryArc_carrier, hcl, f.isometry.diam_image]
 
+/-! ## v6: finite maximal straight carriers, independently of residual finiteness. -/
+
+/-- Distinct maximal straight carrier keys on a Jordan boundary have
+disjoint open parts. Relative openness supplies a second common point
+whenever the open parts meet. -/
+theorem maximalStraight_disjoint_open {D : Three} {a b : IntrinsicArc D}
+    (ha : MaximalStraight a) (hb : MaximalStraight b) (ho : a.owner = b.owner)
+    (hne : a.arc.carrier ≠ b.arc.carrier) :
+    Disjoint (arcOpen a.arc) (arcOpen b.arc) := by
+  apply Set.disjoint_left.mpr
+  intro x hxa hxb
+  obtain ⟨U, hU, he⟩ := arcOpen_relative_jordan
+    (Alpha.jordanPieceTopology _ (D.jordan b.owner)).2.2.2.2 b.arc b.boundary
+  have hxU : x ∈ U := (he ▸ hxb).2
+  obtain ⟨y, hy, hyA⟩ : ∃ y : Plane, x ≠ y ∧ y ∈ a.arc.carrier := by
+    by_cases h : x = a.arc.start
+    · exact ⟨a.arc.finish, by rw [h]; exact Alpha.arc_start_ne_finish a.arc, arcEnd_mem a.arc true⟩
+    · exact ⟨a.arc.start, h, arcEnd_mem a.arc false⟩
+  have hc : Convex ℝ a.arc.carrier := by
+    rw [ha.1]
+    exact convex_segment (𝕜 := ℝ) _ _
+  obtain ⟨z, hz, hsmall⟩ := short_segment U hU x y hxU hy
+  have hza : z ∈ a.arc.carrier :=
+    hc.segment_subset hxa.1 hyA (hsmall (right_mem_segment ℝ _ _)).1
+  have hzU : z ∈ U := (hsmall (right_mem_segment ℝ _ _)).2
+  have hzb : z ∈ b.arc.carrier := by
+    have hfront : z ∈ frontier (D.pieces b.owner) := ho ▸ a.boundary hza
+    have hm : z ∈ arcOpen b.arc := by rw [he]; exact ⟨hfront, hzU⟩
+    exact hm.1
+  exact hne (maximalStraight_same_of_overlap ha hb ho x z hz hxa.1 hza hxb.1 hzb).2
+
+/-- Use the common Jordan packing theory on actual straight carrier keys.
+The parameter type need not be finite a priori. -/
+theorem finite_maximal_family_of_diam {D : Three} {σ : Type*}
+    (A : σ → IntrinsicArc D) (hmax : ∀ s, MaximalStraight (A s))
+    (hkey : Function.Injective (fun s => straightKey (A s)))
+    (δ : ℝ) (hδ : 0 < δ) (hsize : ∀ s, δ ≤ Metric.diam (A s).arc.carrier) :
+    Finite σ := by
+  classical
+  let W (i : Fin 3) := {s : σ // (A s).owner = i}
+  have hW (i : Fin 3) : Finite (W i) := by
+    apply finite_diam_arcs_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+      (fun s : W i => (A s.val).arc) _ _ δ hδ
+    · intro s x hx
+      rw [← s.property]
+      exact (A s.val).boundary hx
+    · intro s t hne
+      have ho := s.property.trans t.property.symm
+      apply maximalStraight_disjoint_open (hmax s.val) (hmax t.val) ho
+      intro he
+      exact hne (Subtype.ext (hkey ((straightKey_eq_iff _ _).mpr ⟨ho, he⟩)))
+    · exact fun s => hsize s.val
+  letI (i : Fin 3) : Finite (W i) := hW i
+  let f : σ → Σ i : Fin 3, W i := fun s => ⟨(A s).owner, ⟨s, rfl⟩⟩
+  exact Finite.of_injective f (fun s t h => congrArg (fun z : Σ i : Fin 3, W i => z.2.val) h)
+
+/-- At a fixed actual intrinsic occurrence only finitely many maximal
+straight carrier keys meet the point, including their endpoints. -/
+theorem finite_maximal_keys_at_point {D : Three} (i : Fin 3) (x : Plane) :
+    {k : Fin 3 × Set Plane | ∃ a : IntrinsicArc D, MaximalStraight a ∧
+      straightKey a = k ∧ a.owner = i ∧ x ∈ a.arc.carrier}.Finite := by
+  classical
+  let W := {k : Fin 3 × Set Plane | ∃ a : IntrinsicArc D, MaximalStraight a ∧
+      straightKey a = k ∧ a.owner = i ∧ x ∈ a.arc.carrier}
+  change Finite W
+  choose A hmax hkey ho hx using fun k : W => k.property
+  apply finite_arcs_at_point_in_jordan (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
+    (fun k : W => (A k).arc) _ _ x hx
+  · intro k z hz
+    rw [← ho k]
+    exact (A k).boundary hz
+  · intro k l hne
+    have hei := (ho k).trans (ho l).symm
+    apply maximalStraight_disjoint_open (hmax k) (hmax l) hei
+    intro he
+    exact hne (Subtype.ext ((hkey k).symm.trans
+      (((straightKey_eq_iff _ _).mpr ⟨hei, he⟩).trans (hkey l))))
+
+/-- Actual marked maximal carriers are finite, independently of the
+number of unmarked straight intervals of the Jordan curves. -/
+theorem finite_marked_maximal_keys {D : Three} (I : Incidence D) :
+    {k : Fin 3 × Set Plane | ∃ a : IntrinsicArc D, MaximalStraight a ∧
+      MarkedArc I a ∧ straightKey a = k}.Finite := by
+  classical
+  have h := (marked_finite (D := D) (I := I)).biUnion
+    (fun p _ => finite_maximal_keys_at_point p.owner p.point)
+  apply h.subset
+  rintro k ⟨a, ha, ⟨c, x, hm, hx⟩, hk⟩
+  let p : IntrinsicPoint D := ⟨a.owner, x, a.boundary hx⟩
+  exact mem_iUnion₂.mpr ⟨p, ⟨c, hm⟩, a, ha, hk, rfl, hx⟩
+
+/-- A segment containing two distinct points on the reference line has
+a real interval representation on that same line. -/
+theorem segment_on_common_line (x y p q : Plane) (hxy : x ≠ y)
+    (hx : x ∈ segment ℝ p q) (hy : y ∈ segment ℝ p q) :
+    ∃ u v : ℝ, (AffineMap.lineMap x y) '' segment ℝ u v = segment ℝ p q := by
+  rw [segment_eq_image_lineMap] at hx hy
+  obtain ⟨s, _, hs⟩ := hx
+  obtain ⟨t, _, ht⟩ := hy
+  have hst : s ≠ t := by
+    intro he
+    exact hxy (hs.symm.trans (he ▸ ht))
+  let u := (0-s)/(t-s)
+  let v := (1-s)/(t-s)
+  have hu : AffineMap.lineMap x y u = p :=
+    (line_reparam p q x y s t hs ht hst 0).trans (by simp)
+  have hv : AffineMap.lineMap x y v = q :=
+    (line_reparam p q x y s t hs ht hst 1).trans (by simp)
+  exact ⟨u, v, by rw [image_segment, hu, hv]⟩
+
+/-- A maximal straight carrier absorbs any connected interval on its
+line meeting it at the reference point, provided the interval is locally
+in the actual boundary wherever it meets the maximal carrier. This
+compact connected-component argument is independent of incidence. -/
+theorem maximalStraight_absorb_line {D : Three} (a : IntrinsicArc D)
+    (ha : MaximalStraight a) (x y : Plane) (hxy : x ≠ y)
+    (hxyA : segment ℝ x y ⊆ a.arc.carrier) (u v : ℝ)
+    (h0 : (0 : ℝ) ∈ segment ℝ u v)
+    (hlocal : ∀ z ∈ a.arc.carrier ∩ (AffineMap.lineMap x y '' segment ℝ u v),
+      ∃ U : Set Plane, IsOpen U ∧ z ∈ U ∧
+        (AffineMap.lineMap x y '' segment ℝ u v) ∩ U ⊆ frontier (D.pieces a.owner)) :
+    AffineMap.lineMap x y '' segment ℝ u v ⊆ a.arc.carrier := by
+  classical
+  let K := frontier (D.pieces a.owner)
+  let L : ℝ →ᵃ[ℝ] Plane := AffineMap.lineMap x y
+  let P := (L : ℝ → Plane) ⁻¹' K
+  let T := connectedComponentIn P 0
+  let B := segment ℝ u v
+  have hL : Function.Injective L := AffineMap.lineMap_injective ℝ hxy
+  have hx : x ∈ a.arc.carrier := hxyA (left_mem_segment ℝ _ _)
+  have hy : y ∈ a.arc.carrier := hxyA (right_mem_segment ℝ _ _)
+  obtain ⟨l,r,hl,hr,hT⟩ := line_component_interval K
+    (piece_frontier_compact D a.owner) x y hxy (hxyA.trans a.boundary)
+  change T = Icc l r at hT
+  have hTclosed : IsClosed T := hT.symm ▸ isClosed_Icc
+  have hlr : l < r := by linarith
+  have hcarrier : L '' T = a.arc.carrier := by
+    obtain ⟨s,t,he⟩ := segment_on_common_line x y a.arc.start a.arc.finish hxy
+      (ha.1 ▸ hx) (ha.1 ▸ hy)
+    change L '' segment ℝ s t = _ at he
+    rw [← ha.1] at he
+    have hsub : segment ℝ s t ⊆ P := by
+      intro z hz
+      apply a.boundary
+      rw [← he]
+      exact ⟨z,hz,rfl⟩
+    have hzero : (0 : ℝ) ∈ segment ℝ s t := by
+      rw [← he] at hx
+      obtain ⟨z,hz,hze⟩ := hx
+      have hz0 : z = 0 := hL (hze.trans (by simp [L]))
+      exact hz0 ▸ hz
+    have hsegT : segment ℝ s t ⊆ T :=
+      (by rw [segment_eq_uIcc]; exact isPreconnected_uIcc :
+        IsPreconnected (segment ℝ s t)).subset_connectedComponentIn hzero hsub
+    have hAT : a.arc.carrier ⊆ L '' T := by rw [← he]; exact image_mono hsegT
+    have heT : L '' T = segment ℝ (L l) (L r) := by
+      rw [hT, ← segment_eq_Icc hlr.le, image_segment]
+    have hBnd : segment ℝ (L l) (L r) ⊆ K := by
+      rw [← heT]
+      rintro _ ⟨z,hz,rfl⟩
+      exact connectedComponentIn_subset P 0 hz
+    let b : IntrinsicArc D := ⟨a.owner, segmentArc (L l) (L r) (hL.ne hlr.ne),
+      by rw [segmentArc_carrier]; exact hBnd⟩
+    have hab : a.arc.carrier ⊆ b.arc.carrier := by
+      change _ ⊆ (segmentArc _ _ _).carrier
+      rw [segmentArc_carrier, ← heT]
+      exact hAT
+    have hEq := ha.2 b rfl (segmentArc_straight _ _ _) hab
+    change a.arc.carrier = (segmentArc _ _ _).carrier at hEq
+    rw [segmentArc_carrier, ← heT] at hEq
+    exact hEq.symm
+  have hnear (z : B ∩ T) : ∃ U : Set ℝ, IsOpen U ∧ z.val ∈ U ∧
+      ∀ w ∈ B, w ∈ U → w ∈ T := by
+    have hz : L z.val ∈ a.arc.carrier := by
+      rw [← hcarrier]
+      exact ⟨z.val,z.property.2,rfl⟩
+    obtain ⟨U,hU,hzU,hsub⟩ := hlocal (L z.val) ⟨hz,⟨z.val,z.property.1,rfl⟩⟩
+    obtain ⟨δ,hδ,hball⟩ := Metric.isOpen_iff.mp
+      (hU.preimage AffineMap.lineMap_continuous) z.val hzU
+    refine ⟨Metric.ball z.val δ, Metric.isOpen_ball, Metric.mem_ball_self hδ, ?_⟩
+    intro w hw hwball
+    have hsegB : segment ℝ z.val w ⊆ B :=
+      (convex_segment ℝ u v).segment_subset z.property.1 hw
+    have hsegU : segment ℝ z.val w ⊆ Metric.ball z.val δ :=
+      (convex_ball z.val δ).segment_subset (Metric.mem_ball_self hδ) hwball
+    have hsegP : segment ℝ z.val w ⊆ P := by
+      intro t ht
+      exact hsub ⟨⟨t,hsegB ht,rfl⟩, hball (hsegU ht)⟩
+    have hsegT := (by rw [segment_eq_uIcc]; exact isPreconnected_uIcc :
+        IsPreconnected (segment ℝ z.val w)).subset_connectedComponentIn
+          (left_mem_segment ℝ _ _) hsegP
+    rw [← connectedComponentIn_eq z.property.2] at hsegT
+    exact hsegT (right_mem_segment ℝ _ _)
+  choose U hU hzU hmap using hnear
+  let V := ⋃ z : B ∩ T, U z
+  have hV : IsOpen V := isOpen_iUnion hU
+  have hcov : B ⊆ V ∪ Tᶜ := by
+    intro w hw
+    by_cases ht : w ∈ T
+    · exact Or.inl (mem_iUnion.mpr ⟨⟨w,hw,ht⟩,hzU ⟨w,hw,ht⟩⟩)
+    · exact Or.inr ht
+  have hVT : B ∩ V ⊆ T := by
+    rintro w ⟨hw,hwV⟩
+    obtain ⟨z,hz⟩ := mem_iUnion.mp hwV
+    exact hmap z w hw hz
+  have hzeroT : (0 : ℝ) ∈ T := by rw [hT]; exact ⟨hl,by linarith⟩
+  have hall : B ⊆ T := by
+    intro w hw
+    by_contra hn
+    have hzV : (0 : ℝ) ∈ V := (hcov h0).resolve_right (fun h => h hzeroT)
+    have hB : IsPreconnected B := by
+      change IsPreconnected (segment ℝ u v)
+      rw [segment_eq_uIcc]
+      exact isPreconnected_uIcc
+    obtain ⟨z,hz,hzV,hzT⟩ := hB V Tᶜ hV hTclosed.isOpen_compl
+      hcov ⟨0,h0,hzV⟩ ⟨w,hw,hn⟩
+    exact hzT (hVT ⟨hz,hzV⟩)
+  rw [← hcarrier]
+  exact image_mono hall
+
+theorem maximalStraight_absorb_segment {D : Three} (a : IntrinsicArc D)
+    (ha : MaximalStraight a) (p q x y : Plane) (hxy : x ≠ y)
+    (hxA : x ∈ a.arc.carrier) (hyA : y ∈ a.arc.carrier)
+    (hxB : x ∈ segment ℝ p q) (hyB : y ∈ segment ℝ p q)
+    (hlocal : ∀ z ∈ a.arc.carrier ∩ segment ℝ p q,
+      ∃ U : Set Plane, IsOpen U ∧ z ∈ U ∧
+        segment ℝ p q ∩ U ⊆ frontier (D.pieces a.owner)) :
+    segment ℝ p q ⊆ a.arc.carrier := by
+  obtain ⟨u,v,he⟩ := segment_on_common_line x y p q hxy hxB hyB
+  have hL : Function.Injective (AffineMap.lineMap x y : ℝ → Plane) :=
+    AffineMap.lineMap_injective ℝ hxy
+  have h0 : (0 : ℝ) ∈ segment ℝ u v := by
+    rw [← he] at hxB
+    obtain ⟨z,hz,hze⟩ := hxB
+    have hz0 : z = 0 := hL (hze.trans (by simp))
+    exact hz0 ▸ hz
+  have hc : Convex ℝ a.arc.carrier := by rw [ha.1]; exact convex_segment (𝕜 := ℝ) _ _
+  rw [← he]
+  exact maximalStraight_absorb_line a ha x y hxy (hc.segment_subset hxA hyA)
+    u v h0 (by rw [he]; exact hlocal)
+
+/-- Isometry images retain straightness of the actual carrier. -/
+theorem isometryArc_straight (f : Plane ≃ᵢ Plane) (a : Arc)
+    (ha : a.IsStraight) : (isometryArc f a).IsStraight := by
+  change (isometryArc f a).carrier = segment ℝ (f a.start) (f a.finish)
+  rw [isometryArc_carrier, ha, isometry_segment]
+
+/-- On a positive overlap with an unmarked maximal carrier, the entire
+carrier matches the other maximal carrier, even if the latter initially
+is allowed to have marks. The reverse local chart at every common point
+precludes a longer interval on the destination side. -/
+theorem maximalStraight_whole_overlap {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {a b : IntrinsicArc D} (ha : MaximalStraight a)
+    (hb : MaximalStraight b) (hne : a.owner ≠ b.owner) (c : Placement)
+    (hu : ∀ x ∈ a.arc.carrier, x ∉ I.marks c a.owner)
+    (x y : Plane) (hxy : x ≠ y)
+    (hxa : x ∈ arcPhysical c a) (hxb : x ∈ arcPhysical c b)
+    (hya : y ∈ arcPhysical c a) (hyb : y ∈ arcPhysical c b) :
+    ordinaryTransport D c a.owner b.owner '' a.arc.carrier = b.arc.carrier := by
+  rw [arcPhysical_image] at hxa hxb hya hyb
+  obtain ⟨s,hs,hsx⟩ := hxa
+  obtain ⟨t,ht,htx⟩ := hxb
+  obtain ⟨u,huA,huy⟩ := hya
+  obtain ⟨v,hv,hvy⟩ := hyb
+  let p : IntrinsicPoint D := ⟨a.owner,s,a.boundary hs⟩
+  let q : IntrinsicPoint D := ⟨b.owner,t,b.boundary ht⟩
+  have hpq : physical c p = physical c q := by
+    rw [physical_eq_motion,physical_eq_motion]
+    exact hsx.trans htx.symm
+  have hOrd : Ordinary I c p q :=
+    ⟨hne,hpq,hu s hs,fun h => hu s hs ((marks_match J hpq).mpr h)⟩
+  let f := ordinaryTransport D c a.owner b.owner
+  have hfs : f s = t := ordinaryTransport_point hOrd
+  have hfu : f u = v := by
+    apply (placementMotion D c b.owner).injective
+    change placementMotion D c b.owner (ordinaryTransport D c a.owner b.owner u) = _
+    rw [ordinaryTransport_actual]
+    exact huy.trans hvy.symm
+  have hsu : s ≠ u := fun h => hxy (hsx.symm.trans (h ▸ huy))
+  have htv : t ≠ v := by
+    simpa only [hfs,hfu] using f.injective.ne hsu
+  have hm := ordinary_whole_arc J a c hu (p := p) (q := q) rfl hs hOrd
+  have hfb : f '' a.arc.carrier ⊆ frontier (D.pieces b.owner) := by
+    rintro _ ⟨w,hw,rfl⟩
+    obtain ⟨z,hzo,hzp,_⟩ := hm w hw
+    change z.owner = b.owner at hzo
+    change z.point = f w at hzp
+    rw [← hzp,← hzo]
+    exact z.onBoundary
+  have hseg : f '' a.arc.carrier = segment ℝ (f a.arc.start) (f a.arc.finish) := by
+    rw [ha.1,isometry_segment]
+  have hfsub : f '' a.arc.carrier ⊆ b.arc.carrier := by
+    rw [hseg]
+    apply maximalStraight_absorb_segment b hb _ _ t v htv ht hv
+    · rw [← hseg,← hfs]; exact ⟨s,hs,rfl⟩
+    · rw [← hseg,← hfu]; exact ⟨u,huA,rfl⟩
+    · intro z hz
+      refine ⟨univ,isOpen_univ,mem_univ _,?_⟩
+      rw [← hseg]
+      exact fun _ h => hfb h.1
+  have hrevseg : f.symm '' b.arc.carrier =
+      segment ℝ (f.symm b.arc.start) (f.symm b.arc.finish) := by
+    rw [hb.1,isometry_segment]
+  have hrevsub : f.symm '' b.arc.carrier ⊆ a.arc.carrier := by
+    rw [hrevseg]
+    apply maximalStraight_absorb_segment a ha _ _ s u hsu hs huA
+    · rw [← hrevseg]; exact ⟨t,ht,by rw [← hfs]; exact f.symm_apply_apply s⟩
+    · rw [← hrevseg]; exact ⟨v,hv,by rw [← hfu]; exact f.symm_apply_apply u⟩
+    · intro z hz
+      obtain ⟨w,hwo,hwp,hOrd'⟩ := hm z hz.1
+      obtain ⟨U,hU,hwU,hmap⟩ := ordinary_intrinsic_neighborhood J (ordinary_symm hOrd')
+      change w.owner = b.owner at hwo
+      change w.point = f z at hwp
+      have hback : ordinaryTransport D c w.owner a.owner = f.symm := by
+        rw [hwo]
+        apply ordinaryTransport_unique
+        intro r
+        have he := ordinaryTransport_actual D c a.owner b.owner (f.symm r)
+        change placementMotion D c b.owner (f (f.symm r)) =
+          placementMotion D c a.owner (f.symm r) at he
+        rw [f.apply_symm_apply] at he
+        exact he.symm
+      refine ⟨f ⁻¹' U,hU.preimage f.continuous,by change f z ∈ U; rwa [← hwp],?_⟩
+      rintro r ⟨hr,hrU⟩
+      have hrB : f r ∈ b.arc.carrier := by
+        rw [← hrevseg] at hr
+        obtain ⟨k,hk,rfl⟩ := hr
+        simpa only [f.apply_symm_apply] using hk
+      have he := hmap (f r) (by rw [hwo]; exact b.boundary hrB) hrU
+      change ordinaryTransport D c w.owner a.owner (f r) ∈ frontier (D.pieces a.owner) at he
+      rw [hback,f.symm_apply_apply] at he
+      exact he
+  change f '' a.arc.carrier = b.arc.carrier
+  apply Subset.antisymm hfsub
+  intro z hz
+  exact ⟨f.symm z,hrevsub ⟨z,hz,rfl⟩,f.apply_symm_apply z⟩
+
+/-- If at least one end of an actual overlap is globally unmarked, its
+diameter is preserved. This is stronger than preservation only between
+two unmarked carriers. -/
+theorem overlap_diam_of_unmarked {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {a b : IntrinsicArc D} (h : StraightOverlap a b)
+    (hu : ¬ MarkedArc I a ∨ ¬ MarkedArc I b) :
+    Metric.diam a.arc.carrier = Metric.diam b.arc.carrier := by
+  obtain ⟨ha,hb,hne,c,x,y,hxy,hxa,hxb,hya,hyb⟩ := h
+  rcases hu with hu | hu
+  · have he := maximalStraight_whole_overlap J ha hb hne c
+      (fun z hz hm => hu ⟨c,z,hm,hz⟩) x y hxy hxa hxb hya hyb
+    rw [← he,(ordinaryTransport D c a.owner b.owner).isometry.diam_image]
+  · have he := maximalStraight_whole_overlap J hb ha hne.symm c
+      (fun z hz hm => hu ⟨c,z,hm,hz⟩) x y hxy hxb hxa hyb hya
+    rw [← he,(ordinaryTransport D c b.owner a.owner).isometry.diam_image]
+
+/-- Every selected diameter comes from an actually marked maximal
+carrier. No separate finite-neighbor hypothesis is required. -/
+theorem reachable_diam_marked {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) {a : IntrinsicArc D} (ha : StraightReach I a) :
+    ∃ b : IntrinsicArc D, MaximalStraight b ∧ MarkedArc I b ∧
+      Metric.diam b.arc.carrier = Metric.diam a.arc.carrier := by
+  obtain ⟨_,b,hb,hm,hpath⟩ := ha
+  induction hpath with
+  | refl => exact ⟨b,hb,hm,rfl⟩
+  | @tail z w _ hzw ih =>
+    by_cases hw : MarkedArc I w
+    · exact ⟨w,hzw.2.1,hw,rfl⟩
+    · obtain ⟨m,hm,hmark,he⟩ := ih
+      exact ⟨m,hm,hmark,he.trans (overlap_diam_of_unmarked J hzw (Or.inr hw))⟩
+
+/-- The actual finite selected key set, using positive diameter fibres of
+global Jordan packing and the finite set of marked keys. -/
+theorem finite_straightKeys_actual {D : Three} {I : Incidence D}
+    (J : IncidenceGeometry I) : (straightKeys I).Finite := by
+  classical
+  let M := {k : Fin 3 × Set Plane | ∃ a : IntrinsicArc D, MaximalStraight a ∧
+    MarkedArc I a ∧ straightKey a = k}
+  let V := (fun k : Fin 3 × Set Plane => Metric.diam k.2) '' M
+  have hV : V.Finite := (finite_marked_maximal_keys I).image _
+  have hpos (r : ℝ) (hr : r ∈ V) : 0 < r := by
+    obtain ⟨k,⟨a,_,_,hk⟩,rfl⟩ := hr
+    rw [← hk]
+    change 0 < Metric.diam a.arc.carrier
+    exact Metric.diam_pos ⟨a.arc.start,arcEnd_mem a.arc false,a.arc.finish,
+      arcEnd_mem a.arc true,Alpha.arc_start_ne_finish a.arc⟩
+      (Alpha.arc_upstream a.arc).isArc.isCompact.isBounded
+  have hfiber (r : ℝ) (hr : r ∈ V) :
+      {k : Fin 3 × Set Plane | k ∈ straightKeys I ∧ Metric.diam k.2 = r}.Finite := by
+    let W := {k : Fin 3 × Set Plane | k ∈ straightKeys I ∧ Metric.diam k.2 = r}
+    change Finite W
+    choose A hA hkey using fun k : W => (show ∃ a : IntrinsicArc D, StraightReach I a ∧ straightKey a = k.val from k.property.1)
+    apply finite_maximal_family_of_diam A (fun k => (hA k).1) _ r (hpos r hr)
+    · intro k l he
+      exact Subtype.ext ((hkey k).symm.trans (he.trans (hkey l)))
+    · intro k
+      have he := k.property.2
+      rw [← hkey k] at he
+      exact he.ge
+  apply (hV.biUnion hfiber).subset
+  rintro k ⟨a,ha,rfl⟩
+  obtain ⟨b,hb,hm,he⟩ := reachable_diam_marked J ha
+  exact mem_iUnion₂.mpr ⟨Metric.diam a.arc.carrier,
+    ⟨straightKey b,⟨b,hb,hm,rfl⟩,he⟩,⟨a,ha,rfl⟩,rfl⟩
+
 end
 
 end CurvedDudeney.Beta
