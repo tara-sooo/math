@@ -1,7 +1,27 @@
 # ε v6 — actual finite algebra and area obstructions
 
-Base 3ddf1c523f5dfb93fac3f038b72909775ff32b9e, common CI 47786159983 successful, including v5 five epsilon modules and audits (115 declarations; 529 first-party dependencies). Paper 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f §§6.2, 7.4. Branch research/dudeney-curved-formalization-v6-epsilon.
+Base 3ddf1c523f5dfb93fac3f038b72909775ff32b9e; common CI 47786159983 successful including the five v5 epsilon modules (115 axiom-audited declarations; 529 first-party proof dependencies). Paper 6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f §§6.2, 7.4. Branch research/dudeney-curved-formalization-v6-epsilon.
 
-Initial checkpoint: SidePaths, CycleFrames, ActualTangents. These proofs are being checked by dedicated CI; the two exact provider types in RoundFive.lean are not yet supplied. SidePaths uses actual sideOrder and successor chains; CycleFrames needs once-around indexed real endpoint cycles and actual gauge-word product; ActualTangents connects the actual transported endpoints to the nonidentity T-T rotation and exactness. No change to shared declarations or dependencies.
+## New implementation (awaiting Lean verification)
 
-Concrete interface requirements: ExteriorSidePaths E states successor-chain equality including the next tip, with source order 0,1,2 and target 3,6,5,4. EndpointCircuitSupply H contains OnceAround Q.classOf (endpointSuccessor E), with mutually inverse index/vertex on each class, and the ordered product equal to a conjugate of H.linear (B.boundaryWord q), plus the inverse mate return. The existing circuitExact only specifies coverage; it does not assert one traversal or a multiplicity-one edge order. IdentityHolonomy is used to prove the product is identity rather than assuming this. DirectedTangents H requires the displacement of actual aligned exterior endpoints along the fixed directed unit side vectors. Its source direction is explicit. Remaining: actual geometric construction of these inputs, field-valued aligned chart, owner tag cycles and partitions, separated coordinate and potential area decoding. 
+- SidePaths: actual successor chains, endpoint telescoping, collapsed sides.
+- CycleFrames: multiplicity-one cyclic indexing, ordered transport products and frame construction from identity holonomy.
+- ActualTangents: actual aligned return endpoints, directed tangents, nonidentity T-T rotation, fixed-space exclusion and exactness.
+- FirstDecode: physical-site tags, positive orientation, overlap-twin cancellation, owner cycle closure, affine transport, separated-coordinate witness and exact encoding.
+- SecondDecode / SecondWitness: separated signed lengths, closed vectors, potential normalization by face translations, actual pair and side partitions, determinant cancellation and exact second encoding.
+- ActualChart: derive aligned directions and tip coefficients from the actual cross pair, fixed polygon geometry and orthogonality (one axis column determines the other).
+- Providers: conditional constructions of the two precise RoundFive provider types, and application of the existing two area contradiction theorems.
+
+## Remaining obligations and API proposal
+
+Neither unconditional Epsilon.certifiedFirstArea nor Epsilon.certifiedIdentityArea is established. The conditional provider hypotheses are substantive remaining proof obligations, not additional axioms. No shared definition, dependency pin or other role branch is modified.
+
+- Gamma: `ExteriorSidePaths E` requires the complete successor chain of each actual sideOrder including its end at the next tip (T order 0,1,2; S negative order 3,6,5,4); `RawExteriorGeometry paths` requires each actual displacement to equal length times the fixed directed unit tangent, plus the seven actual tip coordinates in the original polygons.
+- Gamma / physical boundary construction: `FirstBoundaryInventory H` requires exact intrinsic owner walks and nonfixed internal overlap representatives, with permutations of physical-site tag edges in both placements. This is a combinatorial multiplicity assertion, not a separated-coordinate area equality. Derive it from actual owner successor cycles and overlap involution.
+- Delta: `EndpointCircuitSupply H` requires `OnceAround Q.classOf (endpointSuccessor E)` with mutually inverse index and vertex on each class, together with ordered transport product equal to a conjugate of H.linear (B.boundaryWord q), and inverse mate returns. The current circuitExact only specifies vertex coverage, not one traversal; the return-word product must also be tied to the actual aligned transport gauge. A concrete API should express those equations, preferably deriving the indexing from the actual successor permutation. Do not substitute coverage or an arbitrary chart for these obligations.
+
+Both obstructions have a common pattern: finite field-linear feasibility, separated right-hand side, then quadratic determinant cancellation. The first cancellation uses affine translations telescoping per owner and reflection-aware orientation; the second uses linear frames and exactness, followed by independent face translation telescoping. A shared generic determinant cancellation lemma could reduce duplication, but the hypotheses and the two exact encodings are not interchangeable.
+
+## CI
+
+Dedicated workflow builds all new proof modules and both transitive audits. The initial run 47799266466 reached successful pin/policy checks and was superseded. New code compilation and audit success are pending; the successful common baseline is not a verification of these additions.

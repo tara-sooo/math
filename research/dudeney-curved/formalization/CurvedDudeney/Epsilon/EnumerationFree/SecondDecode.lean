@@ -1,5 +1,4 @@
 import CurvedDudeney.Epsilon.EnumerationFree.ActualTangents
-import CurvedDudeney.Epsilon.EnumerationFree.FirstDecode
 
 set_option autoImplicit false
 noncomputable section
@@ -58,7 +57,7 @@ theorem signed_side_list_total (x : Fin E.m → LengthField)
     ext i
     simp [E.sideExact]
   rw [hf,Finset.sum_filter]
-  exact signed_side_total H x hx r
+  exact signed_side_total (E:=E) x hx r
 
 theorem signed_face_zero (T : DirectedTangents H) (x : Fin E.m → LengthField)
     (hx : sidePairMatrix E LengthField *ᵥ x=Ttotals LengthField) (f : Fin 2) :
@@ -76,7 +75,7 @@ theorem signed_face_zero (T : DirectedTangents H) (x : Fin E.m → LengthField)
     split_ifs <;> simp [signedOccurrence,Pi.smul_apply,smul_eq_mul,mul_comm]
   simp_rw [h]
   rw [weighted_side_sum E]
-  simp_rw [signed_side_total H x hx]
+  simp_rw [signed_side_total (E:=E) x hx]
   have hd0 := congrFun (T.sourceExact 0) j
   have hd1 := congrFun (T.sourceExact 1) j
   have hd2 := congrFun (T.sourceExact 2) j
@@ -119,7 +118,7 @@ theorem potential_signed_displacement (P : PreservingData H) (A : EndpointCircui
   rcases occurrence_cases E i with ⟨e,rfl⟩|⟨e,rfl⟩
   · exact (d0_apply _ w e).symm.trans (congrFun hw e)
   · rw [displacement_second,← d0_apply,hw,signed_second H P T x e]
-    rfl
+    all_goals rfl
 
 end Signed
 
@@ -193,7 +192,7 @@ def normalizedSides (P : PreservingData H) (A : EndpointCircuitSupply H)
     have he := chain_displacement (paths.source i) p (occurrenceWeight E x)
       (vectorCoord (T.direction (sourceRow i)))
       (fun k hk => by rw [← (E.sideExact _ _).1 hk]; exact hs k)
-    rw [signed_side_list_total H x hx,T.sourceExact,if_pos i.isLt] at he
+    rw [signed_side_list_total (E:=E) x hx,T.sourceExact,if_pos i.isLt] at he
     exact he
   have hT0 : p (paths.head (sourceRow 0))=triangleVertex 0 :=
     normalized_source_zero paths V w
@@ -210,7 +209,7 @@ def normalizedSides (P : PreservingData H) (A : EndpointCircuitSupply H)
       (vectorCoord (T.direction (targetRow i)))
       (fun k hk => by rw [← (E.sideExact _ _).1 hk]; exact hs k)
     have hn : ¬ (targetRow i).val<3 := by change ¬ i.val+3<3; omega
-    rw [signed_side_list_total H x hx,if_neg hn] at he
+    rw [signed_side_list_total (E:=E) x hx,if_neg hn] at he
     simpa [coordStep] using he
   have hS0 : p (paths.head (targetRow 0))=(0,0) := normalized_target_zero paths V w
   have hS3 : p (paths.head (targetRow 3))=(0,0) := (hS 0).trans hS0

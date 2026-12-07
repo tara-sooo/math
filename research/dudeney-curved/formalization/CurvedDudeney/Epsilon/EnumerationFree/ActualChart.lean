@@ -1,4 +1,4 @@
-import CurvedDudeney.Epsilon.EnumerationFree.SecondWitness
+import CurvedDudeney.Epsilon.EnumerationFree.ActualTangents
 
 set_option autoImplicit false
 noncomputable section
@@ -297,7 +297,8 @@ theorem actualChart_tip (R : RationalMotionCoefficients H) (paths : ExteriorSide
   change chartPoint H (H.alignment 0) (A.tip r) j=
     if r.val<3 then (A.sourceTip r j : ℝ) else equalAreaSide*(A.targetTipUnit r j : ℝ)
   have he : A.tip r=paths.head r := Option.some.inj ((A.tipExact r).symm.trans (paths.headExact r))
-  have hside := head_side paths r
+  have hside : E.side (paths.head r)=r :=
+    ((E.tipAtSideStart r (paths.head r)).1 (paths.headExact r)).1
   rw [he]
   by_cases hr : r.val<3
   · have hi : E.onSource (paths.head r) := (onSource_iff_side E _).2 (by rw [hside]; exact hr)
@@ -317,23 +318,6 @@ theorem actualChart_tip (R : RationalMotionCoefficients H) (paths : ExteriorSide
     change H.alignment (E.vertex (paths.head r)) j-H.alignment 0 j =
       equalAreaSide*alignedUnitTip H r j
     exact hk'.symm
-
-/-- The first exact encoding with actual fixed-polygon geometry and the
-tag-level boundary partition as explicit remaining supply. -/
-def firstEncodingOfGeometry (R : RationalMotionCoefficients H)
-    (J : FirstBoundaryInventory H) (G : RawExteriorGeometry J.paths) :
-    ActualCoordinateEncoding H :=
-  firstEncodingOfBoundary H (actualChart H R J.paths G) (H.alignment 0)
-    (actualChart_step H R J.paths G) (actualChart_tip H R J.paths G) J
-
-theorem first_area_of_geometry (R : RationalMotionCoefficients H)
-    (J : FirstBoundaryInventory H) (G : RawExteriorGeometry J.paths) : False :=
-  first_area_from_actual_system H (firstEncodingOfGeometry H R J G)
-
-theorem second_area_of_geometry (P : PreservingData H) (A : EndpointCircuitSupply H)
-    (paths : ExteriorSidePaths E) (G : RawExteriorGeometry paths)
-    (h : IdentityHolonomy H) (hc : Q.c+2=E.m) : False :=
-  second_area_of_circuit H P A (directedTangentsOfGeometry H paths G) h paths hc
 
 end Chart
 end CurvedDudeney.Epsilon

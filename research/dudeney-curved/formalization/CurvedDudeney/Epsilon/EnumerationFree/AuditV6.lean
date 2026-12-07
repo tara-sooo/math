@@ -1,4 +1,4 @@
-import CurvedDudeney.Epsilon.EnumerationFree.ActualTangents
+import CurvedDudeney.Epsilon.EnumerationFree.Providers
 import CurvedDudeney.Epsilon.EnumerationFree.Surjectivity
 import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
 
@@ -24,6 +24,9 @@ import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
 #print axioms CurvedDudeney.Epsilon.separated_affine_row
 #print axioms CurvedDudeney.Epsilon.separated_exterior_row
 #print axioms CurvedDudeney.Epsilon.separated_tip_row
+
+#print axioms CurvedDudeney.Epsilon.certifiedFirstArea_of_geometry
+#print axioms CurvedDudeney.Epsilon.certifiedIdentityArea_of_geometry
 
 set_option maxHeartbeats 0 in
 open Lean Elab Command in

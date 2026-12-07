@@ -1,4 +1,4 @@
-import CurvedDudeney.Epsilon.EnumerationFree.ActualTangents
+import CurvedDudeney.Epsilon.EnumerationFree.Providers
 import CurvedDudeney.Epsilon.EnumerationFree.Surjectivity
 import CurvedDudeney.Epsilon.EnumerationFree.CoordinateRows
 
@@ -70,7 +70,11 @@ run_cmd do
   -- The audit must fail if it sees only the statement types.
   let required := #[`CurvedDudeney.EnumerationFree.separate_finite_system,
     `CurvedDudeney.EnumerationFree.vector_exactness,
-    `CurvedDudeney.EnumerationFree.finite_vector_completeness]
+    `CurvedDudeney.EnumerationFree.finite_vector_completeness,
+    `CurvedDudeney.EnumerationFree.first_area_from_actual_system,
+    `CurvedDudeney.EnumerationFree.second_area_from_system,
+    `CurvedDudeney.EnumerationFree.first_area_impossible,
+    `CurvedDudeney.EnumerationFree.second_area_impossible]
   for n in required do
     unless seen.contains n do
       throwError "Incomplete proof dependency closure: {n} was not reached"

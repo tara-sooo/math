@@ -92,8 +92,9 @@ theorem triangleDirection_sum (j : Fin 2) :
 theorem triangleDirection_step (i : Fin 3) :
     triangleVertex (i+1)=coordStep (triangleVertex i)
       (vectorCoord (triangleDirection i)) 2 := by
-  fin_cases i <;> simp [triangleVertex,coordStep,vectorCoord,triangleDirection,Fin.add_def]
-  all_goals ring_nf
+  fin_cases i <;> apply Prod.ext <;>
+    norm_num [triangleVertex,coordStep,vectorCoord,triangleDirection,Fin.add_def]
+  all_goals ring
 
 section ActualTangent
 variable {D : Three} {I : Incidence D} {F : Skeleton I}

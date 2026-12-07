@@ -63,6 +63,21 @@ jobs:
       - name: Compile actual tangent proofs
         if: success() || failure()
         run: lake build +CurvedDudeney.Epsilon.EnumerationFree.ActualTangents
+      - name: Compile FirstDecode
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.FirstDecode
+      - name: Compile SecondDecode
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.SecondDecode
+      - name: Compile SecondWitness
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.SecondWitness
+      - name: Compile ActualChart
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.ActualChart
+      - name: Compile Providers
+        if: success() || failure()
+        run: lake build +CurvedDudeney.Epsilon.EnumerationFree.Providers
       - name: Transitive axiom audit
         run: |
           set -o pipefail

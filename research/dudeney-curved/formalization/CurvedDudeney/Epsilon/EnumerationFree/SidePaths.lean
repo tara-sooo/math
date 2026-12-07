@@ -30,7 +30,8 @@ def coordStep (p v : Coord) (t : ℝ) : Coord :=
 
 theorem coordStep_add (p v : Coord) (s t : ℝ) :
     coordStep (coordStep p v s) v t=coordStep p v (s+t) := by
-  apply Prod.ext <;> simp only [coordStep] <;> ring
+  apply Prod.ext <;> simp only [coordStep]
+  all_goals ring
 
 theorem chain_displacement {X : Type} {next : X → X} {p q : X}
     {is : List X} (C : SuccessorChain next p q is)
@@ -40,8 +41,8 @@ theorem chain_displacement {X : Type} {next : X → X} {p q : X}
   induction C with
   | nil p => simp [coordStep]
   | cons p q is C ih =>
+    simp only [List.map_cons,List.sum_cons]
     rw [ih (fun i hi => h i (by simp [hi])),h p (by simp),coordStep_add]
-    rfl
 
 theorem coordStep_onLine (p v q : Coord) (t : ℝ)
     (h : onCoordLine p v q) : onCoordLine p v (coordStep q v t) := by
@@ -82,6 +83,11 @@ theorem endpointChain_reverse {p q : Coord} {es : List CoordEdge}
   | cons p q r es A ih =>
     simp only [List.reverse_cons,List.map_append,List.map_cons,List.map_nil]
     exact endpointChain_append ih (EndpointChain.cons q p p [] (EndpointChain.nil p))
+
+def join3List {X : Type} (L : Fin 3 → List X) : List X :=
+  L 0++L 1++L 2
+def join4List {X : Type} (L : Fin 4 → List X) : List X :=
+  L 0++L 1++L 2++L 3
 
 def sourceRow (i : Fin 3) : Fin 7 := ⟨i.val,by omega⟩
 def targetRow (i : Fin 4) : Fin 7 := ⟨i.val+3,by omega⟩

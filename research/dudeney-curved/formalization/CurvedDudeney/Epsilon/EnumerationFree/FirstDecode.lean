@@ -6,11 +6,6 @@ namespace CurvedDudeney.Epsilon
 open EnumerationFree
 open scoped BigOperators Matrix Classical
 
-def join3List {X : Type} (L : Fin 3 → List X) : List X :=
-  L 0++L 1++L 2
-def join4List {X : Type} (L : Fin 4 → List X) : List X :=
-  L 0++L 1++L 2++L 3
-
 theorem successorChain_balance {X Y : Type} {next : X → X}
     {p q : X} {is : List X} (C : SuccessorChain next p q is) (point : X → Y) :
     (point q :: is.map point).Perm
@@ -180,9 +175,9 @@ theorem separatedSite_affine (A : CoordinateChart H)
     (x : CoordinateColumn S.diagram (2*E.m) → Zeta.realCyclotomic)
     (hx : coordinateMatrix H A *ᵥ x=coordinateRhs0 H A)
     (e : Fin S.diagram.edgeCount) (b : Bool) :
-    separatedSite x (physicalSite .target e b)=
+    separatedSite (E:=E) (S:=S) x (physicalSite .target e b)=
       (separatedMotion H A x (S.diagram.owner e)).apply
-        (separatedSite x (physicalSite .source e b)) := by
+        (separatedSite (E:=E) (S:=S) x (physicalSite .source e b)) := by
   apply Prod.ext
   · simpa only [separatedSite,separatedMotion,AffineCoordinates.apply,
       AffineCoordinates.lin,Fin.sum_univ_two] using separated_affine_row H A x hx e b 0
@@ -210,19 +205,19 @@ theorem separated_owner_transport (A : CoordinateChart H)
     (x : CoordinateColumn S.diagram (2*E.m) → Zeta.realCyclotomic)
     (hx : coordinateMatrix H A *ᵥ x=coordinateRhs0 H A)
     (J : OwnerWalks S) (i : Fin 3) :
-    ((J.order i).map (ownerTag S .target (alignedFlip H))).map (mapTagEdge (separatedSite x)) =
+    ((J.order i).map (ownerTag S .target (alignedFlip H))).map (mapTagEdge (separatedSite (E:=E) (S:=S) x)) =
       positiveTransport (separatedMotion H A x i)
-        (((J.order i).map (ownerTag S .source false)).map (mapTagEdge (separatedSite x))) := by
+        (((J.order i).map (ownerTag S .source false)).map (mapTagEdge (separatedSite (E:=E) (S:=S) x))) := by
   classical
   let M := separatedMotion H A x i
   have h (e : Fin S.diagram.edgeCount) (he : e∈J.order i) :
-      mapTagEdge (separatedSite x) (ownerTag S .target (alignedFlip H) e)=
+      mapTagEdge (separatedSite (E:=E) (S:=S) x) (ownerTag S .target (alignedFlip H) e)=
         if M.det=1 then
-          (M.apply (separatedSite x (ownerTag S .source false e).1),
-           M.apply (separatedSite x (ownerTag S .source false e).2))
+          (M.apply (separatedSite (E:=E) (S:=S) x (ownerTag S .source false e).1),
+           M.apply (separatedSite (E:=E) (S:=S) x (ownerTag S .source false e).2))
         else
-          (M.apply (separatedSite x (ownerTag S .source false e).2),
-           M.apply (separatedSite x (ownerTag S .source false e).1)) := by
+          (M.apply (separatedSite (E:=E) (S:=S) x (ownerTag S .source false e).2),
+           M.apply (separatedSite (E:=E) (S:=S) x (ownerTag S .source false e).1)) := by
     have hf := aligned_forward H A x e
     have ho := J.ownerExact i e he
     have ha (b : Bool) := separatedSite_affine H A x hx e b
@@ -243,7 +238,7 @@ theorem separated_owner_transport (A : CoordinateChart H)
     simpa only [M,hd,if_false,Function.comp_def,mapTagEdge] using h e he
 
 def separatedPoint (x : CoordinateColumn S.diagram (2*E.m) → Zeta.realCyclotomic)
-    (i : Fin (2*E.m)) : Coord := separatedSite x (exteriorSite E i)
+    (i : Fin (2*E.m)) : Coord := separatedSite (E:=E) (S:=S) x (exteriorSite E i)
 
 def separatedSides (A : CoordinateChart H)
     (x : CoordinateColumn S.diagram (2*E.m) → Zeta.realCyclotomic)
@@ -252,7 +247,7 @@ def separatedSides (A : CoordinateChart H)
   have hhead (r : Fin 7) : J.paths.head r=A.tip r := by
     have he := (J.paths.headExact r).symm.trans (A.tipExact r)
     exact Option.some.inj he
-  apply collapsedSidesOfPaths J.paths (separatedPoint x)
+  apply collapsedSidesOfPaths J.paths (separatedPoint (E:=E) (S:=S) x)
     (fun i => (x (.inr (.inr i)) : ℝ))
     (fun r => ((A.direction r 0 : ℝ),(A.direction r 1 : ℝ)))
     (reverseTargetSide H)
@@ -269,10 +264,10 @@ def separatedSides (A : CoordinateChart H)
     apply Prod.ext
     · simp only [separatedPoint,separatedSite,hhead]
       rw [separated_tip_row H A x hx,if_pos hr,A.sourceTipExact _ _ hr]
-      rfl
+      all_goals rfl
     · simp only [separatedPoint,separatedSite,hhead]
       rw [separated_tip_row H A x hx,if_pos hr,A.sourceTipExact _ _ hr]
-      rfl
+      all_goals rfl
   · intro i
     have hr : ¬ (targetRow i).val<3 := by
       change ¬ i.val+3<3
@@ -288,21 +283,23 @@ def firstWitnessOfSeparated (A : CoordinateChart H)
     (J : FirstBoundaryInventory H) : FirstAreaWitness where
   sides := separatedSides H A x hx J
   sourceCycles := fun i => ((J.owners.order i).map (ownerTag S .source false)).map
-    (mapTagEdge (separatedSite x))
+    (mapTagEdge (separatedSite (E:=E) (S:=S) x))
   targetCycles := fun i => ((J.owners.order i).map (ownerTag S .target (alignedFlip H))).map
-    (mapTagEdge (separatedSite x))
+    (mapTagEdge (separatedSite (E:=E) (S:=S) x))
   motion := separatedMotion H A x
   closed := by
     intro i
-    have hp := (ownerTag_closed S J.owners .source false i).map (separatedSite x)
+    have hp := (ownerTag_closed S J.owners .source false i).map (separatedSite (E:=E) (S:=S) x)
     simpa only [closedEdges,List.map_map,Function.comp_def,mapTagEdge] using hp
   detSign := fun i => by rw [separatedMotion_det]; exact Gamma.motionDet_sign _
-  transport := fun i => (separated_owner_transport H A x hx J.owners i) ▸ List.Perm.refl _
-  sourceInternal := (J.sourceReps.map (ownerTag S .source false)).map (mapTagEdge (separatedSite x))
+  transport := by
+    intro i
+    rw [separated_owner_transport H A x hx J.owners i]
+  sourceInternal := (J.sourceReps.map (ownerTag S .source false)).map (mapTagEdge (separatedSite (E:=E) (S:=S) x))
   targetInternal := (J.targetReps.map (ownerTag S .target (alignedFlip H))).map
-    (mapTagEdge (separatedSite x))
+    (mapTagEdge (separatedSite (E:=E) (S:=S) x))
   sourcePartition := by
-    have hp := J.sourcePartition.map (mapTagEdge (separatedSite x))
+    have hp := J.sourcePartition.map (mapTagEdge (separatedSite (E:=E) (S:=S) x))
     have ht : J.sourceReps.map (fun e => ownerTag S .source false (S.overlap.twin (.source,e)).2)=
         (J.sourceReps.map (ownerTag S .source false)).map (fun e => (e.2,e.1)) := by
       rw [List.map_map]
@@ -311,7 +308,7 @@ def firstWitnessOfSeparated (A : CoordinateChart H)
     simpa [joinThree,join3List,separatedSides,collapsedSidesOfPaths,chainEdges,
       exteriorTagList,separatedPoint,List.map_map,mapTagEdge,Function.comp_def] using hp
   targetPartition := by
-    have hp := J.targetPartition.map (mapTagEdge (separatedSite x))
+    have hp := J.targetPartition.map (mapTagEdge (separatedSite (E:=E) (S:=S) x))
     have ht : J.targetReps.map
         (fun e => ownerTag S .target (alignedFlip H) (S.overlap.twin (.target,e)).2)=
         (J.targetReps.map (ownerTag S .target (alignedFlip H))).map (fun e => (e.2,e.1)) := by

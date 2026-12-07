@@ -46,7 +46,6 @@ theorem cycleFrame_step {X Q G : Type} [Group G] {classOf : X → Q}
     have hi : O.index (next x)=n+1 := by rw [hs]; exact O.vertexIndex q (n+1) h
     unfold cycleFrame
     rw [hc,hi,transportPrefix,hx]
-    rfl
   · rw [if_neg h] at hs
     have h0 : 0<O.size q := by omega
     have hc : classOf (next x)=q := by rw [hs]; exact O.vertexClass q 0 h0
