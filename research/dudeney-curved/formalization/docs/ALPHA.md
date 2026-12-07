@@ -1,3 +1,53 @@
+# Alpha v5 handoff — 2026-12-07
+
+Base: `1c62850814f7c3e4ee95d5e7e7353588159b62f1`; branch `research/dudeney-curved-formalization-v5-alpha`. Paper: `6fb9fd39fa5b4b1c6ee1a0bc3e0b80bfd7c8121f`, COMPRESSED-PROOF.md, AUDIT.md, LEAN-PLAN.md; v5 docs/ROLES.md. Base dedicated CI [47735329058](https://github.com/tara-sooo/math/actions/runs/47735329058) completed successfully. No change to Statement, shared API, dependency pins, other role code, or previous research branches.
+
+## Implementation status
+
+| Provider | Status |
+|---|---|
+| `Alpha.exteriorIntervals : ExteriorIntervalSupply` | Complete proof script written; compilation and kernel audit pending |
+| `Alpha.localSectors : LocalSectorConstruction` | Partial mathematical lemmas; coherent positively oriented sector family remains open |
+| `Alpha.certifiedCutExtraction : CertifiedCutExtraction` | Existing conditional `certifiedCutExtraction_of_sectors` is reused; unconditional provider remains open |
+
+New module [Alpha/EnumerationFree.lean](../CurvedDudeney/Alpha/EnumerationFree.lean), source commit `57d2b38322c9cc832c5a8f85a748c5f073db1f28`, remote blob `904ca866511e229d7214164b1cc91a48740009ee`. Readback confirmed exact authored content.
+
+### Exterior intervals
+
+- `finite_closed_cover_local_owner`: any finite closed cover in a pseudometric space is carried locally by the only owner present at a point.
+- `exterior_sole_owner_near`: actual outer nonjunction, hence a unique owner, carries both the nearby outer region and its actual frontier.
+- `supporting_line_not_interior`, `supporting_face_segment`, `frontier_active_halfspace`, `frontier_segment_of_faces`: reusable supporting-face results for finite intersections of planar halfspaces; nondegenerate faces supply actual nondegenerate boundary segments. Only the outer polygon is convex, not the pieces.
+- `triangle_frontier_segment`, `square_frontier_segment`, `small_frontier_segment`: construct a boundary segment and shrink it into the sole owner's neighborhood.
+- `straightSegmentArc`, `straightSegmentArc_carrier`, `straightSegmentArc_straight`, `exteriorStraight_of_physical_segment`: explicit injective compact segment parametrization and pullback by the actual placement isometry (including reflection).
+- `exteriorStraight_of_nonjunction`, `unmarkedExteriorStraight`, `ownerExteriorStraight`, `exteriorIntervals`: assemble both fields of the existing provider. The unmarked field uses IncidenceGeometry.markExact; the owner field uses the distinct triangle-corner owners and proves an exterior segment in each owner. No sector-family existence assumption is added. This does not assert exterior intervals for a middle owner at a marked exterior triple.
+
+### Local star
+
+- `sameGermAt_trans`, `sameGermAt_symm`, `locallyStraightGerm_congr`: equality and one-sided straightness independent of the germ parametrization and witness radius.
+- `germ_nonstart_in_ball`, `boundaryGerms_distinct`, `sameGerm_unique_flag`: each positive neighborhood contains a non-start point, the incoming/outgoing flags are different embedded germs, and any partner germ can match at most one of a given owner's flags.
+- `local_germ_at_most_two_owners`, `outer_germ_unique_owner`: by isolation of true marks, no branch has three distinct owners, and an exterior branch has no two distinct owners. These are local carrier statements and do not assume differentiability, tangent existence, or convexity of a piece.
+
+## Remaining mathematical obligations and API observation
+
+1. Obtain the single cyclic local link (including the outer face), not just the degree/unique partner constraints, by the actual two-cut subdivision. Truncate germs at their first exits; show the local sectors correspond to consecutive arcs of the small circle and identify the side containing the Jordan interior. Prove the positively selected angular sum (full turn at interior sites; exact outer angle at exterior sites) and the opposite incoming/outgoing match. This would prove the existing LocalSectorConstruction.
+2. Provide coherent positive boundary traversal globally, including reversal under reflected placement, beyond the already proved determinant transformation.
+3. Apply the existing `certifiedCutExtraction_of_sectors` to the proved local construction, with no additional hypothesis. Other roles need not be completed to do these steps.
+4. Shared API observation (proposal only, not a modification): LocalSector's trigonometric equations and SectorFamily's angle sum/flag pairing alone do not distinguish the actual interior angle from the complementary angle at a two-owner interior contact. Swapping both owners' flags complements both angles and preserves the sum. Consider an additive interior-side predicate certified by the truncated-germ crosscut and a positive boundary-traversal compatibility statement. Prove the stronger property internally even if the existing exported provider signature remains unchanged. This is needed for the mathematical meaning of the angles; it is not a justification for weakening the original theorem.
+
+## Dependencies and verification
+
+Imports only frozen `Alpha.Incidence`, `Alpha.GermMatch`, `Eta.RoundTwoImpl` and their transitive dependencies, with Lean 4.32.2, Mathlib `905b95818eb32af7874a58b427f50c1711a5e96c`, Schoenflies `05a43d29cde026618777db3d4e4316204ccca237`, and the existing manifest. No finite pattern enumeration or new proof assumptions. No prohibited proof commands introduced in the new module. The proof uses finite closed-cover topology, affine halfspace geometry, actual arcs and the previously established mark isolation.
+
+Dedicated workflow [.github/workflows/dudeney-curved-v5-alpha.yml](https://github.com/tara-sooo/math/blob/research/dudeney-curved-formalization-v5-alpha/.github/workflows/dudeney-curved-v5-alpha.yml), with pinned-input/source policy, targeted compilation, and [Alpha/AuditEnumerationFree.lean](../CurvedDudeney/Alpha/AuditEnumerationFree.lean) checking every imported first-party declaration's transitive axioms (allowlist: propext, Classical.choice, Quot.sound).
+
+- [47744591915](https://github.com/tara-sooo/math/actions/runs/47744591915): earlier code checkpoint; checkout and Lean installation succeeded; dependency/cache fetch in progress at observation.
+- [47745157134](https://github.com/tara-sooo/math/actions/runs/47745157134): current source commit 57d2b383; queued at observation. No compilation success or audit marker yet obtained. The inherited common workflow is [47745157258](https://github.com/tara-sooo/math/actions/runs/47745157258).
+- Local execution unavailable (no Lean/lake/elan and direct repository DNS failed); GitHub Actions is the available verifier. The new declarations are unverified source implementations, not yet accepted kernel theorems. No unconditional lower-bound closure is claimed.
+
+Reproduction from formalization/: `lake build +CurvedDudeney.Alpha.EnumerationFree`; `lake env lean CurvedDudeney/Alpha/AuditEnumerationFree.lean`. The new module is intentionally not added to the shared aggregate until role integration.
+
+---
+
 # Alpha round-two handoff
 
 Base: `952f0374fccf760e4f55b4827eb86d8782cd85cc`; branch `research/dudeney-curved-formalization-r2-alpha`. Statement, common definitions and dependency pins are unchanged. Area rigidity belongs to eta.
