@@ -109,13 +109,10 @@ theorem relativeLinear_path {G : RetainedDiagram D} {O : Overlap G}
     by_cases he : n%2=0
     · rw [pathWord,pathMotion,if_pos he,if_pos he,P.step n hlt,if_pos he]
       cases hp : (P.edge n).1
-      · simp only [hp,if_pos rfl,map_mul,relativeLinear_owner,ih (by omega),
-          motionUnit_trans,placementGauge,congruent,Placement.other]
-        group
-      · simp only [hp,if_neg (show Placement.target≠Placement.source from by decide),
-          map_mul,map_inv,relativeLinear_owner,ih (by omega),
-          motionUnit_trans,motionUnit_symm,placementGauge,congruent,Placement.other]
-        group
+      · simp [hp,relativeLinear_owner,ih (by omega),
+          motionUnit_trans,placementGauge,congruent,Placement.other] <;> group
+      · simp [hp,relativeLinear_owner,ih (by omega),
+          motionUnit_trans,motionUnit_symm,placementGauge,congruent,Placement.other] <;> group
     · rw [pathWord,pathMotion,if_neg he,if_neg he,P.step n hlt,if_neg he,
         O.samePlacement,ih (by omega)]
 
@@ -151,7 +148,6 @@ theorem aligned_owner_word (a : Fin (2*E.m))
     relativeLinear D ((returnWord E a)⁻¹*ownerWord i)=
       motionUnit ((D.motion i).trans (actualReturnMotion E a).symm) := by
   have hg := returnWord_gauge E a
-  change (E.leaf a).val.1=.source at ha
   have hs : (E.leaf a).val.1=.source := ha.1
   have ht : (E.leaf (E.mate a)).val.1=.target := by
     have hn := ha.2
