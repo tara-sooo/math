@@ -1,5 +1,5 @@
 import CurvedDudeney.Gamma.EnumerationFree.ActualRigidity
-import CurvedDudeney.Gamma.EnumerationFree.CarrierOverlap
+import CurvedDudeney.Gamma.EnumerationFree.TerminalPairing
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command
@@ -40,7 +40,9 @@ run_cmd do
     `CurvedDudeney.Gamma.openItinerary_of_firstStop,
     `CurvedDudeney.Gamma.carrierOverlap_unique,
     `CurvedDudeney.Gamma.carrierIOf_involutive,
-    `CurvedDudeney.Gamma.carrierIOf_exact]
+    `CurvedDudeney.Gamma.carrierIOf_exact,
+    `CurvedDudeney.Gamma.terminal_count,
+    `CurvedDudeney.Gamma.passCuts_of_firstStops]
   let mut count : Nat := 0
   while !todo.isEmpty do
     let n := todo.back!
@@ -88,6 +90,8 @@ run_cmd do
 #print axioms CurvedDudeney.Gamma.carrierOverlap_unique
 #print axioms CurvedDudeney.Gamma.carrierIOf_involutive
 #print axioms CurvedDudeney.Gamma.carrierIOf_exact
+#print axioms CurvedDudeney.Gamma.terminal_count
+#print axioms CurvedDudeney.Gamma.passCuts_of_firstStops
 
 set_option maxHeartbeats 0 in
 run_cmd do
