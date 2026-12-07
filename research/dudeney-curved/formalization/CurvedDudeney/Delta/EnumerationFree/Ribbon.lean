@@ -25,8 +25,7 @@ theorem permutation_step_reverse {X : Type} [Fintype X] (p : Equiv.Perm X)
         _ = iterateMap p n (iterateMap p 1 x) := rfl
         _ = iterateMap p (n+1) x := (iterateMap_add p n 1 x).symm
         _ = x := hx
-    rw [← he]
-    exact iterate_relation_path p (p x) n
+    simpa only [he] using iterate_relation_path p (p x) n
 
 theorem permutation_path_symmetric {X : Type} [Fintype X] (p : Equiv.Perm X) :
     Symmetric (Relation.ReflTransGen (fun a b => p a=b)) := by
@@ -123,15 +122,16 @@ def ribbonCross (f : RibbonFlag S.diagram) : RibbonFlag S.diagram :=
   (congruent f.1,f.2)
 
 theorem ribbonCross_involutive : Function.Involutive
-    (ribbonCross : RibbonFlag S.diagram → RibbonFlag S.diagram) := by
+    (ribbonCross (S := S) : RibbonFlag S.diagram → RibbonFlag S.diagram) := by
   rintro ⟨e,b⟩
   exact Prod.ext (congruent_involutive e) rfl
 
 def ribbonCrossPerm : Equiv.Perm (RibbonFlag S.diagram) :=
-  ⟨ribbonCross,ribbonCross,ribbonCross_involutive,ribbonCross_involutive⟩
+  ⟨ribbonCross (S := S),ribbonCross (S := S),
+    ribbonCross_involutive (S := S),ribbonCross_involutive (S := S)⟩
 
 def ribbonCircuit : Equiv.Perm (RibbonFlag S.diagram) :=
-  ribbonCrossPerm.trans (ribbonSwitchPerm E)
+  (ribbonCrossPerm (S := S)).trans (ribbonSwitchPerm E)
 
 /-- The whole shared ribbon-incidence record, with actual permutations
 and exact finite orbit classes. No assumption about an exterior leaf
