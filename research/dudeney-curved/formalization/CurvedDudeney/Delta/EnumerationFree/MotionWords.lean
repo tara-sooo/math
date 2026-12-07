@@ -18,10 +18,13 @@ theorem motionMatrix_apply (f : Plane ≃ᵢ Plane) (i j : Fin 2) :
 
 theorem motionMatrix_refl :
     motionMatrix (IsometryEquiv.refl Plane) = 1 := by
+  have h (i j : Fin 2) :
+      motionMatrix (IsometryEquiv.refl Plane) i j = (Zeta.unitVec j) i := by
+    change ((Zeta.unitVec j - (0 : Plane)) : Plane) i = _
+    rw [sub_zero]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [motionMatrix_apply,Gamma.motionCoef,IsometryEquiv.refl,
-      Zeta.unitVec,PiLp.ofLp_single,Pi.single_apply,Matrix.one_apply]
+    norm_num [h,Zeta.unitVec,PiLp.single_apply,Matrix.one_apply]
 
 theorem motionMatrix_trans (f g : Plane ≃ᵢ Plane) :
     motionMatrix (f.trans g)=motionMatrix g * motionMatrix f := by
