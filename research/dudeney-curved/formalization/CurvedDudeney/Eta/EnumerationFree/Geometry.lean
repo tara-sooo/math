@@ -111,8 +111,8 @@ theorem crossing_segments_not_in_arc (a : Arc) (N P : ℝ → Plane)
     (L M u v : ℝ) (hu : 0<u) (hu' : u<L) (hv : 0<v) (hv' : v<M)
     (he : N u=P v)
     (unique : ∀ r s : ℝ, N r=P s → r=u ∧ s=v)
-    (hb : ∀ r, 0≤r → r≤L → N r ∈ a.carrier)
-    (hc : ∀ r, 0≤r → r≤M → P r ∈ a.carrier) : False := by
+    (hb : ∀ r, 0 ≤ r → r ≤ L → N r ∈ a.carrier)
+    (hc : ∀ r, 0 ≤ r → r ≤ M → P r ∈ a.carrier) : False := by
   let b := Gamma.lineArm N cN iN u 0 (ne_of_gt hu)
   let c := Gamma.lineArm N cN iN u L (ne_of_lt hu')
   let d := Gamma.lineArm P cP iP v M (ne_of_lt hv')
@@ -190,14 +190,14 @@ theorem actual_asymmetric_cut_normals_impossible {D : Three} (I : Incidence D)
     (hx : Gamma.baseNormal x L ∈ triangle)
     (ht : Gamma.leftNormal t M ∈ triangle)
     (hLM : 2*L+M > 2*Real.sqrt 3) (hML : L+2*M > 2*Real.sqrt 3)
-    (hb : (∀ r, 0≤r → r≤L → Gamma.baseNormal x r ∈ I.source.first.cut.arc.carrier) ∨
-      (∀ r, 0≤r → r≤L → Gamma.baseNormal x r ∈ I.source.second.cut.arc.carrier))
-    (hc : (∀ r, 0≤r → r≤M → Gamma.leftNormal t r ∈ I.source.first.cut.arc.carrier) ∨
-      (∀ r, 0≤r → r≤M → Gamma.leftNormal t r ∈ I.source.second.cut.arc.carrier)) : False := by
+    (hb : (∀ r, 0 ≤ r → r ≤ L → Gamma.baseNormal x r ∈ I.source.first.cut.arc.carrier) ∨
+      (∀ r, 0 ≤ r → r ≤ L → Gamma.baseNormal x r ∈ I.source.second.cut.arc.carrier))
+    (hc : (∀ r, 0 ≤ r → r ≤ M → Gamma.leftNormal t r ∈ I.source.first.cut.arc.carrier) ∨
+      (∀ r, 0 ≤ r → r ≤ M → Gamma.leftNormal t r ∈ I.source.second.cut.arc.carrier)) : False := by
   obtain ⟨u,v,hu,hu',hv,hv',he⟩ := actual_asymmetric_normal_crossing L M x t hL hM hx ht hLM hML
   have same (a : Arc)
-      (hba : ∀ r, 0≤r → r≤L → Gamma.baseNormal x r ∈ a.carrier)
-      (hca : ∀ r, 0≤r → r≤M → Gamma.leftNormal t r ∈ a.carrier) : False :=
+      (hba : ∀ r, 0 ≤ r → r ≤ L → Gamma.baseNormal x r ∈ a.carrier)
+      (hca : ∀ r, 0 ≤ r → r ≤ M → Gamma.leftNormal t r ∈ a.carrier) : False :=
     crossing_segments_not_in_arc a _ _ (Gamma.baseNormal_continuous x)
       (Gamma.leftNormal_continuous t) (Gamma.baseNormal_injective x)
       (Gamma.leftNormal_injective t) L M u v hu hu' hv hv' he
@@ -216,7 +216,7 @@ theorem actual_asymmetric_cut_normals_impossible {D : Three} (I : Incidence D)
 
 /-- Equality in the one-dimensional diameter bound. -/
 theorem interval_diameter_eq {s x y : ℝ}
-    (hx0 : 0≤x) (hx1 : x≤s) (hy0 : 0≤y) (hy1 : y≤s)
+    (hx0 : 0 ≤ x) (hx1 : x ≤ s) (hy0 : 0 ≤ y) (hy1 : y ≤ s)
     (he : (x-y)^2=s^2) :
     (x=0 ∧ y=s) ∨ (x=s ∧ y=0) := by
   have hz : (s-(x-y))*(s+(x-y))=0 := by nlinarith only [he]
@@ -230,14 +230,14 @@ theorem square_diameter_eq_first {s : ℝ} {p q : Plane}
     (hp : p ∈ square s) (hq : q ∈ square s)
     (he : dist p q ^ 2 = 2*s^2) :
     (p 0=0 ∧ q 0=s) ∨ (p 0=s ∧ q 0=0) := by
-  change 0≤p 0 ∧ p 0≤s ∧ 0≤p 1 ∧ p 1≤s at hp
-  change 0≤q 0 ∧ q 0≤s ∧ 0≤q 1 ∧ q 1≤s at hq
-  have h0 : (p 0-q 0)^2≤s^2 := by
-    nlinarith only [mul_nonneg (show 0≤s-(p 0-q 0) by linarith)
-      (show 0≤s+(p 0-q 0) by linarith)]
-  have h1 : (p 1-q 1)^2≤s^2 := by
-    nlinarith only [mul_nonneg (show 0≤s-(p 1-q 1) by linarith)
-      (show 0≤s+(p 1-q 1) by linarith)]
+  change 0 ≤ p 0 ∧ p 0 ≤ s ∧ 0 ≤ p 1 ∧ p 1 ≤ s at hp
+  change 0 ≤ q 0 ∧ q 0 ≤ s ∧ 0 ≤ q 1 ∧ q 1 ≤ s at hq
+  have h0 : (p 0-q 0)^2 ≤ s^2 := by
+    nlinarith only [mul_nonneg (show 0 ≤ s-(p 0-q 0) by linarith [hp.1, hp.2.1, hq.1, hq.2.1])
+      (show 0 ≤ s+(p 0-q 0) by linarith [hp.1, hp.2.1, hq.1, hq.2.1])]
+  have h1 : (p 1-q 1)^2 ≤ s^2 := by
+    nlinarith only [mul_nonneg (show 0 ≤ s-(p 1-q 1) by linarith [hp.2.2.1, hp.2.2.2, hq.2.2.1, hq.2.2.2])
+      (show 0 ≤ s+(p 1-q 1) by linarith [hp.2.2.1, hp.2.2.2, hq.2.2.1, hq.2.2.2])]
   rw [dist_eq_norm, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two] at he
   simp only [PiLp.sub_apply] at he
   exact interval_diameter_eq hp.1 hp.2.1 hq.1 hq.2.1 (by linarith)
@@ -287,26 +287,26 @@ theorem square_diameter_cone_impossible {s : ℝ} (hs : 0<s) {o p q : Plane}
 linear projection bounds in barycentric coordinates. These bounds
 are incompatible with the prescribed diagonal distance. -/
 theorem coincident_apex_barycentric_impossible (u v : ℝ)
-    (_hu : 0≤u) (hv : 0≤v) (hsum : u+v≤1)
-    (hleft : equalAreaSide≤2*u+v) (hright : equalAreaSide≤u+2*v)
+    (_hu : 0 ≤ u) (hv : 0 ≤ v) (hsum : u+v ≤ 1)
+    (hleft : equalAreaSide ≤ 2*u+v) (hright : equalAreaSide ≤ u+2*v)
     (hd : 4*(u^2+u*v+v^2)=2*equalAreaSide^2) : False := by
   have ha2 := Alpha.equalAreaSide_sq
-  have ha0 : 0≤equalAreaSide := Real.sqrt_nonneg _
+  have ha0 : 0 ≤ equalAreaSide := Real.sqrt_nonneg _
   have ha13 : (13/10:ℝ)<equalAreaSide := by
     by_contra! h
     have hprod := mul_nonneg (sub_nonneg.mpr h)
-      (show 0≤equalAreaSide+13/10 by linarith)
+      (show 0 ≤ equalAreaSide+13/10 by linarith)
     have hh : (1732/1000:ℝ)<Real.sqrt 3 := h_bounds.1
     nlinarith only [ha2,hprod,hh]
   have ha17 : equalAreaSide^2 < 7/4 := by
     have hh : Real.sqrt 3 < (1733/1000:ℝ) := h_bounds.2
     linarith only [ha2,hh]
-  have hlu : equalAreaSide-1≤u := by linarith
-  have hlv : equalAreaSide-1≤v := by linarith
-  have huu : u≤2-equalAreaSide := by linarith
+  have hlu : equalAreaSide-1 ≤ u := by linarith
+  have hlv : equalAreaSide-1 ≤ v := by linarith
+  have huu : u ≤ 2-equalAreaSide := by linarith
   have hprod := mul_nonneg (sub_nonneg.mpr hlu) (sub_nonneg.mpr huu)
-  have hmono := mul_nonneg (show 0≤1-u-v by linarith)
-    (show 0≤1+v by linarith)
+  have hmono := mul_nonneg (show 0 ≤ 1-u-v by linarith)
+    (show 0 ≤ 1+v by linarith)
   nlinarith only [hprod,hmono,hd,ha13,ha17]
 
 #print axioms asymmetricNormalCrossing
