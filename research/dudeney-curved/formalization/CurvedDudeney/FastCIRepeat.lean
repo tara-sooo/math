@@ -1,2 +1,2 @@
 import CurvedDudeney.RoundSix
-example : Nat := True
+example : Nat := 2
