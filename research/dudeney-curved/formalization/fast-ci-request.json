@@ -14,5 +14,6 @@
   "compact_commit": "c12057fd0f6d88064cbbcd94354ec518ce69ada0",
   "strategy": "shallow",
   "incremental": true,
-  "env_cache": false
+  "env_cache": true,
+  "require_shared_env": true
 }
