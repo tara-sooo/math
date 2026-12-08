@@ -46,7 +46,7 @@ coreは独自共有artifactを97.07%削減、約34.17分の1。2027-01-07 13:34 
 
 対象依存限定は `Statement.lean` が `import Mathlib` を含むためRoundSixではMathlib全体が根となる。固定ソース・importを変更しない。公式方式では全8,639対象を取得する。浅い取得はmanifestの全10パッケージについて、既存のURL・40桁のrevをそのまま `git fetch --depth=1 --no-tags origin REV` しcheckout、HEAD一致を確認。並列取得と公式キャッシュを使い、フル履歴を転送しない。新しい依存revや不安全なcache scopeを使わない。
 
-**標準方式: strategy=shallow、incremental=true、env_cache=false。** 80.568–100.194秒の2回成功、前回288.955秒比2.88–3.59倍（65.3–72.1%短縮）。今回の同対象v1再測定258.496秒比2.58–3.21倍。120秒目標を達成したが60秒は未達。大容量環境cacheは1回だけでは最速に見えても、次の反復で変動し、7担当分の保管量が大きいので標準にしない。
+**標準方式: strategy=shallow、incremental=true、env_cache=false。** 80.568–100.194秒の3回成功（最終候補97.507秒）、前回288.955秒比2.88–3.59倍（65.3–72.1%短縮）。今回の同対象v1再測定258.496秒比2.58–3.21倍。120秒目標を達成したが60秒は未達。大容量環境cacheは1回だけでは最速に見えても、次の反復で変動し、7担当分の保管量が大きいので標準にしない。
 
 ### 反復検証・担当間共有
 
@@ -63,7 +63,7 @@ coreは独自共有artifactを97.07%削減、約34.17分の1。2027-01-07 13:34 
 | 修正後 | [47988372843](https://github.com/tara-sooo/math/actions/runs/47988372843) | 104 / 8.406 | 成功、失敗前の成功cacheから1モジュール再ビルド |
 | 改名・削除 | [47988741048](https://github.com/tara-sooo/math/actions/runs/47988741048) | 105 / 8.353 | 成功、旧名の8生成ファイル削除、新名のみbuild |
 | cache miss 初回 | [47988274314](https://github.com/tara-sooo/math/actions/runs/47988274314) | 184 / 7.408 | 成功、Statementのみ。初回依存取得後に再取得していたため修正 |
-| cache miss 改善後 | [47989103750](https://github.com/tara-sooo/math/actions/runs/47989103750) | 検証中 | 依存取得済みなら再取得しない |
+| cache miss 改善後 | [47989103750](https://github.com/tara-sooo/math/actions/runs/47989103750) | 70 / 8.091 | 成功、FAST_CI_REUSE_DEPENDENCIES_ON_MISS、依存再取得なし、Statementのみ |
 
 β・δの実験はそれぞれ旧成功済み担当スナップショット（FAST-CI v1記録参照）を親とする専用コピー上。7担当の実作業branch・数学ソース不変。β/δ初回は同じcore artifactを利用し、反復は担当ごとのcacheを利用した。
 
@@ -78,11 +78,11 @@ coreは独自共有artifactを97.07%削減、約34.17分の1。2027-01-07 13:34 
 
 ### 独立した完全検証
 
-v1の未実施だったmode: full consumer を [47987389769](https://github.com/tara-sooo/math/actions/runs/47987389769) で起動。v2 consumerの同経路を [47988630744](https://github.com/tara-sooo/math/actions/runs/47988630744) でも起動。両者の固定依存cold復元成功、全build・監査は現時点で検証中。mode fullは小型artifact/担当内cacheを使用せず、既存check.sh、AuditEnumerationFree、全変更対象の拡張推移的公理監査を実行する。既存の担当別完全検証はそのまま維持する。
+v1の未実施だったmode: full consumer を [47987389769](https://github.com/tara-sooo/math/actions/runs/47987389769) で起動。v2 consumerの同経路を [47988630744](https://github.com/tara-sooo/math/actions/runs/47988630744) でも起動。v1独立full runは **成功** (job 147211053732、head 5e3256bf41da901fd28f6d92c118242d49cb27aa)。cold依存102秒、RoundSix 477.134秒、全体build+既存公理監査259.747秒、列挙非依存監査34.899秒、拡張公理監査5.639秒。FIRST_PARTY_AXIOM_AUDIT_OK: 7522（従来・拡張の両方）、ENUMERATION_FREE_DEPENDENCY_AUDIT_OK: 940、policy checks passed、FAST_CI_OK。job全体890秒。v2独立full runはcold復元成功後、全build・監査を実行中。mode fullは小型artifact/担当内cacheを使用せず、既存check.sh、AuditEnumerationFree、全変更対象の拡張推移的公理監査を実行する。既存の担当別完全検証はそのまま維持する。
 
 ### v2導入手順（全7担当共通）
 
-consumer実装 `8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9` はv1からの追加実装。最終検証run [47989061937](https://github.com/tara-sooo/math/actions/runs/47989061937) は現時点で検証中。導入時は検証完了後の固定SHAから、次の8ファイルのみ現担当HEADへ取得する。producer/実験専用workflow、実験設定、他担当の数学コードは移植しない。
+consumer実装 `8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9` はv1からの追加実装。最終検証run [47989061937](https://github.com/tara-sooo/math/actions/runs/47989061937) は **成功**（job 147216568653、exact head 8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9）。core download 5秒/展開1秒、固定浅いgit取得8秒・Lean21秒を並行実行、Mathlib公式cache61秒、復元94秒、同一RoundSix 3.507秒（再ビルド0）、計97.507秒。self_test initial 6.284秒/型エラー5.947秒 exit1/修正5.886秒 exit0。受信カウンタ2,361,009,886 bytes、job全体約121秒（self_test込）。改善後miss runも成功。導入時はこの固定SHAから、次の8ファイルのみ現担当HEADへ取得する。producer/実験専用workflow、実験設定、他担当の数学コードは移植しない。
 
 - `.github/workflows/dudeney-fast-ci.yml`
 - `research/dudeney-curved/formalization/scripts/fast-ci/{common.sh,restore.sh,verify.py,compact-restore.sh,source-state.py,save-incremental.sh,shallow-deps.py}`
