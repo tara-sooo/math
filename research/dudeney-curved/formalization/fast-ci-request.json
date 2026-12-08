@@ -11,5 +11,6 @@
   ],
   "self_test": false,
   "incremental": true,
-  "env_cache": true
+  "env_cache": true,
+  "require_shared_env": true
 }
