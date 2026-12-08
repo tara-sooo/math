@@ -1,8 +1,51 @@
 # FAST-CI — 曲線版デュードニー Lean v6 の高速反復検証
 
+## 2026-12-08: main 共有環境キャッシュ（v3、導入手順はこちらを優先）
+
+デフォルトブランチが `main` であることをリポジトリAPIから確認し、固定環境のキャッシュを担当ごとに保存する旧案を変更した。mainに追加したのは [共有環境producer workflow](https://github.com/tara-sooo/math/blob/10c4e7ac86a561cc9d2b330f5eb8f54b86959979/.github/workflows/dudeney-fast-ci-shared-env.yml) 1ファイルのみ（commit `10c4e7ac86a561cc9d2b330f5eb8f54b86959979`）。数学ソースや他workflow、7担当の実作業branchは変更していない。
+
+### 共有producer・実repo使用量
+
+[main producer run 47993478516/job 147231066450](https://github.com/tara-sooo/math/actions/runs/47993478516/job/147231066450) **成功**。checkout は検証済み固定v2 consumer `8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9`、固定v6・Lean・依存pin・identityを確認。小型coreと公式キャッシュを復元、RoundSixビルド成功・policy成功後、Schoenflies build（core側で保存済み）を除いて固定環境を1回だけ保存した。
+
+- cache ID **11755917769**、ref `refs/heads/main`、圧縮容量 **2,718,031,253 bytes**。
+- key `dudeney-env-shared-v4-877389a5f282dee5c8b5c8da173c85088a800f0e63a471cec658597b7c46192f`。base/Lean/manifest/lakefile/toolchain hash/OS/arch/imageのidentityを用い、担当branch名を入れない。全担当consumerは同一キーでrestoreのみを行う。担当固有の約100MBの成功増分coreは以前と同様にbranch別に保存する。
+- 実リポジトリの使用量API: 保存前17件、10,880,645,386 bytes。上限APIはHTTP 402（支払い方法の登録が必要）を返した。従って設定上限の値は未取得。保存直後のusage APIは同じ集計値を返したが、個別cache一覧では上記新しいmain cache ID、ref、bytesを確認した。課金・設定変更やcacheの削除は実施していない。
+- 旧担当別の大容量環境cache 2,754,514,488 bytes × 7 = 19,281,601,416 bytesという見積りは、新構成では固定環境について2,718,031,253 bytesのみになる。増分coreを各担当1世代ずつ約100MB保存する場合は合計約3.42GB（他プロジェクトcache、古い世代等を除く）。実際のrepo全体使用量とは区別する。
+
+### 別branchの実測
+
+新consumer固定commit **`db03e41d06a97000e64062da5ab8833b0ad149f3`**。env_cache=trueを標準とし、明示falseも尊重。consumer側には固定環境save stepが存在しない。main cacheが消失したら小型core＋浅い固定revision checkout＋Mathlib公式cacheでフォールバックする。独自共有coreのID、pin、変更/削除/改名無効化、失敗時の保存防止、監査のコードはv2のまま。
+
+[初回cache miss 47993612008](https://github.com/tara-sooo/math/actions/runs/47993612008) はexact consumer commitで成功。main cache発行前のmissを確認、公式取得77秒、compact_restore89秒、RoundSix 3.788秒（0再build）、cache restoreを含むwall 94秒。担当内coreのみ保存。
+
+以下4実行は実際の通常pushの異なるrefで、`require_shared_env: true` を設定。すべてexact keyの `SHARED_ENV_CACHE_HIT=true`、identity/pins/policy成功、`FAST_CI_ENV_CACHE_HIT`、`FAST_CI_OK`。同じ2,718,031,253Bのmain cacheを復元しており、branchごとの大容量cacheは作成していない。
+
+| 対象/run | main cache action時間（概算秒） | 内部復元 / 対象build（秒） | cache取得から検証完了まで | job全体 | 受信カウンタbytes |
+|---|---:|---:|---:|---:|---:|
+| β反復 [47993850636](https://github.com/tara-sooo/math/actions/runs/47993850636) | 76 | 13 / 6.767 | 106秒（probe 6.849込） | 118秒 | 5,779,940,026 |
+| δ反復 [47993868141](https://github.com/tara-sooo/math/actions/runs/47993868141) | 52 | 12 / 5.128 | 77秒（probe 5.799込） | 88秒 | 2,924,870,677 |
+| RoundSix反復 [47993884695](https://github.com/tara-sooo/math/actions/runs/47993884695) | 71 | 12 / 5.808 | 92秒 | 103秒 | 5,779,437,026 |
+| RoundSix初回 [47994027724](https://github.com/tara-sooo/math/actions/runs/47994027724) | 71 | 15 / 5.635 | 約92秒（self_test除外）、112秒（self_test込） | 115秒 | 5,781,884,644 |
+
+いずれも対象の共通/担当既存モジュール再ビルド0。初回RoundSixはbranch増分cacheを使用せず98.6MB core artifactを取得し、正常例7.066秒成功、型エラー6.619秒exit1、修正6.559秒成功、FAST_CI_NEGATIVE_AND_INCREMENTAL_OK。β・δは以前の成功済み担当スナップショットを親にした検証branchで型情報probeも成功。実作業branchには書き込んでいない。
+
+同一RoundSixのwall timeはmain共有方式92秒前後の2回、v2の浅い取得＋公式方式80.568～100.194秒の3回。共有方式が常に短いという結果ではない。環境復元の内部処理12～15秒だけではなく大容量cacheの転送を含めると同程度であるが、固定依存の再取得・再構築の回避と7担当の固定環境の重複保存防止を実現したため、main共有cache優先・v2 fallbackを標準とする。
+
+### 完全検証追加結果
+
+前回進行中だったv2独立full [47988630744/job 147215141553](https://github.com/tara-sooo/math/actions/runs/47988630744/job/147215141553) は **成功**。固定依存cold 106秒、RoundSix 409.831秒、従来full 252.635秒、列挙非依存監査30.293秒、拡張公理監査4.720秒。FIRST_PARTY_AXIOM_AUDIT_OK: 7522（従来/拡張）、ENUMERATION_FREE_DEPENDENCY_AUDIT_OK: 940、policy checks passed、FAST_CI_OK。v3はworkflowのfast時の環境cache選択と保存のみ変更し、full時にはcache restoreせず同じ検証コードを実行する。既存の担当別full workflowも変更しない。
+
+### 7担当への導入（v3）
+
+以下のv2の8ファイルを **`db03e41d06a97000e64062da5ab8833b0ad149f3`** から各自の現HEADへ取得する。すでにv2導入済みならworkflowだけ更新する。設定は従来v2のJSONから `env_cache: true`、`incremental: true`、`strategy: "shallow"`、`require_seed: false`、`require_shared_env: false` を使用する。最後の設定は実験用のhit強制を無効にしてfallbackを許可する。main上のproducerはすでに導入・成功済みであり、担当branchへコピーしない。共有cacheが消失した場合にはmain producerの手動再実行（workflow_dispatch）またはproducer workflowへの最小の更新pushで再生成できる。基盤・ピンの変更時は新しい固定producer checkoutとidentityを設定する。既存の完全CIおよび数学成果をそのまま維持する。
+
+### 以下はv2の履歴・復旧用記録
+
+
 ## 2026-12-08: 小型化・環境復元の高速化（v2）
 
-**導入は本節を優先する。** 後半のv1記録は復旧・比較用。v1 consumer `23893a901b1909da79b9adfc3307225732ea1ffb`、報告 `a401f49e6f92c9775c9c4f6e181df4c211bda758` は履歴に保存済み。固定v6 `3ddf1c523f5dfb93fac3f038b72909775ff32b9e`、Lean、依存ピン、警告設定、数学ソース、監査基準を不変とする。
+本節はv2の履歴であり、現行導入は上記v3を使用する。後半のv1記録は復旧・比較用。v1 consumer `23893a901b1909da79b9adfc3307225732ea1ffb`、報告 `a401f49e6f92c9775c9c4f6e181df4c211bda758` は履歴に保存済み。固定v6 `3ddf1c523f5dfb93fac3f038b72909775ff32b9e`、Lean、依存ピン、警告設定、数学ソース、監査基準を不変とする。
 
 ### 旧artifactの実測調査
 
