@@ -125,15 +125,17 @@ else
 fi
 wait_begin=$(date +%s)
 ready=false
+env_ok=false
 if [[ "$use_branch" == true && "$strategy" != split ]] || seed_ready; then ready=true; fi
 echo "FAST_CI_TIME compact_wait seconds=$(($(date +%s)-wait_begin)) exit=0"
 if [[ "$ready" == true ]]; then
   setup_core & core_pid=$!
   if [[ -z "$env_pid" ]]; then setup_env & env_pid=$!; fi
-  rc=0
-  wait "$env_pid" || rc=1
-  wait "$core_pid" || rc=1
-  if [[ $rc == 0 ]]; then
+  env_ok=false
+  core_ok=false
+  if wait "$env_pid"; then env_ok=true; fi
+  if wait "$core_pid"; then core_ok=true; fi
+  if [[ "$env_ok" == true && "$core_ok" == true ]]; then
     # Overlay only producer/branch build products after pinned dependency checkout.
     mkdir -p .lake/build .lake/packages/schoenflies-lean/.lake/build
     cp -a "$work/core/stage/.lake/build/." .lake/build/
@@ -146,13 +148,20 @@ if [[ "$ready" == true ]]; then
     ready=false
   fi
 else
-  if [[ -n "$env_pid" ]]; then wait "$env_pid" || true; fi
+  if [[ -n "$env_pid" ]] && wait "$env_pid"; then env_ok=true; fi
 fi
 if [[ "$ready" == false ]]; then
   if [[ "$required" == true ]]; then echo "Required compact seed unavailable"; exit 1; fi
   echo "FAST_CI_COMPACT_MISS strategy=$strategy"
-  rm -rf .lake "$HOME/.elan"
-  timed cold_dependencies bash -euo pipefail -c 'source scripts/fast-ci/common.sh; cold_dependencies'
+  # A missing core need not discard an already restored pinned environment.
+  # The final pin checks and Lake source build still run in either case.
+  if [[ "$env_ok" == true ]]; then
+    echo FAST_CI_REUSE_DEPENDENCIES_ON_MISS
+    rm -rf .lake/build
+  else
+    rm -rf .lake "$HOME/.elan"
+    timed cold_dependencies bash -euo pipefail -c 'source scripts/fast-ci/common.sh; cold_dependencies'
+  fi
 fi
 lean --version | grep -F 'version 4.32.2'
 python3 scripts/check-v5-pins.py
