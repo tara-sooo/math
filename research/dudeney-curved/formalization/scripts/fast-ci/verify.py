@@ -65,7 +65,22 @@ def invalidate(path):
 raw = subprocess.check_output(["git", "diff", "--relative", "--name-only", "--no-renames", "-z", BASE, "--", "CurvedDudeney", "CurvedDudeney.lean"])
 changed = sorted(x for x in raw.decode().split("\0") if x.endswith(".lean"))
 print("FAST_CI_CHANGED", json.dumps(changed), flush=True)
-for path in changed:
+# A branch cache can be newer than BASE: compare against its own exact
+# source state, including files reverted to baseline, renamed or deleted.
+restored = tmp / "restored-sources.json"
+if restored.is_file():
+    import hashlib
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("source_state", ROOT / "scripts/fast-ci/source-state.py")
+    state = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(state)
+    old = state.read(restored)["sources"]
+    now = state.sources()
+    invalid = sorted(p for p in set(old) | set(now) if old.get(p) != now.get(p))
+else:
+    invalid = changed
+print("FAST_CI_STALE", json.dumps(invalid), flush=True)
+for path in invalid:
     invalidate(path)
 auto = [p[:-5].replace("/", ".") for p in changed if Path(p).is_file()]
 # Explicit targets can narrow an iteration; with no targets all changed modules are checked.

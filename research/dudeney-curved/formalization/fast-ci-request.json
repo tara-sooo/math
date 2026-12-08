@@ -9,5 +9,9 @@
   "probes": [
     "fast-ci-probes/TypeProbe.lean"
   ],
-  "self_test": false
+  "self_test": false,
+  "compact_run": 47987335653,
+  "compact_commit": "c12057fd0f6d88064cbbcd94354ec518ce69ada0",
+  "strategy": "official",
+  "incremental": true
 }
