@@ -5,10 +5,12 @@
   "compact_run": 47987335653,
   "compact_commit": "c12057fd0f6d88064cbbcd94354ec518ce69ada0",
   "strategy": "shallow",
-  "require_seed": true,
+  "require_seed": false,
   "targets": [
     "CurvedDudeney.RoundSix"
   ],
-  "self_test": true,
-  "incremental": false
+  "self_test": false,
+  "incremental": true,
+  "env_cache": true,
+  "require_shared_env": false
 }

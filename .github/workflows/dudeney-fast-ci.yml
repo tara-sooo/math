@@ -1,4 +1,4 @@
-name: Curved Dudeney fast CI v2
+name: Curved Dudeney fast CI v3
 on:
   push:
     branches:
@@ -38,7 +38,7 @@ jobs:
           verify_inputs
           echo "identity=$(identity | sha256sum | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "incremental=$(jq -r '(.mode == "fast" and (.incremental // false) and .strategy != "legacy")' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
-          echo "envcache=$(jq -r '(.mode == "fast" and (.env_cache // false) and (.strategy == "shallow" or .strategy == "official"))' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
+          echo "envcache=$(jq -r '(.mode == "fast" and (.env_cache // true) and (.strategy == "shallow" or .strategy == "official"))' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
           date +%s > "$RUNNER_TEMP/dudeney-total-start"
           python3 -c 'import pathlib; print(sum(int(p.read_text()) for p in pathlib.Path("/sys/class/net").glob("*/statistics/rx_bytes") if p.parents[1].name!="lo"))' > "$RUNNER_TEMP/dudeney-total-rx"
       - name: Restore successful branch-local build cache
@@ -50,7 +50,7 @@ jobs:
           path: ${{ runner.temp }}/dudeney-incremental
           key: dudeney-inc-v2-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}-${{ github.sha }}
           restore-keys: dudeney-inc-v2-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}-
-      - name: Restore optional branch-local fixed environment
+      - name: Restore shared default-branch fixed environment
         if: steps.cfg.outputs.envcache == 'true'
         id: envcache
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
@@ -60,7 +60,15 @@ jobs:
             ~/.elan
             research/dudeney-curved/formalization/.lake/packages
             ${{ runner.temp }}/dudeney-env/identity.json
-          key: dudeney-env-v3-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}
+          key: dudeney-env-shared-v4-${{ steps.cfg.outputs.identity }}
+      - name: Record shared-cache result
+        env:
+          SHARED_HIT: ${{ steps.envcache.outputs.cache-hit }}
+        run: |
+          echo "SHARED_ENV_CACHE_HIT=$SHARED_HIT ref=$GITHUB_REF"
+          if [[ $(jq -r '.require_shared_env // false' fast-ci-request.json) == true ]]; then
+            test "$SHARED_HIT" = true
+          fi
       - name: Restore environment
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,22 +85,6 @@ jobs:
           n=sum(int(p.read_text()) for p in pathlib.Path("/sys/class/net").glob("*/statistics/rx_bytes") if p.parents[1].name!="lo")
           print("FAST_CI_NET_TOTAL_RX_BYTES",n-int((pathlib.Path(os.environ["RUNNER_TEMP"])/"dudeney-total-rx").read_text()))
           PY
-      - name: Mark successful fixed environment
-        if: success() && steps.cfg.outputs.envcache == 'true' && steps.envcache.outputs.cache-hit != 'true'
-        run: |
-          source scripts/fast-ci/common.sh
-          mkdir -p "$RUNNER_TEMP/dudeney-env"
-          identity > "$RUNNER_TEMP/dudeney-env/identity.json"
-      - name: Save successful fixed environment
-        if: success() && steps.cfg.outputs.envcache == 'true' && steps.envcache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
-        continue-on-error: true
-        with:
-          path: |
-            ~/.elan
-            research/dudeney-curved/formalization/.lake/packages
-            ${{ runner.temp }}/dudeney-env/identity.json
-          key: dudeney-env-v3-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}
       - name: Package successful branch build products
         if: success() && steps.cfg.outputs.incremental == 'true' && steps.inc.outputs.cache-hit != 'true'
         run: bash scripts/fast-ci/save-incremental.sh
