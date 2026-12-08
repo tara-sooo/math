@@ -1,0 +1,85 @@
+name: Dudeney shared fixed environment
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/dudeney-fast-ci-shared-env.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: dudeney-shared-env-producer
+  cancel-in-progress: false
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - name: Checkout exact verified infrastructure and v6 source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9
+          fetch-depth: 0
+          sparse-checkout: research/dudeney-curved/formalization
+          persist-credentials: false
+      - name: Report repository cache settings and usage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for endpoint in actions/cache/storage-limit actions/cache/usage actions/caches; do
+            echo "SHARED_ENV_API $endpoint"
+            if [[ "$endpoint" == actions/caches ]]; then
+              gh api "repos/$GITHUB_REPOSITORY/$endpoint?per_page=100" --jq '{total_count,actions_caches:[.actions_caches[]|{id,key,ref,size_in_bytes,last_accessed_at}]}' || true
+            else
+              gh api "repos/$GITHUB_REPOSITORY/$endpoint" || true
+            fi
+          done
+      - name: Identify pinned environment
+        id: cfg
+        run: |
+          source scripts/fast-ci/common.sh
+          verify_inputs
+          test "$GITHUB_REF" = refs/heads/main
+          echo "identity=$(identity | sha256sum | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Check existing shared environment
+        id: shared
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            ~/.elan
+            research/dudeney-curved/formalization/.lake/packages
+            ${{ runner.temp }}/dudeney-env/identity.json
+          key: dudeney-env-shared-v4-${{ steps.cfg.outputs.identity }}
+      - name: Restore verified seed and build pinned target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAST_CI_ENV_HIT: ${{ steps.shared.outputs.cache-hit }}
+        run: |
+          bash scripts/fast-ci/compact-restore.sh
+          source scripts/fast-ci/common.sh
+          timed shared_seed_target lake build +CurvedDudeney.RoundSix
+          python3 scripts/check-v5-pins.py
+          python3 scripts/check-policy.py
+          mkdir -p "$RUNNER_TEMP/dudeney-env"
+          identity > "$RUNNER_TEMP/dudeney-env/identity.json"
+          # Schoenflies products are already supplied in the independent core.
+          rm -rf .lake/packages/schoenflies-lean/.lake/build
+          echo "SHARED_ENV_SEED_OK ref=$GITHUB_REF checkout=$(git rev-parse HEAD)"
+      - name: Save the one default-branch environment cache
+        if: success() && steps.shared.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            ~/.elan
+            research/dudeney-curved/formalization/.lake/packages
+            ${{ runner.temp }}/dudeney-env/identity.json
+          key: dudeney-env-shared-v4-${{ steps.cfg.outputs.identity }}
+      - name: Report final cache usage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/cache/usage" || true
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=dudeney-env-shared-v4-${{ steps.cfg.outputs.identity }}" --jq '{total_count,actions_caches:[.actions_caches[]|{id,key,ref,size_in_bytes}]}' || true
