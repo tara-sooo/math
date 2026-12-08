@@ -38,7 +38,7 @@ jobs:
           verify_inputs
           echo "identity=$(identity | sha256sum | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "incremental=$(jq -r '(.mode == "fast" and (.incremental // false) and .strategy != "legacy")' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
-          echo "envcache=$(jq -r '(.mode == "fast" and (.env_cache // true) and (.strategy == "shallow" or .strategy == "official"))' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
+          echo "envcache=$(jq -r '(.mode == "fast" and (if has("env_cache") then .env_cache else true end) and (.strategy == "shallow" or .strategy == "official"))' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
           date +%s > "$RUNNER_TEMP/dudeney-total-start"
           python3 -c 'import pathlib; print(sum(int(p.read_text()) for p in pathlib.Path("/sys/class/net").glob("*/statistics/rx_bytes") if p.parents[1].name!="lo"))' > "$RUNNER_TEMP/dudeney-total-rx"
       - name: Restore successful branch-local build cache
