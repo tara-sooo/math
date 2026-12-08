@@ -7,8 +7,7 @@
   "strategy": "shallow",
   "require_seed": true,
   "targets": [
-    "CurvedDudeney.RoundSix",
-    "CurvedDudeney.FastCIRepeat"
+    "CurvedDudeney.RoundSix"
   ],
   "self_test": false,
   "incremental": true,
