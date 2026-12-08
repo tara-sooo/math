@@ -1,14 +1,14 @@
 {
-  "mode": "fast",
+  "mode": "full",
   "seed_run": 47816458916,
   "seed_commit": "68575dc6359f35e7f031db9ad73f2648de05b7e8",
   "compact_run": 47987335653,
   "compact_commit": "c12057fd0f6d88064cbbcd94354ec518ce69ada0",
   "strategy": "shallow",
-  "require_seed": true,
+  "require_seed": false,
   "targets": [
     "CurvedDudeney.RoundSix"
   ],
-  "self_test": true,
+  "self_test": false,
   "incremental": false
 }
