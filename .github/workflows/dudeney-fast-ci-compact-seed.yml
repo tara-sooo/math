@@ -1,0 +1,49 @@
+name: Dudeney fast CI compact seed
+on:
+  push:
+    branches: [research/dudeney-curved-formalization-fast-ci]
+    paths:
+      - .github/workflows/dudeney-fast-ci-compact-seed.yml
+      - research/dudeney-curved/formalization/scripts/fast-ci/compact-seed.sh
+      - research/dudeney-curved/formalization/scripts/fast-ci/inventory.py
+permissions:
+  contents: read
+  actions: read
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          sparse-checkout: research/dudeney-curved/formalization
+          persist-credentials: false
+      - name: Inspect exact previous seed and create split artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fast-ci/compact-seed.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dudeney-compact-core-v2
+          path: ${{ runner.temp }}/dudeney-compact/core.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dudeney-compact-toolchain-v2
+          path: ${{ runner.temp }}/dudeney-compact/toolchain.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dudeney-compact-deps-v2
+          path: ${{ runner.temp }}/dudeney-compact/deps.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
