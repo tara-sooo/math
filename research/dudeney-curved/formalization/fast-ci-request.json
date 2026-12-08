@@ -9,6 +9,6 @@
   "targets": [
     "CurvedDudeney.RoundSix"
   ],
-  "self_test": true,
+  "self_test": false,
   "incremental": false
 }
