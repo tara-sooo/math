@@ -1,5 +1,116 @@
 # FAST-CI — 曲線版デュードニー Lean v6 の高速反復検証
 
+## 2026-12-08: 小型化・環境復元の高速化（v2）
+
+**導入は本節を優先する。** 後半のv1記録は復旧・比較用。v1 consumer `23893a901b1909da79b9adfc3307225732ea1ffb`、報告 `a401f49e6f92c9775c9c4f6e181df4c211bda758` は履歴に保存済み。固定v6 `3ddf1c523f5dfb93fac3f038b72909775ff32b9e`、Lean、依存ピン、警告設定、数学ソース、監査基準を不変とする。
+
+### 旧artifactの実測調査
+
+[分割producer run 47987335653/job 147210876604](https://github.com/tara-sooo/math/actions/runs/47987335653/job/147210876604)、commit `c12057fd0f6d88064cbbcd94354ec518ce69ada0` 成功。v1の成功run 47816458916 / artifact 16057824341 を取得し、既知tar SHA-256・identityを照合、展開して非重複の通常ファイルの論理byte数を集計（symlinkはたどらない）。単位は十進byte、圧縮後容量とは別。旧tarを再取得した時間34秒、展開27秒。
+
+| 区分 | ソース | 生成物・バイナリ | Git metadata | その他 |
+|---|---:|---:|---:|---:|
+| Lean toolchain | 28,357,117 | 2,901,503,019 | 0 | 0 |
+| Elan | 0 | 130,398,051 | 0 | 0 |
+| Mathlib | 99,199,774 | 6,510,650,688 | 555,662,524 | 1,488,685 |
+| その他8依存 | 2,674,336 | 329,692,067 | 44,843,793 | 9,988,176 |
+| Schoenflies | 3,974,174 | 305,653,936 | 2,467,582 | 309,488 |
+| 第一者 | 0 | 940,572,570 | 0 | 0 |
+| その他 | 0 | 0 | 0 | 1,424,620 |
+
+総計11,868,860,600 bytes。Mathlib生成物の内訳には .olean 1,819,127,416、.private 3,541,766,256、.ilean 280,623,568、.c 416,916,437、.ir 227,664,192、.server 100,991,832 bytes。第一者 .json 837,253,497、.olean 92,008,200、.ilean 5,537,214、.c 5,241,855 bytes、Schoenflies .json 197,885,729、.olean 97,843,856、.ilean 8,778,390 bytes。Lakeのトレース等を省略して古い証明を使用することはしない。
+
+| artifact | ID | ZIP bytes | 内部tar.zst bytes |
+|---|---:|---:|---:|
+| v1 一括 | 16057824341 | 3,370,258,154 | — |
+| v2 core（第一者 .lake/build + Schoenflies .lake/build） | 16135536755 | 98,622,372 | 98,622,234 |
+| v2 toolchain | 16135393384 | 736,622,947 | 736,622,799 |
+| v2 deps（固定依存のcheckout・生成物、Schoenflies buildを除外） | 16134638731 | 2,534,478,050 | 2,534,477,912 |
+
+coreは独自共有artifactを97.07%削減、約34.17分の1。2027-01-07 13:34 JST頃まで保持。core tar SHA-256 `62ac3d0da8a0d0f380f8717d5e19ca33856ddf342102dc1e7cacf9863fcf469a`、deps `f3de1d3a890afe801ea196f03af07d3c60cd00ef356a56ed1bd697a833e29fbd`、toolchain `5717e22e9c56411dc5668844ab471064c06bec9ebec90cfc5334355e52904d72`。producerは検証済みv1成果の再包装であり、数学の再ビルドを省略する代わりに由来の成功run・tar digest・identityを確認する。公開された個別run/commit/identityの一致をconsumerでも検査する。
+
+### 同一RoundSix・同一固定v6の性能比較
+
+すべてLinux x86_64 ubuntu-latest。前回とのrunner・ネットワークの変動を区別するため、v1も今回再実行した。時間は秒。parallel処理の各時間を足し合わせず実測の復元wall time + targetを使用。GitHub job全体（セットアップ、checkout、self_test/保存を含む）は別計測。ネットワークの `FAST_CI_NET_RX_BYTES` はrunnerの非loopbackインターフェースの受信カウンタ合計であり、仮想インターフェースによる重複・プロトコル負荷を含み得る。ZIP/キャッシュサイズは実payloadの別指標。公式キャッシュのローカル保存サイズ439,159,718 bytes（転送総量ではない）。
+
+| 方式 / run | 独自artifact DL / 展開 | Lean・依存取得 | 復元 + target | job全体 | 受信カウンタ bytes |
+|---|---|---:|---:|---:|---:|
+| v1 前回 [47817522634](https://github.com/tara-sooo/math/actions/runs/47817522634) | 203 / 76 | 復元に含む | 284 + 4.955 = 288.955 | 初回seed待ち別 | 未計測 |
+| v1 今回 [47987335508](https://github.com/tara-sooo/math/actions/runs/47987335508) | 217 / 30 | 復元に含む | 253 + 5.496 = 258.496 | 292 | 未計測 |
+| 公式+core [47987627343](https://github.com/tara-sooo/math/actions/runs/47987627343) | 4 / 1 | 121 | 134 + 3.899 = 137.899 | 166（self_test込） | 3,477,634,040 |
+| 公式+core 再試行 [47987726667](https://github.com/tara-sooo/math/actions/runs/47987726667) | 3 / 1 | 94 | 106 + 3.161 = 109.161 | 114 | 3,509,008,476 |
+| 分割artifact [47987686891](https://github.com/tara-sooo/math/actions/runs/47987686891) | core 4/1、toolchain 18/11、deps 118/38（並行） | — | 162 + 5.095 = 167.095 | 172 | 6,909,453,734 |
+| 対象Mathlib root限定 [47987709865](https://github.com/tara-sooo/math/actions/runs/47987709865) | 3 / 1 | 93 | 103 + 3.308 = 106.308 | 111 | 3,506,541,934 |
+| 浅い固定rev取得+公式+core [47988203278](https://github.com/tara-sooo/math/actions/runs/47988203278) | 5 / 1 | 84（Lean 20、浅いgit 9並行、公式64） | 96 + 4.194 = 100.194 | 129（self_test込） | 2,360,091,146 |
+| 同方式 再試行 [47988243499](https://github.com/tara-sooo/math/actions/runs/47988243499) | 7 / 6 | 66（Lean16、浅いgit7並行、公式50） | 77 + 3.568 = 80.568 | 84 | 1,192,568,077 |
+
+対象依存限定は `Statement.lean` が `import Mathlib` を含むためRoundSixではMathlib全体が根となる。固定ソース・importを変更しない。公式方式では全8,639対象を取得する。浅い取得はmanifestの全10パッケージについて、既存のURL・40桁のrevをそのまま `git fetch --depth=1 --no-tags origin REV` しcheckout、HEAD一致を確認。並列取得と公式キャッシュを使い、フル履歴を転送しない。新しい依存revや不安全なcache scopeを使わない。
+
+**標準方式: strategy=shallow、incremental=true、env_cache=false。** 80.568–100.194秒の2回成功、前回288.955秒比2.88–3.59倍（65.3–72.1%短縮）。今回の同対象v1再測定258.496秒比2.58–3.21倍。120秒目標を達成したが60秒は未達。大容量環境cacheは1回だけでは最速に見えても、次の反復で変動し、7担当分の保管量が大きいので標準にしない。
+
+### 反復検証・担当間共有
+
+同一branchでの小型増分cacheを導入。保存キーは固定base/Lean/pins/OS/arch/imageのidentityハッシュ、branch名、成功commit SHA。復元時はbranch ref一致・祖先commit・identityと各LeanソースのSHA-256 manifestを確認。前回キャッシュのソース状態と現在の差分から変更・削除・改名（元名と新名）を無効化し、Lakeが依存トレースを検査する。失敗時にはsaveしない。兄弟branch間は共有core artifactを取得し、担当別のcacheは共有しない。
+
+| 実験 | run | 復元 / target（秒） | 結果 |
+|---|---|---:|---|
+| β初回 | [47987785001](https://github.com/tara-sooo/math/actions/runs/47987785001) | 120 / 10.901 | 既存変更1モジュールのみ、probe 6.267、99,088,179B cache保存 |
+| δ初回 | [47987799423](https://github.com/tara-sooo/math/actions/runs/47987799423) | 112 / 23.227 | 追加5モジュールのみ、probe 6.525、100,409,083B cache保存 |
+| β shallow反復 | [47988648066](https://github.com/tara-sooo/math/actions/runs/47988648066) | 76 / 3.466 | 以前の成功cache再利用、再ビルド0、probe 5.725 |
+| δ shallow反復 | [47988662361](https://github.com/tara-sooo/math/actions/runs/47988662361) | 92 / 3.549 | 以前の成功cache再利用、再ビルド0、probe 6.626 |
+| synthetic初回 | [47987742251](https://github.com/tara-sooo/math/actions/runs/47987742251) | 101 / 8.626 | 新規1モジュール、cache保存 |
+| 型エラー | [47988063424](https://github.com/tara-sooo/math/actions/runs/47988063424) | 102 / 8.515 | **期待した失敗**、以前のcache hit、Type mismatch、exit1、save skipped |
+| 修正後 | [47988372843](https://github.com/tara-sooo/math/actions/runs/47988372843) | 104 / 8.406 | 成功、失敗前の成功cacheから1モジュール再ビルド |
+| 改名・削除 | [47988741048](https://github.com/tara-sooo/math/actions/runs/47988741048) | 105 / 8.353 | 成功、旧名の8生成ファイル削除、新名のみbuild |
+| cache miss 初回 | [47988274314](https://github.com/tara-sooo/math/actions/runs/47988274314) | 184 / 7.408 | 成功、Statementのみ。初回依存取得後に再取得していたため修正 |
+| cache miss 改善後 | [47989103750](https://github.com/tara-sooo/math/actions/runs/47989103750) | 検証中 | 依存取得済みなら再取得しない |
+
+β・δの実験はそれぞれ旧成功済み担当スナップショット（FAST-CI v1記録参照）を親とする専用コピー上。7担当の実作業branch・数学ソース不変。β/δ初回は同じcore artifactを利用し、反復は担当ごとのcacheを利用した。
+
+### 任意の大容量依存環境cache
+
+`env_cache: true` は任意。固定identity・branch名でElanと依存checkout/成果物を保存。成功時のみ保存、復元後にLean version・ピン・policy確認。core増分cacheは別。標準にしない理由は7担当の合計容量と再現性。
+
+- [初回 47988259108](https://github.com/tara-sooo/math/actions/runs/47988259108): 65秒復元 + 8.348秒新規module。両cache保存成功。
+- [反復 47988558983](https://github.com/tara-sooo/math/actions/runs/47988558983): fixed environment 2,754,514,488 bytes、core cache 99,029,031 bytes、両hit。復元actionを含む検証wall 69秒（内部復元14秒、変更1モジュール9.454秒）。job全体約78秒、受信カウンタ5,853,387,508 bytes。
+- [同対象RoundSix再試行 47988903896](https://github.com/tara-sooo/math/actions/runs/47988903896): 両hit、内部復元15秒 + target5.494秒、再ビルド0、ただしcache restoreを含むwall 99秒、受信カウンタ5,857,642,186 bytes。内部15秒だけを全体時間と混同しない。
+- 大容量cacheを7担当が独立保存すると環境cacheだけで19.28GB相当（7×実測2.75GB）。実repo cache quota・eviction状況に応じて任意利用。cacheが利用できない場合は通常の取得に戻る。
+
+### 独立した完全検証
+
+v1の未実施だったmode: full consumer を [47987389769](https://github.com/tara-sooo/math/actions/runs/47987389769) で起動。v2 consumerの同経路を [47988630744](https://github.com/tara-sooo/math/actions/runs/47988630744) でも起動。両者の固定依存cold復元成功、全build・監査は現時点で検証中。mode fullは小型artifact/担当内cacheを使用せず、既存check.sh、AuditEnumerationFree、全変更対象の拡張推移的公理監査を実行する。既存の担当別完全検証はそのまま維持する。
+
+### v2導入手順（全7担当共通）
+
+consumer実装 `8e0f8c2a5fbec8cf6d2db97bc640bc5eb263ddf9` はv1からの追加実装。最終検証run [47989061937](https://github.com/tara-sooo/math/actions/runs/47989061937) は現時点で検証中。導入時は検証完了後の固定SHAから、次の8ファイルのみ現担当HEADへ取得する。producer/実験専用workflow、実験設定、他担当の数学コードは移植しない。
+
+- `.github/workflows/dudeney-fast-ci.yml`
+- `research/dudeney-curved/formalization/scripts/fast-ci/{common.sh,restore.sh,verify.py,compact-restore.sh,source-state.py,save-incremental.sh,shallow-deps.py}`
+
+`fast-ci-request.json`（プロジェクト直下）の例:
+
+```json
+{
+  "mode": "fast",
+  "seed_run": 47816458916,
+  "seed_commit": "68575dc6359f35e7f031db9ad73f2648de05b7e8",
+  "compact_run": 47987335653,
+  "compact_commit": "c12057fd0f6d88064cbbcd94354ec518ce69ada0",
+  "strategy": "shallow",
+  "incremental": true,
+  "env_cache": false,
+  "require_seed": false,
+  "targets": ["CurvedDudeney.Delta.EnumerationFree.HolonomyReduction"],
+  "probes": [],
+  "self_test": false
+}
+```
+
+各担当は自分の現HEADから、上記ファイルを追加するだけ。対象は下記v1記録の担当別表を参照して現在の作業対象に合わせる。pushで高速CI起動、 exact SHAのworkflow run / jobログを確認。完了時は `mode: full` / require_seed=false または従来の担当別完全CIを使う（担当別固有の監査は必須）。既存ブランチのreset/merge、数学ソース・定理仮定・警告設定・依存ピンの変更は禁止。
+
+### 以下はv1の履歴・復旧用記録
+
+
 ## 固定基盤・実装
 
 - 共通基盤: `3ddf1c523f5dfb93fac3f038b72909775ff32b9e`（[完全検証 CI 47786159983](https://github.com/tara-sooo/math/actions/runs/47786159983)、7,522 宣言の公理監査、940 宣言の列挙非依存性監査）。
