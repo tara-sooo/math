@@ -21,7 +21,7 @@ producer="${cfg[1]}"
 strategy="${cfg[2]}"
 required="${cfg[3]}"
 mode="${cfg[4]}"
-[[ "$run" =~ ^[0-9]+$ && "$producer" =~ ^[a-f0-9]{40}$ && "$strategy" =~ ^(official|split|targeted|legacy)$ && "$required" =~ ^(true|false)$ && "$mode" =~ ^(fast|full)$ ]]
+[[ "$run" =~ ^[0-9]+$ && "$producer" =~ ^[a-f0-9]{40}$ && "$strategy" =~ ^(official|split|targeted|legacy|shallow)$ && "$required" =~ ^(true|false)$ && "$mode" =~ ^(fast|full)$ ]]
 if [[ "$mode" == full || "$strategy" == legacy ]]; then
   exec bash scripts/fast-ci/restore.sh
 fi
@@ -53,12 +53,21 @@ fetch_part() {
   rm "$archive"
 }
 official_deps() {
-  install_lean || return 1
+  if [[ "$strategy" == shallow ]]; then
+    timed install_lean install_lean & local a=$!
+    timed shallow_checkout python3 scripts/fast-ci/shallow-deps.py & local b=$!
+    local rc=0
+    wait "$a" || rc=1
+    wait "$b" || rc=1
+    [[ "$rc" == 0 ]] || return 1
+  else
+    timed install_lean install_lean || return 1
+  fi
   if [[ "$strategy" == targeted ]]; then
     # Statement imports Mathlib, hence RoundSix's exact Mathlib root is Mathlib.
-    lake exe cache get Mathlib || return 1
+    timed mathlib_cache lake exe cache get Mathlib || return 1
   else
-    lake exe cache get || return 1
+    timed mathlib_cache lake exe cache get || return 1
   fi
   if [[ -d "$HOME/.cache/mathlib" ]]; then
     echo "FAST_CI_MATHLIB_LOCAL_BYTES $(du -sb "$HOME/.cache/mathlib" | cut -f1)"
@@ -77,6 +86,14 @@ restore_branch() {
   echo FAST_CI_INCREMENTAL_HIT
 }
 setup_env() {
+  if [[ "${FAST_CI_ENV_HIT:-}" == true && "$strategy" != split ]] && [[ -f "$RUNNER_TEMP/dudeney-env/identity.json" ]] && cmp "$work/expected.json" "$RUNNER_TEMP/dudeney-env/identity.json"; then
+    if lean --version | grep -F 'version 4.32.2' && python3 scripts/check-policy.py; then
+      echo FAST_CI_ENV_CACHE_HIT
+      return 0
+    fi
+    echo FAST_CI_ENV_CACHE_INVALID
+    rm -rf .lake "$HOME/.elan"
+  fi
   if [[ "$strategy" == split ]]; then
     fetch_part toolchain & local a=$!
     fetch_part deps & local b=$!
