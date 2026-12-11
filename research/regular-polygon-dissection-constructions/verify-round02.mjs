@@ -152,7 +152,7 @@ function round02(){
  for(const [name,R] of [['R60',R60],['R(4/5,3/5)',R35],['R(3/5,4/5)',R53]]){mats.push([name,R],[name+'F',mm(R,X.reflection)]);}
  const seedpoints=p=>{
    const out=[];
-   for(let i=1;i<9;i++)for(let j=1;j<10-i;j++)out.push(plus(plus(scale(p[0],r(i,10)),scale(p[1],r(j,10))),scale(p[2],r(10-i-j,10))));
+   for(let i=1;i<19;i++)for(let j=1;j<20-i;j++)out.push(plus(plus(scale(p[0],r(i,20)),scale(p[1],r(j,20))),scale(p[2],r(20-i-j,20))));
    return out;
  };
  function forcedWitness(M){

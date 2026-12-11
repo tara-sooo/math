@@ -116,13 +116,13 @@
   "forcedPointTests": [
     {
       "name": "R0",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 1
     },
     {
       "name": "R0F",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 3
     },
     {
       "name": "R90",
@@ -132,17 +132,17 @@
     {
       "name": "R90F",
       "excluded": true,
-      "pathLength": 3
+      "pathLength": 1
     },
     {
       "name": "R180",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 1
     },
     {
       "name": "R180F",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 3
     },
     {
       "name": "R270",
@@ -152,22 +152,22 @@
     {
       "name": "R270F",
       "excluded": true,
-      "pathLength": 3
+      "pathLength": 1
     },
     {
       "name": "R60",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 2
     },
     {
       "name": "R60F",
-      "excluded": false,
-      "pathLength": null
+      "excluded": true,
+      "pathLength": 3
     },
     {
       "name": "R(4/5,3/5)",
       "excluded": true,
-      "pathLength": 2
+      "pathLength": 1
     },
     {
       "name": "R(4/5,3/5)F",
