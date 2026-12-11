@@ -1,0 +1,93 @@
+name: Curved Dudeney fast CI v3
+on:
+  push:
+    branches: [research/dudeney-curved-formalization-completion]
+    paths:
+      - research/dudeney-curved/formalization/**/*.lean
+      - research/dudeney-curved/formalization/fast-ci-request.json
+      - research/dudeney-curved/formalization/scripts/fast-ci/**
+      - .github/workflows/dudeney-fast-ci.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/dudeney-curved/formalization
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          sparse-checkout: research/dudeney-curved/formalization
+          persist-credentials: false
+      - name: Identify cache and request
+        id: cfg
+        run: |
+          source scripts/fast-ci/common.sh
+          verify_inputs
+          echo "identity=$(identity | sha256sum | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "incremental=$(jq -r '(.mode == "fast" and (.incremental // false) and .strategy != "legacy")' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
+          echo "envcache=$(jq -r '(.mode == "fast" and (if has("env_cache") then .env_cache else true end) and (.strategy == "shallow" or .strategy == "official"))' fast-ci-request.json)" >> "$GITHUB_OUTPUT"
+          date +%s > "$RUNNER_TEMP/dudeney-total-start"
+          python3 -c 'import pathlib; print(sum(int(p.read_text()) for p in pathlib.Path("/sys/class/net").glob("*/statistics/rx_bytes") if p.parents[1].name!="lo"))' > "$RUNNER_TEMP/dudeney-total-rx"
+      - name: Restore successful branch-local build cache
+        if: steps.cfg.outputs.incremental == 'true'
+        id: inc
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/dudeney-incremental
+          key: dudeney-inc-v2-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: dudeney-inc-v2-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}-
+      - name: Restore shared default-branch fixed environment
+        if: steps.cfg.outputs.envcache == 'true'
+        id: envcache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        continue-on-error: true
+        with:
+          path: |
+            ~/.elan
+            research/dudeney-curved/formalization/.lake/packages
+            ${{ runner.temp }}/dudeney-env/identity.json
+          key: dudeney-env-shared-v4-${{ steps.cfg.outputs.identity }}
+      - name: Record shared-cache result
+        env:
+          SHARED_HIT: ${{ steps.envcache.outputs.cache-hit }}
+        run: |
+          echo "SHARED_ENV_CACHE_HIT=$SHARED_HIT ref=$GITHUB_REF"
+          if [[ $(jq -r '.require_shared_env // false' fast-ci-request.json) == true ]]; then
+            test "$SHARED_HIT" = true
+          fi
+      - name: Restore environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAST_CI_ENV_HIT: ${{ steps.envcache.outputs.cache-hit }}
+        run: bash scripts/fast-ci/compact-restore.sh
+      - name: Verify requested Lean modules and probes
+        run: python3 scripts/fast-ci/verify.py
+      - name: Report verification wall time and interface traffic
+        if: always()
+        run: |
+          echo "FAST_CI_VERIFY_WALL seconds=$(($(date +%s)-$(cat "$RUNNER_TEMP/dudeney-total-start")))"
+          python3 - <<'PY'
+          import pathlib,os
+          n=sum(int(p.read_text()) for p in pathlib.Path("/sys/class/net").glob("*/statistics/rx_bytes") if p.parents[1].name!="lo")
+          print("FAST_CI_NET_TOTAL_RX_BYTES",n-int((pathlib.Path(os.environ["RUNNER_TEMP"])/"dudeney-total-rx").read_text()))
+          PY
+      - name: Package successful branch build products
+        if: success() && steps.cfg.outputs.incremental == 'true' && steps.inc.outputs.cache-hit != 'true'
+        run: bash scripts/fast-ci/save-incremental.sh
+      - name: Save successful branch build products
+        if: success() && steps.cfg.outputs.incremental == 'true' && steps.inc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/dudeney-incremental
+          key: dudeney-inc-v2-${{ steps.cfg.outputs.identity }}-${{ github.ref_name }}-${{ github.sha }}
