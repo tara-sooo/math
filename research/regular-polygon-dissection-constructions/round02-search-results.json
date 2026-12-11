@@ -1,0 +1,147 @@
+{
+  "nonfan": [
+    {
+      "pair": [
+        3,
+        6
+      ],
+      "types": "TT",
+      "models": [
+        4,
+        310
+      ],
+      "local": 203860,
+      "angle_balance": 78888,
+      "length_rank": 4962,
+      "angle_flow": 441,
+      "length_float": 80,
+      "fits": 160,
+      "valid": 64,
+      "best": 0.10130494401695483,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    },
+    {
+      "pair": [
+        3,
+        6
+      ],
+      "types": "TF",
+      "models": [
+        4,
+        155
+      ],
+      "local": 140956,
+      "angle_balance": 37935,
+      "length_rank": 4134,
+      "angle_flow": 1396,
+      "length_float": 80,
+      "fits": 160,
+      "valid": 6,
+      "best": 0.11672763375767592,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    },
+    {
+      "pair": [
+        4,
+        6
+      ],
+      "types": "TT",
+      "models": [
+        54,
+        310
+      ],
+      "local": 310686,
+      "angle_balance": 88793,
+      "length_rank": 5508,
+      "angle_flow": 238,
+      "length_float": 80,
+      "fits": 160,
+      "valid": 70,
+      "best": 0.08808202229221279,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    },
+    {
+      "pair": [
+        4,
+        6
+      ],
+      "types": "FT",
+      "models": [
+        27,
+        310
+      ],
+      "local": 74593,
+      "angle_balance": 13026,
+      "length_rank": 1948,
+      "angle_flow": 80,
+      "length_float": 80,
+      "fits": 160,
+      "valid": 160,
+      "best": 0.21108095383036524,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    },
+    {
+      "pair": [
+        3,
+        6
+      ],
+      "types": "MC",
+      "models": [
+        13,
+        568
+      ],
+      "local": 200001,
+      "angle_balance": 37176,
+      "length_rank": 5629,
+      "angle_flow": 253,
+      "length_float": 33,
+      "fits": 66,
+      "valid": 0,
+      "best": null,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    },
+    {
+      "pair": [
+        4,
+        6
+      ],
+      "types": "CM",
+      "models": [
+        31,
+        998
+      ],
+      "local": 200001,
+      "angle_balance": 9901,
+      "length_rank": 763,
+      "angle_flow": 150,
+      "length_float": 0,
+      "fits": 0,
+      "valid": 0,
+      "best": null,
+      "complete": false,
+      "low_residual": 0,
+      "candidate": 0
+    }
+  ],
+  "inverse": {
+    "sampled": 3240,
+    "hist": {
+      "0": 744,
+      "1": 1729,
+      "2": 603,
+      "3": 67,
+      "geometry_error": 97
+    },
+    "surviving": []
+  }
+}
