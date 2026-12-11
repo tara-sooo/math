@@ -103,6 +103,8 @@ theorem marked_arc_interval_count (a : Arc) (cuts : Finset Plane)
   have hIntervals := cutIntervals_card_add_one s hnonempty
   change (cutIntervals s).card = cuts.card + 1
   change middle.card = cuts.card at hcard
+  change middle.card + ends.card = s.card at hparts
+  rw [hcard, hEndCard] at hparts
   omega
 
 end CurvedDudeney.Delta

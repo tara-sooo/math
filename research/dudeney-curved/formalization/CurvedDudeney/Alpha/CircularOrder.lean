@@ -1,4 +1,5 @@
 import CurvedDudeney.Alpha.PositiveSector
+import CurvedDudeney.Delta.RoundTwoArcs
 
 set_option autoImplicit false
 
@@ -114,9 +115,11 @@ theorem circleTrace_zero (x p : Plane) : circleTrace x p 0 = p := by
 theorem circleTrace_two_pi (x p : Plane) : circleTrace x p (2 * Real.pi) = p := by
   ext j
   fin_cases j
-  · simp only [circleTrace_zero_coord, Real.cos_two_pi, Real.sin_two_pi, one_mul, zero_mul]
+  · change circleTrace x p (2 * Real.pi) 0 = p 0
+    rw [circleTrace_zero_coord, Real.cos_two_pi, Real.sin_two_pi]
     ring
-  · simp only [circleTrace_one_coord, Real.cos_two_pi, Real.sin_two_pi, one_mul, zero_mul]
+  · change circleTrace x p (2 * Real.pi) 1 = p 1
+    rw [circleTrace_one_coord, Real.cos_two_pi, Real.sin_two_pi]
     ring
 
 theorem circleTrace_continuous (x p : Plane) : Continuous (circleTrace x p) := by
@@ -125,12 +128,13 @@ theorem circleTrace_continuous (x p : Plane) : Continuous (circleTrace x p) := b
     funext t
     ext j
     fin_cases j
-    · simp only [circleTrace_zero_coord, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change _ = x 0 + Real.cos t * (p 0 - x 0) + Real.sin t * (-(p 1 - x 1))
+    · change circleTrace x p t 0 =
+        x 0 + Real.cos t * (p 0 - x 0) + Real.sin t * (-(p 1 - x 1))
+      rw [circleTrace_zero_coord]
       ring
-    · simp only [circleTrace_one_coord, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
-      change _ = x 1 + Real.cos t * (p 1 - x 1) + Real.sin t * (p 0 - x 0)
-      ring
+    · change circleTrace x p t 1 =
+        x 1 + Real.cos t * (p 1 - x 1) + Real.sin t * (p 0 - x 0)
+      rw [circleTrace_one_coord]
   rw [he]
   fun_prop
 
@@ -283,5 +287,99 @@ theorem exitCCWBetween_circleTrace {x p q : Plane} {r t θ : ℝ}
     have hr2 : 0 < r ^ 2 := by positivity
     exact mul_pos_iff_of_pos_left hr2
   simpa only [ExitCCWBetween, h1, h2, h3, hPos] using circular_sine_between ht ht' hθ hθ'
+
+private theorem circleTrace_rep {x p y : Plane} {r : ℝ}
+    (hr : 0 < r) (hp : dist p x = r) (hy : y ∈ Metric.sphere x r) :
+    ∃ t ∈ Set.Ico (0 : ℝ) (2 * Real.pi), circleTrace x p t = y := by
+  by_cases he : p = y
+  · exact ⟨0, ⟨le_rfl, by positivity⟩, (circleTrace_zero x p).trans he⟩
+  · obtain ⟨t, ht, ht', hc, hs⟩ := exitAngle_exists hr hp (Metric.mem_sphere.mp hy) he
+    exact ⟨t, ⟨ht.le, ht'⟩, (eq_circleTrace_of_exitAngle hr hp hc hs).symm⟩
+
+/-- The determinant definition selects the actual positively traversed
+closed subarc of the circle. -/
+theorem exitCCWArc_eq_trace {x p q : Plane} {r θ : ℝ}
+    (hr : 0 < r) (hp : dist p x = r) (hθ : 0 < θ) (hθ' : θ < 2 * Real.pi)
+    (hc : exitDot x p q = r ^ 2 * Real.cos θ)
+    (hs : exitDet x p q = r ^ 2 * Real.sin θ) :
+    exitCCWArc x r p q = circleTrace x p '' Set.Icc 0 θ := by
+  have hq := eq_circleTrace_of_exitAngle hr hp hc hs
+  ext y
+  constructor
+  · rintro (hy | ⟨hy, ht⟩)
+    · rcases Set.mem_insert_iff.mp hy with rfl | he
+      · exact ⟨0, ⟨le_rfl, hθ.le⟩, circleTrace_zero x p⟩
+      · obtain rfl := Set.mem_singleton_iff.mp he
+        exact ⟨θ, ⟨hθ.le, le_rfl⟩, hq.symm⟩
+    · obtain ⟨t, htRange, hty⟩ := circleTrace_rep hr hp hy
+      by_cases hzero : t = 0
+      · exact ⟨t, ⟨htRange.1, by rw [hzero]; exact hθ.le⟩, hty⟩
+      · have hpos := lt_of_le_of_ne htRange.1 hzero.symm
+        have hlt := (exitCCWBetween_circleTrace hr hp hpos htRange.2 hθ hθ' hc hs).mp
+          (hty.symm ▸ ht)
+        exact ⟨t, ⟨htRange.1, hlt.le⟩, hty⟩
+  · rintro ⟨t, ht, rfl⟩
+    by_cases hzero : t = 0
+    · exact Or.inl (Set.mem_insert_iff.mpr (Or.inl (by rw [hzero, circleTrace_zero])))
+    by_cases he : t = θ
+    · exact Or.inl (Set.mem_insert_of_mem _ (Set.mem_singleton_iff.mpr (by rwa [he, ← hq])))
+    · have hlt := lt_of_le_of_ne ht.2 he
+      exact Or.inr ⟨Metric.mem_sphere.mpr ((circleTrace_dist x p t).trans hp),
+        (exitCCWBetween_circleTrace hr hp (lt_of_le_of_ne ht.1 hzero.symm)
+          (hlt.trans hθ') hθ hθ' hc hs).mpr hlt⟩
+
+/-- The positive subarc and the remaining negatively traversed subarc
+are the two actual sides of the boundary circle cut at p and q. -/
+theorem circleTrace_cutPair {x p q : Plane} {r θ : ℝ}
+    (hr : 0 < r) (hp : dist p x = r) (hθ : 0 < θ) (hθ' : θ < 2 * Real.pi)
+    (hc : exitDot x p q = r ^ 2 * Real.cos θ)
+    (hs : exitDet x p q = r ^ 2 * Real.sin θ) :
+    Schoenflies.IsCutPair (Metric.sphere x r) p q (exitCCWArc x r p q)
+      (circleTrace x p '' Set.Icc θ (2 * Real.pi)) := by
+  have hpn : p ≠ x := fun h => (ne_of_gt hr) (hp.symm.trans (dist_eq_zero.mpr h))
+  have hq := eq_circleTrace_of_exitAngle hr hp hc hs
+  have hArc := exitCCWArc_eq_trace hr hp hθ hθ' hc hs
+  let a := circleSubarc x p hpn hθ (show θ - 0 < 2 * Real.pi by linarith)
+  let b := circleSubarc x p hpn hθ' (show 2 * Real.pi - θ < 2 * Real.pi by linarith)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have ha := arc_upstream a
+    dsimp only [a] at ha
+    rwa [circleSubarc_carrier, circleSubarc_start, circleSubarc_finish,
+      circleTrace_zero, ← hq, ← hArc] at ha
+  · have hb := arc_upstream (Delta.reverseArc b)
+    dsimp only [b] at hb
+    rwa [Delta.reverseArc_carrier, Delta.reverseArc_start, Delta.reverseArc_finish,
+      circleSubarc_carrier, circleSubarc_start, circleSubarc_finish, circleTrace_two_pi, ← hq] at hb
+  · rw [hArc]
+    ext y
+    constructor
+    · rintro (⟨t, _, rfl⟩ | ⟨t, _, rfl⟩) <;>
+        exact Metric.mem_sphere.mpr ((circleTrace_dist x p t).trans hp)
+    · intro hy
+      obtain ⟨t, ht, rfl⟩ := circleTrace_rep hr hp hy
+      by_cases h : t ≤ θ
+      · exact Or.inl ⟨t, ⟨ht.1, h⟩, rfl⟩
+      · exact Or.inr ⟨t, ⟨le_of_not_ge h, ht.2.le⟩, rfl⟩
+  · rw [hArc]
+    ext y
+    constructor
+    · rintro ⟨⟨s, hsI, hsy⟩, ⟨t, htI, hty⟩⟩
+      by_cases hend : s = 0 ∧ t = 2 * Real.pi
+      · exact Set.mem_insert_iff.mpr (Or.inl (hsy.symm.trans (by rw [hend.1, circleTrace_zero])))
+      · have hwidth : t - s < 2 * Real.pi := by
+          by_contra! h
+          exact hend ⟨by linarith [hsI.1, htI.2], by linarith [hsI.1, htI.2]⟩
+        have hst : s ≤ t := hsI.2.trans htI.1
+        have he : s = t := circleTrace_injOn hpn hwidth ⟨le_rfl, hst⟩ ⟨hst, le_rfl⟩
+          (hsy.trans hty.symm)
+        have hsθ : s = θ := le_antisymm hsI.2 (by rw [he]; exact htI.1)
+        exact Set.mem_insert_of_mem _ (Set.mem_singleton_iff.mpr
+          (hsy.symm.trans (by rw [hsθ, ← hq])))
+    · intro hy
+      rcases Set.mem_insert_iff.mp hy with rfl | he
+      · exact ⟨⟨0, ⟨le_rfl, hθ.le⟩, circleTrace_zero x p⟩,
+          ⟨2 * Real.pi, ⟨hθ'.le, le_rfl⟩, circleTrace_two_pi x p⟩⟩
+      · obtain rfl := Set.mem_singleton_iff.mp he
+        exact ⟨⟨θ, ⟨hθ.le, le_rfl⟩, hq.symm⟩, ⟨θ, ⟨le_rfl, hθ'.le⟩, hq.symm⟩⟩
 
 end CurvedDudeney.Alpha
