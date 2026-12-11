@@ -119,4 +119,42 @@ theorem firstExit_positiveSector {D : Three} {c : Placement} {x : Plane}
   · exact Or.inl (make E.point F.point hE hF hne (h ▸ hActual))
   · exact Or.inr (make F.point E.point hF hE hne.symm (h ▸ hActual))
 
+/-- Interchange the two one-sided germs before choosing the positive
+boundary orientation. The actual boundary and its neighborhood stay
+the same. -/
+def swapBoundaryGerms {D : Three} {c : Placement} {x : Plane} {i : Fin 3}
+    (G : BoundaryGerms D c x i) : BoundaryGerms D c x i where
+  incoming := G.outgoing
+  outgoing := G.incoming
+  incomingStart := G.outgoingStart
+  outgoingStart := G.incomingStart
+  incomingBoundary := G.outgoingBoundary
+  outgoingBoundary := G.incomingBoundary
+  meet := by rw [Set.inter_comm, G.meet]
+  exhausts := by
+    obtain ⟨ρ, hρ, h⟩ := G.exhausts
+    exact ⟨ρ, hρ, by rwa [Set.union_comm G.outgoing.carrier G.incoming.carrier]⟩
+
+/-- The sector has the outgoing germ first in positive circular order,
+and its chosen side really is the owner's interior. -/
+structure PositiveLocalSector (D : Three) (c : Placement) (x : Plane) (i : Fin 3)
+    (r : ℝ) extends LocalSector D c x i r where
+  actualSide : ActualSideAt (D.placed c i) (exitCCWArc x r outgoingExit.point incomingExit.point)
+    (arcPrefix germs.incoming incomingExit.parameter ∪ arcPrefix germs.outgoing outgoingExit.parameter) x
+
+theorem positiveLocalSector_of_exits {D : Three} {c : Placement} {x : Plane}
+    {i : Fin 3} {r : ℝ} (G : BoundaryGerms D c x i)
+    (E : FirstExit G.incoming r) (F : FirstExit G.outgoing r) :
+    Nonempty (PositiveLocalSector D c x i r) := by
+  rcases firstExit_positiveSector G E F with ⟨S⟩ | ⟨S⟩
+  · let G' := swapBoundaryGerms G
+    let L : LocalSector D c x i r :=
+      ⟨G', F, E, S.angle, S.positive, S.lessFull, S.cosine, S.sine⟩
+    refine ⟨⟨L, ?_⟩⟩
+    change ActualSideAt (D.placed c i) (exitCCWArc x r E.point F.point)
+      (arcPrefix G.outgoing F.parameter ∪ arcPrefix G.incoming E.parameter) x
+    rw [Set.union_comm]
+    exact S.actual
+  · exact ⟨⟨⟨G, E, F, S.angle, S.positive, S.lessFull, S.cosine, S.sine⟩, S.actual⟩⟩
+
 end CurvedDudeney.Alpha

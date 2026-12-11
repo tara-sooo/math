@@ -37,3 +37,6 @@ import CurvedDudeney.ArcVisibility
 import CurvedDudeney.RoundFive
 
 import CurvedDudeney.RoundSix
+import CurvedDudeney.Beta.WholeArcPartition
+import CurvedDudeney.Beta.AddedPortExistence
+import CurvedDudeney.Gamma.EnumerationFree.ActualRigidity

@@ -43,6 +43,15 @@ if len(sys.argv)>1:
     expected += ["CurvedDudeney.Delta.leafFreeArcOrbit_closedSlot","CurvedDudeney.Delta.arc_walk_component","CurvedDudeney.Delta.arcComponentRank_eq","CurvedDudeney.Delta.residualArc_leafFree","CurvedDudeney.Delta.arc_zeroAlongEdge_of_leafTrees","CurvedDudeney.Delta.allSelected_of_allTreeArcs","CurvedDudeney.Delta.rank_visible_arcs"]
     expected += ['CurvedDudeney.certifiedArcDiagram_of_partition']
     expected += ["CurvedDudeney.EnumerationFree.component_balance","CurvedDudeney.EnumerationFree.component_degree_sum","CurvedDudeney.EnumerationFree.leaf_excess_identity","CurvedDudeney.EnumerationFree.universal_angle_charge","CurvedDudeney.EnumerationFree.dudeney_angle_charge","CurvedDudeney.EnumerationFree.six_or_seven","CurvedDudeney.EnumerationFree.paired_card_even","CurvedDudeney.EnumerationFree.finite_vector_completeness","CurvedDudeney.EnumerationFree.separate_finite_system","CurvedDudeney.EnumerationFree.scale_not_realCyclotomic","CurvedDudeney.EnumerationFree.side_det_telescope","CurvedDudeney.EnumerationFree.syncPartner_involutive","CurvedDudeney.EnumerationFree.syncPartner_ne","CurvedDudeney.EnumerationFree.exterior_six_or_seven","CurvedDudeney.EnumerationFree.corner_universal_charge","CurvedDudeney.EnumerationFree.heis_commutator","CurvedDudeney.EnumerationFree.word_heis_commutator","CurvedDudeney.EnumerationFree.independent_bridge","CurvedDudeney.EnumerationFree.strip_relation","CurvedDudeney.EnumerationFree.detSum_closed_affine","CurvedDudeney.EnumerationFree.collapsedSides_area","CurvedDudeney.EnumerationFree.first_area_from_actual_system", "CurvedDudeney.EnumerationFree.first_area_from_system","CurvedDudeney.EnumerationFree.vector_exactness","CurvedDudeney.EnumerationFree.second_area_from_system","CurvedDudeney.EnumerationFree.endpoint_type_even","CurvedDudeney.EnumerationFree.angle_parity","CurvedDudeney.EnumerationFree.preserving_count_middle","CurvedDudeney.EnumerationFree.halfTurn_tip_parity","CurvedDudeney.EnumerationFree.finite_contradiction","CurvedDudeney.EnumerationFree.exclude_three_enumerationFree","CurvedDudeney.EnumerationFree.assemble_enumerationFree","CurvedDudeney.EnumerationFree.assemble_arbitrary_enumerationFree","CurvedDudeney.EnumerationFree.assemble_enumerationFree_with_rigidity"]
+    expected += [
+        'CurvedDudeney.Beta.certifiedSkeleton',
+        'CurvedDudeney.Beta.finiteClosureGaps',
+        'CurvedDudeney.Beta.closureDecomposition',
+        'CurvedDudeney.Beta.residualPorts_count',
+        'CurvedDudeney.Beta.residualAdded_pos_of_infinite',
+        'CurvedDudeney.Beta.certifiedWholeArcPartition',
+        'CurvedDudeney.Gamma.certifiedSevenRigidity',
+    ]
     if not re.search(r'FIRST_PARTY_AXIOM_AUDIT_OK: [1-9][0-9]* declarations', log):
         raise SystemExit('missing first-party declaration audit')
     allowed = {'propext','Classical.choice','Quot.sound'}

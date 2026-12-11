@@ -1,5 +1,12 @@
 import CurvedDudeney
 
+#print axioms CurvedDudeney.Beta.certifiedSkeleton
+#print axioms CurvedDudeney.Beta.finiteClosureGaps
+#print axioms CurvedDudeney.Beta.closureDecomposition
+#print axioms CurvedDudeney.Beta.residualPorts_count
+#print axioms CurvedDudeney.Beta.residualAdded_pos_of_infinite
+#print axioms CurvedDudeney.Beta.certifiedWholeArcPartition
+#print axioms CurvedDudeney.Gamma.certifiedSevenRigidity
 #print axioms CurvedDudeney.EnumerationFree.component_balance
 #print axioms CurvedDudeney.EnumerationFree.component_degree_sum
 #print axioms CurvedDudeney.EnumerationFree.leaf_excess_identity

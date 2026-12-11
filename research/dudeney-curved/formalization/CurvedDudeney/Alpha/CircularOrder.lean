@@ -135,6 +135,7 @@ theorem circleTrace_continuous (x p : Plane) : Continuous (circleTrace x p) := b
     · change circleTrace x p t 1 =
         x 1 + Real.cos t * (p 1 - x 1) + Real.sin t * (p 0 - x 0)
       rw [circleTrace_one_coord]
+      ring
   rw [he]
   fun_prop
 
@@ -307,14 +308,13 @@ theorem exitCCWArc_eq_trace {x p q : Plane} {r θ : ℝ}
   ext y
   constructor
   · rintro (hy | ⟨hy, ht⟩)
-    · rcases Set.mem_insert_iff.mp hy with rfl | he
-      · exact ⟨0, ⟨le_rfl, hθ.le⟩, circleTrace_zero x p⟩
-      · obtain rfl := Set.mem_singleton_iff.mp he
-        exact ⟨θ, ⟨hθ.le, le_rfl⟩, hq.symm⟩
+    · rcases Set.mem_insert_iff.mp hy with hp' | hq'
+      · exact ⟨0, ⟨le_rfl, hθ.le⟩, (circleTrace_zero x p).trans hp'.symm⟩
+      · exact ⟨θ, ⟨hθ.le, le_rfl⟩, hq.symm.trans (Set.mem_singleton_iff.mp hq').symm⟩
     · obtain ⟨t, htRange, hty⟩ := circleTrace_rep hr hp hy
       by_cases hzero : t = 0
       · exact ⟨t, ⟨htRange.1, by rw [hzero]; exact hθ.le⟩, hty⟩
-      · have hpos := lt_of_le_of_ne htRange.1 hzero.symm
+      · have hpos := lt_of_le_of_ne htRange.1 (Ne.symm hzero)
         have hlt := (exitCCWBetween_circleTrace hr hp hpos htRange.2 hθ hθ' hc hs).mp
           (hty.symm ▸ ht)
         exact ⟨t, ⟨htRange.1, hlt.le⟩, hty⟩
@@ -322,10 +322,10 @@ theorem exitCCWArc_eq_trace {x p q : Plane} {r θ : ℝ}
     by_cases hzero : t = 0
     · exact Or.inl (Set.mem_insert_iff.mpr (Or.inl (by rw [hzero, circleTrace_zero])))
     by_cases he : t = θ
-    · exact Or.inl (Set.mem_insert_of_mem _ (Set.mem_singleton_iff.mpr (by rwa [he, ← hq])))
+    · exact Or.inl (Set.mem_insert_of_mem _ (Set.mem_singleton_iff.mpr (by rw [he, ← hq])))
     · have hlt := lt_of_le_of_ne ht.2 he
       exact Or.inr ⟨Metric.mem_sphere.mpr ((circleTrace_dist x p t).trans hp),
-        (exitCCWBetween_circleTrace hr hp (lt_of_le_of_ne ht.1 hzero.symm)
+        (exitCCWBetween_circleTrace hr hp (lt_of_le_of_ne ht.1 (Ne.symm hzero))
           (hlt.trans hθ') hθ hθ' hc hs).mpr hlt⟩
 
 /-- The positive subarc and the remaining negatively traversed subarc
@@ -376,10 +376,10 @@ theorem circleTrace_cutPair {x p q : Plane} {r θ : ℝ}
         exact Set.mem_insert_of_mem _ (Set.mem_singleton_iff.mpr
           (hsy.symm.trans (by rw [hsθ, ← hq])))
     · intro hy
-      rcases Set.mem_insert_iff.mp hy with rfl | he
-      · exact ⟨⟨0, ⟨le_rfl, hθ.le⟩, circleTrace_zero x p⟩,
-          ⟨2 * Real.pi, ⟨hθ'.le, le_rfl⟩, circleTrace_two_pi x p⟩⟩
-      · obtain rfl := Set.mem_singleton_iff.mp he
-        exact ⟨⟨θ, ⟨hθ.le, le_rfl⟩, hq.symm⟩, ⟨θ, ⟨le_rfl, hθ'.le⟩, hq.symm⟩⟩
+      rcases Set.mem_insert_iff.mp hy with hp' | hq'
+      · exact ⟨⟨0, ⟨le_rfl, hθ.le⟩, (circleTrace_zero x p).trans hp'.symm⟩,
+          ⟨2 * Real.pi, ⟨hθ'.le, le_rfl⟩, (circleTrace_two_pi x p).trans hp'.symm⟩⟩
+      · have he := hq.symm.trans (Set.mem_singleton_iff.mp hq').symm
+        exact ⟨⟨θ, ⟨hθ.le, le_rfl⟩, he⟩, ⟨θ, ⟨le_rfl, hθ'.le⟩, he⟩⟩
 
 end CurvedDudeney.Alpha
