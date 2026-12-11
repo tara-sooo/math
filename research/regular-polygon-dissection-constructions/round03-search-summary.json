@@ -1,0 +1,501 @@
+{
+  "cycles": [
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "F"
+      ],
+      "complete": true,
+      "models": [
+        1,
+        155
+      ],
+      "local": 7776,
+      "angle_balance": 1896,
+      "angle_flow": 1896,
+      "rank": 168,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "T"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        310
+      ],
+      "local": 20001,
+      "angle_balance": 4772,
+      "angle_flow": 628,
+      "rank": 53,
+      "lp": 6,
+      "fits": 12,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "M"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        998
+      ],
+      "local": 20001,
+      "angle_balance": 2801,
+      "angle_flow": 1356,
+      "rank": 291,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "C"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        568
+      ],
+      "local": 20001,
+      "angle_balance": 2208,
+      "angle_flow": 2208,
+      "rank": 742,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "Y"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        50
+      ],
+      "local": 797,
+      "angle_balance": 522,
+      "angle_flow": 336,
+      "rank": 30,
+      "lp": 30,
+      "fits": 60,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "D"
+      ],
+      "complete": true,
+      "models": [
+        1,
+        13
+      ],
+      "local": 0,
+      "angle_balance": 0,
+      "angle_flow": 0,
+      "rank": 0,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "BF"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        620
+      ],
+      "local": 20001,
+      "angle_balance": 4963,
+      "angle_flow": 454,
+      "rank": 0,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "BT"
+      ],
+      "complete": false,
+      "models": [
+        1,
+        1550
+      ],
+      "local": 20001,
+      "angle_balance": 9704,
+      "angle_flow": 2276,
+      "rank": 12,
+      "lp": 12,
+      "fits": 24,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "Y",
+        "F"
+      ],
+      "complete": true,
+      "models": [
+        6,
+        155
+      ],
+      "local": 19584,
+      "angle_balance": 3280,
+      "angle_flow": 1164,
+      "rank": 12,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "Y",
+        "T"
+      ],
+      "complete": false,
+      "models": [
+        6,
+        310
+      ],
+      "local": 20001,
+      "angle_balance": 4442,
+      "angle_flow": 615,
+      "rank": 25,
+      "lp": 5,
+      "fits": 10,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "Y",
+        "Y"
+      ],
+      "complete": false,
+      "models": [
+        6,
+        50
+      ],
+      "local": 1962,
+      "angle_balance": 824,
+      "angle_flow": 565,
+      "rank": 30,
+      "lp": 30,
+      "fits": 60,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "D",
+        "T"
+      ],
+      "complete": true,
+      "models": [
+        1,
+        310
+      ],
+      "local": 5184,
+      "angle_balance": 704,
+      "angle_flow": 608,
+      "rank": 144,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "D",
+        "Y"
+      ],
+      "complete": true,
+      "models": [
+        1,
+        50
+      ],
+      "local": 0,
+      "angle_balance": 0,
+      "angle_flow": 0,
+      "rank": 0,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "D",
+        "D"
+      ],
+      "complete": true,
+      "models": [
+        1,
+        13
+      ],
+      "local": 9216,
+      "angle_balance": 3008,
+      "angle_flow": 2336,
+      "rank": 16,
+      "lp": 16,
+      "fits": 32,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "BY",
+        "F"
+      ],
+      "complete": true,
+      "models": [
+        36,
+        155
+      ],
+      "local": 0,
+      "angle_balance": 0,
+      "angle_flow": 0,
+      "rank": 0,
+      "lp": 0,
+      "fits": 0,
+      "valid": 0,
+      "low_residual": 0
+    },
+    {
+      "n": 4,
+      "types": [
+        "Y",
+        "BF"
+      ],
+      "complete": false,
+      "models": [
+        6,
+        620
+      ],
+      "local": 20001,
+      "angle_balance": 4380,
+      "angle_flow": 215,
+      "rank": 15,
+      "lp": 2,
+      "fits": 4,
+      "valid": 0,
+      "low_residual": 0
+    }
+  ],
+  "exactCycle": [
+    {
+      "n": 3,
+      "types": [
+        "Y",
+        "F"
+      ],
+      "local": 7776,
+      "angle": 1896,
+      "rank": 168,
+      "excluded": 168,
+      "uniqueMatrices": 144,
+      "usedRays": 43
+    },
+    {
+      "n": 4,
+      "types": [
+        "Y",
+        "F"
+      ],
+      "local": 19584,
+      "angle": 1164,
+      "rank": 12,
+      "excluded": 12,
+      "uniqueMatrices": 12,
+      "usedRays": 9
+    },
+    {
+      "n": 4,
+      "types": [
+        "D",
+        "T"
+      ],
+      "local": 5184,
+      "angle": 608,
+      "rank": 144,
+      "excluded": 144,
+      "uniqueMatrices": 128,
+      "usedRays": 16
+    }
+  ],
+  "motionPool": [
+    {
+      "pair": [
+        3,
+        6
+      ],
+      "pool": 4368,
+      "active": 3216,
+      "samples": [
+        64,
+        127
+      ],
+      "statuses": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "leakStages": [
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "leakAreas": [
+        0.07866721105581337,
+        0.07866721138045694,
+        0.30773265258812893,
+        0.07256339563611462,
+        0.28867513510612947
+      ]
+    },
+    {
+      "pair": [
+        4,
+        6
+      ],
+      "pool": 5616,
+      "active": 4464,
+      "samples": [
+        85,
+        127
+      ],
+      "statuses": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "leakStages": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "leakAreas": [
+        0.0031637135306265265,
+        0.0031637135306264775,
+        0.0031637135306264775,
+        0.0031637135306265265,
+        0.0031637135306265777
+      ]
+    },
+    {
+      "pair": [
+        6,
+        12
+      ],
+      "pool": 15600,
+      "active": 13296,
+      "samples": [
+        127,
+        253
+      ],
+      "testedTuples": 1,
+      "leakStages": [
+        0
+      ],
+      "leakAreas": [
+        0.00008655065606394865
+      ],
+      "secondRunStatus": 1
+    },
+    {
+      "pair": [
+        6,
+        12
+      ],
+      "variant": "fine",
+      "pool": 31200,
+      "active": 23048,
+      "samples": [
+        127,
+        253
+      ],
+      "testedTuples": 0,
+      "status": 1
+    }
+  ],
+  "lattice": {
+    "tested": 8750,
+    "overlap": 4592,
+    "disjoint": 3692,
+    "comparable": 3675,
+    "matching_vertex_counts": 660,
+    "too_many_components": 12,
+    "empty": 466,
+    "unequal_components": 5,
+    "best": {
+      "error": 5.904669642587898,
+      "period": 4.4,
+      "theta": 0.41887902047863906,
+      "phi": 0.20943951023931953,
+      "phase": [
+        0.4,
+        0
+      ],
+      "overlaps": 2,
+      "components": 1,
+      "translations": [
+        [
+          1.6078400054509778,
+          0.7158564918134084
+        ],
+        [
+          -2.4117600081764667,
+          -1.0737847377201124
+        ]
+      ]
+    },
+    "near": 0
+  }
+}
