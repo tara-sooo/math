@@ -70,7 +70,7 @@ theorem owner_residual_decomposition {D : Three} {I : Incidence D} {F : Skeleton
       intro x hx
       by_contra hxU
       let V : Set Plane := (U ∪ (ends \ {x}))ᶜ
-      have hV : IsOpen V := (hUF.union (hEF.subset diff_subset).isClosed).isOpen_compl
+      have hV : IsOpen V := (hUF.union (hEF.subset sdiff_subset).isClosed).isOpen_compl
       have hxV : x ∈ V := by
         intro hh
         exact hh.elim hxU (fun h => h.2 rfl)
@@ -102,8 +102,8 @@ theorem owner_residual_decomposition {D : Three} {I : Incidence D} {F : Skeleton
       intro x hx y hy
       by_contra hne
       exact hK ⟨x, hx, y, hy, hne⟩
-    refine ⟨0, Fin.elim0, Fin.elim0, ?_, hs.finite.subset diff_subset,
-      Fin.elim0, Fin.elim0⟩
+    refine ⟨0, Fin.elim0, fun j => j.elim0, ?_, hs.finite.subset sdiff_subset,
+      fun j => j.elim0, fun j => j.elim0⟩
     have he : residualSupport F i = ∅ := by
       apply eq_empty_iff_forall_notMem.mpr
       intro x hx
@@ -140,7 +140,7 @@ theorem closureDecomposition {D : Three} {I : Incidence D} {F : Skeleton I}
   have hlength : arcs.length = Fintype.card Id := List.length_ofFn
   have hget (j : Fin arcs.length) : arcs.get j = arc (e.symm (Fin.cast hlength j)) := by
     rw [List.get_eq_getElem]
-    exact List.getElem_ofFn j.property
+    exact List.getElem_ofFn j.isLt
   have hi (p : IntrinsicPoint D) : p ∈ iPoints ↔ p.point ∈ K p.owner :=
     Set.Finite.mem_toFinset hisolated
   refine ⟨⟨arcs, iPoints, ?_, ?_, hi, residualClosure_proper_of_exterior S
@@ -174,12 +174,15 @@ theorem closureDecomposition {D : Three} {I : Incidence D} {F : Skeleton I}
   · intro a ha p hown hp hm
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
     obtain ⟨c, hc⟩ := hm
-    have hpm : p.point ∈ I.marks c (e.symm j).1 := hown ▸ hc
+    have hpm : p.point ∈ I.marks c (e.symm j).1 := by
+      change p.owner = (e.symm j).1 at hown
+      rwa [← hown]
     exact Set.disjoint_left.mp (hmarks _ _ c) hp hpm
   · intro j k hjk ho
     rw [hget j, hget k] at ho ⊢
     have hne : e.symm (Fin.cast hlength j) ≠ e.symm (Fin.cast hlength k) :=
-      fun h => hjk (Fin.ext (congrArg Fin.val (e.symm.injective h)))
+      fun h => hjk (Fin.ext (congrArg (fun u : Fin (Fintype.card Id) => u.val)
+        (e.symm.injective h)))
     generalize e.symm (Fin.cast hlength j) = s at ho hne ⊢
     generalize e.symm (Fin.cast hlength k) = t at ho hne ⊢
     obtain ⟨i, u⟩ := s

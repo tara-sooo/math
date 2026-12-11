@@ -88,8 +88,13 @@ theorem signed_face_zero (T : DirectedTangents H) (x : Fin E.m → LengthField)
   change T.direction 0 j=triangleDirection 0 j at hd0
   change T.direction 1 j=triangleDirection 1 j at hd1
   change T.direction 2 j=triangleDirection 2 j at hd2
-  fin_cases f <;> norm_num [Fin.sum_univ_succ,sidePlacement,faceIndex,hd0,hd1,hd2,triangleDirection]
-  all_goals ring
+  fin_cases f
+  · norm_num [Fin.sum_univ_succ, sidePlacement, faceIndex, hd0, hd1, hd2, triangleDirection]
+    have h20 : (2 : Fin 3) ≠ 0 := by decide
+    have h21 : (2 : Fin 3) ≠ 1 := by decide
+    simp only [if_neg h20, if_neg h21]
+    split_ifs <;> ring
+  · norm_num [Fin.sum_univ_succ, sidePlacement, faceIndex]
 
 theorem signed_vectors_closed (P : PreservingData H) (A : EndpointCircuitSupply H)
     (T : DirectedTangents H) (h : IdentityHolonomy H) (x : Fin E.m → LengthField)

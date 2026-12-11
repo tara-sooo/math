@@ -211,7 +211,7 @@ private theorem motionCoefficients_of_squareDirection (f : Plane ≃ᵢ Plane) (
       Zeta.realCyclotomic at h
     rw [Fin.sum_univ_two] at h
     simp [squareDirection] at h
-    exact Zeta.realCyclotomic.neg_mem h
+    exact h
   · apply motionCoefficients_of_column f 1
     intro k
     have h := hm k
@@ -219,7 +219,7 @@ private theorem motionCoefficients_of_squareDirection (f : Plane ≃ᵢ Plane) (
       Zeta.realCyclotomic at h
     rw [Fin.sum_univ_two] at h
     simp [squareDirection] at h
-    exact Zeta.realCyclotomic.neg_mem h
+    exact h
   · apply motionCoefficients_of_column f 0
     intro k
     have h := hm k

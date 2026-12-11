@@ -110,7 +110,8 @@ theorem endpoint_angle_sum (q : Fin A.classes.c) :
       simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
         classCount_real_indicator]
       unfold angleUnits classT classS classFT classFS
-      push_cast <;> rfl
+      push_cast
+      rfl
 
 /-- The identity holonomy makes the actual integral bracket zero
 modulo 12, without assuming the arithmetic inventory as a premise. -/

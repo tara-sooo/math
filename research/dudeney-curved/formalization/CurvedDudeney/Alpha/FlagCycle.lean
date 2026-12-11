@@ -267,7 +267,8 @@ theorem actualFlagLink_connected {D : Three} {c : Placement} {x : Plane}
   let g : IncidentFace D c x := ⟨l,hli⟩
   have hne : g ≠ f := by
     intro he
-    exact hl ((congrArg Subtype.val he).symm ▸ hk)
+    have heq : l = k := congrArg (fun z : IncidentFace D c x => z.val) he
+    exact hl (heq.symm ▸ hk)
   obtain ⟨u,v,hm⟩ := actual_link_contact_flags T L.germs (fun he => hne he.symm) hcontact
   have hp : (g,v) = L.partner (f,u) := L.exactPartner (f,u) (g,v) hne hm
   obtain ⟨w,hw,hr⟩ := hk
