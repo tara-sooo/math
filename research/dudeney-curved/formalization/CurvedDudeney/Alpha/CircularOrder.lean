@@ -109,7 +109,30 @@ def circleTrace (x p : Plane) (t : ℝ) : Plane :=
 
 theorem circleTrace_zero (x p : Plane) : circleTrace x p 0 = p := by
   ext j
-  fin_cases j <;> simp <;> ring
+  fin_cases j <;> simp
+
+theorem circleTrace_two_pi (x p : Plane) : circleTrace x p (2 * Real.pi) = p := by
+  ext j
+  fin_cases j
+  · simp only [circleTrace_zero_coord, Real.cos_two_pi, Real.sin_two_pi, one_mul, zero_mul]
+    ring
+  · simp only [circleTrace_one_coord, Real.cos_two_pi, Real.sin_two_pi, one_mul, zero_mul]
+    ring
+
+theorem circleTrace_continuous (x p : Plane) : Continuous (circleTrace x p) := by
+  let n := Schoenflies.Plane.mk (-(p 1 - x 1)) (p 0 - x 0)
+  have he : circleTrace x p = fun t => x + Real.cos t • (p - x) + Real.sin t • n := by
+    funext t
+    ext j
+    fin_cases j
+    · simp only [circleTrace_zero_coord, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+      change _ = x 0 + Real.cos t * (p 0 - x 0) + Real.sin t * (-(p 1 - x 1))
+      ring
+    · simp only [circleTrace_one_coord, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+      change _ = x 1 + Real.cos t * (p 1 - x 1) + Real.sin t * (p 0 - x 0)
+      ring
+  rw [he]
+  fun_prop
 
 theorem exitDot_circleTrace (x p : Plane) (s t : ℝ) :
     exitDot x (circleTrace x p s) (circleTrace x p t) =
@@ -124,6 +147,98 @@ theorem exitDet_circleTrace (x p : Plane) (s t : ℝ) :
   rw [dist_sq_coords, Real.sin_sub]
   simp only [exitDet, circleTrace_zero_coord, circleTrace_one_coord]
   ring
+
+theorem circleTrace_dist (x p : Plane) (t : ℝ) :
+    dist (circleTrace x p t) x = dist p x := by
+  have hdot (y : Plane) : exitDot x y y = dist y x ^ 2 := by
+    rw [dist_sq_coords]
+    unfold exitDot
+    ring
+  have hs := exitDot_circleTrace x p t t
+  rw [sub_self, Real.cos_zero, mul_one, hdot] at hs
+  have hp : (dist (circleTrace x p t) x - dist p x) *
+      (dist (circleTrace x p t) x + dist p x) = 0 := by
+    nlinarith only [hs]
+  rcases mul_eq_zero.mp hp with h | h
+  · exact sub_eq_zero.mp h
+  · linarith [show 0 ≤ dist (circleTrace x p t) x from dist_nonneg,
+      show 0 ≤ dist p x from dist_nonneg]
+
+theorem circleTrace_injOn {x p : Plane} (hp : p ≠ x) {l u : ℝ}
+    (hwidth : u - l < 2 * Real.pi) :
+    Set.InjOn (circleTrace x p) (Set.Icc l u) := by
+  intro s hs t ht he
+  have hhi : t - s < 2 * Real.pi := by linarith [hs.1, ht.2]
+  have hlo : -(2 * Real.pi) < t - s := by linarith [hs.2, ht.1]
+  have hdot := exitDot_circleTrace x p s t
+  rw [← he] at hdot
+  have hs0 := exitDot_circleTrace x p s s
+  rw [sub_self, Real.cos_zero, mul_one] at hs0
+  have hzero : dist p x ^ 2 ≠ 0 := pow_ne_zero _ (ne_of_gt (dist_pos.mpr hp))
+  have hc : Real.cos (t - s) = 1 := mul_left_cancel₀ hzero (by
+    rw [mul_one, ← hdot, hs0])
+  obtain ⟨n, hn⟩ := (Real.cos_eq_one_iff _).mp hc
+  have hn0 : n = 0 := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hneg | hpos
+    · have hle : (n : ℝ) ≤ -1 := by exact_mod_cast (show n ≤ -1 by omega)
+      have hmul := mul_le_mul_of_nonneg_right hle (show 0 ≤ 2 * Real.pi by positivity)
+      linarith
+    · have hle : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+      have hmul := mul_le_mul_of_nonneg_right hle (show 0 ≤ 2 * Real.pi by positivity)
+      linarith
+  rw [hn0, Int.cast_zero, zero_mul] at hn
+  linarith
+
+private theorem circleAffine_mem {l u : ℝ} (hlu : l < u) (t : ↥(Set.Icc (0 : ℝ) 1)) :
+    l + (u - l) * t.val ∈ Set.Icc l u := by
+  constructor
+  · have h := mul_nonneg (sub_nonneg.mpr hlu.le) t.property.1
+    linarith
+  · have h := mul_nonneg (sub_nonneg.mpr hlu.le) (sub_nonneg.mpr t.property.2)
+    nlinarith
+
+/-- A positively traversed circular subarc of less than a full turn. -/
+def circleSubarc (x p : Plane) {l u : ℝ} (hp : p ≠ x)
+    (hlu : l < u) (hwidth : u - l < 2 * Real.pi) : Arc where
+  point := fun t => circleTrace x p (l + (u - l) * t.val)
+  continuous := (circleTrace_continuous x p).comp
+    (continuous_const.add (continuous_const.mul continuous_subtype_val))
+  injective := by
+    intro s t h
+    have he := circleTrace_injOn hp hwidth (circleAffine_mem hlu s) (circleAffine_mem hlu t) h
+    have hm : (u - l) * (s.val - t.val) = 0 := by nlinarith only [he]
+    exact Subtype.ext (sub_eq_zero.mp ((mul_eq_zero.mp hm).resolve_left (sub_ne_zero.mpr hlu.ne')))
+
+theorem circleSubarc_start (x p : Plane) {l u : ℝ} (hp : p ≠ x)
+    (hlu : l < u) (hwidth : u - l < 2 * Real.pi) :
+    (circleSubarc x p hp hlu hwidth).start = circleTrace x p l := by
+  change circleTrace x p (l + (u - l) * 0) = circleTrace x p l
+  rw [mul_zero, add_zero]
+
+theorem circleSubarc_finish (x p : Plane) {l u : ℝ} (hp : p ≠ x)
+    (hlu : l < u) (hwidth : u - l < 2 * Real.pi) :
+    (circleSubarc x p hp hlu hwidth).finish = circleTrace x p u := by
+  change circleTrace x p (l + (u - l) * 1) = circleTrace x p u
+  congr 1
+  ring
+
+theorem circleSubarc_carrier (x p : Plane) {l u : ℝ} (hp : p ≠ x)
+    (hlu : l < u) (hwidth : u - l < 2 * Real.pi) :
+    (circleSubarc x p hp hlu hwidth).carrier = circleTrace x p '' Set.Icc l u := by
+  ext y
+  constructor
+  · rintro ⟨t, rfl⟩
+    exact ⟨_, circleAffine_mem hlu t, rfl⟩
+  · rintro ⟨v, hv, rfl⟩
+    have hd : 0 < u - l := sub_pos.mpr hlu
+    let t : ↥(Set.Icc (0 : ℝ) 1) := ⟨(v - l) / (u - l), div_nonneg (sub_nonneg.mpr hv.1) hd.le,
+      (div_le_iff₀ hd).mpr (by linarith [hv.2])⟩
+    refine ⟨t, ?_⟩
+    change circleTrace x p (l + (u - l) * ((v - l) / (u - l))) = circleTrace x p v
+    congr 1
+    rw [mul_comm (u - l), div_mul_cancel₀ _ (ne_of_gt hd)]
+    ring
 
 theorem eq_circleTrace_of_exitAngle {x p q : Plane} {r θ : ℝ} (hr : 0 < r)
     (hp : dist p x = r) (hc : exitDot x p q = r ^ 2 * Real.cos θ)

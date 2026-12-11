@@ -154,7 +154,7 @@ theorem certifiedWholeArcPartition : CertifiedWholeArcPartition := by
       exact ⟨rfl, hbd.1.trans hj.1, hbd.2.trans hj.2⟩
     · rintro ⟨j, hsel, hb⟩
       cases h : e.symm j with
-      | inl j => exact ⟨selected j, hselected j, h ▸ hb⟩
+      | inl j => exact ⟨selected j, hselected j, hb⟩
       | inr j => simp [h, isSelected] at hsel
   · intro i
     ext x
@@ -185,7 +185,6 @@ theorem certifiedWholeArcPartition : CertifiedWholeArcPartition := by
     cases h : e.symm j with
     | inl k => simp [h, isSelected] at hj
     | inr k =>
-      rw [h]
       let p : IntrinsicPoint D :=
         ⟨(residual k).owner, arcEnd (residual k).arc t,
           (residual k).boundary (arcEnd_mem (residual k).arc t)⟩
@@ -197,7 +196,7 @@ theorem certifiedWholeArcPartition : CertifiedWholeArcPartition := by
     | inr k =>
       obtain ⟨l, hl, huniq⟩ := hmate k c
       refine ⟨e (.inr l), ?_, ?_⟩
-      · rw [h, Equiv.symm_apply_apply]
+      · rw [Equiv.symm_apply_apply]
         exact ⟨rfl, hl⟩
       · intro j' hj'
         cases he : e.symm j' with
@@ -205,7 +204,7 @@ theorem certifiedWholeArcPartition : CertifiedWholeArcPartition := by
         | inr l' =>
           have hl' : (residual l').owner ≠ (residual k).owner ∧
               arcPhysical c (residual l') = arcPhysical c (residual k) := by
-            rw [h, he] at hj'
+            rw [he] at hj'
             exact hj'.2
           apply e.symm.injective
           rw [he, huniq l' hl', Equiv.symm_apply_apply]
