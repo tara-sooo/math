@@ -185,15 +185,16 @@ theorem arcCutParameters_range (a : Arc) (marks : Set Plane) :
       exact paramOne.property
   · exact p.property
 
-/-- A finite interval partition of one actual arc, with disjoint open
-interiors and no marks inside a subarc. The two-arc decomposition of
-each Jordan frontier is the next topological construction. -/
-theorem finite_arc_partition (a : Arc) (marks : Set Plane) (h : marks.Finite) :
-    ∃ n : ℕ, ∃ arcs : Fin n → Arc,
+/-- The subarcs are indexed by the consecutive parameter intervals.
+Their new endpoints are actual marks. -/
+theorem finite_arc_partition_counted (a : Arc) (marks : Set Plane) (h : marks.Finite) :
+    ∃ arcs : Fin (Fintype.card {p : ℝ × ℝ //
+        p ∈ cutIntervals (arcCutParameters_finite a marks h).toFinset}) → Arc,
       (∀ i, (arcs i).carrier ⊆ a.carrier) ∧
       (∀ x ∈ a.carrier, ∃ i, x ∈ (arcs i).carrier) ∧
       (∀ i j, i ≠ j → Disjoint (Beta.arcOpen (arcs i)) (arcs j).carrier) ∧
-      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) := by
+      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) ∧
+      (∀ i b, Beta.arcEnd (arcs i) b ∈ marks ∪ {a.start, a.finish}) := by
   classical
   let s := (arcCutParameters_finite a marks h).toFinset
   have hs : ∀ t ∈ s, t ∈ Icc (0 : ℝ) 1 := fun t ht =>
@@ -208,7 +209,7 @@ theorem finite_arc_partition (a : Arc) (marks : Set Plane) (h : marks.Finite) :
   let u := fun i => (⟨(gap i).1,hs _ (hg i).1⟩ : ArcParameter)
   let v := fun i => (⟨(gap i).2,hs _ (hg i).2.1⟩ : ArcParameter)
   let arcs := fun i => subArc a (u i) (v i) (show u i < v i from (hg i).2.2.1)
-  refine ⟨_,arcs,?_,?_,?_,?_⟩
+  refine ⟨arcs,?_,?_,?_,?_,?_⟩
   · intro i x hx
     obtain ⟨t,_,_,ht⟩ := (subArc_carrier_iff a (u i) (v i) _ x).1 hx
     exact ⟨t,ht⟩
@@ -242,6 +243,39 @@ theorem finite_arc_partition (a : Arc) (marks : Set Plane) (h : marks.Finite) :
     have hmem : t.val ∈ s := (Set.Finite.mem_toFinset _).2
       (Or.inr ⟨t,rfl,by rw [ht]; exact hm⟩)
     exact (hg i).2.2.2 t.val hmem ⟨ht₁,ht₂⟩
+  · have hcut (t : ArcParameter) (ht : t.val ∈ s) :
+        a.point t ∈ marks ∪ ({a.start, a.finish} : Set Plane) := by
+      rcases (Set.Finite.mem_toFinset _).1 ht with hEnd | ⟨p, hp, hm⟩
+      · right
+        rcases Set.mem_insert_iff.mp hEnd with h0 | h1
+        · have he : t = paramZero := Subtype.ext h0
+          rw [he]
+          exact Set.mem_insert _ _
+        · have he : t = paramOne := Subtype.ext (Set.mem_singleton_iff.mp h1)
+          rw [he]
+          exact Set.mem_insert_of_mem _ (Set.mem_singleton _)
+      · left
+        have he : p = t := Subtype.ext hp
+        exact he ▸ hm
+    intro i b
+    cases b
+    · change (subArc a (u i) (v i) _).start ∈ _
+      rw [subArc_start]
+      exact hcut (u i) (hg i).1
+    · change (subArc a (u i) (v i) _).finish ∈ _
+      rw [subArc_finish]
+      exact hcut (v i) (hg i).2.1
+
+/-- A finite interval partition of one actual arc, with disjoint open
+interiors and no marks inside a subarc. -/
+theorem finite_arc_partition (a : Arc) (marks : Set Plane) (h : marks.Finite) :
+    ∃ n : ℕ, ∃ arcs : Fin n → Arc,
+      (∀ i, (arcs i).carrier ⊆ a.carrier) ∧
+      (∀ x ∈ a.carrier, ∃ i, x ∈ (arcs i).carrier) ∧
+      (∀ i j, i ≠ j → Disjoint (Beta.arcOpen (arcs i)) (arcs j).carrier) ∧
+      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) := by
+  obtain ⟨arcs, hsub, hcover, hdis, hmarks, _⟩ := finite_arc_partition_counted a marks h
+  exact ⟨_, arcs, hsub, hcover, hdis, hmarks⟩
 
 /-- First exits agree for any actual monotone reparametrization of a
 matched arc, not only for a chosen parametrization. For an exchanged
