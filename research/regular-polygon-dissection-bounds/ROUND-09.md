@@ -376,7 +376,7 @@ There are thirteen candidates including Dudeney, twelve unresolved. The conjectu
 | (4,8) | further W=2 exclusions | 4 | 5 (bounds R6 exact UP8) |
 | (4,10) | prior R7 partial exclusions | 4 | 7 |
 | (5,6) | unresolved | 4 | 7 |
-| (5,10) | unresolved | 4 | 9 |
+| (5,10) | W=7 and four-tip-group W=5 excluded (§13) | 4 | 9 |
 | (6,7) | completely excluded, HH7 | 5 | 8 |
 | (6,8) | unresolved; no new full W value excluded | 4 | 7 |
 
@@ -391,3 +391,28 @@ Octagon W status:
 In particular [4,5] for square/octagon is unchanged. The main numerical progress is two actual pair exclusions, not an octagon minimum. The R8 octagon tripod counterexample blocks a pure geometric transfer from decagon; no complete hexagon/octagon exclusion is claimed. The heptagon pair was closed instead by RECT7 and LOW2-HT, so the incomplete heptagon tripod interval search was not needed as a premise.
 
 All completed arguments have been committed incrementally to this single file, with remote readback. The work is paper mathematics relative to R1–R8, without independent referee audit or Lean verification. The only exploratory calculations used in finding RECT7 were support-width optimizations; its final proof is exact rational/trigonometric inequalities. No large matching list is used as a proof. No other branch or Context file is edited.
+
+## 13. Additional immediate application: pentagon/decagon high-W profiles
+
+This is a partial exclusion only; it does not alter C13. At k=4 for (5,10), G=5 and W is odd with 1<=W<=7. Write t for pentagon tips, v for decagon tips. ANGLE is 2t-v=0 mod5, delta=(2t-v)/5, and sum chi=(3+W)/2. Any mixed tip group uses at least three actual tips; any pure group uses at least five. In particular five tip groups necessarily all have (t,v)=(1,2): they consume exactly three tips each out of 15, and the only allowed mixed pair with total3 is (1,2). Their w counts are odd.
+
+The squared long-side scale is A_10/A_5=2(1+sec(pi/5))=2sqrt(5), with a negative real conjugate. Also d=lcm(2,5,10)=10, twice an odd integer, so LOW2-HT applies.
+
+W=7 requires five tip disks (sum chi=5), hence all five mixed groups just described. They consume at least five flats. If there is no tip-free complement, every complement is a disk, N is connected, and DFA_min (or DFA_ext in the aligned direction field) excludes by the negative conjugate. Otherwise there is exactly one tip-free component with exactly two flats, each tip disk has one flat, and the tip-free component has chi=0. N is connected since the disks are mixed. LOW2-HT excludes. Thus W=7 is completely excluded.
+
+W=5 requires at least four tip groups. If exactly four, all are disks. The four-group partitions allowed by ANGLE are only
+
+    (0,5),(1,2),(1,2),(3,1)
+    (1,2),(1,2),(1,2),(2,4).
+
+To see this, four groups consume at least 12 of the 15 tips. If a pure group occurs, its cost is at least five and there can be only one; the excess of three permits pure (5,0) or (0,5), and three mixed groups of sizes 3,3,4. A pure pentagon group consumes all pentagon tips and cannot leave mixed groups. Thus it is (0,5); the two size-three groups are (1,2), and the remaining group is (3,1). Without a pure group, the only admissible mixed group of size3 is (1,2), size4 is (3,1), size5 is absent, and size6 is (2,4). Partitioning the three excess units gives either 3,3,3,6 or 3,4,4,4; the latter would use ten pentagon tips, impossible. This gives the second listed partition.
+
+Both partitions need at least three odd-w tip flats, as follows directly from w=t+v-delta mod2. Hence at most one tip-free component exists and if present it has exactly two flats and chi=0. In both partitions N is connected (at least one mixed disk). As before DFA_min excludes all disks, and LOW2-HT excludes the single tip-free two-flat component. Thus W=5 with four tip groups is excluded.
+
+W=5 with five tip groups remains (all have w=1, one nondisk); the Mobius alternative is excluded, and by the extended ODD-ROT argument in §9 the remaining annulus must have even exponent on both boundary rotations in the tenth-root group. In units pi/5 the pentagon interior angle is 3, decagon angle4, flat angle5; consequently the pentagon tip and the flat of the nondisk must lie in the same actual boundary circuit (their signed sum has odd parity individually, and decagon tips contribute even). This is only an endpoint restriction, not a final contradiction. W=1,3 are not fully analyzed. No new numerical lower bound for (5,10) is announced.
+
+## 14. Final verification note
+
+RECT7's stated sine/cosine enclosures and all three rational comparisons were evaluated independently of floating point with Python Fraction arithmetic, using the displayed rational bounds on pi and alternating series. For sine use the degree-seven lower polynomial and degree-nine upper polynomial; for cosine use the degree-eight upper and degree-ten lower polynomials, with the monotonic endpoint bounds on the positive interval. Every strict inequality passed. No numerical packing failure is used in HH7 or TH7.
+
+The final result remains EX09={(3,7),(6,7)}, C13 with twelve unresolved distinct pairs beyond Dudeney. The pentagon/decagon result of §13 is a new subclass exclusion only. All main research checkpoints were committed and independently read back as they were completed; the earlier intermediate ledgers in §2 and §§8.1–8.4 are historical checkpoints superseded by §§9,12.
