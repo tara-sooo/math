@@ -1,4 +1,3 @@
-import CurvedDudeney.Alpha.Incidence
 import CurvedDudeney.Alpha.Extraction
 import CurvedDudeney.Alpha.Contacts
 import CurvedDudeney.Eta
@@ -69,44 +68,6 @@ private theorem plane_eq_mk {x : Plane} {a b : ℝ}
   fin_cases i
   · simpa using h0
   · simpa using h1
-
-theorem outerCorner_frontier (D : Three) {c : Placement} {x : Plane}
-    (h : OuterCorner c x) : x ∈ frontier (outerRegion c) := by
-  cases c
-  · change (x 0 = 0 ∧ x 1 = 0) ∨ (x 0 = 2 ∧ x 1 = 0) ∨
-      (x 0 = 1 ∧ x 1 = Real.sqrt 3) at h
-    change x ∈ frontier triangle
-    rcases h with h | h | h
-    · rw [plane_eq_mk h.1 h.2]
-      simpa [triangleCorner] using triangleCorner_frontier_general (0 : Fin 3)
-    · rw [plane_eq_mk h.1 h.2]
-      simpa [triangleCorner] using triangleCorner_frontier_general (1 : Fin 3)
-    · rw [plane_eq_mk h.1 h.2]
-      simpa [triangleCorner] using triangleCorner_frontier_general (2 : Fin 3)
-  · change (x 0 = 0 ∨ x 0 = equalAreaSide) ∧
-      (x 1 = 0 ∨ x 1 = equalAreaSide) at h
-    rw [(outerClosed D .target).frontier_eq]
-    have hs : 0 ≤ equalAreaSide := Real.sqrt_nonneg _
-    refine ⟨?_, ?_⟩
-    · change 0 ≤ x 0 ∧ x 0 ≤ equalAreaSide ∧ 0 ≤ x 1 ∧ x 1 ≤ equalAreaSide
-      rcases h with ⟨h0 | h0,h1 | h1⟩ <;> simp [h0, h1, hs]
-    · intro hi
-      let f (t : ℝ) : Plane := x + t • Schoenflies.Plane.mk 1 0
-      have hf : Continuous f := by unfold f; fun_prop
-      have ho : IsOpen (f ⁻¹' interior (outerRegion .target)) :=
-        isOpen_interior.preimage hf
-      have h0 : (0 : ℝ) ∈ f ⁻¹' interior (outerRegion .target) := by
-        simpa [f] using hi
-      obtain ⟨ε,hε,hball⟩ := Metric.isOpen_iff.mp ho 0 h0
-      have near (t : ℝ) (ht : |t| < ε) : f t ∈ square equalAreaSide :=
-        interior_subset (hball (by simpa [Metric.mem_ball, Real.dist_eq] using ht))
-      rcases h.1 with hleft | hright
-      · have hm := (near (-ε / 2) (by rw [abs_of_neg (by linarith)]; linarith)).1
-        simp [f, PiLp.add_apply, PiLp.smul_apply, hleft] at hm
-        linarith
-      · have hm := (near (ε / 2) (by rw [abs_of_pos (by linarith)]; linarith)).2.1
-        simp [f, PiLp.add_apply, PiLp.smul_apply, hright] at hm
-        linarith
 
 theorem finite_outerCorners (c : Placement) : {x | OuterCorner c x}.Finite := by
   cases c

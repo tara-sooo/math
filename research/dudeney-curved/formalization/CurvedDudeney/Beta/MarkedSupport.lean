@@ -1,3 +1,4 @@
+import CurvedDudeney.Alpha.OuterCorners
 import CurvedDudeney.Beta.SupportedFlags
 
 set_option autoImplicit false

@@ -29,19 +29,31 @@ theorem arc_from_upstream {A : Set Plane} {p q : Plane}
 
 /-- Finite subdivision of an actual Jordan curve at given finite marks.
 The two marked anchor points are not additional cutpoints. -/
-theorem finite_jordan_partition {C : Set Plane} (hC : IsJordanCurve C)
+theorem finite_jordan_partition_endpoints {C : Set Plane} (hC : IsJordanCurve C)
     (marks : Set Plane) (hf : marks.Finite) (p q : Plane)
     (hp : p ∈ C) (hq : q ∈ C) (hpq : p ≠ q) (hpM : p ∈ marks) (hqM : q ∈ marks) :
     ∃ n : ℕ, ∃ arcs : Fin n → Arc,
       (∀ i, (arcs i).carrier ⊆ C) ∧
       (∀ x ∈ C, ∃ i, x ∈ (arcs i).carrier) ∧
       (∀ i j, i ≠ j → Disjoint (Beta.arcOpen (arcs i)) (arcs j).carrier) ∧
-      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) := by
+      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) ∧
+      (∀ i b, Beta.arcEnd (arcs i) b ∈ marks) := by
   obtain ⟨A,B,hA,hB,hcov,hmeet⟩ := (Alpha.jordanCurve_iff_upstream.mp hC).two_arcs hp hq hpq
-  obtain ⟨a,ha,_,_⟩ := arc_from_upstream hA
-  obtain ⟨b,hb,_,_⟩ := arc_from_upstream hB
-  obtain ⟨n,as,hsa,hca,hda,hma⟩ := finite_arc_partition a marks hf
-  obtain ⟨m,bs,hsb,hcb,hdb,hmb⟩ := finite_arc_partition b marks hf
+  obtain ⟨a,ha,haStart,haEnd⟩ := arc_from_upstream hA
+  obtain ⟨b,hb,hbStart,hbEnd⟩ := arc_from_upstream hB
+  let n := Fintype.card {r : ℝ × ℝ // r ∈ cutIntervals (arcCutParameters_finite a marks hf).toFinset}
+  let m := Fintype.card {r : ℝ × ℝ // r ∈ cutIntervals (arcCutParameters_finite b marks hf).toFinset}
+  obtain ⟨as,hsa,hca,hda,hma,hea⟩ := finite_arc_partition_counted a marks hf
+  obtain ⟨bs,hsb,hcb,hdb,hmb,heb⟩ := finite_arc_partition_counted b marks hf
+  have endpoint (d : Arc) (h₀ : d.start ∈ marks) (h₁ : d.finish ∈ marks) :
+      marks ∪ {d.start,d.finish} ⊆ marks := by
+    intro x hx
+    rcases hx with hx | hx
+    · exact hx
+    · rcases Set.mem_insert_iff.mp hx with rfl | hx
+      · exact h₀
+      · rw [Set.mem_singleton_iff.mp hx]
+        exact h₁
   have hsuba (i : Fin n) : (as i).carrier ⊆ A := by rw [← ha]; exact hsa i
   have hsubb (j : Fin m) : (bs j).carrier ⊆ B := by rw [← hb]; exact hsb j
   have hcrossa (i : Fin n) (j : Fin m) :
@@ -89,7 +101,11 @@ theorem finite_jordan_partition {C : Set Plane} (hC : IsJordanCurve C)
     cases i with
     | inl i => exact hma i
     | inr j => exact hmb j
-  refine ⟨_,fun i => family (E.symm i),fun i => hc _,?_,?_,fun i => hm _⟩
+  have he (i : Fin n ⊕ Fin m) (bit : Bool) : Beta.arcEnd (family i) bit ∈ marks := by
+    cases i with
+    | inl i => exact endpoint a (haStart.symm ▸ hpM) (haEnd.symm ▸ hqM) (hea i bit)
+    | inr j => exact endpoint b (hbStart.symm ▸ hpM) (hbEnd.symm ▸ hqM) (heb j bit)
+  refine ⟨_,fun i => family (E.symm i),fun i => hc _,?_,?_,fun i => hm _,fun i => he _⟩
   · intro x hx
     rw [← hcov] at hx
     rcases hx with hx | hx
@@ -107,6 +123,18 @@ theorem finite_jordan_partition {C : Set Plane} (hC : IsJordanCurve C)
       exact hj
   · intro i j hij
     exact hd _ _ (fun h => hij (E.symm.injective h))
+
+theorem finite_jordan_partition {C : Set Plane} (hC : IsJordanCurve C)
+    (marks : Set Plane) (hf : marks.Finite) (p q : Plane)
+    (hp : p ∈ C) (hq : q ∈ C) (hpq : p ≠ q) (hpM : p ∈ marks) (hqM : q ∈ marks) :
+    ∃ n : ℕ, ∃ arcs : Fin n → Arc,
+      (∀ i, (arcs i).carrier ⊆ C) ∧
+      (∀ x ∈ C, ∃ i, x ∈ (arcs i).carrier) ∧
+      (∀ i j, i ≠ j → Disjoint (Beta.arcOpen (arcs i)) (arcs j).carrier) ∧
+      (∀ i, Disjoint (Beta.arcOpen (arcs i)) marks) := by
+  obtain ⟨n,arcs,hs,hcov,hd,hm,_⟩ := finite_jordan_partition_endpoints hC marks hf p q
+    hp hq hpq hpM hqM
+  exact ⟨n,arcs,hs,hcov,hd,hm⟩
 
 /-- Actual Jordan-piece boundary, with the cutpoint set from the finite
 saturation. At least two distinct boundary cutpoints still have to be
