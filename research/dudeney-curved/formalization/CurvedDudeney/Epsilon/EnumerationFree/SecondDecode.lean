@@ -36,7 +36,10 @@ theorem signed_second (P : PreservingData H) (T : DirectedTangents H)
   rw [mate_firstOccurrence] at h
   have hw := occurrenceWeight_mate E x (firstOccurrence E e)
   rw [mate_firstOccurrence] at hw
-  simp [signedOccurrence,signedPairVectors,hw,mulVec_real_smul,h]
+  change occurrenceWeight E x (secondOccurrence E e) • _ =
+    -((H.returnLinear (firstOccurrence E e)).val *ᵥ
+      (occurrenceWeight E x (firstOccurrence E e) • _))
+  rw [hw, mulVec_real_smul, h, smul_neg, neg_neg]
 
 theorem signed_side_total (x : Fin E.m → LengthField)
     (hx : sidePairMatrix E LengthField *ᵥ x=Ttotals LengthField) (r : Fin 7) :
@@ -74,7 +77,10 @@ theorem signed_face_zero (T : DirectedTangents H) (x : Fin E.m → LengthField)
     rw [hf]
     split_ifs <;> simp [signedOccurrence,Pi.smul_apply,smul_eq_mul,mul_comm]
   simp_rw [h]
-  rw [weighted_side_sum E]
+  let weight (r : Fin 7) : ℝ := if faceIndex (sidePlacement r) = f then T.direction r j else 0
+  change (∑ i, weight (E.side i) * occurrenceWeight E x i) = 0
+  rw [weighted_side_sum E (occurrenceWeight E x) weight]
+  unfold weight
   simp_rw [signed_side_total (E:=E) x hx]
   have hd0 := congrFun (T.sourceExact 0) j
   have hd1 := congrFun (T.sourceExact 1) j
@@ -192,7 +198,8 @@ def normalizedSides (P : PreservingData H) (A : EndpointCircuitSupply H)
     have he := chain_displacement (paths.source i) p (occurrenceWeight E x)
       (vectorCoord (T.direction (sourceRow i)))
       (fun k hk => by rw [← (E.sideExact _ _).1 hk]; exact hs k)
-    rw [signed_side_list_total (E:=E) x hx,T.sourceExact,if_pos i.isLt] at he
+    have hi : (sourceRow i).val < 3 := i.isLt
+    rw [signed_side_list_total (E:=E) x hx, T.sourceExact, if_pos hi] at he
     exact he
   have hT0 : p (paths.head (sourceRow 0))=triangleVertex 0 :=
     normalized_source_zero paths V w

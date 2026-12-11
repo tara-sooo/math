@@ -189,7 +189,7 @@ theorem linkFace_pair_exists {D : Three} {c : Placement} {x : Plane} {f : LinkFa
 theorem faceGerm_partner {D : Three} {c : Placement} {x : Plane}
     (T : TwoCuts (outerRegion c) (D.placed c)) {f : LinkFace}
     (a : Arc) (ha : a.start = x) (haB : a.carrier ⊆ linkFaceBoundary D c f) :
-    ∃ g : LinkFace, g ≠ f ∧ ∃ hg : linkFaceIncident D c x g,
+    ∃ g : LinkFace, g ≠ f ∧ ∃ _hg : linkFaceIncident D c x g,
       ∀ G : JordanBoundaryPair (linkFaceBoundary D c g) x,
         SameGermAt x a G.incoming ∨ SameGermAt x a G.outgoing := by
   cases f with

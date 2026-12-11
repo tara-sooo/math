@@ -51,7 +51,8 @@ theorem partition_at_residual_gaps {D : Three} {I : Incidence D} {F : Skeleton I
   let C := frontier (D.pieces i)
   have hC : IsJordanCurve C := (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
   have hsub : K ⊆ C := residualClosure_subset_frontier F i
-  obtain ⟨p, hp, q, hq, hpq⟩ := hK
+  have hK' := hK
+  obtain ⟨p, hp, q, hq, hpq⟩ := hK'
   let G := residualGaps F i
   letI : Finite G := hf i ⟨p, hp⟩
   have hArc (U : G) : ∃ a : Arc, a.carrier ⊆ C ∧ arcOpen a = U.val := by
@@ -59,11 +60,11 @@ theorem partition_at_residual_gaps {D : Three} {I : Incidence D} {F : Skeleton I
     exact ⟨a, ha, ho⟩
   choose gap hgapC hopen using hArc
   let ends : Set Plane := ⋃ U : G, ({(gap U).start, (gap U).finish} : Set Plane)
-  have hends : ends.Finite := Set.finite_iUnion fun _ => Set.finite_pair _ _
+  have hends : ends.Finite := Set.finite_iUnion fun _ => (Set.finite_singleton _).insert _
   let marks : Set Plane := (↑(I.marks .source i) : Set Plane) ∪ (↑(I.marks .target i) : Set Plane)
   have hm : marks.Finite := (I.marks .source i).finite_toSet.union (I.marks .target i).finite_toSet
   let cuts : Set Plane := ({p, q} : Set Plane) ∪ (ends ∪ marks)
-  have hcuts : cuts.Finite := (Set.finite_pair p q).union (hends.union hm)
+  have hcuts : cuts.Finite := ((Set.finite_singleton q).insert p).union (hends.union hm)
   obtain ⟨n, arcs, hbound, hcover, hdisjoint, hav⟩ :=
     Delta.finite_jordan_partition hC cuts hcuts p q (hsub hp) (hsub hq) hpq
       (Or.inl (by simp)) (Or.inl (by simp))

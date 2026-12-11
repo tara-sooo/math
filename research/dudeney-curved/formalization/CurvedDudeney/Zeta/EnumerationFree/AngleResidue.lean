@@ -49,7 +49,8 @@ theorem exterior_signed_angle (i : Fin (2*A.exterior.m)) :
       rw [hc]
     by_cases hp : A.exterior.tip i
     · rw [if_pos hs,if_pos hs,if_pos hp]
-      simp [outerSectorAngle,hn',ht.mp hp] <;> ring
+      simp [outerSectorAngle,hn',ht.mp hp]
+      ring
     · have hnp : ¬ OuterCorner .source (A.exterior.vertex i) := fun h => hp (ht.mpr h)
       rw [if_pos hs,if_pos hs,if_neg hp]
       simp [outerSectorAngle,hn',hnp]
@@ -64,18 +65,22 @@ theorem exterior_signed_angle (i : Fin (2*A.exterior.m)) :
       rw [hc]
     by_cases hp : A.exterior.tip i
     · rw [if_neg hs,if_neg hs,if_pos hp]
-      simp [outerSectorAngle,hn',ht.mp hp] <;> ring
+      simp [outerSectorAngle,hn',ht.mp hp]
+      ring
     · have hnp : ¬ OuterCorner .target (A.exterior.vertex i) := fun h => hp (ht.mpr h)
       rw [if_neg hs,if_neg hs,if_neg hp]
       simp [outerSectorAngle,hn',hnp]
 
-theorem classCount_real_indicator (q : Fin A.classes.c)
+private def classIndicator (q : Fin A.classes.c) (P : Fin (2*A.exterior.m) → Prop)
+    (i : Fin (2*A.exterior.m)) : ℝ :=
+  if A.classes.classOf i = q ∧ P i then 1 else 0
+
+private theorem classCount_real_indicator (q : Fin A.classes.c)
     (P : Fin (2*A.exterior.m) → Prop) :
-    (∑ i : Fin (2*A.exterior.m),
-      if A.classes.classOf i=q ∧ P i then (1 : ℝ) else 0) =
+    (∑ i : Fin (2*A.exterior.m), classIndicator A q P i) =
       (classCount A.classes q P : ℝ) := by
   classical
-  unfold classCount
+  unfold classIndicator classCount
   rw [← Finset.sum_filter]
   simp
 
@@ -89,28 +94,21 @@ theorem endpoint_angle_sum (q : Fin A.classes.c) :
   classical
   calc
     _ = ∑ i : Fin (2*A.exterior.m), (Real.pi/6)*
-        (2*(if A.classes.classOf i=q ∧ (A.exterior.onSource i ∧ A.exterior.tip i)
-          then (1 : ℝ) else 0)-
-         3*(if A.classes.classOf i=q ∧ (¬ A.exterior.onSource i ∧ A.exterior.tip i)
-          then (1 : ℝ) else 0)+
-         6*((if A.classes.classOf i=q ∧ (A.exterior.onSource i ∧ ¬ A.exterior.tip i)
-          then (1 : ℝ) else 0)-
-         (if A.classes.classOf i=q ∧ (¬ A.exterior.onSource i ∧ ¬ A.exterior.tip i)
-          then (1 : ℝ) else 0))) := by
+        (2 * classIndicator A q (fun j => A.exterior.onSource j ∧ A.exterior.tip j) i -
+         3 * classIndicator A q (fun j => ¬ A.exterior.onSource j ∧ A.exterior.tip j) i +
+         6 * (classIndicator A q (fun j => A.exterior.onSource j ∧ ¬ A.exterior.tip j) i -
+           classIndicator A q (fun j => ¬ A.exterior.onSource j ∧ ¬ A.exterior.tip j) i)) := by
       apply Finset.sum_congr rfl
       intro i _
       by_cases hq : A.classes.classOf i=q
-      · rw [if_pos hq,exterior_signed_angle A i]
+      · rw [if_pos hq, exterior_signed_angle A i]
         by_cases hs : A.exterior.onSource i <;> by_cases ht : A.exterior.tip i <;>
-          simp [hq,hs,ht]
-      · simp [hq]
+          simp [classIndicator, hq, hs, ht]
+      · simp [classIndicator, hq]
     _ = _ := by
       rw [← Finset.mul_sum]
-      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-      rw [classCount_real_indicator A q (fun i => A.exterior.onSource i ∧ A.exterior.tip i),
-        classCount_real_indicator A q (fun i => ¬ A.exterior.onSource i ∧ A.exterior.tip i),
-        classCount_real_indicator A q (fun i => A.exterior.onSource i ∧ ¬ A.exterior.tip i),
-        classCount_real_indicator A q (fun i => ¬ A.exterior.onSource i ∧ ¬ A.exterior.tip i)]
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+        classCount_real_indicator]
       unfold angleUnits classT classS classFT classFS
       push_cast <;> rfl
 

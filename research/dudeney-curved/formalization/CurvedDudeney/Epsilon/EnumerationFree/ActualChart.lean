@@ -29,14 +29,17 @@ def physicalTip (r : Fin 7) : Vec2 :=
 
 theorem triangleDirection_mem (i : Fin 3) (j : Fin 2) :
     triangleDirection i j ∈ Zeta.realCyclotomic := by
-  have h2 : (2 : ℝ)∈Zeta.realCyclotomic := Zeta.realCyclotomic.natCast_mem 2
+  have h2 : (2 : ℝ) ∈ Zeta.realCyclotomic := by
+    rw [← one_add_one_eq_two]
+    exact Zeta.realCyclotomic.add_mem Zeta.realCyclotomic.one_mem Zeta.realCyclotomic.one_mem
+  have hpos := Zeta.realCyclotomic.div_mem Zeta.realCyclotomic.one_mem h2
   have hhalf := Zeta.realCyclotomic.div_mem
     (Zeta.realCyclotomic.neg_mem Zeta.realCyclotomic.one_mem) h2
   have hs := Zeta.realCyclotomic.div_mem Zeta.sqrt_three_mem_realCyclotomic h2
   have hn := Zeta.realCyclotomic.div_mem
     (Zeta.realCyclotomic.neg_mem Zeta.sqrt_three_mem_realCyclotomic) h2
   fin_cases i <;> fin_cases j <;> norm_num [triangleDirection]
-  all_goals first | exact hhalf | exact hs | exact hn
+  all_goals first | exact hpos | exact hhalf | exact hs | exact hn
 
 theorem squareDirection_mem (i : Fin 4) (j : Fin 2) :
     squareDirection i j∈Zeta.realCyclotomic := by
@@ -92,14 +95,18 @@ theorem motionCoefficients_of_column (f : Plane ≃ᵢ Plane) (k : Fin 2)
     fin_cases k
     · have hA : a∈Zeta.realCyclotomic := h 0
       have hC : c∈Zeta.realCyclotomic := h 1
-      exact ⟨hA,by rw [hb']; exact Zeta.realCyclotomic.neg_mem
-        (Zeta.realCyclotomic.mul_mem hs hC),hC,
-        by rw [hd']; exact Zeta.realCyclotomic.mul_mem hs hA⟩
+      have hB : b ∈ Zeta.realCyclotomic := by
+        rw [hb']
+        exact Zeta.realCyclotomic.neg_mem (Zeta.realCyclotomic.mul_mem hs hC)
+      have hD : d ∈ Zeta.realCyclotomic := by rw [hd']; exact Zeta.realCyclotomic.mul_mem hs hA
+      exact ⟨hA, hB, hC, hD⟩
     · have hB : b∈Zeta.realCyclotomic := h 0
       have hD : d∈Zeta.realCyclotomic := h 1
-      exact ⟨by rw [ha']; exact Zeta.realCyclotomic.mul_mem hs hD,hB,
-        by rw [hc']; exact Zeta.realCyclotomic.neg_mem
-          (Zeta.realCyclotomic.mul_mem hs hB),hD⟩
+      have hA : a ∈ Zeta.realCyclotomic := by rw [ha']; exact Zeta.realCyclotomic.mul_mem hs hD
+      have hC : c ∈ Zeta.realCyclotomic := by
+        rw [hc']
+        exact Zeta.realCyclotomic.neg_mem (Zeta.realCyclotomic.mul_mem hs hB)
+      exact ⟨hA, hB, hC, hD⟩
   intro i j
   fin_cases i <;> fin_cases j
   · exact hAll.1
@@ -157,42 +164,74 @@ theorem alignment_cross_direction (paths : ExteriorSidePaths E)
   let i := H.alignIndex
   let j := E.mate i
   change _=if E.reverseEnds i then -physicalDirection (E.side i) else physicalDirection (E.side i)
-  have h0 := E.transportEndpoints i false
-  have h1 := E.transportEndpoints i true
+  let f := pathMotion (syncPath S (E.leaf i)) (syncPath S (E.leaf i)).length
+  have hEndpoint (b : Bool) :
+      H.alignment (E.vertex (if b != E.reverseEnds i then E.next j else j)) =
+        E.vertex (if b then E.next i else i) := by
+    have h := E.transportEndpoints i b
+    change f (E.vertex (if b then E.next i else i)) = _ at h
+    have hf : H.alignment = f.symm := H.alignmentExact
+    rw [hf]
+    exact (congrArg (fun x => f.symm x) h).symm.trans (f.symm_apply_apply _)
   have he := motionUnit_difference H.alignment (E.vertex j) (E.vertex (E.next j))
-  rw [G.step,E.mateLength,mulVec_real_smul] at he
+  rw [G.step, E.mateLength, mulVec_real_smul] at he
   cases hr : E.reverseEnds i
-  · simp [hr,j] at h0 h1
-    have hp : H.alignment (E.vertex j)=E.vertex i := by
-      rw [H.alignmentExact,← h0]
-      simp
-    have hq : H.alignment (E.vertex (E.next j))=E.vertex (E.next i) := by
-      rw [H.alignmentExact,← h1]
-      simp
-    rw [hp,hq,G.step] at he
-    simp only [hr,if_false]
+  · have hp : H.alignment (E.vertex j) = E.vertex i := by
+      simpa [hr] using hEndpoint false
+    have hq : H.alignment (E.vertex (E.next j)) = E.vertex (E.next i) := by
+      simpa [hr] using hEndpoint true
+    rw [hp, hq, G.step] at he
     funext k
     have hk := congrFun he k
-    change E.length i * _=E.length i * _ at hk
+    change E.length i * _ = E.length i * _ at hk
     exact mul_left_cancel₀ (ne_of_gt (E.positive i)) hk
-  · simp [hr,j] at h0 h1
-    have hp : H.alignment (E.vertex j)=E.vertex (E.next i) := by
-      rw [H.alignmentExact,← h1]
-      simp
-    have hq : H.alignment (E.vertex (E.next j))=E.vertex i := by
-      rw [H.alignmentExact,← h0]
-      simp
-    rw [hp,hq] at he
-    have hn : planeVector (E.vertex i)-planeVector (E.vertex (E.next i))=
+  · have hp : H.alignment (E.vertex j) = E.vertex (E.next i) := by
+      simpa [hr] using hEndpoint true
+    have hq : H.alignment (E.vertex (E.next j)) = E.vertex i := by
+      simpa [hr] using hEndpoint false
+    rw [hp, hq] at he
+    have hn : planeVector (E.vertex i)-planeVector (E.vertex (E.next i)) =
         -(E.length i • physicalDirection (E.side i)) := by
       rw [← G.step]
       abel
-    rw [hn,← smul_neg] at he
-    simp only [hr,if_true]
+    rw [hn, ← smul_neg] at he
     funext k
     have hk := congrFun he k
-    change E.length i * _=E.length i * _ at hk
+    change E.length i * _ = E.length i * _ at hk
     exact mul_left_cancel₀ (ne_of_gt (E.positive i)) hk
+
+private theorem motionCoefficients_of_squareDirection (f : Plane ≃ᵢ Plane) (s : Fin 4)
+    (hm : ∀ k : Fin 2, ((Delta.motionUnit f).val *ᵥ squareDirection s) k ∈ Zeta.realCyclotomic) :
+    ∀ i j, Gamma.motionCoef f i j ∈ Zeta.realCyclotomic := by
+  fin_cases s
+  · apply motionCoefficients_of_column f 0
+    intro k
+    have h := hm k
+    change (∑ l : Fin 2, Gamma.motionCoef f k l * squareDirection 0 l) ∈
+      Zeta.realCyclotomic at h
+    rw [Fin.sum_univ_two] at h
+    simp [squareDirection] at h
+    exact Zeta.realCyclotomic.neg_mem h
+  · apply motionCoefficients_of_column f 1
+    intro k
+    have h := hm k
+    change (∑ l : Fin 2, Gamma.motionCoef f k l * squareDirection 1 l) ∈
+      Zeta.realCyclotomic at h
+    rw [Fin.sum_univ_two] at h
+    simp [squareDirection] at h
+    exact Zeta.realCyclotomic.neg_mem h
+  · apply motionCoefficients_of_column f 0
+    intro k
+    have h := hm k
+    change (∑ l : Fin 2, Gamma.motionCoef f k l * squareDirection 2 l) ∈
+      Zeta.realCyclotomic at h
+    simpa [Fin.sum_univ_two, squareDirection] using h
+  · apply motionCoefficients_of_column f 1
+    intro k
+    have h := hm k
+    change (∑ l : Fin 2, Gamma.motionCoef f k l * squareDirection 3 l) ∈
+      Zeta.realCyclotomic at h
+    simpa [Fin.sum_univ_two, squareDirection] using h
 
 theorem alignment_coefficients_mem (paths : ExteriorSidePaths E)
     (G : RawExteriorGeometry paths) :
@@ -216,35 +255,7 @@ theorem alignment_coefficients_mem (paths : ExteriorSidePaths E)
     cases hr : E.reverseEnds H.alignIndex
     · simpa [hr] using triangleDirection_mem r k
     · simpa [hr] using Zeta.realCyclotomic.neg_mem (triangleDirection_mem r k)
-  fin_cases s
-  · apply motionCoefficients_of_column H.alignment 0
-    intro k
-    have h := hm k
-    change (∑ l : Fin 2, Gamma.motionCoef H.alignment k l * squareDirection 0 l)∈
-      Zeta.realCyclotomic at h
-    rw [Fin.sum_univ_two] at h
-    simp [squareDirection] at h
-    exact Zeta.realCyclotomic.neg_mem h
-  · apply motionCoefficients_of_column H.alignment 1
-    intro k
-    have h := hm k
-    change (∑ l : Fin 2, Gamma.motionCoef H.alignment k l * squareDirection 1 l)∈
-      Zeta.realCyclotomic at h
-    rw [Fin.sum_univ_two] at h
-    simp [squareDirection] at h
-    exact Zeta.realCyclotomic.neg_mem h
-  · apply motionCoefficients_of_column H.alignment 0
-    intro k
-    have h := hm k
-    change (∑ l : Fin 2, Gamma.motionCoef H.alignment k l * squareDirection 2 l)∈
-      Zeta.realCyclotomic at h
-    simpa [Fin.sum_univ_two,squareDirection] using h
-  · apply motionCoefficients_of_column H.alignment 1
-    intro k
-    have h := hm k
-    change (∑ l : Fin 2, Gamma.motionCoef H.alignment k l * squareDirection 3 l)∈
-      Zeta.realCyclotomic at h
-    simpa [Fin.sum_univ_two,squareDirection] using h
+  exact motionCoefficients_of_squareDirection H.alignment s hm
 
 theorem alignedDirection_mem (paths : ExteriorSidePaths E)
     (G : RawExteriorGeometry paths) (r : Fin 7) (j : Fin 2) :
