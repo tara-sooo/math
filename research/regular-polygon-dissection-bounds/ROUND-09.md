@@ -282,3 +282,112 @@ The disk Z must have a short flat to receive their other endpoints (X has none).
 If one Z flat is long and one short, the latter is the sole short vertex in its mixed disk and both flags cross. The two crosses at Y must be precisely these two proper short intervals (no A flat can be adjacent to the crossed short flat, as A has no crossing). Thus C=2, their sum1. The Z long flat must be adjacent to the Y flat on its side, since otherwise both long crosses cover the full long side L>1. Parity forces zero or two A long flats. Zero gives only one split long side, impossible. With two A long flats, both are singleton; they cannot be adjacent. There must be exactly two split long sides by parity (the Y and Z flats are on the same side; the A flats can add at most two sides). One A flat is on the Y,Z side and the other on a different side. The order on the first is tip,Y,Z,A,tip or its reverse (A cannot be adjacent to Y). The two unit-sum crosses are followed by residuals each (L-1)/2 self-pairing at A, and the two tips of that side belong to Z. The other side self-pairs at A into halves L/2, its tips must belong to X by HSTAR. Again opposite split sides are excluded by HPAIR, adjacent impossible; the separated-by-one-side configuration remains.
 
 These remaining W=5 profiles include possible split tips in Z; it would be incorrect to apply RECT7 as though all H tips were unsplit. No complete (6,7) exclusion is asserted. The rigorous geometric RECT7 replacement has closed its PARHEX residual without relying on the incomplete R8 interval search; that search is not certified complete for arbitrary heptagon tripods.
+
+## 9. Extension to polygons not divisible by four, and complete hexagon/heptagon exclusion (HH7)
+
+The oddness assumption of §5 is stronger than necessary. Let l0=lcm(m,n) and d=lcm(2,l0). If neither polygon's number of sides is divisible by four, then d=2 times an odd integer. In an aligned frame the directed tangents of each cap have angles integral multiples of 2pi/d: the cross alignment can add a half-turn, and d is even. As in §5, every visible rotation and reflection parameter is an integral multiple of 2pi/d. The visible rotation subgroup T has order dividing d, hence order not divisible by four. In particular the half-turn, if in T, is not in 2T.
+
+The proof of ODD-HT and ODD-ROT is therefore valid under this weaker side-count assumption. More explicitly:
+- the Mobius exclusion needs no side-count assumption at all, only the negative squared-scale conjugate and connected unique-nondisk regime;
+- the annulus exclusion of an odd exponent in the group of d-th roots needs d twice an odd integer, negative conjugate, and connected unique-nondisk regime.
+Call the half-turn specialization LOW2-HT. It excludes in particular the tip-free two-flat rank-one component. The half-turn conclusion is not valid by this argument when either side count is divisible by four.
+
+Apply LOW2-HT to (6,7). Here d=42 and the negative conjugate is guaranteed by gcd(6,7)=1 in R2 SIG. The W=1 case was excluded in R7. The W=3 PARHEX type is excluded by RECT7 (§1). The other W=3 type of R7 §5.2 has connected N, two tip disks and a unique tip-free rank-one component with exactly two flats. LOW2-HT excludes it, irrespective of the local endpoint order. This closes the residual analyzed more finely in §8.1.
+
+For W=5, R7 §5.4 leaves exactly one tip-free rank-one component A of w=2 or4, with all three tip groups disks. Section 8.2 excludes w=4. In the w=2 case, if N is connected, LOW2-HT excludes A immediately. It remains to justify that no disconnected case has been omitted.
+
+If N is disconnected, all tip disks are pure-cap. The heptagon-tip disk's w is odd, each half-hexagon disk's w is even, and the total tip-flat budget is three. The sole tip-free component A must be the connector between the caps, hence a mixed annulus with one flat per cap. If all three tip flats lie on the heptagon, the hexagon has only one flat, contrary to parity. If the tip flats split as one heptagon and two hexagon, the hexagon has three flats, also odd. These exhaust the allocations. Thus disconnected W=5 is impossible as well.
+
+All W are now excluded. With R5 CLASS3 this gives
+
+    d(6,7)>=5.                                         (HH7)
+
+The exact RECT7 geometry and the unique-annulus torsion obstruction are both essential for the present proof: the no-cross PARHEX regime is not covered by LOW2-HT. This closes the open heptagon pair without claiming an arbitrary two-tripod packing theorem. The inherited construction upper is 8, not independently reconstructed here.
+
+The more detailed profile restrictions in §§8.1,8.3–8.4 are superseded for the numerical exclusion by LOW2-HT, but remain useful as independent endpoint reductions and potential tools for pairs divisible by four.
+
+## 10. Nonconnected square/octagon W=2: no four-valent internal fan
+
+Use R7 §10.1's sole disconnected W=2 inventory left after R6:
+- pure octagon disk P with four octagon tips and one octagon flat, (p,q)=(1,2);
+- mixed annulus with remaining four octagon tips, four square tips and one octagon flat, (p,q)=(5,4).
+
+All square tips split, using the four square resource units of the annulus. Thus the two square units in P are entirely internal: either one degree-four branch or two degree-three branches.
+
+At least three of the four octagon tips in P are unsplit, since p(P)=1. Each unsplit 135-degree tip has a corner sector with two straight collars. Follow its actual endpoint itinerary up to the first original multi-owner site, as in R5/R6/R7 HSTAR. An ordinary switch complements the sector angle; at a same-level stop it would be 225 degrees, at an opposite-level stop 135 degrees. No same-level exterior site can accommodate 225 degrees. No square exterior vertex occurs in P. Reversibility of ordinary paths means distinct initial unsplit tips reach distinct stop sectors.
+
+If p(P) is used at a split tip or true root, there is no octagon internal branch in P, so every unsplit sector reaches a square internal branch. If p(P) is used internally, all four octagon tips are unsplit and there is at most one same-level internal trivalent branch; it cannot contain two sectors of 225 degrees, because their angles exceed 360 in sum. Thus in either case at least three distinct sectors of 135 degrees arrive at the square internal branches. A single degree-four branch cannot contain three such sectors, as 3*135>360. Therefore exactly two square trivalent branches occur. In particular the physical square seam graph cannot be a single four-ray fan (even if the seam arcs themselves are curved). This is an actual consequence of the resource profile; it is not inferred from the construction branch's restricted straight-fan search.
+
+Moreover, the four complete square sides belong to four distinct owners: two adjacent complete sides contain opposite square tips and two opposite complete sides do as well; such tips are farther apart than the octagon diameter. There are four boundary roots at the square corners, all simple. The two internal vertices above are trivalent. No piece is wholly interior in the square. In this exact square topology the internal graph is a tree with four boundary leaves and two internal trivalent vertices: the physical graph has exactly five internal edges (degree count); a disconnected component not meeting the outer boundary would enclose an interior owner, which is impossible here. A cycle likewise would enclose an interior owner, by Jordan separation and exact coverage. A forest with six vertices and five edges is connected. Thus the only abstract square graph in this W=2 no-cross residual is the two-trivalent-node tree, not the four-star.
+
+This does not prove that its internal edges are globally straight, and the shape of the opposite placement or the individual motions is not fixed by the tree. The remaining square subgroup may reflect. No complete disconnected W=2 exclusion is asserted.
+
+## 11. FPROP for arbitrary overlapping motion cells
+
+The construction R2 FPROP assumes disjoint old-motion overlap interiors. The following necessary propagation mechanism removes that disjointness assumption and can use any exact physical owner collar from the lower-bound side.
+
+Let S,T be the two parent Jordan regions and f_i (i=1,...,k) a specified tuple of Euclidean isometries. Any realizing dissection has closed Jordan pieces P_i with f_i(P_i)=Q_i. Each P_i lies in S intersect f_i^-1(T). Maintain open forbidden sets E_i in the plane, certified disjoint from the CLOSED piece P_i, and open required sets U_i certified contained in int P_i. Initially use E_i=R^2 minus (S intersect f_i^-1(T)), and U_i empty unless actual owner information supplies an open required collar.
+
+Two rules are sound:
+
+    U_i <- U_i union (int S intersect intersection_(j!=i) E_j)
+                       union f_i^-1(int T intersect intersection_(j!=i) f_j(E_j));
+
+    E_i <- E_i union union_(j!=i) U_j
+                       union union_(j!=i) f_i^-1 f_j(U_j).
+
+All sets on the right that are newly added are open. In the first rule the source open set must belong to P_i by the source cover and exclusion of the other closed pieces; by openness it lies in int P_i. The target open set likewise must belong to Q_i, so its inverse lies in int P_i. In the second rule no point of int P_j belongs even to the boundary of P_i for j!=i: a closed Jordan disk is the closure of its interior, and every neighborhood of such a point would meet int P_i, contradicting interior-disjointness. Apply the same fact to the target pieces and take inverse images. This justifies the forbidden-set rule even with positive-area boundaries.
+
+Any strict nonempty intersection U_i intersect E_i, or an open region of int S contained in all E_i, or an open region of int T contained in all f_i(E_i), is a contradiction. The proof is an induction on finitely many forcing steps; it neither presumes a finite orbit refinement nor proves sufficiency in the absence of a contradiction. For polygon parents and exact algebraic motions a finite strict certificate can be checked by ordinary polygon half-plane arithmetic on the propagated open sets. With variable motions, a finite witness with strict margins persists in an open parameter neighborhood. This is an extension of construction R2 FPROP to overlapping cells and multiple unknown owners after motions are instantiated.
+
+There is also a useful local initial seed. An exclusive physical boundary arc of owner i whose points avoid every other CLOSED piece has a one-sided open collar contained in int P_i. For compact subarcs avoiding the finitely many roots, compactness of the other closed pieces gives a positive collar distance. An unsplit polygon tip has the analogous interior wedge collar. Thus actual root/owner results such as the half-hexagon arc of RECT7 or the four complete square-side owners of §10 can supply seeds once a motion tuple is constrained. One must not assume all pieces convex; the collar argument uses exact coverage and closedness, and convex hull containment is used only for finite points inside a convex parent.
+
+This is the precise mathematical transfer of FPROP to the present lower-bound method. RECT7 already rejects every motion of the owner holding the larger root-to-root arc by initial containment. In the remaining octagon and hexagon/octagon regimes the actual individual motions are still not determined: visible exterior returns are compositions and are not to be substituted for individual f_i. No new finite multi-step FPROP certificate for those regimes has been produced. We do not claim an unrestricted lower bound based on construction R2's 14 fixed-motion exclusions.
+
+Construction R2 independently proves UP612, an exact six-piece hexagon/dodecagon witness. Hence the inherited [5,6] range for (6,12) now has a specified exact upper certificate in the construction branch. No five-piece exclusion is obtained here. That branch was read only.
+
+## 12. Current classification ledger
+
+The two complete new pair exclusions in this round are
+
+    EX09 = {(3,7),(6,7)}.
+
+Together with R8 C15 and the earlier paper bounds, they give
+
+    D4 subset C13
+      = {(3,4),(3,5),(3,6),(3,8),(3,9)}
+        union {(4,5),(4,6),(4,7),(4,8),(4,10)}
+        union {(5,6),(5,10)}
+        union {(6,8)}.
+
+There are thirteen candidates including Dudeney, twelve unresolved. The conjecture that only Dudeney survives is not yet proved.
+
+| Pair | Current four-piece status | Lower | Upper |
+|---|---|---:|---:|
+| (3,4) | inherited exact minimum | 4 | 4 |
+| (3,5) | unresolved | 4 | 6 |
+| (3,6) | unresolved | 4 | 5 (construction R1 exact) |
+| (3,7) | completely excluded, TH7 | 5 | 8 |
+| (3,8) | unresolved | 4 | 7 |
+| (3,9) | W=6 and several W=4 profiles excluded | 4 | 8 |
+| (4,5) | unresolved | 4 | 6 |
+| (4,6) | unresolved | 4 | 5 (construction R1 exact) |
+| (4,7) | unresolved | 4 | 7 |
+| (4,8) | further W=2 exclusions | 4 | 5 (bounds R6 exact UP8) |
+| (4,10) | prior R7 partial exclusions | 4 | 7 |
+| (5,6) | unresolved | 4 | 7 |
+| (5,10) | unresolved | 4 | 9 |
+| (6,7) | completely excluded, HH7 | 5 | 8 |
+| (6,8) | unresolved; no new full W value excluded | 4 | 7 |
+
+Other upper numbers are inherited construction catalogue bounds, not freshly reconstructed here. The new A110000 entry is d(3,7)>=5; the new non-sequence entry is d(6,7)>=5. A110312 has no new numeric entry. No new exact minimum is established. The major unit-gap problems (3,6),(4,6),(4,8),(4,12),(6,12) retain their ranges.
+
+Octagon W status:
+- W=0: R7 mixed-axis residual remains.
+- W=2 connected: R8 rank-two, Mobius and finite or all-preserving group exclusions remain in force. New O2-NI excludes identity core. CORE-AB restricts the remaining visible rotation order to4 with half-turn core or8 with quarter-/half-turn core. Reflecting exterior and an infinite actual linear group remain.
+- W=2 disconnected: the R7 sole reflecting-square-subgroup inventory remains, but the square must have the two-trivalent-node tree, not a four-ray fan.
+- W=4,6,8: prior residuals remain.
+
+In particular [4,5] for square/octagon is unchanged. The main numerical progress is two actual pair exclusions, not an octagon minimum. The R8 octagon tripod counterexample blocks a pure geometric transfer from decagon; no complete hexagon/octagon exclusion is claimed. The heptagon pair was closed instead by RECT7 and LOW2-HT, so the incomplete heptagon tripod interval search was not needed as a premise.
+
+All completed arguments have been committed incrementally to this single file, with remote readback. The work is paper mathematics relative to R1–R8, without independent referee audit or Lean verification. The only exploratory calculations used in finding RECT7 were support-width optimizations; its final proof is exact rational/trigonometric inequalities. No large matching list is used as a proof. No other branch or Context file is edited.
