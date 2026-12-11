@@ -129,7 +129,7 @@ theorem normalized_sides_partition (P : PreservingData H) (A : EndpointCircuitSu
   have ht := (((hS 0).append (hS 1)).append (hS 2)).append (hS 3)
   have hs : (joinThree L.T).Perm
       ((join3List fun i => E.sideOrder (sourceRow i)).map f) := by
-    simp [joinThree,join3List,L,normalizedSides,collapsedSidesOfPaths,chainEdges,p,f]
+    simp [joinThree,join3List,L,normalizedSides,collapsedSidesOfPaths,chainEdges,V,p,f]
   have ht' : ((joinFour L.S).map (fun e => (e.2,e.1))).Perm
       ((join4List fun i => E.sideOrder (targetRow i)).map f) := by
     simpa [joinFour,join4List,List.map_append,List.append_assoc] using ht

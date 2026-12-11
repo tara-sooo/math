@@ -29,10 +29,11 @@ theorem unique_triple_of_odd_total (f : X → ℕ)
     have := hodd q
     omega
   have hsum : (∑ q, g q)=1 := by
-    have h := htotal
-    simp_rw [he] at h
-    simp only [Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_const,
-      Finset.card_univ,nsmul_eq_mul,mul_one] at h
+    have h : Fintype.card X + 2 * (∑ q, g q) = Fintype.card X + 2 := by
+      calc
+        _ = ∑ q, (1 + 2 * g q) := by rw [Finset.sum_add_distrib, ← Finset.mul_sum]; simp
+        _ = ∑ q, f q := Finset.sum_congr rfl (fun q _ => (he q).symm)
+        _ = _ := htotal
     omega
   have hex : ∃ q, 0<g q := by
     by_contra hn
@@ -67,9 +68,8 @@ theorem YH_tip_bound_of_branch_budget (H : HalfTurnData A.holonomy)
   let Q := A.classes.classCorner H.H1
   have hne : Y≠Q := by
     intro he
-    have hr := H.rankOne
+    have hr : A.corners.rank Q = 1 := H.rankOne
     rw [← he] at hr
-    change A.corners.rank Y=1 at hr
     have hy : A.corners.rank Y=0 := A.corners.Ytree
     omega
   have hty : A.corners.t Y=3 := by
