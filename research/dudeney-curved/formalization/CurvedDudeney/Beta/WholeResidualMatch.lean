@@ -123,7 +123,7 @@ theorem residual_interval_match {D : Three} {I : Incidence D}
     change placementMotion D c q.owner '' (isometryArc g a.arc).carrier =
       placementMotion D c a.owner '' a.arc.carrier
     rw [isometryArc_carrier, image_image]
-    have he : (placementMotion D c q.owner : Plane → Plane) ∘ g =
+    have he : (fun x => placementMotion D c q.owner (g x)) =
         (placementMotion D c a.owner : Plane → Plane) :=
       funext (ordinaryTransport_actual D c a.owner q.owner)
     rw [he]
@@ -145,5 +145,50 @@ theorem residual_interval_match {D : Three} {I : Incidence D}
     have huw : Ordinary I c u v :=
       ⟨hq.1, hphys, fun hm => hv ((marks_match J hphys).mp hm), hv⟩
     exact hn ((residualBarrier_ordinary_iff S huw).mp (hEnd e))
+
+/-- Equality of physical closed carriers also identifies their open
+parts, independently of either parametrization. -/
+theorem arcPhysical_open_eq_of_eq {D : Three} (c : Placement) (a b : IntrinsicArc D)
+    (h : arcPhysical c a = arcPhysical c b) :
+    placementMotion D c a.owner '' arcOpen a.arc =
+      placementMotion D c b.owner '' arcOpen b.arc := by
+  rw [← isometryArc_open, ← isometryArc_open]
+  apply arcOpen_eq_of_carrier_eq
+  rw [isometryArc_carrier, isometryArc_carrier]
+  simpa only [arcPhysical_image] using h
+
+/-- Two residual partners of a whole interval have the same intrinsic
+owner by local uniqueness at any of its open points. -/
+theorem residual_match_unique_owner {D : Three} {I : Incidence D}
+    {F : Skeleton I} (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    (c : Placement) (a b d : IntrinsicArc D)
+    (ha : Disjoint (arcOpen a.arc) (residualBarrier F a.owner))
+    (hb : Disjoint (arcOpen b.arc) (residualBarrier F b.owner))
+    (hd : Disjoint (arcOpen d.arc) (residualBarrier F d.owner))
+    (hbne : b.owner ≠ a.owner) (hdne : d.owner ≠ a.owner)
+    (hbEq : arcPhysical c b = arcPhysical c a) (hdEq : arcPhysical c d = arcPhysical c a) :
+    b.owner = d.owner := by
+  obtain ⟨x, hx⟩ := (Alpha.arc_upstream a.arc).nonempty_diff
+  let p : IntrinsicPoint D := ⟨a.owner, x, a.boundary hx.1⟩
+  have hp : p.point ∈ arcOpen a.arc := hx
+  have hpu := unmarked_of_outside_residualBarrier (p := p) S
+    (fun hh => Set.disjoint_left.mp ha hp hh)
+  have hmatch (e : IntrinsicArc D)
+      (he : Disjoint (arcOpen e.arc) (residualBarrier F e.owner))
+      (hne : e.owner ≠ a.owner) (hEq : arcPhysical c e = arcPhysical c a) :
+      ∃ q : IntrinsicPoint D, q.owner = e.owner ∧ Ordinary I c p q := by
+    have hphys : physical c p ∈ placementMotion D c a.owner '' arcOpen a.arc :=
+      ⟨x, hx, (physical_eq_motion c p).symm⟩
+    rw [← arcPhysical_open_eq_of_eq c e a hEq] at hphys
+    obtain ⟨y, hy, hyphys⟩ := hphys
+    let q : IntrinsicPoint D := ⟨e.owner, y, e.boundary hy.1⟩
+    have hqu := unmarked_of_outside_residualBarrier (p := q) S
+      (fun hh => Set.disjoint_left.mp he hy hh)
+    exact ⟨q, rfl, hne.symm, hyphys.symm.trans (physical_eq_motion c q).symm,
+      fun h => hpu ⟨c, h⟩, fun h => hqu ⟨c, h⟩⟩
+  obtain ⟨q, hqb, hq⟩ := hmatch b hb hbne hbEq
+  obtain ⟨r, hrd, hr⟩ := hmatch d hd hdne hdEq
+  have he := J.localUnique c p q r hq.2.2.1 hq.1 hr.1 hq.2.1 hr.2.1
+  exact hqb.symm.trans ((congrArg IntrinsicPoint.owner he).trans hrd)
 
 end CurvedDudeney.Beta

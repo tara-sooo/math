@@ -111,4 +111,91 @@ theorem residualIntervals_finite {D : Three} {I : Incidence D} {F : Skeleton I}
   exact ⟨j, (hUx.trans ((connectedComponentIn_eq hyComp).trans
     (connectedComponentIn_eq hrComp))).symm⟩
 
+/-- Open parts are relatively open on a common Jordan boundary, so
+disjointness from another open part extends to its entire closed arc. -/
+theorem arcOpen_disjoint_carrier_of_disjoint_open {C : Set Plane} (hC : IsJordanCurve C)
+    (a b : Arc) (ha : a.carrier ⊆ C) (hb : b.carrier ⊆ C)
+    (hd : Disjoint (arcOpen a) (arcOpen b)) :
+    Disjoint (arcOpen a) b.carrier := by
+  obtain ⟨V, hV, he⟩ := arcOpen_relative_jordan hC a ha
+  apply Set.disjoint_left.mpr
+  intro x hx hxb
+  have hxV : x ∈ V := (he ▸ hx).2
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hV x hxV
+  rw [← closure_arcOpen] at hxb
+  obtain ⟨y, hyb, hdxy⟩ := Metric.mem_closure_iff.mp hxb r hr
+  have hyV := hball (Metric.mem_ball.mpr (by rwa [dist_comm]))
+  have hya : y ∈ arcOpen a := he.symm ▸ And.intro (hb hyb.1) hyV
+  exact Set.disjoint_left.mp hd hya hyb
+
+/-- The closed selected carriers and closures of their complementary
+residual intervals cover the entire actual boundary. Finite marked
+points between the intervals are included by closedness. -/
+theorem residualIntervals_cover {D : Three} {I : Incidence D} {F : Skeleton I}
+    (J : IncidenceGeometry I) (S : SkeletonCertificate F) (hf : FiniteResidual F)
+    (i : Fin 3) {x : Plane} (hx : x ∈ frontier (D.pieces i)) :
+    (∃ a ∈ F.selected, a.owner = i ∧ x ∈ a.arc.carrier) ∨
+      (∃ U ∈ residualIntervals F i, x ∈ closure U) := by
+  classical
+  let C := frontier (D.pieces i)
+  let A := {z | ∃ a ∈ F.selected, a.owner = i ∧ z ∈ a.arc.carrier}
+  let B := {z | ∃ U ∈ residualIntervals F i, z ∈ closure U}
+  let R : Set Plane := (fun p : IntrinsicPoint D => p.point) '' F.residual
+  have hR : R.Finite := (show F.residual.Finite from hf).image _
+  let Q := {a : IntrinsicArc D // a ∈ F.selected ∧ a.owner = i}
+  have hQ : ({a : IntrinsicArc D | a ∈ F.selected ∧ a.owner = i} :
+      Set (IntrinsicArc D)).Finite := by
+    apply F.selected.toFinset.finite_toSet.subset
+    intro a ha
+    exact List.mem_toFinset.mpr ha.1
+  letI : Finite Q := hQ
+  letI : Finite (residualIntervals F i) := residualIntervals_finite J S hf i
+  have hA : IsClosed A := by
+    have he : A = ⋃ a : Q, a.val.arc.carrier := by
+      ext z
+      change (∃ a ∈ F.selected, a.owner = i ∧ z ∈ a.arc.carrier) ↔
+        z ∈ ⋃ a : Q, a.val.arc.carrier
+      exact ⟨fun ⟨a, ha, ho, hz⟩ => mem_iUnion.mpr ⟨⟨a, ha, ho⟩, hz⟩, fun hz => by
+        obtain ⟨a, ha⟩ := mem_iUnion.mp hz
+        exact ⟨a.val, a.property.1, a.property.2, ha⟩⟩
+    rw [he]
+    exact isClosed_iUnion_of_finite fun a => (isCompact_range a.val.arc.continuous).isClosed
+  have hB : IsClosed B := by
+    have he : B = ⋃ U : residualIntervals F i, closure U.val := by
+      ext z
+      change (∃ U ∈ residualIntervals F i, z ∈ closure U) ↔
+        z ∈ ⋃ U : residualIntervals F i, closure U.val
+      exact ⟨fun ⟨U, hU, hz⟩ => mem_iUnion.mpr ⟨⟨U, hU⟩, hz⟩, fun hz => by
+        obtain ⟨U, hU⟩ := mem_iUnion.mp hz
+        exact ⟨U.val, U.property, hU⟩⟩
+    rw [he]
+    exact isClosed_iUnion_of_finite fun _ => isClosed_closure
+  have hcover : C ⊆ (A ∪ B) ∪ R := by
+    intro z hz
+    by_cases h : z ∈ residualBarrier F i
+    · rcases h with hs | ⟨p, hp, _, rfl⟩
+      · exact Or.inl (Or.inl hs)
+      · exact Or.inr ⟨p, hp, rfl⟩
+    · have he : z ∈ C \ residualBarrier F i := ⟨hz, h⟩
+      exact Or.inl (Or.inr ⟨_, ⟨z, he, rfl⟩, subset_closure (mem_connectedComponentIn he)⟩)
+  change x ∈ A ∪ B
+  by_contra hxW
+  let V : Set Plane := ((A ∪ B) ∪ (R \ {x}))ᶜ
+  have hV : IsOpen V := ((hA.union hB).union (hR.subset sdiff_subset).isClosed).isOpen_compl
+  have hxV : x ∈ V := fun h => h.elim hxW (fun hr => hr.2 rfl)
+  have hVC : C ⊆ V ∪ ({x} : Set Plane)ᶜ := by
+    intro y _
+    by_cases hy : y = x
+    · exact Or.inl (hy.symm ▸ hxV)
+    · exact Or.inr (by simpa only [mem_compl_iff, mem_singleton_iff] using hy)
+  obtain ⟨a, ha, ho⟩ := owner_selected_arc J S i
+  have haA : a.arc.carrier ⊆ A := fun _ hy => ⟨a, ha, ho, hy⟩
+  have hs : a.arc.start ≠ x := fun he => hxW (Or.inl (he ▸ haA (arcEnd_mem a.arc false)))
+  have hsC : a.arc.start ∈ C := ho ▸ a.boundary (arcEnd_mem a.arc false)
+  have hC := (Alpha.jordanCurve_iff_upstream.mp
+    (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2).isConnected
+  obtain ⟨y, hy, hyV, hyx⟩ := hC.2 V ({x} : Set Plane)ᶜ hV
+    isClosed_singleton.isOpen_compl hVC ⟨x, hx, hxV⟩ ⟨a.arc.start, hsC, hs⟩
+  exact hyV ((hcover hy).elim Or.inl (fun hr => Or.inr ⟨hr, hyx⟩))
+
 end CurvedDudeney.Beta

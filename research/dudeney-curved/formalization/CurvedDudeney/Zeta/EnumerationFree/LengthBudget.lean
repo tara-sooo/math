@@ -17,39 +17,13 @@ theorem scale_lt_three_halves : equalAreaSide<(3/2 : ℝ) := by
   rw [equalAreaSide_pow_four] at h4
   norm_num at h4
 
-/-- Cardinality of the actual source rows, via the proved
-one-tip-per-side bijection and the source-tip inventory. -/
 theorem triangle_side_count :
-    (Finset.univ.filter (fun r : Fin 7 => r.val<3)).card=3 := by
-  classical
-  have h := classT_total A
-  unfold classT at h
-  rw [classCount_total A] at h
-  have ht := Gamma.exterior_tip_card A.exterior (fun r => r.val<3)
-  have he : (Finset.univ.filter
-      (fun i => A.exterior.onSource i ∧ A.exterior.tip i)) =
-      Finset.univ.filter (fun i => A.exterior.tip i ∧ (A.exterior.side i).val<3) := by
-    ext i
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Gamma.exterior_source_side]
-    tauto
-  rw [he,ht] at h
-  exact h
+    (Finset.univ.filter (fun r : Fin 7 => r.val < 3)).card = 3 := by
+  decide
 
 theorem square_side_count :
-    (Finset.univ.filter (fun r : Fin 7 => ¬ r.val<3)).card=4 := by
-  classical
-  have h := classS_total A
-  unfold classS at h
-  rw [classCount_total A] at h
-  have ht := Gamma.exterior_tip_card A.exterior (fun r => ¬ r.val<3)
-  have he : (Finset.univ.filter
-      (fun i => ¬ A.exterior.onSource i ∧ A.exterior.tip i)) =
-      Finset.univ.filter (fun i => A.exterior.tip i ∧ ¬ (A.exterior.side i).val<3) := by
-    ext i
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Gamma.exterior_source_side]
-    tauto
-  rw [he,ht] at h
-  exact h
+    (Finset.univ.filter (fun r : Fin 7 => ¬ r.val < 3)).card = 4 := by
+  decide
 
 def sourceRows : Finset (Fin 7) := Finset.univ.filter (fun r => r.val<3)
 def targetRows : Finset (Fin 7) := Finset.univ.filter (fun r => ¬ r.val<3)
@@ -61,7 +35,7 @@ theorem source_row_length :
   have hT : sourceSideCount sourceRows=3 := by
     unfold sourceSideCount sourceRows
     rw [Finset.filter_filter]
-    simpa using triangle_side_count A
+    simpa using triangle_side_count
   have hS : targetSideCount sourceRows=0 := by
     unfold targetSideCount sourceRows
     rw [Finset.filter_filter]
@@ -76,7 +50,7 @@ theorem target_row_length :
   have hS : targetSideCount targetRows=4 := by
     unfold targetSideCount targetRows
     rw [Finset.filter_filter]
-    simpa using square_side_count A
+    simpa using square_side_count
   have hT : sourceSideCount targetRows=0 := by
     unfold sourceSideCount targetRows
     rw [Finset.filter_filter]
