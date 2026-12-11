@@ -1,3 +1,4 @@
+import CurvedDudeney.Alpha.Incidence
 import CurvedDudeney.Alpha.Extraction
 import CurvedDudeney.Alpha.Contacts
 import CurvedDudeney.Eta
