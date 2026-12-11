@@ -497,5 +497,48 @@
       ]
     },
     "near": 0
+  },
+  "symmetryPool": {
+    "pool": 864,
+    "samples": [
+      217,
+      433
+    ],
+    "testedTuples": 8,
+    "leakStages": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "leakAreas": [
+      0.049505639054866324,
+      0.03863766519787055,
+      0.049035919197718714,
+      0.04903591944859483,
+      5.122526109435065,
+      0.04950563835743686,
+      0.04976341305227876,
+      0.049763412871161795
+    ],
+    "solverStatuses": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "nextRunStatus": 1
+  },
+  "inverseRecovery": {
+    "sameSourceVertexSetsAsR02": true,
+    "sameTargetVertexSetsAsR02": true
   }
 }
