@@ -49,3 +49,81 @@ The same rectangle does fit the equiareal octagon (its apothem exceeds sqrt(3)/2
 ## 2. Current classification checkpoint
 
 EX09 is empty at this checkpoint: the new result eliminates a genuine residual class, not all of a pair. C15 from R8 is unchanged. No new minimum or numeric sequence bound is claimed. This checkpoint will be extended only with completed arguments; prior rounds and the construction branch are untouched.
+
+## 3. Connected square/octagon W=2: nontrivial core and torsion restrictions
+
+This addresses the exact infinite-linear-group annulus residual of R8 §7.5. The new obstruction is independent of translations and invisible angle values. It does not by itself eliminate all infinite groups.
+
+### 3.1 Endpoint holonomy is a signed angle sum (CIRANGLE)
+
+Use the directed cap orders of R1 HD (first cap positively oriented, second negatively oriented). At each refined vertex its two outgoing geometric rays bound the cap's interior angle theta, including theta=pi at a flat. Traverse a boundary circuit of N by alternating an endpoint link of a return pair and the cap gap at the next vertex. A return sends the outgoing ray at one endpoint to the outgoing ray of its partner. Its determinant delta is +1 for reversed directed endpoint order, -1 for same order. In the traversal of the circuit, if a cap gap is entered through the incoming side in the directed cap order, it is left through the outgoing side, and vice versa. Along a reversed-order return the choice of entry type is unchanged at the next gap; along a same-order return it changes. This is exactly the same sign change as the transported orientation under the return's orthogonal matrix.
+
+Consequently, in a common transported direction frame, the signed angles accumulated across gaps have the same overall sign, multiplied by the cap orientation (+ for the first, - for the second). This follows by starting at one flag and inducting around the circuit; the cap gap angle from an incoming away-ray to an outgoing away-ray is minus its positively oriented interior angle, and the other entry type gives the opposite. At the end the entry type is restored, so the product of determinants is +1. Comparing the final ray with its initial direction, the circuit's rotation angle is, up to overall sign,
+
+    sum of first-cap interior angles minus sum of second-cap interior angles
+       modulo 2pi.                                    (CIRANGLE)
+
+This is an elementary computation on actual endpoint flags. It does not identify the distinct boundary circuits of an annulus and does not use material corner smoothness. In particular it holds whether or not the actual underlying owner isometries have reflections.
+
+Take the octagon as the first cap, square as the second. In the connected W=2 residual all flats are on the square. For one circuit let t,v,w be its octagon-tip, square-tip and square-flat counts. The holonomy is the rotation through
+
+    +/- (3t-2v-4w) pi/4 modulo 2pi.
+
+Identity implies 3t-2v-4w=0 mod8. Thus t=2i, i-v even, and with r=(i+v)/2,
+
+    w=r mod2.                                        (CIR-ID)
+
+These arithmetic conditions follow for the *individual circuit* with identity holonomy, not just for an entire complement.
+
+### 3.2 No annulus with identity boundary rotations (O2-NI)
+
+By R8 O2-RANK and O2-MB a connected W=2 hypothetical dissection has one disk and one annulus, hence exactly three boundary circuits. The disk boundary is identity. Suppose the annulus has identity boundary rotations (both, by conjugacy). Then all three circuits satisfy CIR-ID.
+
+Every circuit has tips: a tip-free circuit would consist solely of square flats; each such flat has a crossing flag and thus belongs to a circuit containing an octagon tip. A circuit with no square vertex would have v=w=0, whence t is a positive multiple of 8 by CIR-ID. It would contain all octagon tips, impossible because the actual cross edges place tips in mixed circuits. In particular each r is positive.
+
+The total r is4, so the three r values are 2,1,1. By CIR-ID and total W=2, the two r=1 circuits have one flat each, and the r=2 circuit has none. On removing the two cross links from the square graph there are precisely two open paths as in R8 §7.1. Since the flats are in different actual circuits, they are in different open paths. Each path belongs to one of the two r=1 circuits and meets octagon tips upon restoring its crossing flags. Therefore each such path must have at most one square tip: its full circuit has i+v=2 and i>0. But the local path check in R8 §7.1 proves for all 32 square cases (both determinant signs included) that if each open path has one flat then at least one has at least two square tips. Contradiction.
+
+Thus the core of the unique annulus has nonidentity rotation. This proves O2-NI without assuming all exterior returns preserve. It also shows that the remaining infinite-group case cannot have trivial annulus holonomy.
+
+### 3.3 Infinite dihedral quotient and the core's integral abelianization (CORE-AB)
+
+Let F be the rank-three free owner-loop group, and let H be the image in F of the connected N's loops. The fixed interface gives a surjection pi_1(X)->F. R2 GENRANK gives F=<H,b> with b one annulus connector. In the remaining R8 case H has a visible reflecting linear map, and the actual linear image G of F is infinite. After aligning a cross, the linear image of H is a finite dihedral subgroup. Write its rotation subgroup T, cyclic of order dividing 8, and select a reflection s in it. By multiplying b by an element of H if necessary, take its image u to preserve orientation. Since G is infinite, u has infinite order. Its rotation subgroup is the direct product T times the infinite cyclic group generated by u: any nonzero power of u lying in T would make u finite order. Therefore
+
+    G = (T x <u>) semidirect <s>,  s^2=1,
+    s acts by inversion on all rotations.
+
+The sign character delta on F is induced by determinant and equals the orientation character on X.
+
+There is a twisted integral 1-cocycle lambda:F->Z_delta obtained by taking the exponent of u in G (zero on H, lambda(b)=1). Its rule is lambda(gh)=lambda(g)+delta(g)lambda(h). Its cohomology class is nonzero: on the preserving word b a coboundary has value zero. The pullback to X is also nonzero, by the surjectivity onto F (if the pulled-back cocycle were a coboundary, the original would be the same coboundary). It restricts to zero on N.
+
+Let c be the core circle of the annulus. The restriction kernel H^1(X;Z_delta)->H^1(N;Z_delta) is contained in the image of H^1(X,N;Z_delta). Excision on the disk and annulus complements identifies the relative degree-one group with Z: the disk contributes zero and on the annulus the orientation local system is trivial. A generator maps to the twisted Poincare dual of the core, with a choice of its orientation. Thus the pullback of lambda is a nonzero integral multiple of PD[c]. The same argument may be made over Q, avoiding any torsion issues. For any ordinary integral 1-class gamma on F, lambda cup gamma is zero since F is a graph group and H^2(F;Z_delta)=0. On the closed surface X, evaluate its pullback on the fundamental class with orientation local coefficients. By duality the result is the same nonzero multiple of gamma(c), up to the fixed cup sign. Therefore gamma(c)=0 for every gamma on F. Since F^ab is free abelian,
+
+    the core word of the annulus lies in [F,F].        (CORE-AB)
+
+In particular its linear image lies in [G,G]=2(T x <u>) (writing the rotation group additively). This formula follows because the rotation group is abelian and commutators with s are squares of rotations, and the quotient by these squares is abelian. The core is conjugate to a boundary word in H, so its linear image is in T. Hence its linear image belongs to 2T.
+
+Combining with O2-NI, the residual infinite G necessarily has:
+- |T|=4 with half-turn core; or
+- |T|=8 with quarter-turn or half-turn core (quarter-turn includes its inverse).
+
+In particular |T|=1,2 is impossible, and an eighth-turn core or a quarter-turn core in a visible group of rotation order4 is impossible. The proof is an integral twisted version of the cup-product argument; ordinary untwisted rational rotation exponents alone would not justify it in the reflecting case.
+
+There is no deduction here that [F,F] is the kernel of a mixed linear representation. For example two distinct reflection axes can produce an infinite rotation commutator. Thus CORE-AB does not yet force finite G. The remaining infinite generator's angle has not been restricted to a totally real field, and no use of DFA_ext at an unjustified real embedding is made.
+
+## 4. Triangle/heptagon W=4: eliminate the pure-tip inner-cross residual
+
+R7 §6.1 leaves one pure-tip W=4 profile:
+- Y contains the three triangle tips, one triangle flat, and is chi-zero;
+- Z is a disk containing all seven heptagon tips and three triangle flats;
+- no tip-free component; all four flats are long;
+- one length-1 cross interval in the interior of the unique doubly split triangle full side, between two Z flats.
+
+This residual is impossible by class-sensitive length matching, without a new geometric gap estimate.
+
+Write L for the triangle side in heptagon-side units. At least three genuine triangle roots exist, so each full triangle side has at least one refined flat. Thus the flat distribution is 2,1,1. The two adjacent endpoints of the one inner cross are both in Z. The other Z flat and the sole Y flat lie on the two distinct singly split sides. The four long intervals with one endpoint in Y and one in Z are precisely the two outer residuals of the doubly split side and the two pieces of the singly split side with the Z flat. They must pair among themselves: there is no short vertex in Y, all heptagon vertices lie in Z, and interval partners respect actual complementary components of their endpoints. The other two long intervals are YY, not YZ. The sums of the two YZ lengths on the respective sides are L-1 and L.
+
+If one YZ pairing goes between these two full sides, so does the other, and the sums must agree. They do not. Therefore the two YZ intervals on each full side self-pair. At the singly split Z side their common Z flat must map to itself, because the other endpoints are Y tips. This creates a singleton endpoint circuit. But Z is a disk containing all seven heptagon tips as well as the three long flats, so it has just one endpoint circuit, not that singleton. Contradiction.
+
+This closes all pure-tip W=4 triangle/heptagon cases (together with R7 §6.1). The mixed all-ten-tip disk plus tip-free component cases of R7 §6.2 and the W=6 cases remain; no numeric bound improvement for (3,7) is inferred.
+
+The mechanism applies whenever two residual intervals on one side, whose sum has lost a positive inner cross length, and both intervals on a different singly split side exhaust the same endpoint-component type. If both cross-side matches are impossible by sums, a self-pair may force a singleton inconsistent with a disk. It is essential that the component is a disk in that last step; a singleton boundary of an annulus is allowed.
