@@ -50,12 +50,14 @@ theorem exitCCWBetween_not_reverse {x p z q : Plane}
 theorem exitCCWBetween_ne_endpoints {x p z q : Plane} (h : ExitCCWBetween x p z q) :
     z ≠ p ∧ z ≠ q := by
   constructor
-  · rintro rfl
+  · intro he
+    subst z
     unfold ExitCCWBetween at h
     have hself : exitDet x p p = 0 := by unfold exitDet; ring
     rw [hself, exitDet_flip x p q] at h
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
-  · rintro rfl
+  · intro he
+    subst z
     unfold ExitCCWBetween at h
     have hself : exitDet x q q = 0 := by unfold exitDet; ring
     rw [hself, exitDet_flip x p q] at h
@@ -98,8 +100,14 @@ theorem firstExit_positiveSector {D : Three} {c : Placement} {x : Plane}
     Nonempty (PositiveExitSector (D.placed c i) P x E.point F.point r) ∨
       Nonempty (PositiveExitSector (D.placed c i) P x F.point E.point r) := by
   let P := arcPrefix G.incoming E.parameter ∪ arcPrefix G.outgoing F.parameter
-  have hE : dist E.point x = r := by rw [← G.incomingStart]; exact E.distance
-  have hF : dist F.point x = r := by rw [← G.outgoingStart]; exact F.distance
+  have hE : dist E.point x = r := by
+    have h := E.distance
+    rw [G.incomingStart] at h
+    exact h
+  have hF : dist F.point x = r := by
+    have h := F.distance
+    rw [G.outgoingStart] at h
+    exact h
   have hne : E.point ≠ F.point := by
     intro h
     have hmeet : E.point ∈ G.incoming.carrier ∩ G.outgoing.carrier :=
@@ -146,8 +154,9 @@ theorem positiveLocalSector_of_exits {D : Three} {c : Placement} {x : Plane}
     {i : Fin 3} {r : ℝ} (G : BoundaryGerms D c x i)
     (E : FirstExit G.incoming r) (F : FirstExit G.outgoing r) :
     Nonempty (PositiveLocalSector D c x i r) := by
-  rcases firstExit_positiveSector G E F with ⟨S⟩ | ⟨S⟩
-  · let G' := swapBoundaryGerms G
+  rcases firstExit_positiveSector G E F with hS | hS
+  · obtain ⟨S⟩ := hS
+    let G' := swapBoundaryGerms G
     let L : LocalSector D c x i r :=
       ⟨G', F, E, S.angle, S.positive, S.lessFull, S.cosine, S.sine⟩
     refine ⟨⟨L, ?_⟩⟩
@@ -155,6 +164,7 @@ theorem positiveLocalSector_of_exits {D : Three} {c : Placement} {x : Plane}
       (arcPrefix G.outgoing F.parameter ∪ arcPrefix G.incoming E.parameter) x
     rw [Set.union_comm]
     exact S.actual
-  · exact ⟨⟨⟨G, E, F, S.angle, S.positive, S.lessFull, S.cosine, S.sine⟩, S.actual⟩⟩
+  · obtain ⟨S⟩ := hS
+    exact ⟨⟨⟨G, E, F, S.angle, S.positive, S.lessFull, S.cosine, S.sine⟩, S.actual⟩⟩
 
 end CurvedDudeney.Alpha
