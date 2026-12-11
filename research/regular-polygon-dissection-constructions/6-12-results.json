@@ -112,5 +112,77 @@
       4
     ]
   ],
-  "mergeMatches": []
+  "mergeMatches": [],
+  "forcedPointTests": [
+    {
+      "name": "R0",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R0F",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R90",
+      "excluded": true,
+      "pathLength": 3
+    },
+    {
+      "name": "R90F",
+      "excluded": true,
+      "pathLength": 3
+    },
+    {
+      "name": "R180",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R180F",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R270",
+      "excluded": true,
+      "pathLength": 3
+    },
+    {
+      "name": "R270F",
+      "excluded": true,
+      "pathLength": 3
+    },
+    {
+      "name": "R60",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R60F",
+      "excluded": false,
+      "pathLength": null
+    },
+    {
+      "name": "R(4/5,3/5)",
+      "excluded": true,
+      "pathLength": 2
+    },
+    {
+      "name": "R(4/5,3/5)F",
+      "excluded": true,
+      "pathLength": 3
+    },
+    {
+      "name": "R(3/5,4/5)",
+      "excluded": true,
+      "pathLength": 2
+    },
+    {
+      "name": "R(3/5,4/5)F",
+      "excluded": true,
+      "pathLength": 3
+    }
+  ]
 }

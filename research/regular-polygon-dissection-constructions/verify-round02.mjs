@@ -54,7 +54,7 @@ function round02(){
   function membership(W,x){let signs=edges(ccw(W)).map(([a,b])=>orient(a,b,x));return signs.every(x=>x>0)?1:signs.some(x=>x<0)?-1:0;}
   function exclusive(S,T,G,claims){return claims.map(([side,i,x,y])=>{let p=V(r(x[0],x[1]),r(y[0],y[1])),A=side==='S'?S:T,B=side==='S'?T:S;assert(membership(A,p)===1,'witness not strictly inside');let z=G.map(g=>membership(B,side==='S'?forward(g,p):inverse(g,p)));assert(z.every((v,j)=>v===(i===j?1:-1)),'exclusive witness failure '+side+i+': '+z);return {side,motion:i,point:[x.join('/'),y.join('/')]};});}
   const coords=p=>p.map(v=>v.map(fl));
-  return {V,Z,plus,minus,scale,Id,negId,R90,reflection,mm,apply,motion,transform,orthogonal,check,regular,area2,ccw,merges,multiset,exclusive,coords,eq,sign,edges,cross,dot,d2,orient,same,simple,simplify,boundary,membership,merged,congruent,transpose};
+  return {V,Z,plus,minus,scale,Id,negId,R90,reflection,mm,apply,motion,transform,orthogonal,check,regular,area2,ccw,merges,multiset,exclusive,coords,eq,sign,edges,cross,dot,d2,orient,same,simple,simplify,boundary,membership,merged,congruent,transpose,inverse,forward};
  }
 
  const F=field([4n,0n,-12n,0n],3n,0,1,Math.sqrt(-2+4*Math.sqrt(3)/3));
@@ -140,8 +140,49 @@ function round02(){
  svg+='<text x="310" y="286" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#536174">Exact six-piece half-period construction (schematic rendering)</text></svg>\n';
  const enc=x=>({coeff:x.c.map(String),den:String(x.d)}),ep=p=>p.map(enc),poly=p=>p.map(ep);
  const data={field:'t^4+4t^2-4/3=0, t in (0,1)',H:poly(H),D:poly(D),u:ep(u),v:ep(v),s:ep(s),Hgap:poly(HG),Dgap:poly(DG),source:poly(H),target:poly(T),pieces:P.map((p,i)=>({id:i,label:labels[i],source:poly(p),matrix:Gs[i].m.map(ep),translation:ep(Gs[i].t),target:poly(Q[i])}))};
+
+ // Exact forced-point propagation for selected fifth motions; first four lattice motions unchanged.
+ const {inverse,forward}=X;
+ const witnesses=[];
+ const R60=[[r(1,2),neg(h)],[h,r(1,2)]];
+ const R35=[[r(4,5),r(-3,5)],[r(3,5),r(4,5)]];
+ const R53=[[r(3,5),r(-4,5)],[r(4,5),r(3,5)]];
+ const mats=[];let R=Id;
+ for(let k=0;k<4;k++){mats.push(['R'+(90*k),R]);mats.push(['R'+(90*k)+'F',mm(R,X.reflection)]);R=mm(R,R90);}
+ for(const [name,R] of [['R60',R60],['R(4/5,3/5)',R35],['R(3/5,4/5)',R53]]){mats.push([name,R],[name+'F',mm(R,X.reflection)]);}
+ const seedpoints=p=>{
+   const out=[];
+   for(let i=1;i<9;i++)for(let j=1;j<10-i;j++)out.push(plus(plus(scale(p[0],r(i,10)),scale(p[1],r(j,10))),scale(p[2],r(10-i-j,10))));
+   return out;
+ };
+ function forcedWitness(M){
+   const g=motion(M,s);assert(orthogonal(M),'not a candidate isometry');
+   const f=x=>forward(g,x),fi=x=>inverse(g,x);
+   const seeds=[];
+   for(let i=0;i<2;i++){
+     for(const x of seedpoints(sourceGaps[i]))seeds.push({x,start:{side:'source',gap:i,point:ep(x)}});
+     for(const y of seedpoints(targetGaps[i]))seeds.push({x:fi(y),start:{side:'target',gap:i,point:ep(y)}});
+   }
+   for(const z of seeds){
+     const todo=[{x:z.x,path:[]}],seen=new Set();
+     while(todo.length){
+       const {x,path}=todo.shift(),k=x.map(F.key).join(';');
+       if(seen.has(k))continue;seen.add(k);
+       const y=f(x),a=membership(H,x),b=membership(T,y);
+       if(a<0||b<0)return {start:z.start,path,leakSide:a<0?'source':'target',leakPoint:ep(a<0?x:y)};
+       if(path.length>=5)continue;
+       for(let i=0;i<4;i++){
+         if(membership(P[i],x)>0)todo.push({x:fi(forward(Gs[i],x)),path:[...path,['source-to-target',i]]});
+         if(membership(Q[i],y)>0)todo.push({x:inverse(Gs[i],y),path:[...path,['target-to-source',i]]});
+       }
+     }
+   }
+   return null;
+ }
+ for(const [name,M] of mats){const w=forcedWitness(M);witnesses.push({name,excluded:!!w,witness:w});}
+
  const summary={exactCovers:true,exactIsometries:true,exactPeriodicCells:true,unitGaps:true,nonparallelDirections:true,vertexCounts:P.map(p=>p.length),areas:P.map(p=>fl(area2(ccw(p)))/2),sourceMergePairs:A.map(a=>a.pair),targetMergePairs:B.map(b=>b.pair),mergeMatches:matches};
- return {data,summary,svg};
+ summary.forcedPointTests=witnesses.map(({name,excluded,witness})=>({name,excluded,pathLength:witness?.path.length??null})); data.forcedPointWitnesses=witnesses; return {data,summary,svg};
 
 }
 const result=round02();
