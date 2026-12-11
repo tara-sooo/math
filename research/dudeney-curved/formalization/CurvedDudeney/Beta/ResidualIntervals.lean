@@ -65,7 +65,11 @@ theorem residualIntervals_finite {D : Three} {I : Incidence D} {F : Skeleton I}
   have hmarks : marks.Finite := hends.union ((show F.residual.Finite from hf).image _)
   have hC : IsJordanCurve C := (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
   obtain ⟨b, hb, ho⟩ := owner_selected_arc J S i
-  have hbC : b.arc.carrier ⊆ C := fun _ h => ho ▸ b.boundary h
+  have hbC : b.arc.carrier ⊆ C := by
+    intro y hy
+    change y ∈ frontier (D.pieces i)
+    rw [← ho]
+    exact b.boundary hy
   have hendsB (e : Bool) : arcEnd b.arc e ∈ marks := by
     left
     refine mem_iUnion.mpr ⟨⟨b, hb, ho⟩, ?_⟩
@@ -79,7 +83,11 @@ theorem residualIntervals_finite {D : Three} {I : Incidence D} {F : Skeleton I}
   intro U hU
   obtain ⟨d, hdo, hgap, _⟩ := residualInterval_actual_arc J S hf i hU
   obtain ⟨x, hx, hUx⟩ := hU
-  have hdC : d.arc.carrier ⊆ C := fun _ h => hdo ▸ d.boundary h
+  have hdC : d.arc.carrier ⊆ C := by
+    intro y hy
+    change y ∈ frontier (D.pieces i)
+    rw [← hdo]
+    exact d.boundary hy
   obtain ⟨V, hV, hRel⟩ := arcOpen_relative_jordan hC d.arc hdC
   have hxU : x ∈ U := hUx.symm ▸ mem_connectedComponentIn hx
   have hxV : x ∈ V := ((hgap.symm.trans hRel) ▸ hxU).2
@@ -100,7 +108,11 @@ theorem residualIntervals_finite {D : Three} {I : Incidence D} {F : Skeleton I}
         (hav j).mono_right (fun _ h => Or.inl (mem_iUnion.mpr ⟨s, h⟩))
       have hzA : z ∈ arcOpen a.arc :=
         ⟨hza, fun h => Set.disjoint_left.mp havo hz h⟩
-      have haC : a.arc.carrier ⊆ C := fun _ h => hao ▸ a.boundary h
+      have haC : a.arc.carrier ⊆ C := by
+        intro w hw
+        change w ∈ frontier (D.pieces i)
+        rw [← hao]
+        exact a.boundary hw
       have hyA := arcOpen_subset_of_meets_without_endpoints hC (arcs j) a.arc
         (hbound j) haC havo ⟨z, hz, hzA⟩ hy
       exact hyOutside (Or.inl ⟨a, ha, hao, hyA.1⟩)
@@ -191,7 +203,10 @@ theorem residualIntervals_cover {D : Three} {I : Incidence D} {F : Skeleton I}
   obtain ⟨a, ha, ho⟩ := owner_selected_arc J S i
   have haA : a.arc.carrier ⊆ A := fun _ hy => ⟨a, ha, ho, hy⟩
   have hs : a.arc.start ≠ x := fun he => hxW (Or.inl (he ▸ haA (arcEnd_mem a.arc false)))
-  have hsC : a.arc.start ∈ C := ho ▸ a.boundary (arcEnd_mem a.arc false)
+  have hsC : a.arc.start ∈ C := by
+    change a.arc.start ∈ frontier (D.pieces i)
+    rw [← ho]
+    exact a.boundary (arcEnd_mem a.arc false)
   have hC := (Alpha.jordanCurve_iff_upstream.mp
     (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2).isConnected
   obtain ⟨y, hy, hyV, hyx⟩ := hC.2 V ({x} : Set Plane)ᶜ hV

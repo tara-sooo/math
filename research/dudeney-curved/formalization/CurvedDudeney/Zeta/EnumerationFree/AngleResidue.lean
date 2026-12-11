@@ -75,7 +75,7 @@ private def classIndicator (q : Fin A.classes.c) (P : Fin (2*A.exterior.m) → P
     (i : Fin (2*A.exterior.m)) : ℝ :=
   if A.classes.classOf i = q ∧ P i then 1 else 0
 
-private theorem classCount_real_indicator (q : Fin A.classes.c)
+private theorem classIndicator_sum (q : Fin A.classes.c)
     (P : Fin (2*A.exterior.m) → Prop) :
     (∑ i : Fin (2*A.exterior.m), classIndicator A q P i) =
       (classCount A.classes q P : ℝ) := by
@@ -83,6 +83,12 @@ private theorem classCount_real_indicator (q : Fin A.classes.c)
   unfold classIndicator classCount
   rw [← Finset.sum_filter]
   simp
+
+theorem classCount_real_indicator (q : Fin A.classes.c)
+    (P : Fin (2*A.exterior.m) → Prop) :
+    (∑ i : Fin (2*A.exterior.m), if A.classes.classOf i=q ∧ P i then (1 : ℝ) else 0) =
+      (classCount A.classes q P : ℝ) := by
+  simpa only [classIndicator] using classIndicator_sum A q P
 
 /-- Relate the holonomy's actual signed angle bracket to the already
 defined class inventory. This is an equality of real angle sums. -/
@@ -108,7 +114,7 @@ theorem endpoint_angle_sum (q : Fin A.classes.c) :
     _ = _ := by
       rw [← Finset.mul_sum]
       simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-        classCount_real_indicator]
+        classIndicator_sum]
       unfold angleUnits classT classS classFT classFS
       push_cast
       rfl
