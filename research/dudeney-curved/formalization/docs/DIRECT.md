@@ -30,14 +30,20 @@
 3. [straight_boundary](../CurvedDudeney/Direct/CarrierGerms.lean) は直線区間の内点を挟む両側が境界の二つの弧を局所的に覆うことを示す。[straight_angle](../CurvedDudeney/Direct/CarrierAngles.lean) では十分小さい同じ半径で測ると、通過するピースの角度が π になる。三重点の角度の和は 2π で、三つとも正なので、通過するピースは高々一つである。
 4. [stop_injective と cuts_le_triples](../CurvedDudeney/Direct/Skeleton.lean) により、異なる切れ目は異なる内部三重点を使う。配置を区別して三角形側は高々1個、正方形側は高々2個なので、**切れ目は合計で高々3個**となる。`local_cuts` は終点が指定した集合に属する場合の局所版である。
 
-既存の [Beta.certifiedSkeleton](../CurvedDudeney/Beta/ActualResidual.lean) が `IncidenceGeometry` から選択区間とその証明を与える。短縮経路ではこの構成を独立に再検証していない。任意の3ピース分割から `IncidenceGeometry` を得る部分も、この節の仮定に含まれる。
+既存の [Beta.certifiedSkeleton](../CurvedDudeney/Beta/ActualResidual.lean) が `IncidenceGeometry` から選択区間とその証明を与える。短縮経路でもこの構成を使う。任意の3ピース分割から `IncidenceGeometry` を得る部分は残っている。
 
 ## 補領域を数える前に6組・7組に絞る
 
-[Carrier.six_or_seven](../CurvedDudeney/Direct/ExteriorSize.lean) は、上の二つの証明に加えて `PolygonCounts` だけを使う。補領域のオイラー標数や円板の角度合同式は使わない。三角形側と正方形側の外周接合点数を `jT, jS`、分割された正方形の頂点数を `σ` とする。`PolygonCounts` の条件は次のとおり。
+[Carrier.returns_of_incidence](../CurvedDudeney/Direct/ActualPolygons.lean) の明示的な入力は `J : IncidenceGeometry I` 一つである。選択区間を構成し、外周の個数条件 `PolygonCounts` を証明して [six_or_seven](../CurvedDudeney/Direct/ExteriorSize.lean) に渡す。補領域のオイラー標数や円板の角度合同式は使わない。三角形側と正方形側の外周接合点数を `jT, jS`、分割された正方形の頂点数を `σ` とすると、個数条件は次のようになる。
 
 - `jT ≥ 3`、`jS ≥ 2`、`σ ≤ 2`。さらに `jS = 2` なら `σ = 0`。
 - 元の外周区間数は三角形側が `3 + jT`、正方形側が `4 + jS − σ`。
+
+**元の外周区間数 + 分割された頂点数 = 辺数 + 接合点数** の証明は三角形と正方形で共通にした。
+
+1. [Sides.gaps](../CurvedDudeney/Direct/SideGaps.lean) では各辺の内部にある接合点を一つずつ取り除く。1点につき区間が一つ増える。頂点にある接合点はすでに端点なので数え直さない。
+2. [Sides.realize](../CurvedDudeney/Direct/SideCarriers.lean) は各開区間が一つのピースに属することから、その閉包と選択区間の一致を導く。外周上で直線が通過する点ではそのピースが角度 π を使い切るので、頂点も接合点も通過できない。逆に選択区間の中点から元の区間を復元し、[Sides.original_count](../CurvedDudeney/Direct/SideCount.lean) で全単射を示す。
+3. [両多角形の辺の座標](../CurvedDudeney/Direct/PolygonSides.lean) を使い、[initial_count](../CurvedDudeney/Direct/PolygonCount.lean) でこの式を戻りの計算に使う区間へ移す。正方形の対角の2頂点が両方とも分割されると、それぞれ3ピースのうち2ピース以上に属し、共通のピースが対角を含んでしまう。既存の `Eta.noOppositeSquareCorners` と [split_limit](../CurvedDudeney/Direct/TipBounds.lean) により、分割される頂点は対角線ごとに高々一つである。
 
 [branch_budget](../CurvedDudeney/Direct/Branches.lean) は内部三重点と外周の二重接合点を合わせた分岐点数を `b` として、`jT + jS + b = 8` を示す。各接合点にまず1本を割り当てると、二重接合点でだけもう1本必要になる。切れ目は内部三重点に単射で対応するので `jT + jS + k ≤ 8` となる。
 
@@ -52,14 +58,25 @@
 - [Matching.retained](../CurvedDudeney/Direct/Retained.lean) により、内部の停止点に至る経路は外周同士を結ぶ戻り経路と順方向にも逆方向にも重ならない。通常の戻りに使われない点を両配置間で移すときに所属が保たれる領域では、[hit_in_region と region_bound](../CurvedDudeney/Direct/Regions.lean) により最初の停止点も同じ領域にあり、領域内で `k ≤ b` となる。
 - [Cells.euler](../CurvedDudeney/Direct/Cells.lean) は両配置の残ったグラフの各頂点で、辺の端、長方形の端、外周の隙間の端を数える。長方形を貼るたびにオイラー標数が1減るというセル数の式から、各領域について `t + s − σ = 2χ + b − k` を導く。`t, s` はその領域の各多角形の頂点数である。
 - [Components.profile](../CurvedDudeney/Direct/Components.lean) は領域ごとの上限とオイラーの式を使い、切れ目と分岐点の総数を所属先ごとに集計する。数値が同じ領域も別々に数える。
+- [Assignment.row と components](../CurvedDudeney/Direct/PhysicalRows.lean) は、配置と位置から所属領域を指定すると、各領域の頂点、分割された頂点、辺の内部の接合点、分岐点、切れ目を集計する。[Assignment.counts](../CurvedDudeney/Direct/ActualPolygons.lean) まで進めるには、各領域のランク、残る経路の所属保存、セルの接続と計数、円板の角度合同式が要る。
+
+## 6組の例外で分かったこと
+
+三角形の頂点を含まない円板が2個なら、[Assignment.square_disk](../CurvedDudeney/Direct/PhysicalRows.lean) により、正方形の各頂点はそのどちらかに属し、同じ円板には正方形の頂点がちょうど2個ある。
+
+さらに戻りが6組なら、[exceptional_geometry](../CurvedDudeney/Direct/Exceptional.lean) は同じ戻り区間の集合について次の二つを示す。
+
+- 切れ目はなく、正方形の接合点2個は向かい合う辺の内部にある。[opposite_bands と WholeSide.length](../CurvedDudeney/Direct/WholeSides.lean) により、残る向かい合う2辺はそれぞれ全長が一つの戻り区間になる。この2区間が互いに対応することはまだ示していない。
+- 三角形の接合点は3個で各辺に一つずつある。異なる2点から内向きに引いた正方形の一辺と同じ長さの法線が、どちらも全長にわたってピース境界に載ると、既存の [actual_equal_normals_boundary_impossible](../CurvedDudeney/Eta/EnumerationFree/Terminal.lean) と矛盾する。
 
 ## 残っていること
 
 実際の3ピース分割から以下の入力を作る作業が残っている。
 
-1. 実配置から `PolygonCounts` の接合点と頂点分割の条件、元の外周区間数の式を導く。
-2. 実際に帯を除いて補領域を作る。各点の所属、残る長方形とグラフの接続、頂点の局所次数、セル数からのオイラー標数、各頂点の集計、円板の角度合同式を証明して `Components` を構成する。
-3. [DiskCount.alternatives](../CurvedDudeney/Direct/DiskCount.lean) に残る6組の例外を法線交差で排除する。面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
+1. [LocalSectorConstruction](../CurvedDudeney/StraightClosure.lean) で要求される、局所的な扇形の向きと巡回順まで整合した構成を与える。[Alpha.certifiedCutExtraction_of_sectors](../CurvedDudeney/Alpha/Incidence.lean) で `IncidenceGeometry` が得られる。
+2. 実際に帯を除いて補領域を作る。各点の所属とランクを決め、残る経路の所属保存、長方形とグラフの接続、頂点の局所次数、セル数とランクの関係、円板の角度合同式を証明して `Assignment.Geometry` を構成する。
+3. 6組の例外で正方形の対辺同士の対応と両端の所属を示し、戻りに沿って端点を運ぶことで、上の矛盾を生む2本の法線を得る。
+4. 面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
 
 以上が必要なため、`Three → False` と最小4ピースの無条件証明はまだ完成していない。
 
@@ -73,6 +90,8 @@ lake env lean -DwarningAsError=true DirectExamples.lean
 lake env lean -DwarningAsError=true AuditDirect.lean
 lake build +CurvedDudeney.Direct.Components:olean
 lake env lean -DwarningAsError=true AuditDirectSkeleton.lean
+lake build +CurvedDudeney.Direct.Exceptional:olean
+lake env lean -DwarningAsError=true AuditDirectPolygons.lean
 python3 scripts/check-policy.py
 python3 scripts/check-v5-pins.py
 python3 scripts/check-v6-role-snapshots.py
@@ -80,4 +99,6 @@ python3 scripts/check-v6-role-snapshots.py
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
 
-幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) で主要18定理から推移的に検査する。`Statement` 経由で Mathlib 全体が読み込まれるため、この検査は抽象部分と分けている。上記は通常環境用の手順である。端末での今回の検査では Mathlib の読み込み範囲を絞り、依存順に同一の Lean 環境で検査した。通常の Lake によるモジュール単位の検証は残っている。
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理と [AuditDirectPolygons](../AuditDirectPolygons.lean) の21定理から推移的に検査する。後者には `J` から選択区間と切れ目の上限を取り出す使用例もある。
+
+上記は通常環境用の手順である。端末ではメモリ消費を抑えるため Mathlib の読み込み範囲を絞り、各ファイルの `import` 行を省いて依存順に同一の Lean 環境で検査した。`ActualPolygons.lean` と `Exceptional.lean` については既存の Alpha・Beta・Eta の15定理の型をソースから取り出し、一時的に仮定として渡した。したがって今回の公理検査はこの15定理の証明内部には及ばない。通常の Lake でのモジュールごとのビルドと既存証明を含む検査は残っている。
