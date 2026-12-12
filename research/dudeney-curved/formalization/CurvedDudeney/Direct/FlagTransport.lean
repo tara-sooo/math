@@ -92,13 +92,18 @@ theorem gap_kept
     ⟨x, lab, eq, reg⟩
   exact hs.elim (fun e => gap.left (e ▸ mid)) (fun e => gap.right (e ▸ mid))
 
-/-- Both flags are carried to their own component. No return at the
-endpoint as an open state is asserted. -/
-theorem leg_end (H : L.Geometry J S) (ends : L.KeepsEnds F)
+/-- The affine coordinate on every intermediate carrier has the same
+limiting component as the starting flag. The state itself need only
+exist at the interior coordinates. -/
+theorem leg_limit (H : L.Geometry J S) (ends : L.KeepsEnds F)
     (leg : (system J S).straight.Leg g h)
     (gap : Band.Gap ((system J S).straight.points (system J S).matching.regular) g)
-    {s : ℝ} (hs : s = g.lo ∨ s = g.hi) :
-    L.locate (siteAt g.label s) = L.locate (siteAt h.label (leg.extend s)) := by
+    {s : ℝ} (hs : s = g.lo ∨ s = g.hi) (n : ℕ) :
+    ∃ (b : Occ F) (v : Motion), (∀ (t : Window g.rad) (x : Pt F), x.label = g.label → x.pos = g.mid + t →
+      let y := run (system J S).matching.step n x
+      y.label = b ∧ y.pos = v.eval t) ∧
+      kept J S b (v.eval (s - g.mid)) ∧
+      L.locate (siteAt g.label s) = L.locate (siteAt b (v.eval (s - g.mid))) := by
   choose f y path using leg.path
   let u : Motion := ⟨g.mid, false⟩
   let z := s - g.mid
@@ -112,17 +117,36 @@ theorem leg_end (H : L.Geometry J S) (ends : L.KeepsEnds F)
   have ret (t) : (system J S).matching.onReturn (f t) := by
     obtain ⟨_, _, hx, first, ret, _, _, hy⟩ := path t
     exact ⟨f t, _, 0, hx.1, first, ret.symm ▸ hy.1, Nat.zero_le _, rfl⟩
-  obtain ⟨b, v, track, _, eq⟩ := L.track_limit H ends gap.radius hz start
-    (by rw [val]; exact gap_kept gap hs) ret leg.time
+  obtain ⟨b, v, track, off, eq⟩ := L.track_limit H ends gap.radius hz start
+    (by rw [val]; exact gap_kept gap hs) ret n
+  rw [val] at eq
+  refine ⟨b, v, ?_, off, eq⟩
+  intro t x lab pos
+  have same : x = f t := (system J S).straight.unique _ _
+    (lab.trans (path t).1.symm) (pos.trans (path t).2.1.symm)
+  subst x
+  exact track t
+
+/-- Both flags are carried to their own component. No return at the
+endpoint as an open state is asserted. -/
+theorem leg_end (H : L.Geometry J S) (ends : L.KeepsEnds F)
+    (leg : (system J S).straight.Leg g h)
+    (gap : Band.Gap ((system J S).straight.points (system J S).matching.regular) g)
+    {s : ℝ} (hs : s = g.lo ∨ s = g.hi) :
+    L.locate (siteAt g.label s) = L.locate (siteAt h.label (leg.extend s)) := by
+  obtain ⟨b, v, track, _, eq⟩ := L.leg_limit H ends leg gap hs leg.time
+  have hz : s - g.mid ∈ closure (Ioo (-g.rad) g.rad) := by
+    rw [closure_Ioo (neg_lt_self gap.radius).ne]
+    rcases hs with rfl | rfl <;> constructor <;> linarith [g.lo_eq, g.hi_eq, gap.radius]
   have last (t : Window g.rad) : b = h.label ∧ v.eval t = leg.motion.eval t := by
-    obtain ⟨_, _, _, _, e, label, w, _⟩ := path t
-    have step := track t
-    unfold imageAt at step
+    obtain ⟨x, y, lab, pos, _, _, e, label, w, _⟩ := leg.path t
+    have step : (run (system J S).matching.step leg.time x).label = b ∧
+        (run (system J S).matching.step leg.time x).pos = v.eval t := track t x lab pos
     rw [e] at step
     exact ⟨step.1.symm.trans label, step.2.symm.trans w⟩
   have same : EqOn v.eval leg.motion.eval (Ioo (-g.rad) g.rad) :=
     fun t ht => (last ⟨t, ht⟩).2
-  rw [val, (last (origin gap.radius)).1, same.closure v.continuous leg.motion.continuous hz] at eq
+  rw [(last (origin gap.radius)).1, same.closure v.continuous leg.motion.continuous hz] at eq
   exact eq
 
 end CurvedDudeney.Direct.Carrier.Assignment

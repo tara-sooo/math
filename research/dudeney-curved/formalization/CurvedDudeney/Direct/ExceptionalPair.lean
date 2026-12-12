@@ -17,13 +17,13 @@ private theorem bary_on_edge (k : Fin 3) :
     ∃ i, ∀ t, Eta.heightBary (triEdge k t) i = 0 := by
   fin_cases k
   · refine ⟨2, fun t => ?_⟩
-    rw [tri0]
-    rfl
+    change Eta.heightBary (triEdge 0 t) 2 = 0
+    norm_num [Eta.heightBary]
   · refine ⟨1, fun t => ?_⟩
-    rw [tri1]
-    change (Real.sqrt 3 * t - Real.sqrt 3 * t) / 2 = 0
-    ring
+    change Eta.heightBary (triEdge 1 t) 1 = 0
+    norm_num [Eta.heightBary, Eta.h]
   · refine ⟨0, fun t => ?_⟩
+    change Eta.heightBary (triEdge 2 t) 0 = 0
     rw [tri2]
     change Real.sqrt 3 - (Real.sqrt 3 * (2 - t) + Real.sqrt 3 * t) / 2 = 0
     ring
