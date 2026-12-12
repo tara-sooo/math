@@ -66,16 +66,31 @@
 
 さらに戻りが6組なら、[exceptional_geometry](../CurvedDudeney/Direct/Exceptional.lean) は同じ戻り区間の集合について次の二つを示す。
 
-- 切れ目はなく、正方形の接合点2個は向かい合う辺の内部にある。[opposite_bands と WholeSide.length](../CurvedDudeney/Direct/WholeSides.lean) により、残る向かい合う2辺はそれぞれ全長が一つの戻り区間になる。この2区間が互いに対応することはまだ示していない。
+- 切れ目はなく、正方形の接合点2個は向かい合う辺の内部にある。[opposite_bands と WholeSide.length](../CurvedDudeney/Direct/WholeSides.lean) により、残る向かい合う2辺はそれぞれ全長が一つの戻り区間になる。
 - 三角形の接合点は3個で各辺に一つずつある。異なる2点から内向きに引いた正方形の一辺と同じ長さの法線が、どちらも全長にわたってピース境界に載ると、既存の [actual_equal_normals_boundary_impossible](../CurvedDudeney/Eta/EnumerationFree/Terminal.lean) と矛盾する。
+
+### 端点を運んで対辺の対応を決める
+
+ここからは `Assignment.Geometry` に加えて [KeepsEnds](../CurvedDudeney/Direct/FlagTransport.lean) を使う。これは、各選択線分の固有端点を同じピースのもう一方の配置へ移すとき、移す前後の点が同じ補領域に属するという条件である。区間の内部と違い、固有端点には開区間上の状態がないため、この条件を別に置いた。
+
+1. [kept_switch](../CurvedDudeney/Direct/ClosedReturns.lean) は、区間内部での接触を端点まで連続に延ばす。延長先が別の通常の戻り経路の内部なら、逆向きの接触相手は近くで一定なので延長前も通常の経路に入る。この対偶を使うと、経路が端点で定義できなくても、端点は各移動で取り除いた帯の内部を避ける。
+2. [leg_limit と leg_end](../CurvedDudeney/Direct/FlagTransport.lean) は、始点の所属を途中の各段階と終点まで運ぶ。向きを反転する戻りにも適用できる。
+3. [triangle_tip と square_full](../CurvedDudeney/Direct/CornerBands.lean) により、三角形の区間には必ず三角形の頂点があり、正方形で一辺分の長さを持つ区間は辺全体である。三角形の頂点は正方形の頂点を含む円板にはないので、[戻り先は正方形に限られる](../CurvedDudeney/Direct/SquarePair.lean)。接合点を内部に持つ2辺と自分自身を除くと、反対側の1辺が残る。
+4. [paired_sides](../CurvedDudeney/Direct/PairedSides.lean) と [exceptional_pair](../CurvedDudeney/Direct/ExceptionalPair.lean) は、実際の戻り対応で対辺同士が組になり、出発辺の両端が別々の円板に属することを示す。両端が同じ円板なら、到着辺の頂点もそこに入り、2個という上限を超える。
+
+### 法線の全長を局所的な判定に帰着する
+
+2個の円板にはいずれも分岐点がない。両方に長さ `a = equalAreaSide` の法線があれば、所属の違いから根元の接合点も異なり、上の交差定理と矛盾する。そこで [exceptional_endpoint](../CurvedDudeney/Direct/ExceptionalPair.lean) は、そのような法線のない円板に属する端点を一つ取り出す。
+
+[leg_trace](../CurvedDudeney/Direct/ReturnTrace.lean) は、選んだ端からの距離をパラメータとして区間全体を運ぶ。各段階で像は距離を保ち、閉区間 `[0, a]` が一つのピースの境界に載る。[Trace.full_normal](../CurvedDudeney/Direct/NormalTrace.lean) は Mathlib の `Isometry.affineIsometryOfStrictConvexSpace` を使う。距離を保つ直線の写像はアフィンなので、根元と正の距離にあるもう1点で内向き法線と一致すれば、全長で一致する。したがって `exceptional_trace` が選ぶ端点には、どの段階でもそのような三角形の接合点と法線上の1点が同時には現れない。
 
 ## 残っていること
 
 実際の3ピース分割から以下の入力を作る作業が残っている。
 
 1. [LocalSectorConstruction](../CurvedDudeney/StraightClosure.lean) で要求される、局所的な扇形の向きと巡回順まで整合した構成を与える。[Alpha.certifiedCutExtraction_of_sectors](../CurvedDudeney/Alpha/Incidence.lean) で `IncidenceGeometry` が得られる。
-2. 実際に帯を除いて補領域を作る。各点の所属とランクを決め、残る経路の所属保存、長方形とグラフの接続、頂点の局所次数、セル数とランクの関係、円板の角度合同式を証明して `Assignment.Geometry` を構成する。
-3. 6組の例外で正方形の対辺同士の対応と両端の所属を示し、戻りに沿って端点を運ぶことで、上の矛盾を生む2本の法線を得る。
+2. 実際に帯を除いて補領域を作る。各点の所属とランクを決め、残る経路と固有端点の所属保存、長方形とグラフの接続、頂点の局所次数、セル数とランクの関係、円板の角度合同式を証明して `Assignment.Geometry` と `KeepsEnds` を構成する。
+3. 6組の例外で、分岐点がない円板に属する正方形の直角を追う。戻りの途中で三角形の辺上の接合点に達し、運んだ区間の正の距離にある1点が内向き法線上に来ることを示せば、`exceptional_trace` と矛盾する。
 4. 面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
 
 以上が必要なため、`Three → False` と最小4ピースの無条件証明はまだ完成していない。
@@ -88,10 +103,10 @@
 lake build +CurvedDudeney.Direct:olean
 lake env lean -DwarningAsError=true DirectExamples.lean
 lake env lean -DwarningAsError=true AuditDirect.lean
-lake build +CurvedDudeney.Direct.Components:olean
+lake build +CurvedDudeney.Direct.NormalTrace:olean
 lake env lean -DwarningAsError=true AuditDirectSkeleton.lean
-lake build +CurvedDudeney.Direct.Exceptional:olean
 lake env lean -DwarningAsError=true AuditDirectPolygons.lean
+lake env lean -DwarningAsError=true AuditDirectTransport.lean
 python3 scripts/check-policy.py
 python3 scripts/check-v5-pins.py
 python3 scripts/check-v6-role-snapshots.py
@@ -99,6 +114,6 @@ python3 scripts/check-v6-role-snapshots.py
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
 
-幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理と [AuditDirectPolygons](../AuditDirectPolygons.lean) の21定理から推移的に検査する。後者には `J` から選択区間と切れ目の上限を取り出す使用例もある。
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理、[AuditDirectPolygons](../AuditDirectPolygons.lean) の28定理、[AuditDirectTransport](../AuditDirectTransport.lean) の20定理から推移的に検査する。`AuditDirectPolygons` には `J` から選択区間と切れ目の上限を取り出す使用例もある。
 
-上記は通常環境用の手順である。端末ではメモリ消費を抑えるため Mathlib の読み込み範囲を絞り、各ファイルの `import` 行を省いて依存順に同一の Lean 環境で検査した。`ActualPolygons.lean` と `Exceptional.lean` については既存の Alpha・Beta・Eta の15定理の型をソースから取り出し、一時的に仮定として渡した。したがって今回の公理検査はこの15定理の証明内部には及ばない。通常の Lake でのモジュールごとのビルドと既存証明を含む検査は残っている。
+[`research/dudeney-curved-direct-lean` の検証](../../../../.github/workflows/dudeney-fast-ci.yml) では、対象の Lean ファイルなどをプッシュすると GitHub Actions が [短縮経路の二つの入口](../fast-ci-request.json) と依存先を Lake でビルドし、使用例と公理依存を検査する。既存の Alpha・Beta・Eta も通常のモジュールとして読み込む。上記の Python スクリプトは固定入力や既存仕様を別途確認するために使える。

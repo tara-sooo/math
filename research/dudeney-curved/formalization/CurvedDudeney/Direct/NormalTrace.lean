@@ -83,7 +83,8 @@ theorem exceptional_trace (H : L.Geometry J S) (ends : L.KeepsEnds F)
   rw [ga] at leg gap
   obtain ⟨c, f, track, eq⟩ := L.leg_trace H ends leg gap ht k
   refine ⟨c, f, track, eq, ?_, ?_⟩
-  · intro br
+  · classical
+    intro br
     have mem : (c.1, f 0) ∈ branchesIn J (L.region (L.locate (siteAt u t))) :=
       Finset.mem_filter.mpr ⟨br, eq⟩
     rw [empty] at mem
