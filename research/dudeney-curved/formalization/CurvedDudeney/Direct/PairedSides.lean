@@ -11,11 +11,11 @@ variable {D : Three} {I : Incidence D} {F : Skeleton I}
   {J : IncidenceGeometry I} {S : SkeletonCertificate F}
   {A : Type} (L : Assignment A) {G : Finset (Band (Occ F))}
 
-/-- The named bands are members of the original pairing, in its own
-coordinates. In particular the leg for later corner transport is P.legs g. -/
-def PairedSides (P : (system J S).straight.Pairing G) :=
+/-- The bands use the original coordinates of the pairing. Only its
+mate function enters this statement about the endpoints. -/
+def PairedSides (mate : ↥G → ↥G) :=
   ∃ (g : ↥G) (a b : Occ F) (i j : Fin 4),
-    g.val = (layout F).lines.whole a ∧ (P.mate g).val = (layout F).lines.whole b ∧
+    g.val = (layout F).lines.whole a ∧ (mate g).val = (layout F).lines.whole b ∧
     WholeSide G i a ∧ WholeSide G j b ∧ Across i j ∧
     L.locate (siteAt a 0) ≠ L.locate (siteAt a (len a.2))
 
@@ -31,7 +31,7 @@ theorem paired_sides (H : L.Geometry J S) (ends : L.KeepsEnds F)
     (touch : ∀ b ∈ (layout F).outer, b.1 = false →
       ∃ t, (t = 0 ∨ t = len b.2) ∧ OuterCorner .source (chart b t))
     (full : ∀ b ∈ (layout F).outer, b.1 = true → len b.2 = equalAreaSide →
-      ∃ i, WholeSide (initial F) i b ∧ ¬ Blocked J i) : L.PairedSides P := by
+      ∃ i, WholeSide (initial F) i b ∧ ¬ Blocked J i) : L.PairedSides P.mate := by
   subst G
   obtain ⟨a, _, _, pair⟩ := sides
   obtain ⟨i, ha⟩ : ∃ i, WholeSide (initial F) i a :=

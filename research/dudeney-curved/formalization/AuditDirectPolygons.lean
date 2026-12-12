@@ -1,4 +1,4 @@
-import CurvedDudeney.Direct.Exceptional
+import CurvedDudeney.Direct.ExceptionalPair
 import Lean.Util.CollectAxioms
 
 /-! Check both the side-count argument and the use of the existing
@@ -14,7 +14,9 @@ run_cmd do
     ``Carrier.exteriorFacts, ``Carrier.actual_counts,
     ``Carrier.returns_of_incidence, ``Carrier.Assignment.counts,
     ``Carrier.cover_eq_initial, ``Carrier.WholeSide.length, ``Carrier.opposite_bands,
-    ``Carrier.different_sides, ``Carrier.no_two_normals, ``Carrier.exceptional_geometry]
+    ``Carrier.different_sides, ``Carrier.no_two_normals, ``Carrier.exceptional_geometry,
+    ``Carrier.triangle_tip_of_three, ``Carrier.Assignment.exceptional_pair,
+    ``Carrier.Assignment.no_branch_at_tip, ``Carrier.Assignment.exceptional_endpoint]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name
