@@ -72,6 +72,31 @@ private theorem identify (S : SkeletonCertificate F) (hg : Band.Gap (B.regular J
       (image_subset_range _ _ (mem u ⟨hit.2.1.trans lt, small.2⟩))
       ⟨_, rfl⟩ (sub ⟨mid.1.trans lt, small.1⟩)) ⟨_, ax, loc_mem x⟩
 
+/-- The midpoint singles out the unique realization of the gap it hits. -/
+private theorem locate_gap (J : IncidenceGeometry I) (S : SkeletonCertificate F)
+    {G : Finset (Band (Fin n))} (cov : Band.Cover (B.regular J) G)
+    {p : Occ F} (out : p ∈ (layout F).outer) (bit : p.1 = b) :
+    ∃ g ∈ G, ∀ a : Occ F, a.1 = b → B.arc g = closedBand a → a = p := by
+  let x : Pt F := ⟨p, len p.2 / 2, half_pos (Carrier.pos p.2), half_lt_self (Carrier.pos p.2)⟩
+  have ext : loc x ∈ frontier (outerRegion (phase x.label)) :=
+    (outer_iff _).mp out (loc_mem x)
+  obtain ⟨nc, free⟩ := exterior_regular J x ext
+  have phaseEq : phase x.label = phaseOfBit b := congrArg phaseOfBit bit
+  rw [phaseEq] at ext nc free
+  obtain ⟨i, t, ht, eq⟩ := B.covers _ ext nc
+  obtain ⟨g, hg, hit⟩ := cov.covers i t ⟨ht, eq.symm ▸ free⟩
+  have atPoint : B.edge g.label t = loc x := by rw [hit.1, eq]
+  exact ⟨g, hg, fun _ ha eq => B.identify S (cov.gaps _ hg) x bit ha eq
+    ⟨rfl, hit.2⟩ atPoint⟩
+
+theorem outer_gap (U : ExteriorFacts D) (J : IncidenceGeometry I)
+    (S : SkeletonCertificate F) {p : Occ F} (out : p ∈ (layout F).outer) (bit : p.1 = b) :
+    ∃ g, Band.Gap (B.regular J) g ∧ B.arc g = closedBand p := by
+  obtain ⟨_, cov, _⟩ := B.gaps J
+  obtain ⟨g, hg, identify⟩ := B.locate_gap J S cov out bit
+  obtain ⟨a, ha, eq⟩ := B.realize U S (cov.gaps _ hg)
+  exact ⟨g, cov.gaps _ hg, (identify a ha eq) ▸ eq⟩
+
 include B in
 theorem original_count (U : ExteriorFacts D) (J : IncidenceGeometry I)
     (S : SkeletonCertificate F) :
@@ -92,17 +117,8 @@ theorem original_count (U : ExteriorFacts D) (J : IncidenceGeometry I)
     rw [(ha g hg).2, (ha k hk).2, same]
   · intro p hp
     obtain ⟨out, bit⟩ := Finset.mem_filter.mp hp
-    let x : Pt F := ⟨p, len p.2 / 2, half_pos (Carrier.pos p.2), half_lt_self (Carrier.pos p.2)⟩
-    have ext : loc x ∈ frontier (outerRegion (phase x.label)) :=
-      (outer_iff _).mp out (loc_mem x)
-    obtain ⟨nc, free⟩ := exterior_regular J x ext
-    have phaseEq : phase x.label = phaseOfBit b := congrArg phaseOfBit bit
-    rw [phaseEq] at ext nc free
-    obtain ⟨i, t, ht, eq⟩ := B.covers _ ext nc
-    obtain ⟨g, hg, hit⟩ := cov.covers i t ⟨ht, eq.symm ▸ free⟩
-    have atPoint : B.edge g.label t = loc x := by rw [hit.1, eq]
-    exact ⟨g, hg, B.identify S (cov.gaps _ hg) x bit (ha g hg).1 (ha g hg).2
-      ⟨rfl, hit.2⟩ atPoint⟩
+    obtain ⟨g, hg, eq⟩ := B.locate_gap J S cov out bit
+    exact ⟨g, hg, eq _ (ha g hg).1 (ha g hg).2⟩
 
 end Sides
 end CurvedDudeney.Direct.Carrier

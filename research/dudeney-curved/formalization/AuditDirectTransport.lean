@@ -1,4 +1,4 @@
-import CurvedDudeney.Direct.FlagTransport
+import CurvedDudeney.Direct.PairedSides
 import Lean.Util.CollectAxioms
 
 /-! Check limiting endpoint transport independently of the older polygon results. -/
@@ -6,7 +6,10 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command CurvedDudeney.Direct.Carrier in
 run_cmd do
   let roots := #[``kept_other, ``kept_switch, ``Assignment.same_fiber,
-    ``Assignment.track_limit, ``Assignment.gap_kept, ``Assignment.leg_end]
+    ``Assignment.track_limit, ``Assignment.gap_kept, ``Assignment.leg_end,
+    ``Sides.outer_gap, ``outer_unique, ``triangle_tip, ``square_full, ``WholeSide.tips,
+    ``blocked_pair, ``opposite_of_free, ``Across.disjoint, ``Assignment.receives,
+    ``Assignment.mate_square, ``Assignment.separated, ``Assignment.paired_sides]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name

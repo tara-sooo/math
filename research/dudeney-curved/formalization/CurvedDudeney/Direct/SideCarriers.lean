@@ -120,7 +120,7 @@ theorem arc_frontier (h : Band.Gap (B.regular J) g) :
 
 /-- A gap endpoint is marked, so it cannot be in the open part of an
 exterior carrier that contains the gap. -/
-private theorem endpoint (h : Band.Gap (B.regular J) g) {a : Occ F}
+theorem endpoint (h : Band.Gap (B.regular J) g) {a : Occ F}
     (bit : a.1 = b) (sub : B.arc g ⊆ closedBand a)
     {t : ℝ} (ht : t = g.lo ∨ t = g.hi) :
     B.edge g.label t = chart a 0 ∨ B.edge g.label t = chart a (len a.2) := by

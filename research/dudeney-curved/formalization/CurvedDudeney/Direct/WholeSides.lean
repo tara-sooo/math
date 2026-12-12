@@ -33,7 +33,7 @@ def squareSide (i : Fin 4) := sqEdge i '' Icc 0 equalAreaSide
 def WholeSide (G : Finset (Band (Occ F))) (i : Fin 4) (a : Occ F) :=
   a.1 = true ∧ (layout F).lines.whole a ∈ G ∧ closedBand a = squareSide i
 
-private theorem square_dist (i : Fin 4) (s t : ℝ) :
+theorem square_dist (i : Fin 4) (s t : ℝ) :
     dist (sqEdge i s) (sqEdge i t) = |s-t| := by
   have e : dist (sqEdge i s) (sqEdge i t) ^ 2 = |s-t| ^ 2 := by
     rw [dist_eq_norm, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, sq_abs]
