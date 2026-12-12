@@ -70,7 +70,7 @@ Targeted searches for curved versus polygonal minimum dissections, essential cur
 
 This is a limited literature finding, not an exhaustive priority claim. A prior result could exist outside the sources retrieved, including in older recreational geometry literature, unpublished communications, or work indexed under different terminology. The 2023 three-piece candidate is specifically left unresolved here. Mathematical validity of the self-contained theorem does not depend on establishing novelty.
 
-The manuscript supplies a paper proof with exact finite algebra checks. It has not been formally verified in a proof assistant or independently peer reviewed. The exact polygonal minimum within the interval 6–27, the smallest possible Jordan count of a strict-gap example, and existence of a convex-parent example are not determined.
+The manuscript supplies a paper proof with exact finite algebra checks. It has not been formally verified in a proof assistant or independently peer reviewed. The first-stage IET proof leaves the exact orthogonal polygonal minimum within 6–27 and the existence of a convex-parent example undetermined. The least possible Jordan count of a strict gap is settled by the subsequent three-piece and two-piece results in Section 5 below.
 
 ## 5. The three-piece result and the two-piece threshold
 
