@@ -21,14 +21,25 @@
 
 ここでは全弧分割 `WholeArcPartition`、残余集合の有限性、内部の通過点から出る全経路の有限性を使わない。
 
+## 選択された直線への適用
+
+[Direct.Skeleton](../CurvedDudeney/Direct/Skeleton.lean) を読み込むと、[IncidenceGeometry](../CurvedDudeney/IncidenceGeometry.lean) と [SkeletonCertificate](../CurvedDudeney/CoreCertificates.lean) から上の接触条件が得られる。以降の定理は `CurvedDudeney.Direct.Carrier` にある。
+
+1. [layout](../CurvedDudeney/Direct/Carrier.lean) は所有者と点集合が同じ直線区間を一つにまとめる。両配置で同じ固有端点を原点に取り、距離を座標にする。
+2. [unique_contact と exterior_free](../CurvedDudeney/Direct/CarrierContact.lean) は、接触が開区間で続くことを利用し、例外点を避けて所有者を比較する。[ordinary_contact](../CurvedDudeney/Direct/CarrierReturns.lean) は内部三重点以外で、別のピースが同じ区間に沿うことを使う。有限個の選択区間の一つが相異なる2点を含むので、[極大性](../CurvedDudeney/Direct/CarrierMaximal.lean) から区間全体を含む。これで `incidence` と `exterior_returns` が従う。
+3. [straight_boundary](../CurvedDudeney/Direct/CarrierGerms.lean) は直線区間の内点を挟む両側が境界の二つの弧を局所的に覆うことを示す。[straight_angle](../CurvedDudeney/Direct/CarrierAngles.lean) では十分小さい同じ半径で測ると、通過するピースの角度が π になる。三重点の角度の和は 2π で、三つとも正なので、通過するピースは高々一つである。
+4. [stop_injective と cuts_le_triples](../CurvedDudeney/Direct/Skeleton.lean) により、異なる切れ目は異なる内部三重点を使う。配置を区別して三角形側は高々1個、正方形側は高々2個なので、**切れ目は合計で高々3個**となる。`local_cuts` は終点が指定した集合に属する場合の局所版である。
+
+既存の [Beta.certifiedSkeleton](../CurvedDudeney/Beta/ActualResidual.lean) が `IncidenceGeometry` から選択区間とその証明を与える。短縮経路ではこの構成を独立に再検証していない。任意の3ピース分割から `IncidenceGeometry` を得る部分も、この節の仮定に含まれる。
+
 ## 6組・7組への条件付き帰着
 
 [Lines.Compatible.six_or_seven](../CurvedDudeney/Direct/Reduction.lean) は、上記の直線モデルで `false` を三角形側とし、実際に作った区間の組数が6または7、切れ目が高々2個であることを示す。入力は [DiskCount.Profile](../CurvedDudeney/Direct/DiskCount.lean) と、各側の元の区間数、切れ目の集計の一致である。通過点の総数をあらかじめ2以下とする仮定はない。
 
 実際の3ピース分割から以下の入力を作る作業が残っている。
 
-1. [SkeletonCertificate](../CurvedDudeney/CoreCertificates.lean) の選択直線を所有者と点集合で重複なく取り、二配置での距離座標、外周の判定、`Physical.Incidence` を与える。座標の原点は両配置で同じ固有端点に取る。
-2. 各補領域で追加した切れ目の終点が同じ領域にあり、一つの三重点に通過状態が高々一つであることを示す。[Matching.cuts_le_branches](../CurvedDudeney/Direct/LocalCuts.lean) が局所の不等式を与える。さらにオイラーの式と円板の角度合同式を導き、各領域の数を集計する。
+1. 外周区間の数を多角形の頂点、接合点、分割された頂点の個数で表す。
+2. 各補領域で追加した切れ目の終点が同じ領域にあることを示す。オイラーの式と円板の角度合同式を導き、各領域の数を集計する。
 3. [DiskCount.alternatives](../CurvedDudeney/Direct/DiskCount.lean) に残る6組の例外を法線交差で排除する。面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
 
 以上が必要なため、`Three → False` と最小4ピースの無条件証明はまだ完成していない。
@@ -41,9 +52,13 @@
 lake build +CurvedDudeney.Direct:olean
 lake env lean -DwarningAsError=true DirectExamples.lean
 lake env lean -DwarningAsError=true AuditDirect.lean
+lake build +CurvedDudeney.Direct.Skeleton:olean
+lake env lean -DwarningAsError=true AuditDirectSkeleton.lean
 python3 scripts/check-policy.py
 python3 scripts/check-v5-pins.py
 python3 scripts/check-v6-role-snapshots.py
 ```
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
+
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) で主要定理から推移的に検査する。`Statement` 経由で Mathlib 全体が読み込まれるため、この検査は抽象部分と分けている。
