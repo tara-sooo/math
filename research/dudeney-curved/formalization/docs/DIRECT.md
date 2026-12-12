@@ -32,14 +32,33 @@
 
 既存の [Beta.certifiedSkeleton](../CurvedDudeney/Beta/ActualResidual.lean) が `IncidenceGeometry` から選択区間とその証明を与える。短縮経路ではこの構成を独立に再検証していない。任意の3ピース分割から `IncidenceGeometry` を得る部分も、この節の仮定に含まれる。
 
-## 6組・7組への条件付き帰着
+## 補領域を数える前に6組・7組に絞る
 
-[Lines.Compatible.six_or_seven](../CurvedDudeney/Direct/Reduction.lean) は、上記の直線モデルで `false` を三角形側とし、実際に作った区間の組数が6または7、切れ目が高々2個であることを示す。入力は [DiskCount.Profile](../CurvedDudeney/Direct/DiskCount.lean) と、各側の元の区間数、切れ目の集計の一致である。通過点の総数をあらかじめ2以下とする仮定はない。
+[Carrier.six_or_seven](../CurvedDudeney/Direct/ExteriorSize.lean) は、上の二つの証明に加えて `PolygonCounts` だけを使う。補領域のオイラー標数や円板の角度合同式は使わない。三角形側と正方形側の外周接合点数を `jT, jS`、分割された正方形の頂点数を `σ` とする。`PolygonCounts` の条件は次のとおり。
+
+- `jT ≥ 3`、`jS ≥ 2`、`σ ≤ 2`。さらに `jS = 2` なら `σ = 0`。
+- 元の外周区間数は三角形側が `3 + jT`、正方形側が `4 + jS − σ`。
+
+[branch_budget](../CurvedDudeney/Direct/Branches.lean) は内部三重点と外周の二重接合点を合わせた分岐点数を `b` として、`jT + jS + b = 8` を示す。各接合点にまず1本を割り当てると、二重接合点でだけもう1本必要になる。切れ目は内部三重点に単射で対応するので `jT + jS + k ≤ 8` となる。
+
+ここで `2m = 7 + jT + jS − σ + k`。右辺は11以上15以下の偶数なので **組数は6または7** である。`k = 3` なら `jT = 3, jS = 2, σ = 0` となり、右辺が15で矛盾する。[size_bounds](../CurvedDudeney/Direct/Size.lean) は **切れ目が高々2個**、細分後の三角形側が6〜8区間、正方形側が5区間以上であることも示す。
+
+ここでは `jS = 2 → σ = 0` が効いている。この条件を外すと、`jT = 3, jS = 2, σ = 1, k = 3` で細分後が6区間と8区間、合計7組という数値例が残る。これは算術上の例であり、実際の分割を与えるものではない。
+
+## 補領域別の分類
+
+6組の場合の例外などを詳しく調べるには、[DiskCount.alternatives](../CurvedDudeney/Direct/DiskCount.lean) の入力が必要になる。[Components.counts](../CurvedDudeney/Direct/Components.lean) は有限個の補領域のデータからこの入力を作る。
+
+- [Matching.retained](../CurvedDudeney/Direct/Retained.lean) により、内部の停止点に至る経路は外周同士を結ぶ戻り経路と順方向にも逆方向にも重ならない。通常の戻りに使われない点を両配置間で移すときに所属が保たれる領域では、[hit_in_region と region_bound](../CurvedDudeney/Direct/Regions.lean) により最初の停止点も同じ領域にあり、領域内で `k ≤ b` となる。
+- [Cells.euler](../CurvedDudeney/Direct/Cells.lean) は両配置の残ったグラフの各頂点で、辺の端、長方形の端、外周の隙間の端を数える。長方形を貼るたびにオイラー標数が1減るというセル数の式から、各領域について `t + s − σ = 2χ + b − k` を導く。`t, s` はその領域の各多角形の頂点数である。
+- [Components.profile](../CurvedDudeney/Direct/Components.lean) は領域ごとの上限とオイラーの式を使い、切れ目と分岐点の総数を所属先ごとに集計する。数値が同じ領域も別々に数える。
+
+## 残っていること
 
 実際の3ピース分割から以下の入力を作る作業が残っている。
 
-1. 外周区間の数を多角形の頂点、接合点、分割された頂点の個数で表す。
-2. 各補領域で追加した切れ目の終点が同じ領域にあることを示す。オイラーの式と円板の角度合同式を導き、各領域の数を集計する。
+1. 実配置から `PolygonCounts` の接合点と頂点分割の条件、元の外周区間数の式を導く。
+2. 実際に帯を除いて補領域を作る。各点の所属、残る長方形とグラフの接続、頂点の局所次数、セル数からのオイラー標数、各頂点の集計、円板の角度合同式を証明して `Components` を構成する。
 3. [DiskCount.alternatives](../CurvedDudeney/Direct/DiskCount.lean) に残る6組の例外を法線交差で排除する。面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
 
 以上が必要なため、`Three → False` と最小4ピースの無条件証明はまだ完成していない。
@@ -52,7 +71,7 @@
 lake build +CurvedDudeney.Direct:olean
 lake env lean -DwarningAsError=true DirectExamples.lean
 lake env lean -DwarningAsError=true AuditDirect.lean
-lake build +CurvedDudeney.Direct.Skeleton:olean
+lake build +CurvedDudeney.Direct.Components:olean
 lake env lean -DwarningAsError=true AuditDirectSkeleton.lean
 python3 scripts/check-policy.py
 python3 scripts/check-v5-pins.py
@@ -61,4 +80,4 @@ python3 scripts/check-v6-role-snapshots.py
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
 
-幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) で主要定理から推移的に検査する。`Statement` 経由で Mathlib 全体が読み込まれるため、この検査は抽象部分と分けている。
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) で主要18定理から推移的に検査する。`Statement` 経由で Mathlib 全体が読み込まれるため、この検査は抽象部分と分けている。上記は通常環境用の手順である。端末での今回の検査では Mathlib の読み込み範囲を絞り、依存順に同一の Lean 環境で検査した。通常の Lake によるモジュール単位の検証は残っている。
