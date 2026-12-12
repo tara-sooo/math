@@ -1,7 +1,9 @@
 name: Curved Dudeney fast CI v3
 on:
   push:
-    branches: [research/dudeney-curved-formalization-completion]
+    branches:
+      - research/dudeney-curved-formalization-completion
+      - research/dudeney-curved-direct-lean
     paths:
       - research/dudeney-curved/formalization/**/*.lean
       - research/dudeney-curved/formalization/fast-ci-request.json
@@ -72,6 +74,12 @@ jobs:
         run: bash scripts/fast-ci/compact-restore.sh
       - name: Verify requested Lean modules and probes
         run: python3 scripts/fast-ci/verify.py
+      - name: Check direct return examples and axiom dependencies
+        if: github.ref == 'refs/heads/research/dudeney-curved-direct-lean'
+        run: |
+          for file in DirectExamples.lean AuditDirect{,Skeleton,Polygons,Transport}.lean; do
+            lake env lean -DwarningAsError=true "$file"
+          done
       - name: Report verification wall time and interface traffic
         if: always()
         run: |
