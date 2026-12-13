@@ -411,7 +411,7 @@ W=6 tip-free torus は Q R02/R03 の台帳で R(P)=4,w(P)=2,s(P)=0。ゆえに
 
 ### 10.4 W=4,6 の外周 row signs は単独では矛盾しない
 
-Q R03 O4-SINGLE-CIRCUITS の fixed outer profile では square 各辺は 1 の cross interval と a−1 の same-cap interval に分かれ、残りの octagon 4 sides は same-cap pairs。各 linked H_ext component は二つの square rows と対応する二つの octagon rows を結ぶ3 edge tree（ℓ=4,q_F=2,b=0）。他の成分は octagon whole sides の2-row pair（ℓ=2,q_F=0,b=0）。linked component は J-ROWS から x=2,y=z=c=ι=0 で symmetric equality、sole rim pair は二 even returns。したがって W=4 の外周 graph の parity/rank は整合し、IET の無理位相とは直接矛盾しない。W=6 の TWO-FLAT-COMPRESS 逆操作はこの一 paired interval を両端 correspondence に沿って二分し、q_F を2,b を1増加し、2-flat circuit（even）を一つ加える。残りの paths は保存される。これも J-ROWS を満たす。ゆえに external row signs だけを根拠にこの二つの torus profiles を否定することはできない。PORT-CHARGE と中心方程式・実在 word の追加が必要。
+Q R03 O4-SINGLE-CIRCUITS の fixed outer profile では square 各辺は 1 の cross interval と a−1 の same-cap interval に分かれ、残りの octagon 4 sides は same-cap pairs。各 linked H_ext component は二つの square rows と対応する二つの octagon rows を結ぶ3 edge tree（ℓ=4,q_F=2,b=0）。他の成分は octagon whole sides の2-row pair（ℓ=2,q_F=0,b=0）。全4補曲面が mixed-tip かつ一境界なので X_c≥4。linked 2成分は各 x≤2 より各 x=2,y=z=c=ι=0 で symmetric equality、sole rim pair は二 even returns。したがって W=4 の外周 graph の parity/rank は整合し、IET の無理位相とは直接矛盾しない。W=6 の TWO-FLAT-COMPRESS 逆操作はこの一 paired interval を両端 correspondence に沿って二分し、q_F を2,b を1増加し、2-flat circuit（even）を一つ加える。残りの paths は保存される。これも J-ROWS を満たす。ゆえに external row signs だけを根拠にこの二つの torus profiles を否定することはできない。PORT-CHARGE と中心方程式・実在 word の追加が必要。
 
 ## 11. 追補：固定 word skeleton ごとの代数位相の有限化
 
@@ -438,7 +438,26 @@ X orientable の場合に限り、actual linear loop group L⊂U(1)、N の visi
 
 ## 12. 最終結果の台帳
 
-- 完成：任意 Jordan への E の一般下界・等号剛性の移植（J-ROW, J-BOUND, J-EQUALITY）、strict gcd 分枝の等号自体の排除（J-STRICT-GCD）、近下界多角形化（J-LOW-SLACK）、selected straight carrier の全 row graph と local port charge（J-SELECTED-ROWS, ROW-EXCESS, PORT-CHARGE）。
+- 完成：任意 Jordan への E の一般下界・等号剛性の移植（J-ROW, J-BOUND, J-EQUALITY）、strict gcd 分枝の等号自体の排除（J-STRICT-GCD）、近下界多角形化（J-LOW-SLACK, §13 J-LOW-SLACK-PLUS）、selected straight carrier の全 row graph と local port charge（J-SELECTED-ROWS, ROW-EXCESS, PORT-CHARGE）。
 - 完成：正方形―正八角形の残存 compact torus に対する鏡映込みの PHASE-RANK-ONE、代数的生成位相と有限 word data ごとの PHASE-POLYNOMIAL、上記 torsion 条件。ANCHOR-AREA は既存 DFA_ext の別証明であると明示した。
 - 未完：両 W=4,6 の D-on/off を全て排除する定理、LOCAL-CONE の無条件化、raw words の一様有限化、C12 の残存5組の閾値同値性、および全4ピース存在・不存在の分類。(4,8) の既存 [4,5] と7/12の台帳は変更しない。
 - 固定入力の全 Lean proof closure の再検証はしていない。E の Thm.1.1–1.3 の主張範囲と、上記使用した数理補題・Lean landmarks は明記した。すべて新規結果は紙上証明であり、第三者査読はない。今回未実行の有限列挙やソフトウェア検証を完成したものとはしない。
+
+
+## 13. 最終追補：J-LOW-SLACK-PLUS
+
+H>g の strict gcd 分枝では、J-LOW-SLACK の余剰条件をさらに一単位緩められる。
+
+**定理。** H>g かつ 4k−(m+n+6−H)≤2 の任意 Jordan 証人は、同数・同実在運動の多角形証人に変換できる。
+
+証明。D_*=4k−(m+n+6−H)+2≤4。§8.2 により負 Euler P がある場合だけ D_*=4 を調べればよい。J-DEF の三項を F_1,F_2,F_3 とする。F_2≥2。§2.4 の symmetric slack から J3 の R を R'=Σ_F(2c_F−o_F) に置き換えてよい。tip-free P の境界回路はすべて flat-only circuit であり、w(P) は正の偶数なので、P ごとの R' への寄与は最低2（偶 circuit なら2、odd circuits のみなら偶数個で最低2）。
+
+(a) 全 tips が disks にある場合。F_3≥2、よって (F_1,F_2,F_3)=(0,2,2)。H>g なので mixed disk の weight は厳密に1より大きく、F_1=0 は mixed disk 不在を強制する。F_2=2 より負 P は一つで χ=−1。他の nondisks があれば tip-free P が二つ以上となり R'≥4、矛盾。R'≥2 と F_3=2 から X_c=0,I=0。N は二 cap components に分離し、唯一の nondisk P が両者をつながねばならない。従って P は二境界以上。
+
+(b) nondisk 上に tips があり、mixed P がない場合。各局所量 ω_P−2χ(P)+w(P) は非負偶整数。負 P の局所量は最低4（pure-tip なら ω+w≥2、tip-free なら正の偶数 w≥2）。他の nondisk の局所量は最低2。D_*=4 なので χ=−1 の負 P がただ一つあり、他は disks。もし N が connected なら linked row component がある。mixed P がないので X_c=0、従って I≥1。F_1≥1,F_2≥2,F_3≥2 は D_*=4 に矛盾。よって N は二成分で、唯一の nondisk P は二境界以上を持つ。
+
+(c) nondisk 上に tips があり、mixed P もある場合。strict mixed weight により F_1>1（mixed nondisk の寄与自体が >1、又は mixed disk の strict surplus と tip-bearing nondisk の weight ≥1）。片親が odd なら J4 から F_3≥1 で D_*>4、不可。両親 even のとき H=A(m)+A(n) で F_1 は整数ゆえ F_1≥2。従って (F_1,F_2,F_3)=(2,2,0)。R'=0 により tip-free P は存在しない。二つ以上の nondisk があるとそれらの weight は各≥1であり、mixed P の strict surplus（mixed nondisk の weight>1 を含む）が F_1>2 を強制する。従って負 P が唯一の nondisk で χ=−1。これが mixed-tip かつ一境界なら、その境界回路が少なくとも2 cross paths を持つので X_c≥t+1、F_3=0 に反する。これが pure-tip なら mixed disk の strict surplus があるため、その weight は2未満、すなわち weight=1 の半数 tips（4 の倍数の親）でなければならない。H>g なので他親は2 mod4（双方4の倍数なら H=4≤g）。このとき H=6, g=2。mixed disk の weight は、§4.2 の fraction の二場合に従えば、等 fraction なら最低 H/g=3、差1/2なら最低 H/(2g)+min(A(m),A(n))/2=5/2。pure nondisk の weight 1 と mixed disk の surplus>1 の和は2を超え矛盾。よって負 P は mixed で二境界以上。
+
+全場合で唯一の負 P は χ=−1 かつ二境界以上、他は disks。これは三穴球面又は二穴射影平面である。Q R04 §4 R2-MULTIBOUNDARY-POLY（任意 k）により同数・同実在運動で多角形化できる。□
+
+**閾値への帰結。** H>g で B_*=m+n+6−H≡2 mod4 のとき K_*=ceil(B_*/4) における Jordan/poly 閾値同値性が成立する。この下界が達成されるなら最小値も一致する。H=g の (4,8) の残存一穴 torus には適用されず、C12 の未解決5組はこの追補で新たに解決しない。
