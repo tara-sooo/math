@@ -4,6 +4,7 @@ on:
     branches:
       - research/dudeney-curved-formalization-completion
       - research/dudeney-curved-direct-lean
+      - research/dudeney-curved-direct-integration
     paths:
       - research/dudeney-curved/formalization/**/*.lean
       - research/dudeney-curved/formalization/fast-ci-request.json
@@ -75,7 +76,7 @@ jobs:
       - name: Verify requested Lean modules and probes
         run: python3 scripts/fast-ci/verify.py
       - name: Check direct return examples and axiom dependencies
-        if: github.ref == 'refs/heads/research/dudeney-curved-direct-lean'
+        if: github.ref == 'refs/heads/research/dudeney-curved-direct-lean' || github.ref == 'refs/heads/research/dudeney-curved-direct-integration'
         run: |
           for file in DirectExamples.lean AuditDirect{,Skeleton,Polygons,Transport}.lean; do
             lake env lean -DwarningAsError=true "$file"
