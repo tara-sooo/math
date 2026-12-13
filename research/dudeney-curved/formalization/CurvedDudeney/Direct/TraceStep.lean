@@ -108,8 +108,9 @@ theorem switch_owner (tr : Trace J S u s k a f) (next : Trace J S u s (k+1) b g)
     apply live
     change Lines.switch (Lines.switch y) = Lines.switch y
     exact congrArg Lines.switch h
-  have la : owner y.label = owner a :=
-    congrArg owner (tr.run_at hs x hx).1
+  have la : owner y.label = owner a := by
+    change owner (run (system J S).matching.step k x).label = owner a
+    rw [(tr.run_at hs x hx).1]
   have lb : (Lines.switch y).label = b := (next.run_at hs x hx).1
   have ne := contact_distinct S (((layout F).overlap_iff _ _).mp (Lines.switch_overlap moved))
   rw [la, lb] at ne
@@ -117,7 +118,8 @@ theorem switch_owner (tr : Trace J S u s k a f) (next : Trace J S u s (k+1) b g)
     intro ext
     apply live
     apply (system J S).matching.stop
-    exact lb.symm ▸ ext
+    change (Lines.switch y).label ∈ (layout F).outer
+    rwa [lb]
   refine ⟨ne, fun r hr => ?_⟩
   obtain ⟨z, _, _, lab, e⟩ := next.follows r hr
   rw [← lab, ← e]
