@@ -12,7 +12,7 @@
 
 **DISK-PROPER.** 異なる正多角形の任意の Jordan 証人について、非円板運動だけが生成する正規化相対群の閉包が全平面平行移動群を含まなければ同数以下で多角形化できる。特に4ピース証人に丸い円板が2個以上あれば同数多角形化できる。丸い円板が1個で他の3個の線形部が同じ場合も同様。非円板相対群に共通固定点があれば、異なる正多角形の元の証人自体が存在しない。
 
-本稿は (3,6),(4,6),(4,8) の無条件の最小値同値性を完成していない。局所円弧一般（全円板でない弧交換）を DISK-WORD で消去できるとは主張しない。新しい厳密最小値差の反例は未構成。Round 03 の中断前の報告のうち (5,6) の証明を全ケース再構成し、円板運動再割当てを完全な形で記録した。正方形―正八角形の未保存の追加プロファイル排除については、ここで証明を復元していないので新しい確定結果に数えない。
+本稿は (3,6),(4,6),(4,8) の無条件の最小値同値性を完成していない。局所円弧一般（全円板でない弧交換）を DISK-WORD で消去できるとは主張しない。新しい厳密最小値差の反例は未構成。Round 03 の中断前の報告のうち (5,6) の証明を全ケース再構成し、円板運動再割当てを完全な形で記録した。正方形―正八角形の追加排除は追補 §§7–8 で完成証明を記録する。
 
 ## 1. 固定入力
 
@@ -273,3 +273,395 @@ BETA56 が許す負 Euler の全三系列を、矛盾または安全な A に帰
 §2 の幾何不等式は厳密な根号式と有限有理数比較、§3 は ANGLE/EULER の少数の整数分割と各圧縮端点・真の root・区間長の論証。数値探索の失敗を非存在証明に用いない。§4 は有限担体と有限和の厳密相殺。既存紙上定理に依存するため、第三者査読・Lean kernel 検証・全固定資料の独立再監査は未実施。
 
 中断前に成果の部分報告があったが GitHub のブランチは R02 の 142df0dd300706ca492ffbad31cee9a1778f2ee6 から動いていなかった。今回復元した完全な証明のみをこのファイルに保存する。既存 ROUND-01.md、ROUND-02.md、他の研究ブランチ、Context は変更しない。
+
+
+## 7. 追補：正方形―正八角形の階数2残余の追加排除（2026-12-13 JST）
+
+前回の中断時の成果報告に対し、具体的な追加排除の完成証明をここに記録する。§§7–8 は今回新たに証明し、実行した内容であり、中断時の未保存の計算を復元したと主張するものではない。
+
+**O4-TWOFLAT-POLY.** (4,8) の4ピース Jordan 証人で W=4、唯一の負 Euler 補曲面が tip-free なら、全ての実際の個別運動を保持して4ピース多角形化できる。負成分が一境界回路の場合は不可能であり、二境界回路の場合は離散局所群である。従ってこの W=4 tip-free 型について、無限コンパクト円弧残余を含めて完全に処理した。
+
+**O4-SINGLE-CIRCUITS.** W=4 で4個の tip-bearing 補曲面が全て r=1,w=1 であり、各補曲面が一境界回路を持つ場合、唯一の外周長さ・所属型を得る。正方形の4辺が全て一度ずつ分割され、各辺は長さ1の cross 区間と長さ a-1 の same-cap 区間を持つ。4成分はいずれも八角形2 tips・正方形1 tip・正方形1 flat。正方形の二つの same-cap return はともに向き保存。八角形の4 cross whole sides は交互の4辺。ここで a=sqrt(2(1+sqrt(2)))。特に W=4 tip-bearing の一境界回路 rank-two 型はこの型しかない。
+
+**O6-COMPACT-RED.** W=6 の tip-free rank-two 一境界回路型は、2-flat 圧縮により O4-SINGLE-CIRCUITS の外周型に帰着する。元の外周型はこの4 cross・4 same-cap pair のうち一つの等長帰還 pair を、対応する同じ内分比で両側から二つへ分けたものに限られる。これは局所線形部の有限性や実在円弧を仮定しない。圧縮された pair の語の一致は主張しない。
+
+**O4-PANTS-POLY.** W=4 tip-bearing rank-two の三穴球面型は、有限外周情報に対する厳密な検査によって、全て局所回転位数が1,2,4の型へ限定される。R02 RANK2-HOL により同数・同運動で多角形化できる。検査は区間長の連続自由度を有理係数線形方程式の厳密な実現可能性で処理し、符号も全て許す。残る二穴射影平面型は、W_square=4, W_octagon=0, t=2,v=1,w=1、負成分の二境界回路は「八角形 singleton tip」と「八角形1 tip・正方形1 tip・正方形1 flat」に限る。前者の回転位数は8。正方形の4辺が全て一度ずつ分割、cross は各辺1本、same-cap return は二つとも向き保存。この型の全平面並進閉包における特異残余はまだ排除していない。
+
+**結論の範囲。** W=0,2,8 の多角形化は R02 と B2,B6,B7,B8 の既存位相分類・LOW-POLY により従う。W=4 の tip-free 型および tip-bearing 三穴球面型が今回閉じた。残る W=4 tip-bearing 一境界回路の compact infinite 型・二穴射影平面の非共通中心型、および W=6 の上記圧縮型の compact infinite 一境界回路は未解決。従って (4,8) の無条件最小値同値性や4ピース不存在をまだ主張しない。C12 の7/12の台帳は変更なし。
+
+### 7.1 固定入力と台帳
+
+R02 §7.2 の OCT/OCTB に従い、八角形を第一 cap、正方形を第二 cap、八角形辺長1、正方形辺長 a とする。a²=2(1+sqrt(2)), 2<a<3、a は無理数。各成分の八角形 tip 数 t=2i、正方形 tip 数 v、r=(i+v)/2、sum r=4、w=r mod2、p=(3r+w)/2-chi、q=(r+w)/2+i-chi。sum chi=W/2、beta_tot<=2。負成分があれば唯一の chi=-1、他は全部 disk。各境界回路には少なくとも1 refined vertex。
+
+追加参照：
+- [B2 §1,§9](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-02.md)：SCV, TF, SQARC, OCTB。
+- [B6 §5.1,§5.3–5.4](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-06.md)：OCTARC、W=2 の外周配分。
+- [B7 §10.1](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-07.md)：W=2 disconnected の唯一の残存位相。
+- [B8 §7.1](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-08.md)：O2-RANK の32局所端点対応表。以下はこの表の有限外周上の論証だけを使い、圧縮後に実在する dissection があるとは仮定しない。
+- [B9 §3.1](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-09.md)：CIRANGLE。
+- R02 §§6–7 と固定一般理論 R05 LOW-POLY。
+
+### 7.2 TWO-FLAT-COMPRESS（同一境界回路にある二つのflat）
+
+一般の有限外周帰還で、ある境界回路 C が相異なる2個の refined flat x,y のみからなるとする。親は単純多角形でよい。端点リンクグラフは2正則の多重グラフであり、C は x,y を結ぶ二本のリンクからなる（各点で自己ループなら回路は連結しない）。従って x の両側の外周区間は、y の両側の外周区間にそれぞれ対をなす。
+
+もし x,y が同じ cap の同一 full side 上で隣接する refined vertices なら、x-y 区間の相手は再び両端が x,y となる区間でなければならず、同じ区間しかないため自由な二元帰還 pair に反する。もし同一 full side 上で隣接しなければ、各 flat の両側の2区間の相対内部は互いに素である。別々の full side または別々の cap の場合もそうである。従って x,y を同時に忘れ、各々で2区間を連結して、それらを一つの等長 pair にすることができる。結合した長さは正で、長さの等式は元の二つの等式を足せばよい。連結区間は同一 full side 内。新 pair の端点リンクは、元の二つの pair の外側端点リンクと同じ。それゆえ他の全ての境界回路と、その refined vertices の所属は完全に保存される。cross の有無も保存する（両 flat が別 cap なら元の2 cross が1 cross に、同 cap なら same-cap pair のみを圧縮する）。
+
+これは外周帰還**データ**の圧縮である。実在の Jordan 分割や一つの運動語への圧縮を主張しない。以降の論証は圧縮後の等長区間の有限対と端点回路のみを使用する。
+
+### 7.3 W=4 の tip-free 負成分は一境界回路ではあり得ない
+
+R02 §7.2 により tip-free 負成分 A は w(A)=2。残りは3 disks で r partition (2,1,1)、w は (0,1,1)。二境界回路なら各々 singleton flat、TWO-FLAT-R2 により離散局所群。
+
+一境界回路と仮定する。全4補曲面が一境界回路しか持たないので N は連結。N が二つの cap 成分に分かれていれば、どの補曲面も両者を接続できず、X が非連結になるためである。よって cross が存在。TWO-FLAT-COMPRESS で A の2 flats を消すと、W'=2 の等長帰還 pair と3つの tip-bearing 回路が残る。cross はまだ存在し、各回路の (r,w) は (2,0),(1,1),(1,1)。
+
+圧縮後の square refined flats が零なら全 square sides は長さ a で cross 不可能。1個なら未分割 whole square sides 3本となり、whole long sides は相互にしか pair できないことに反する。ゆえに W'_square=2,W'_octagon=0。2 flat は別々の square sides にある。同一 side にあれば again whole square sides 3本。cross 数は square intervals 6本の偶数 parity より偶数。各分割 side は長さ a>2 なので2区間の双方が whole octagon sides (length 1) に cross することはない。したがってちょうど2 cross、各分割 side に1 cross (length1) と1 residual (a-1)。二つの残りの full sides は相互に pair、残りの二 proper intervals も相互に pair。
+
+ここからは B8 §7.1 の局所 square endpoint path 表と全く同じである。具体的に square の two cross pairs を外すと2本の open paths と、場合により closed square circuits が残る。2 flats はどちらも cross flag を持つから、別々の r=1 回路に属すには異なる open paths に属さねばならない。各 path に square tip が2個以上あれば、r=1（i+v=2）かつ cross で octagon tip を含むことと矛盾する。B8 の表（split sides が opposite/adjacent、unit が first/last、residual/full pair の各 endpoint order が同順/逆順）は、2 flats が別 path にある全場合で、少なくとも片方の path に2 square tips 以上あることを示している。これは圧縮後の任意の pair bit に適用され、実在運動や親の内部を使わない。矛盾。
+
+よって A 一境界回路型は存在しない。二境界回路型では上記離散性と LOW-POLY の局所証明により、全 witness を同数・同運動で多角形化できる。O4-TWOFLAT-POLY. QED.
+
+### 7.4 O4-SINGLE-CIRCUITS：外周だけによる分類
+
+次の純有限外周命題を証明する。W=4、各 endpoint circuit が r=1,w=1 の4回路、少なくとも1 cross が存在。実在補曲面の Euler 標数は仮定しない。各回路の square tips 数 v は0,1,2、octagon tips 数は4-2v。v=0 の回路数を j とすれば v=2 の回路数も j、v=1 は4-2j（j=0,1,2）。ここでは「純tip型」と「純cap回路」を区別する。v=0 でも flat が square にあれば mixed circuit。v=2 でも flat が octagon にあれば mixed circuit。
+
+square flats 数を s、cross pair 数を C とする。whole long sides の対形成により split square sides 数は0,2,4。C>0、C=s mod2。各 mixed circuit は最低2 cross endpoint flags を必要とするため、mixed circuits 数は C 以下。SCV は一つの cap にただ一つの vertex を持つ mixed circuit のその点の両側の区間が cross と強制する。
+
+s=0 は cross 不可、s=1 は whole long side parity に反する。
+
+**s=2.** 2 split square sides 各1 flat。a>2 より各 side に cross は高々1、従って C=2。
+- j=0 なら4 mixed circuits が必要で不可能。
+- j=1 なら既に2 mixed tip circuits。v=0,2 の各回路は純 cap、flat は自 cap にある。従って2 mixed tip circuits の一つの flat が square、他が octagon。後者は square に唯一の tip を持つので両側が cross。その2区間は異なる split square sides 上にあり、外端は二つの square flats。一方は純 square 回路に属すため cross 不可。矛盾。
+- j=2 なら全4回路は純tip型。square flat 数が2であることから、v=2 回路で flat が octagon の個数と v=0 回路で flat が square の個数が等しい。C=2 と cross の存在より双方1個。後者の sole square flat の両側は cross。しかしその full side は一つだけ flat を持つので2区間長和は a>2、相手側の長さ和は高々2。矛盾。
+
+**s=3.** split square sides は2個、flat 配分は (2,1)。single-flat side は cross 高々1、double-flat side は高々3、C 奇数なので C=1 または3。octagon は唯一の分割 side を持ち、7 whole sides と2 proper intervals。
+- C=1 なら mixed circuits は高々1。j=2 で v=0 の1回路のみ mixed（square flats の数3から）。sole square flat の両側 cross を要し、C=1 に反する。
+- C=3 がすべて double-flat square side にあるとすると、その side 長 a は3つの whole octagon sides の和3、または1 whole side と2 proper intervals の和2になる。whole octagon sides のうち cross する数は奇数（残りは内部 pair）。従って a が2または3になり矛盾。
+- 残る C=3 は double-flat side に2 cross、single-flat side に1 cross。二つの noncross proper long intervals は互いに pair するほかない。従って double-flat side の2 cross 長和は single-flat side の1 cross 長に等しく <=1。前二者はともに proper octagon intervals で、長さ和1、後者は whole octagon interval。sole octagon flat z は2 cross flags を持つ。その相手 flags は double-flat side の二つの区間上にある。z の回路が v=0 なら square vertex を持たず不可能。v=1 なら sole square tip が両 flags の相手となるが、一つの full side の tip はその side の区間一つにしか接しないので不可能。従って z は v=2 回路に属し、二つの flags は double-flat side の両端 tip でなければならない。つまり2 cross intervals は外側二つ、noncross interval は中央。j=1 なら v=2 回路も v=0 回路も mixed（sole oct flat は既に v=2 回路）、さらに2 mixed tip circuits で4>C。j=2 なら二つの v=0 回路の sole square flats はそれぞれ両側に cross を要する。しかし double-flat side の2 cross は中央 noncross で分離、single-flat side は1 cross だけであり、両側に cross を持つ square flat が一つもない。矛盾。
+
+**s=4.** octagon flats なし、C は正の偶数。各 split square side は長さ a が整数ではないので少なくとも1 noncross interval が必要（全て cross なら区間長は全て1）。split side の全 proper intervals 数は split sides 数+4 だから C<=4。
+- C=2 の場合、mixed circuits 数4-j<=2 より j=2。二つの v=0 回路の sole square flats はそれぞれ2 cross flags を必要とする。C=2 の4 flags はこれで使い切るので、二つの cross square intervals は共にその二つの flats を結ぶ区間となる。単純な cyclic boundary で同じ相異なる二頂点を結ぶ区間は一つしかない。矛盾。
+- C=4 で split square sides が2個なら、それぞれちょうど1 noncross proper interval。その二つは相互に pair するため、同じ長さ。それぞれの cross intervals 数は同じ（長さ1）となり2ずつ。よって2 flats ずつ、3区間のうち2 cross。全 square flats は少なくとも1 cross flag を持つ。j>0 なら v=2 の純 square 回路の flat が cross flag を持つことになり矛盾。
+- C=4 で split sides が4個なら各1 flat、各 side 高々1 cross なので各1 cross。sole square flat の両側 cross を要する v=0 回路は存在しないため j=0。
+
+残った場合は全て j=0、4 mixed circuits、C=4。各回路の2 square vertices と2 octagon vertices は、ちょうど2 cross flags を各 cap で一つずつの頂点に分配する。もし片側の同一 vertex に両 cross flags があれば、その側の他の vertex は回路内で前者に接続できず別回路になる。従って各 cap の2 vertices は一つの same-cap link で結ばれる。square では tip-flat link であるため full square side pair は不可能（tip-tip link を生む）。ゆえに4 split sides の場合に限る。各辺は1, a-1 の2区間。各 square tip に1 cross flag という条件から cyclic order で各 side の unit interval はすべて first またはすべて last。same-cap residual pair の両端を tip-flat とするには reverse order のみ。実際の return なら双方 determinant +1 となる。octagon の各 tip に1 cross flag なので、4 unit cross edges は交互に並ぶ。
+
+以上 O4-SINGLE-CIRCUITS. QED.
+
+W=4 tip-bearing rank-two 一境界回路型では全4補曲面が一境界回路なので N 連結、上の命題が直接適用される。W=6 tip-free rank-two 一境界回路型では残り4 disks が (r,w)=(1,1)。全5補曲面が一境界回路なので N 連結。TWO-FLAT-COMPRESS 後に上の命題が適用され、元の pair は1回の対応分割で復元される。圧縮後の長さは固定されるが分割位置は自由。これは O6-COMPACT-RED の主張であり、一境界回路型の完全排除ではない。
+
+## 8. W=4 tip-bearing 多境界回路の厳密有限検査
+
+### 8.1 完備な有限化と検査対象
+
+W=4 で負成分が tip-bearing なら4 tip-bearing complements が r=1,w=1、3 disks と1 chi=-1。負成分の境界回路数が2または3の場合だけをここで処理する。全16 refined vertices（8 oct tips,4 square tips,4 flats）の有限 cyclic positions を使う。oct tips の重み1、square tips の重み2、flat の重み0とすると各成分の総重みは4、flat は1。endpoint circuits は成分内に収まるから各回路も重み<=4,flat<=1。負成分の全回路を合わせて重み4,flat1であり、3 disk 回路が個別に重み4,flat1。
+
+手順は次の通り。
+1. 4 flats の全 side allocation を弱組成として生成し、各 cap の独立な dihedral relabeling による重複を除く。全16 exterior intervals を作る。
+2. 最初の未対応区間と全ての未対応相手、同順/逆順の2 endpoint bits を列挙。異なる長さの full sides、full side とそれ以下の side の proper interval の組合せを除く。Disjoint-set union (DSU) で endpoint link の connected components を作り、重み4またはflat1を超えた時だけ枝刈りする。
+3. 完成した pair では connected components は endpoint circuits に等しい。3個の disk circuits を識別し、残り2または3 circuits を負成分とする。ここで負成分の個々の回路を一回路に誤同一視しない。残りに総重み4,flat1を要求。
+4. 正の長さの実現可能性を厳密に検査する。full interval と対になった proper interval は固定長（1またはa）。proper/proper pair に変数 x_j>0 を一つずつ割り当てる。各 split full side の長さ和から A x=b、A の非負整数係数は0,1,2、b は整数係数の 1,a の線形結合。各列は少なくとも1つの正係数を持つので x>=0 の feasible set は有界。各非負変数についてどれかの頂点で正であることが、全変数を同時に正とする点の存在と同値（有限の該当頂点を平均）。全頂点は独立な support columns と同数の independent rows に対する Cramer 解として列挙できる。行列式を整数で計算し、全行の等式と各変数の非負性をチェックする。x+y a の符号判定は a²=2+2sqrt(2) と整数平方比較。a が無理数なので等式の両係数を比較できる。浮動小数計算・近似 LP は使用しない。
+5. 真の boundary roots の頂点部分集合を全列挙する。flat が非rootなら added cut。r=1,w=1 から各 disk の (p,q)=(1,2-v)、負成分は (3,4-v)。各 root が資源1以上を消費し、Klocal により added cuts は残り内部資源以下。両 cap に各2以上 true roots。SQARC と B6 OCTARC による閉 root-to-root 弧の tip 数上限2,4を適用する。これらの必要条件を全て満たす root subset が一つも無い場合だけ捨てる。内部物理グラフの実現可能性は別問題である。
+
+この検査は実在分割の必要条件の上集合を扱う。残存数を実在解の個数と解釈しない。圧縮後の円弧形状を仮定しない。
+
+### 8.2 検査結果と局所多角形化
+
+境界回路 C の回転角は B9 CIRANGLE より符号を除いて
+
+    (3 t_C - 2 v_C + 4 w_O,C - 4 w_S,C) pi/4 mod 2pi.
+
+負成分の b=3 の場合、各回路の angle index が偶数なら生成線形巡回群位数は1,2,4。この場合 R02 §6.4 より局所群離散。b=2 の場合、境界指数が0または4なら R02 §6.5 より局所群離散（identity/half-turn）。それ以外を未処理 (unsafe) と数える。
+
+下記のコードを実行した結果（dihedral side-allocation representatives ごとのラベル付き pair/bit 個数；重複する対称性はさらに割っていない）：
+
+| W_square | b | 負成分の v | safe | unsafe |
+|---:|---:|---:|---:|---:|
+| 3 | 3 | 1 | 12 | 0 |
+| 4 | 2 | 1 | 0 | 384 |
+| 4 | 3 | 1 | 320 | 0 |
+
+他の全セルは0。従って全 b=3 は safe、LHP で同数同運動多角形化。b=2 unsafe は全て W_square=4,v=1、二回路の index 集合は {3,5}、tip-flat inventory は (t,v,w_O,w_S)=(1,0,0,0),(1,1,0,1)。全4 square sides は1 flat、1 cross interval、same-cap pair 2本の bit は reverse。下記コードはこれらを assert で再確認する。位数8を持つ局所群については nonzero glide または相対中心ずれがあれば稠密並進の可能性が残る。本稿の離散判定だけでこのクラスを除去したとは主張しない。
+
+### 8.3 再現コード
+
+次の C++17 を単独ファイルとして抽出し、g++ -std=c++17 -O2 -fsanitize=undefined -fno-sanitize-recover=all でコンパイルして実行する。assert を有効にする。整数行列サイズは高々4、係数は小整数なので 64-bit 範囲に十分収まり、実行時の signed overflow 検査も付けた。コード内の配列の cap 0 は octagon、1 は square、pair bit 1 は reverse。
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+struct E { int a,b,c,s,full; };
+vector<E> e;
+vector<int> wt,fl,cap;
+int mate[16],bit[16],ne,W;
+long long hist[5][4][3][2];
+struct DS {
+    int p[16],w[16],f[16];
+    DS() {
+        for(int i=0;i<ne;i++) p[i]=i,w[i]=wt[i],f[i]=fl[i];
+    }
+    int root(int a) const {while(p[a]!=a)a=p[a];return a;}
+    bool join(int a,int b) {
+        a=root(a);b=root(b);
+        if(a==b)return true;
+        if(w[a]+w[b]>4||f[a]+f[b]>1)return false;
+        p[b]=a;w[a]+=w[b];f[a]+=f[b];return true;
+    }
+};
+vector<vector<int>> patterns(int n,int w){
+    vector<vector<int>> out;
+    vector<int>a(n);
+    function<void(int,int)> rec=[&](int i,int r){
+        if(i==n){
+            if(r)return;
+            for(int k=0;k<n;k++)for(int s:{1,-1}){
+                vector<int>b;
+                for(int j=0;j<n;j++)b.push_back(a[(k+s*j+n)%n]);
+                if(b<a)return;
+            }
+            out.push_back(a);return;
+        }
+        for(int j=0;j<=r;j++){a[i]=j;rec(i+1,r-j);}
+    };
+    rec(0,w);return out;
+}
+// sign(x+y*a), a^2=2+2sqrt(2)
+int sg(long long x,long long y){
+    if(!y)return (x>0)-(x<0);
+    if(!x)return (y>0)-(y<0);
+    if((x>0)==(y>0))return x>0?1:-1;
+    long long X=x*x-2*y*y,Y=2*y*y;
+    int z=X<0?-1:(X*X>2*Y*Y?1:-1);
+    return x>0?z:-z;
+}
+long long det(vector<vector<long long>> a){
+    int n=a.size();if(!n)return 1;
+    long long z=0;
+    for(int j=0;j<n;j++)if(a[0][j]){
+        vector<vector<long long>> b(n-1,vector<long long>(n-1));
+        for(int i=1;i<n;i++)for(int k=0,l=0;k<n;k++)
+            if(k!=j)b[i-1][l++]=a[i][k];
+        z+=(j%2?-1:1)*a[0][j]*det(b);
+    }
+    return z;
+}
+bool lengthOK(){
+    map<pair<int,int>,int> rows;
+    for(auto a:e)if(!a.full){
+        auto key=make_pair(a.c,a.s);
+        if(!rows.count(key))rows[key]=rows.size();
+    }
+    int r=rows.size();
+    vector<long long>X(r),Y(r);
+    for(auto [key,i]:rows)(key.first?Y:X)[i]=1;
+    vector<vector<long long>> cols;
+    for(int i=0;i<ne;i++)if(i<mate[i]){
+        auto a=e[i],b=e[mate[i]];
+        if(a.full&&b.full)continue;
+        if(a.full||b.full){
+            auto f=a.full?a:b,p=a.full?b:a;
+            int j=rows.at({p.c,p.s});
+            (f.c?Y:X)[j]--;continue;
+        }
+        vector<long long> col(r);
+        col[rows.at({a.c,a.s})]++;
+        col[rows.at({b.c,b.s})]++;
+        cols.push_back(col);
+    }
+    int n=cols.size();unsigned positive=0;bool any=false;
+    for(int m=0;m<(1<<n);m++){
+        int k=__builtin_popcount((unsigned)m);if(k>r)continue;
+        vector<int> cc;
+        for(int j=0;j<n;j++)if(m>>j&1)cc.push_back(j);
+        for(int rr=0;rr<(1<<r);rr++){
+            if(__builtin_popcount((unsigned)rr)!=k)continue;
+            vector<int> ri;
+            for(int j=0;j<r;j++)if(rr>>j&1)ri.push_back(j);
+            vector<vector<long long>> a(k,vector<long long>(k));
+            for(int i=0;i<k;i++)for(int j=0;j<k;j++)
+                a[i][j]=cols[cc[j]][ri[i]];
+            long long D=det(a);if(!D)continue;
+            vector<long long> xx(k),yy(k);bool ok=true;
+            for(int j=0;j<k;j++){
+                auto b=a;
+                for(int i=0;i<k;i++)b[i][j]=X[ri[i]];
+                xx[j]=det(b);
+                for(int i=0;i<k;i++)b[i][j]=Y[ri[i]];
+                yy[j]=det(b);
+                if(sg(xx[j],yy[j])*(D>0?1:-1)<0){ok=false;break;}
+            }
+            if(!ok)continue;
+            for(int i=0;i<r;i++){
+                long long x=-D*X[i],y=-D*Y[i];
+                for(int j=0;j<k;j++){
+                    x+=cols[cc[j]][i]*xx[j];
+                    y+=cols[cc[j]][i]*yy[j];
+                }
+                if(x||y){ok=false;break;}
+            }
+            if(!ok)continue;
+            any=true;
+            for(int j=0;j<k;j++)
+                if(sg(xx[j],yy[j]))positive|=1u<<cc[j];
+        }
+    }
+    return any&&positive==((1u<<n)-1);
+}
+bool rootsOK(const DS& d,const vector<int>& good){
+    int grp[16],p[4][2]={},used[4][2]={};
+    for(int i=0;i<ne;i++){
+        auto z=find(good.begin(),good.end(),d.root(i));
+        grp[i]=z==good.end()?3:z-good.begin();
+    }
+    for(int g=0;g<4;g++){
+        int v=0;
+        for(int i=0;i<ne;i++)if(grp[i]==g&&wt[i]==2)v++;
+        p[g][0]=g==3?3:1;p[g][1]=2-v+(g==3?2:0);
+    }
+    for(unsigned m=0;m<(1u<<ne);m++){
+        bool fine=true;memset(used,0,sizeof used);
+        int added[4]={},J[2]={},split[2]={};
+        for(int i=0;i<ne;i++){
+            int g=grp[i],c=cap[i];
+            if(m>>i&1){
+                if(++used[g][c]>p[g][c]){fine=false;break;}
+                J[c]++;if(wt[i])split[c]++;
+            }else if(fl[i])added[g]++;
+        }
+        if(!fine)continue;
+        if(J[0]<2||J[1]<2||8+split[0]>4*J[0]||
+           4+split[1]>2*J[1])continue;
+        for(int g=0;g<4;g++)
+            if(added[g]>p[g][0]+p[g][1]-used[g][0]-used[g][1])
+                fine=false;
+        if(!fine)continue;
+        for(int c=0;c<2;c++){
+            vector<int> vs;
+            for(int i=0;i<ne;i++)if(cap[i]==c)vs.push_back(i);
+            int n=vs.size();
+            for(int i=0;i<n;i++)if(m>>vs[i]&1){
+                int j=(i+1)%n,count=wt[vs[i]]>0;
+                while(!(m>>vs[j]&1)){
+                    count+=wt[vs[j]]>0;j=(j+1)%n;
+                }
+                count+=wt[vs[j]]>0;
+                if(count>(c?2:4)){fine=false;break;}
+            }
+        }
+        if(fine)return true;
+    }
+    return false;
+}
+void leaf(const DS& d){
+    vector<int> good,bad;
+    for(int i=0;i<ne;i++)if(d.root(i)==i){
+        if(d.w[i]==4&&d.f[i]==1)good.push_back(i);
+        else bad.push_back(i);
+    }
+    if(good.size()!=3||(bad.size()!=2&&bad.size()!=3))return;
+    int sumw=0,sumf=0;
+    for(int j:bad)sumw+=d.w[j],sumf+=d.f[j];
+    if(sumw!=4||sumf!=1)return;
+    if(!lengthOK()||!rootsOK(d,good))return;
+    int sq=0;
+    vector<int> angles;
+    vector<array<int,4>> inv;
+    for(int b:bad){
+        int a=0;array<int,4> u{};
+        for(int i=0;i<ne;i++)if(d.root(i)==b){
+            if(wt[i]==1){u[0]++;a+=3;}
+            else if(wt[i]==2){u[1]++;a-=2;sq++;}
+            else if(cap[i]==0){u[2]++;a+=4;}
+            else{u[3]++;a-=4;}
+        }
+        angles.push_back((a%8+8)%8);inv.push_back(u);
+    }
+    bool safe=bad.size()==2?(angles[0]==0||angles[0]==4):
+        all_of(angles.begin(),angles.end(),[](int a){return a%2==0;});
+    assert(sq<=2);
+    hist[W][bad.size()][sq][!safe]++;
+    if(!safe){
+        assert(W==4&&bad.size()==2&&sq==1);
+        sort(angles.begin(),angles.end());sort(inv.begin(),inv.end());
+        assert((angles==vector<int>{3,5}));
+        assert((inv==vector<array<int,4>>{{1,0,0,0},{1,1,0,1}}));
+        int sp[4]={},cr[4]={},R=0,S=0;
+        for(int i=0;i<ne;i++)if(e[i].c==1){
+            sp[e[i].s]++;
+            if(e[mate[i]].c==0)cr[e[i].s]++;
+            else if(i<mate[i]){if(bit[i])R++;else S++;}
+        }
+        for(int i=0;i<4;i++)assert(sp[i]==2&&cr[i]==1);
+        assert(R==2&&S==0);
+    }
+}
+void dfs(unsigned mask,DS d){
+    if(!mask){leaf(d);return;}
+    int i=__builtin_ctz(mask);mask^=1u<<i;E a=e[i];
+    for(unsigned m=mask;m;m&=m-1){
+        int j=__builtin_ctz(m);E b=e[j];
+        if(a.full&&b.full&&a.c!=b.c)continue;
+        if(a.full&&!b.full&&a.c>=b.c)continue;
+        if(b.full&&!a.full&&b.c>=a.c)continue;
+        for(int z=0;z<2;z++){
+            DS dd=d;
+            if(!dd.join(a.a,z?b.b:b.a)||
+               !dd.join(a.b,z?b.a:b.b))continue;
+            mate[i]=j;mate[j]=i;bit[i]=bit[j]=z;
+            dfs(mask^(1u<<j),dd);
+        }
+    }
+}
+int main(){
+    for(W=0;W<=4;W++)
+    for(auto o:patterns(8,4-W))for(auto s:patterns(4,W)){
+        e.clear();wt.clear();fl.clear();cap.clear();
+        for(int c=0;c<=1;c++){
+            auto p=c?s:o;int n=p.size(),start=wt.size();
+            for(int i=0;i<n;i++){
+                int v=wt.size();
+                wt.push_back(c?2:1);fl.push_back(0);cap.push_back(c);
+                for(int j=0;j<p[i];j++){
+                    wt.push_back(0);fl.push_back(1);cap.push_back(c);
+                }
+                for(int j=0;j<=p[i];j++)
+                    e.push_back({v+j,j==p[i]&&i==n-1?start:v+j+1,
+                                 c,i,p[i]==0});
+            }
+        }
+        ne=e.size();assert(ne==16);
+        dfs((1u<<ne)-1,DS());
+    }
+    for(int w=0;w<=4;w++)for(int b=2;b<=3;b++)
+    for(int v=0;v<=2;v++)
+        if(hist[w][b][v][0]||hist[w][b][v][1])
+            cout<<w<<" "<<b<<" "<<v<<" "
+                <<hist[w][b][v][0]<<" "<<hist[w][b][v][1]<<endl;
+    assert(hist[3][3][1][0]==12);
+    assert(hist[4][2][1][1]==384);
+    assert(hist[4][3][1][0]==320);
+    long long all=0;
+    for(auto& a:hist)for(auto& b:a)for(auto& v:b)
+        for(auto x:v)all+=x;
+    assert(all==716);
+}
+```
+
+### 8.4 更新した (4,8) の多角形化台帳
+
+| W | 負Eulerの状況 | 同数多角形化 |
+|---:|---|---|
+| 0 | 既存分類はannuliのみ | 全て可 |
+| 2 | disconnected唯一残存はdisk+annulus、connectedはO2-RANKでbeta=1 | 全て可 |
+| 4 | 負成分無し | 可 |
+| 4 | tip-free rank-two | **本追補で全て可** |
+| 4 | tip-bearing, b=3 | **本追補で全て可** |
+| 4 | tip-bearing, b=2 | §8.2 の位数8の特定残余（離散/有限なら可） |
+| 4 | tip-bearing, b=1 | §7.4 の固定外周型、コンパクト無限円弧型のみ未解決 |
+| 6 | tip-free rank-two, b=2 | R02で可 |
+| 6 | tip-free rank-two, b=1 | §7.4 の1pair対応分割型、コンパクト無限円弧型のみ未解決 |
+| 8 | 負成分なし | 全て可 |
+
+ここで b は負補曲面の境界回路数。b=1 の noncompact 型は R02 RANK2-HOL により離散または一方向閉包なので可。b=2 の残余は H_P が有限線形部を持つため、LOCAL-TANGENT-FINITE が適用できる形状なら可だが任意Jordanにその形状を仮定しない。b=1 の compact infinite 型について DISK-WORD の条件が成立する場合も可。
+
+今回の結果は (4,8) の全同値性に向けた追加の完全な部分クラス除去であり、C12の解決数を8/12へ増やすものではない。証明と有限検査の再現コードを残し、未検証の円弧除去を完成した成果として数えない。他のブランチ・Context は変更しない。
