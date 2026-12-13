@@ -1,4 +1,4 @@
-import CurvedDudeney.Direct.NormalTrace
+import CurvedDudeney.Direct.TraceStep
 import Lean.Util.CollectAxioms
 
 /-! Check both the side-count argument and the use of the existing
@@ -17,7 +17,8 @@ run_cmd do
     ``Carrier.different_sides, ``Carrier.no_two_normals, ``Carrier.exceptional_geometry,
     ``Carrier.triangle_tip_of_three, ``Carrier.Assignment.exceptional_pair,
     ``Carrier.Assignment.no_branch_at_tip, ``Carrier.Assignment.exceptional_endpoint,
-    ``Carrier.same_ray, ``Carrier.Trace.full_normal, ``Carrier.Assignment.exceptional_trace]
+    ``Carrier.same_ray, ``Carrier.Trace.full_normal, ``Carrier.Assignment.exceptional_trace,
+    ``Carrier.Trace.start, ``Carrier.Trace.advance, ``Carrier.Trace.switch_owner, ``Carrier.transfer_image]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name

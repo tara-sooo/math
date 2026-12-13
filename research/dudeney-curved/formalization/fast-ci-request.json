@@ -2,7 +2,7 @@
   "mode": "fast",
   "targets": [
     "CurvedDudeney.Direct",
-    "CurvedDudeney.Direct.NormalTrace"
+    "CurvedDudeney.Direct.TraceStep"
   ],
   "seed_run": 47816458916,
   "seed_commit": "68575dc6359f35e7f031db9ad73f2648de05b7e8",
