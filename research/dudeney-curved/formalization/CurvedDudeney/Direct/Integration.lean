@@ -27,7 +27,7 @@ theorem crossing_parity (a : Bool) (xs : List Bool) :
   | cons b bs ih =>
     simp only [crossingCount, lastVertex]
     rw [Nat.add_mod, ih b]
-    cases h : lastVertex b bs <;> cases a <;> cases b <;> decide
+    cases h : lastVertex b bs <;> cases a <;> cases b <;> simp [crossing]
 
 theorem closed_walk_even (a : Bool) (xs : List Bool)
     (h : lastVertex a xs = a) : crossingCount a xs % 2 = 0 := by
@@ -111,7 +111,7 @@ theorem forest_deletion_connected {V E S : Type} [Fintype V]
     (even : ∀ (U : Finset V) (cut : Finset E),
       (∀ e, e ∈ cut ↔ e ∈ all ∧ Crosses U (ends e)) →
       cut ⊆ selected → ∀ s : S, (cut.filter (incident s)).card % 2 = 0) :
-    CutConnected (all \\ selected) ends := by
+    CutConnected (all \ selected) ends := by
   classical
   intro U hn hU
   by_contra noEdge
@@ -128,7 +128,7 @@ theorem forest_deletion_connected {V E S : Type} [Fintype V]
   obtain ⟨e, he, hc⟩ := connected U hn hU
   have hit := (memCut e).mpr ⟨he, hc⟩
   rw [hz] at hit
-  exact (Finset.not_mem_empty e) hit
+  simpa using hit
 
 /-- A finite nonempty cut-connected multigraph has at least v-1 edges.
 Grow a reached set by one vertex and one fresh edge at each step. -/
@@ -206,7 +206,7 @@ theorem endpoint_incidence_bound {V E S : Type} [Fintype V]
     (vertexSize : Fintype.card V + b = c) :
     n + c ≤ all.card + d + b + 1 := by
   have conn := forest_deletion_connected all selected ends incident connected leaf even
-  have h := connected_card_bound (all \\ selected) ends conn v
+  have h := connected_card_bound (all \ selected) ends conn v
   have ds := Finset.card_sdiff_of_subset subset
   have le := Finset.card_le_card subset
   omega
