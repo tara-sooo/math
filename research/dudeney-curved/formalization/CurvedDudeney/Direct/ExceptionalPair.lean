@@ -77,7 +77,7 @@ theorem no_branch_at_tip (H : L.Geometry J S) {jT jS LT LS : ℕ}
 def HasNormal (J : IncidenceGeometry I) (r : A) :=
   ∃ p ∈ J.junctions .source, L.locate (false, p) = r ∧ FullNormal D p
 
-/-- A precise remaining obstruction. One flag of the forced pair lies
+/-- One flag of the forced pair lies
 in a branch-free disk with no full normal at any of its T junctions. -/
 theorem exceptional_endpoint (H : L.Geometry J S) (ends : L.KeepsEnds F)
     (P : (system J S).straight.Pairing G)

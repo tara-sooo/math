@@ -2,10 +2,10 @@ import CurvedDudeney.Direct.ActualPolygons
 import CurvedDudeney.Direct.WholeSides
 
 /-!
-The unresolved six-pair case. Its square has two opposite whole sides
+The exceptional six-pair case. Its square has two opposite whole sides
 in the return pairing. On the triangle, two distinct junctions cannot
 both carry an entire inward boundary normal of square-side length.
-The transport that would produce such normals is still needed.
+DiskClassification uses this obstruction after transporting a square corner.
 -/
 
 set_option autoImplicit false

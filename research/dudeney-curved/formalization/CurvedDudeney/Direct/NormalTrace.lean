@@ -4,7 +4,7 @@ import Mathlib.Analysis.Convex.StrictConvexBetween
 
 /-!
 A unit-speed trace on the triangle is determined by its starting point
-and one sample at positive distance. Thus the remaining corner argument
+and one sample at positive distance. Thus the corner argument
 only has to find a local inward normal, even for the exceptional full side.
 -/
 
@@ -58,8 +58,8 @@ variable {A : Type} [Fintype A] (L : Assignment A)
   {G : Finset (Band (Occ F))}
 
 /-- Follow the exceptional endpoint to any intermediate step. It cannot
-be at a triangle junction with an inward normal germ there. Finding one
-such step in a branch-free component would eliminate this case. -/
+be at a triangle junction with an inward normal germ there. The arrival argument in
+DiskClassification supplies just such a step. -/
 theorem exceptional_trace (H : L.Geometry J S) (ends : L.KeepsEnds F)
     (P : (system J S).straight.Pairing G)
     (cover : Band.Cover ((system J S).straight.points (system J S).matching.regular) G)

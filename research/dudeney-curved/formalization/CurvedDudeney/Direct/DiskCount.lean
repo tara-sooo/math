@@ -102,7 +102,7 @@ structure Counts (xs : List Row) (m jT jS LT LS : Nat) : Prop extends Profile xs
   intervals : LT + LS + total xs split = 7 + jT + jS + total xs k
   pairing : 2*m = LT + LS
 
-/-- The third alternative isolates exactly what still needs geometry. -/
+/-- The third arithmetic alternative is ruled out geometrically in DiskClassification. -/
 theorem alternatives {xs : List Row} {m jT jS LT LS : Nat}
     (h : Counts xs m jT jS LT LS) :
     (6 ≤ LT ∧ LT ≤ 8 ∧ 5 ≤ LS ∧ total xs k ≤ 2) ∧
@@ -182,8 +182,8 @@ theorem normalRows {xs : List Row} {m jT jS LT LS : Nat}
     (fun q hq => (diskCost q (h.localRows q hq)).1) _ p hp
   rw [totalScale, ht,h.triangle]
 
-/-- The two S disks account for all four S tips, including in the one
-    unresolved six-pair case. -/
+/-- The two S disks account for all four S tips, including in the
+    exceptional six-pair case. -/
 theorem twoSquareDisks {xs : List Row} {m jT jS LT LS : Nat}
     (h : Counts xs m jT jS LT LS) (hs : total xs sd = 2) :
     ∀ p ∈ xs, p.split = 0 ∧ p.s = 2 * sd p := by
@@ -198,9 +198,8 @@ theorem twoSquareDisks {xs : List Row} {m jT jS LT LS : Nat}
     (fun q hq => Nat.le_trans (Nat.le_add_right _ _) (diskCost q (h.localRows q hq)).2) _ p hp
   rw [totalScale, hs, h.square]
 
-/-- The remaining case has two branch-free square-tip disks. In particular
-    the two triangle sides used later for the normal-crossing argument still
-    have to be constructed geometrically. -/
+/-- The exceptional case has two branch-free square-tip disks.
+    These provide the starting points for the corner transport. -/
 theorem exceptionalRows {xs : List Row} {jT jS LT LS : Nat}
     (h : Counts xs 6 jT jS LT LS) (hs : total xs sd = 2) :
     ∀ p ∈ xs, 0 < p.s → p.rank=0 ∧ p.t=0 ∧ p.s=2 ∧ p.split=0 ∧ p.b=0 ∧ p.k=0 := by
