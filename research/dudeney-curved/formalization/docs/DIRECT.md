@@ -51,6 +51,18 @@
 
 ここでは `jS = 2 → σ = 0` が効いている。この条件を外すと、`jT = 3, jS = 2, σ = 1, k = 3` で細分後が6区間と8区間、合計7組という数値例が残る。これは算術上の例であり、実際の分割を与えるものではない。
 
+## 帯を除いた後の連結成分を構成する
+
+ここでは `J : IncidenceGeometry I`、`S : SkeletonCertificate F` と、戻り区間の被覆・対応を使う。セル数の式や円板の角度条件を使う前に、残った筒をつないだ空間と、その連結成分を作れる。
+
+1. [Pairing.visit_unique](../CurvedDudeney/Direct/StripVisits.lean) は一組から片方向だけを選び、出発から戻りの直前までの各歩を調べる。同じ向きで同じ点を通れば、短い方の経路を逆にたどって、歩数と出発点が一致する。向きが逆なら片方はもう片方の逆経路で、代表の選び方に反する。
+2. [base_eq と return_unmarked](../CurvedDudeney/Direct/CylinderPoints.lean) はこの判定をピース番号と移動前の点に移す。通常の戻りに使う点はどちらの配置でも元の印を避ける。さらに [closed_unique](../CurvedDudeney/Direct/Skeleton.lean) により、同じピースの別の区間の端点が、使っている区間の内点に重なる可能性も除ける。
+3. [StripFamily](../CurvedDudeney/Direct/StripFamily.lean) は各組の代表から中央半分を閉区間として取り、その像を各歩で記録する。`strips_disjoint` と `strip_segment` により、各像はピース境界上の正の長さの線分で、同じピースの中では互いに交わらない。`removed` はピース番号付きの閉線分の和集合である。保存すべき点はこの閉集合も避ける。
+4. [StripArcs.remainder と residual_pieces](../CurvedDudeney/Direct/ResidualSites.lean) は、各ピースの境界から線分の相対内部だけを除き、両端を残す。[Delta.finite_jordan_partition](../CurvedDudeney/Delta/RoundTwoBoundary.lean) で有限個の端点に沿って分け、[Beta の弧の包含補題](../CurvedDudeney/Beta/ResidualPartition.lean) で各小弧の内部が残るかを判定する。これでコンパクトな連結集合による有限被覆が得られる。
+5. [StripArcs.assignment](../CurvedDudeney/Direct/ComponentsOfStrips.lean) は、各被覆要素を高さ方向に延ばした部分を頂点とし、どちらかの配置で同じ点を共有する頂点をつなぐ。連結成分を所属先とすると、ランクの値によらず `retained` と `keeps_ends` が成り立つ。被覆の外の点に使う既定値は、印や保存すべき点の所属には影響しない。
+
+[CylinderSpace](../CurvedDudeney/Direct/CylinderSpace.lean) はこのグラフと、残った筒を実際の位置で貼り合わせた空間を対応させる。高さ `t` が0と1のときには、それぞれ三角形側と正方形側の位置だけで点を同一視する。中間の高さでは、ピース番号と移動前の点に `t(1−t)` を掛けた座標を加え、別の筒が途中で交わるのを防ぐ。`component_iff` は、この空間の連結成分が有限グラフの分類と一致することを示す。
+
 ## 補領域別の分類
 
 6組の場合の例外などを詳しく調べるには、[DiskCount.alternatives](../CurvedDudeney/Direct/DiskCount.lean) の入力が必要になる。[Components.counts](../CurvedDudeney/Direct/Components.lean) は有限個の補領域のデータからこの入力を作る。
@@ -69,7 +81,7 @@
 | 6 | 2 | 3頂点とも同じ円板 |
 | 7 | 3 | 3頂点とも同じ円板 |
 
-全成分のランクは高々1である。7組では正方形の頂点に分割はない。以下では、数え上げだけでは残る「6組で三角形の頂点を含まない円板が2個」の場合を排除する。
+全成分のランクは高々1である。7組では正方形の頂点に分割はない。[StripArcs.classification](../CurvedDudeney/Direct/ComponentsOfStrips.lean) は上で構成した所属を使い、同じ戻り対応について、ランク・セルデータと円板の角度合同式からこの結論を得る。以下では、数え上げだけでは残る「6組で三角形の頂点を含まない円板が2個」の場合を排除する。
 
 ### 正方形の対辺を特定する
 
@@ -113,7 +125,7 @@
 実際の3ピース分割から以下の入力を作る作業が残っている。
 
 1. [LocalSectorConstruction](../CurvedDudeney/StraightClosure.lean) で要求される、局所的な扇形の向きと巡回順まで整合した構成を与える。[Alpha.certifiedCutExtraction_of_sectors](../CurvedDudeney/Alpha/Incidence.lean) で `IncidenceGeometry` が得られる。
-2. 実際に帯を除いて補領域を作る。各点の所属とランクを決め、残る経路と固有端点の所属保存、長方形とグラフの接続、頂点の局所次数、セル数とランクの関係、円板の角度合同式を証明して `Assignment.Geometry` と `KeepsEnds` を構成する。
+2. 残った筒に外周のふたの隙間を貼って補曲面を作り、連結成分が変わらないことを示す。長方形と両配置のグラフの接続、頂点の局所次数、セル数とランクの関係から `Cells` を構成し、ランク0の成分で角度合同式を証明する。
 3. 面積・運動群・整数性の議論から [SmallNorm](../CurvedDudeney/Direct/SmallNorm.lean) と [ShortEndpoint](../CurvedDudeney/Direct/ShortEndpoint.lean) の仮定を得る。
 
 以上が必要なため、`Three → False` と最小4ピースの無条件証明はまだ完成していない。
@@ -137,6 +149,6 @@ python3 scripts/check-v6-role-snapshots.py
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
 
-幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理、[AuditDirectPolygons](../AuditDirectPolygons.lean) の45定理、[AuditDirectTransport](../AuditDirectTransport.lean) の48定理から推移的に検査する。`AuditDirectPolygons` には `J` から選択区間と切れ目の上限を取り出す例と、補領域の仮定から円板数と三角形の頂点の所属を取り出す例がある。
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理、[AuditDirectPolygons](../AuditDirectPolygons.lean) の45定理、[AuditDirectTransport](../AuditDirectTransport.lean) の49定理から推移的に検査する。`AuditDirectPolygons` には `J` から選択区間と切れ目の上限を取り出す例と、補領域の仮定から円板数と三角形の頂点の所属を取り出す例がある。
 
 [`research/dudeney-curved-direct-lean` の検証](../../../../.github/workflows/dudeney-fast-ci.yml) では、対象の Lean ファイルなどをプッシュすると GitHub Actions が [短縮経路の三つの入口](../fast-ci-request.json) と依存先を Lake でビルドし、使用例と公理依存を検査する。既存の Alpha・Beta・Eta も通常のモジュールとして読み込む。上記の Python スクリプトは固定入力や既存仕様を別途確認するために使える。

@@ -62,14 +62,17 @@ theorem locate_eq (v : B.Node) {z : Bool × Plane} (hz : B.meets v z) :
   have existsNode : ∃ w, B.meets w z := ⟨v, hz⟩
   unfold locate
   rw [dif_pos existsNode]
-  exact Quot.sound (r := B.adjacent) ⟨z, existsNode.choose_spec, hz⟩
+  apply Quot.sound
+  exact ⟨z, existsNode.choose_spec, hz⟩
 
 theorem vertical (i : Fin 3) {x : Plane} (hx : x ∈ B.remainder i) (b : Bool) :
     B.locate (b, placementMotion D (phaseOfBit b) i x) =
     B.locate (!b, placementMotion D (phaseOfBit (!b)) i x) := by
   obtain ⟨U, hu, inside⟩ := (B.pieces i).covers x hx
   let v : B.Node := ⟨i, U, hu⟩
-  exact (B.locate_eq v ⟨x, inside, rfl⟩).trans (B.locate_eq v ⟨x, inside, rfl⟩).symm
+  have eq (c : Bool) : B.locate (c, placementMotion D (phaseOfBit c) i x) = B.component v :=
+    B.locate_eq v ⟨x, inside, rfl⟩
+  exact (eq b).trans (eq (!b)).symm
 
 theorem kept_vertical {a : Occ F} {t : ℝ} (h : kept J S a t) :
     B.locate (siteAt a t) = B.locate (siteAt (other a) t) := by

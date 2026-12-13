@@ -89,4 +89,46 @@ theorem adjacent_iff (u v : B.Node) : B.adjacent u v ↔ (B.patch u ∩ B.patch 
       exact ⟨(true, D.motion u.1 x), ⟨x, hx.1, rfl⟩, y, hy.1, same⟩
     exact ⟨(false, x), ⟨x, hx.1, rfl⟩, y, hy.1, (cylinder_interior l r eq).2⟩
 
+/-- Two graph nodes have the same label exactly when their points belong
+to the same connected component of the residual cylinder space. -/
+theorem component_iff {u v : B.Node} {x y : Ambient} (hx : x ∈ B.patch u) (hy : y ∈ B.patch v) :
+    B.component u = B.component v ↔ y ∈ connectedComponentIn B.space x := by
+  have sub (w : B.Node) : B.patch w ⊆ B.space := subset_iUnion B.patch w
+  constructor
+  · intro eq
+    choose p hp using (fun w => (B.patch_connected w).1.1)
+    let cc (w : B.Node) := connectedComponentIn B.space (p w)
+    have same (w : B.Node) {z : Ambient} (hz : z ∈ B.patch w) :
+        cc w = connectedComponentIn B.space z :=
+      connectedComponentIn_eq ((B.patch_connected w).1.2.subset_connectedComponentIn
+        (hp w) (sub w) hz)
+    have agree (a b : B.Node) (edge : B.adjacent a b) : cc a = cc b := by
+      obtain ⟨z, ha, hb⟩ := (B.adjacent_iff a b).mp edge
+      exact (same a ha).trans (same b hb).symm
+    let f : B.Class → Set Ambient := Quot.lift cc agree
+    have equal : cc u = cc v := congrArg f eq
+    rw [← same u hx, equal, same v hy]
+    exact mem_connectedComponentIn (sub v hy)
+  · intro conn
+    by_contra ne
+    let U := ⋃ a : {a : B.Node // B.component a = B.component u}, B.patch a.val
+    let V := ⋃ a : {a : B.Node // B.component a ≠ B.component u}, B.patch a.val
+    have cu : IsClosed U := isClosed_iUnion_of_finite fun a => (B.patch_connected a.val).2.isClosed
+    have cv : IsClosed V := isClosed_iUnion_of_finite fun a => (B.patch_connected a.val).2.isClosed
+    have cover : B.space ⊆ U ∪ V := by
+      intro z hz
+      obtain ⟨a, ha⟩ := mem_iUnion.mp hz
+      by_cases h : B.component a = B.component u
+      · exact .inl (mem_iUnion.mpr ⟨⟨a, h⟩, ha⟩)
+      · exact .inr (mem_iUnion.mpr ⟨⟨a, h⟩, ha⟩)
+    obtain ⟨z, _, uz, vz⟩ := isPreconnected_closed_iff.mp isPreconnected_connectedComponentIn U V
+      cu cv ((connectedComponentIn_subset B.space x).trans cover)
+      ⟨x, mem_connectedComponentIn (sub u hx), mem_iUnion.mpr ⟨⟨u, rfl⟩, hx⟩⟩
+      ⟨y, conn, mem_iUnion.mpr ⟨⟨v, Ne.symm ne⟩, hy⟩⟩
+    obtain ⟨a, ha⟩ := mem_iUnion.mp uz
+    obtain ⟨b, hb⟩ := mem_iUnion.mp vz
+    have edge := (B.adjacent_iff b.val a.val).mpr ⟨z, hb, ha⟩
+    have eq : B.component b.val = B.component a.val := Quot.sound edge
+    exact b.property (eq.trans a.property)
+
 end CurvedDudeney.Direct.Carrier.StripArcs

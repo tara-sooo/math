@@ -112,8 +112,9 @@ def remainder (i : Fin 3) := frontier (D.pieces i) \
 theorem pieces_exist (i : Fin 3) : Nonempty (Pieces (B.remainder i)) := by
   refine residual_pieces (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2
     (fun j : {j // B.piece j = i} => B.arc j.val) (fun j => ?_)
-  rw [← j.property]
-  exact B.boundary _
+  have h := B.boundary j.val
+  rw [j.property] at h
+  exact h
 
 def pieces (i : Fin 3) : Pieces (B.remainder i) := (B.pieces_exist i).some
 
