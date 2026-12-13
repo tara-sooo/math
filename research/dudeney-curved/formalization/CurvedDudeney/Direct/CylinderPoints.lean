@@ -49,7 +49,7 @@ theorem return_avoids_kept {x : Pt F} (ret : (system J S).matching.onReturn x)
   by_cases bit : x.label.1 = a.1
   · obtain ⟨lab, pos⟩ := base_coord J S x a off.1 bit eq
     exact off.2 x lab pos ret
-  · have otherBit : x.label.1 = (other a).1 := (opposite_bit _ _ bit.symm).symm
+  · have otherBit : x.label.1 = (other a).1 := (opposite_bit _ _ (Ne.symm bit)).symm
     obtain ⟨lab, pos⟩ := base_coord J S x (other a) off.1 otherBit eq
     exact (kept_other J S off).2 x lab pos ret
 
@@ -90,7 +90,7 @@ theorem return_unmarked {x : Pt F} (ret : (system J S).matching.onReturn x) :
     intro mark
     have actual := (J.markExact (phase y.label) p).mp mark
     rw [physical_eq_motion] at actual
-    exact return_not_mark h actual
+    exact return_not_mark (J := J) (S := S) h actual
   intro c
   by_cases eq : c = phase x.label
   · rw [eq]

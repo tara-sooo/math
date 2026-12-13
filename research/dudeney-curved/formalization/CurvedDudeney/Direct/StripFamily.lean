@@ -106,12 +106,12 @@ theorem removed_regular {p : Fin 3 × Plane} (hp : p ∈ removed P) :
 theorem removed_unmarked {p : Fin 3 × Plane} (hp : p ∈ removed P) :
     ∀ c, p.2 ∉ I.marks c p.1 := by
   obtain ⟨_, ret, rfl⟩ := removed_regular P hp
-  exact return_unmarked ret
+  exact return_unmarked (J := J) (S := S) ret
 
 theorem kept_avoids_strips {a : Occ F} {t : ℝ} (h : kept J S a t) :
     baseAt a t ∉ removed P := by
   intro hp
   obtain ⟨_, ret, eq⟩ := removed_regular P hp
-  exact return_avoids_kept ret h eq
+  exact return_avoids_kept (J := J) (S := S) ret h eq
 
 end CurvedDudeney.Direct.Carrier
