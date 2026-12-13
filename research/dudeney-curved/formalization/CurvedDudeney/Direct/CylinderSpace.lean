@@ -22,12 +22,12 @@ def cylinder (D : Three) (i : Fin 3) (p : Plane × ℝ) : Ambient :=
 theorem cylinder_continuous (D : Three) (i : Fin 3) : Continuous (cylinder D i) := by
   have h : Continuous (fun p : Plane × ℝ => D.motion i p.1) :=
     (D.motion i).continuous.comp continuous_fst
-  simp only [cylinder]
-  exact continuous_snd.prodMk
-    ((((continuous_const.sub continuous_snd).smul continuous_fst).add
-      (continuous_snd.smul h)).prodMk
-        (((continuous_snd.mul (continuous_const.sub continuous_snd)).smul continuous_fst).prodMk
-          ((continuous_snd.mul (continuous_const.sub continuous_snd)).mul continuous_const)))
+  have t : Continuous (fun p : Plane × ℝ => p.2) := continuous_snd
+  have x : Continuous (fun p : Plane × ℝ => p.1) := continuous_fst
+  have s : Continuous (fun p : Plane × ℝ => 1 - p.2) := continuous_const.sub t
+  have w := t.mul s
+  have index : Continuous (fun _ : Plane × ℝ => (i.val : ℝ)) := continuous_const
+  exact t.prodMk (((s.smul x).add (t.smul h)).prodMk ((w.smul x).prodMk (w.mul index)))
 
 theorem cylinder_zero (D : Three) (i : Fin 3) (x : Plane) :
     cylinder D i (x, 0) = (0, x, 0, 0) := by simp [cylinder]
