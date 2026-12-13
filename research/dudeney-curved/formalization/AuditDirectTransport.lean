@@ -1,17 +1,20 @@
 import CurvedDudeney.Direct.PairedSides
 import CurvedDudeney.Direct.ReturnTrace
+import CurvedDudeney.Direct.StripVisits
 import Lean.Util.CollectAxioms
 
-/-! Check limiting endpoint transport independently of the older polygon results. -/
+/-! Check limiting endpoint transport and the separation of return strips. -/
 
-open Lean Elab Command CurvedDudeney.Direct.Carrier in
+open Lean Elab Command CurvedDudeney.Direct CurvedDudeney.Direct.Carrier in
 run_cmd do
   let roots := #[``kept_other, ``kept_switch, ``Assignment.same_fiber,
     ``Assignment.track_limit, ``Assignment.gap_kept, ``Assignment.leg_limit,
     ``Assignment.leg_end, ``Assignment.leg_trace,
     ``Sides.outer_gap, ``outer_unique, ``triangle_tip, ``square_full, ``WholeSide.tips,
     ``blocked_pair, ``opposite_of_free, ``Across.disjoint, ``Assignment.receives,
-    ``Assignment.mate_square, ``Assignment.separated, ``Assignment.paired_sides]
+    ``Assignment.mate_square, ``Assignment.separated, ``Assignment.paired_sides,
+    ``closed_unique, ``Matching.prefix_unique, ``Matching.reverse_crossing,
+    ``Straight.Leg.wide, ``Straight.Pairing.visit_unique]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name
