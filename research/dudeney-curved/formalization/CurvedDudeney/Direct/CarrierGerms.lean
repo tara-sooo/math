@@ -14,7 +14,7 @@ variable {D : Three} {I : Incidence D} {F : Skeleton I}
 
 /-- A nontrivial connected subset of an arc containing its start covers
 a neighborhood of the start in the arc. -/
-private theorem arc_near (a : Arc) {x : Plane} (ha : a.start = x) {U : Set Plane}
+theorem arc_near (a : Arc) {x : Plane} (ha : a.start = x) {U : Set Plane}
     (conn : IsPreconnected U) (hx : x ∈ U) (non : ∃ z ∈ U, z ≠ x) (sub : U ⊆ a.carrier) :
     ∀ᶠ z in 𝓝 x, z ∈ a.carrier → z ∈ U := by
   obtain ⟨z, hz, ne⟩ := non
