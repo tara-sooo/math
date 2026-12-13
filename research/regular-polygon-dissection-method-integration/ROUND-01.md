@@ -18,7 +18,7 @@ H>gcd(m,n) で等号なら、両親の tip を含む補曲面は存在せず、�
 
 **ANCHOR-AREA.** すべての局所補曲面の affine holonomy がそれぞれ固定点を持つなら、辺長比は全実在 owner motion の線形部と親の辺方向が生成する実係数体に属す。曲線弧には面積や接線を付与せず、局所中心を用いた端点差の線形評価を使う。この条件は正方形―正八角形の残存コンパクトトーラス型で成立する。B R02 DFA_ext の common-fixed-point 分枝の別証明であり、新定理とは数えない。§9 の PHASE-RANK-ONE は鏡映を含め無理回転の位相の有理階数がちょうど一、正方形―正八角形では生成位相が代数的・非根の unity でなければならないことを示す。
 
-新しい一般定理は得られたが、トーラス二型の完全排除、LOCAL-CONE の無条件化、C12 の4ピース存在判定は未完。§6 の連立資源条件は今後の有限候補削減に使える。外部論文の3ピース排除そのものの一般 Jordan 化はここでは主張しない。
+新しい一般定理は得られたが、トーラス二型の完全排除、LOCAL-CONE の無条件化、C12 の4ピース存在判定は未完。§6 の連立資源条件は今後の有限候補削減に使える。外部論文の3ピース排除そのものの一般 Jordan 化はここでは主張しない（内部固定入力 B R05 §7 CLASS3 は既に任意 Jordan の全3ピース排除を与えているので、§4.4 はその部分の別経路に過ぎない）。
 
 ## 1. 固定入力・用語
 
@@ -192,7 +192,7 @@ m=4 では H=2+A(n)。E Eq.1.2 と同じく等号を除外（n≡1 mod4 なら J
 
     d_J(P_4,P_n)≥ceil(n/4)+(1 if n≡2 mod4 else 2), n≠4.
 
-任意 Jordan に対する B R01 SQUARE の n≡0,1 mod4 分枝を強化する。
+任意 Jordan に対する B R01 SQUARE の n≡0,1 mod4 分枝を強化するが、B R02 以降の対応する SQ+ 等よりも数値的に新しいとは主張しない。
 
 さらに B R01 の diameter/連続 tip arc 資源を J-EQUALITY に同時適用する。a_m を一 owner の連続 m-tips 数の上界とすると、m+split_m≤a_m C_m（split tip は両 arc で数える）。したがって H>g かつ
 
@@ -204,7 +204,7 @@ m=4 では H=2+A(n)。E Eq.1.2 と同じく等号を除外（n≡1 mod4 なら J
 
 これは単に二つの数値下界の max を取るのではなく、片方の等号の必要条件ともう片方の幾何資源の矛盾を利用する。特に m=3,4,6 なら m−A(m)=2 なので H>g の等号は無条件に不可。n=4h+1,3∤n,m=3 の場合 H=2 で d_J≥h+3（J-BOUND 単独 h+2）。m=6,n=4h+1 の場合 H=5>g で d_J≥h+3（J-BOUND 単独 h+2）。n=13 の三角形相手なら 6。これらは E の表示一般式単独より強く、E の等号定理から polygonal 版も導けるので文献優先権は主張しない。また B R01 GEN/DIAM/TRI/SQUARE との比較であり B R02–09 の全強化との最終 envelope 比較は未実施。
 
-3ピースについて E Cor.5.4 の算術削減が任意 Jordan に成立する。m<n,k≤3 なら A(m)≤m−2, A(n)≤4 より H≤m+2 で n≤8、n=7,8 は A(n)≤2 で n≤6 に矛盾。5を含む (3,5),(4,5),(5,6) は H>g の等号かそれより強い矛盾で除外。残るのは (3,4),(3,6),(4,6) のみ。この削減だけで最後の三対を否定してはいない。
+3ピースについて E Cor.5.4 の算術削減が任意 Jordan に成立する。m<n,k≤3 なら A(m)≤m−2, A(n)≤4 より H≤m+2 で n≤8、n=7,8 は A(n)≤2 で n≤6 に矛盾。5を含む (3,5),(4,5),(5,6) は H>g の等号かそれより強い矛盾で除外。残るのは (3,4),(3,6),(4,6) のみ。この削減だけで最後の三対を否定してはいない。内部固定入力 B R05 §7 CLASS3 は既に異なる正多角形の全3ピース排除を与えるため、ここで3-pieces の既存分類を後退させるものではない。
 
 ## 5. 正方形―正八角形：コンパクトトーラスの代数条件
 
@@ -263,7 +263,7 @@ E §9 triangle-square における二つの回転・半回転・鏡映に関す�
 ## 7. 次の研究経路
 
 1. J-ROW を B の selected straight carriers 全体へ拡張した二重 row graph を作り、外周帰還による quotient と実在 through states の余剰を比較する。外部の marks と refined flats の差を測定する必要がある。D の missing occurrence に直接等置せず、physical site ごとの資源で結ぶ。
-2. (4,8) W=4,6 の全 finite exterior pairings に J-PIN の等号 row sign と J-DEF の局所配分、Q R04 の Δ+R_off=2、ANCHOR-AREA の motion field 条件を同時に課す。向き保存全体では PHASE-RANK-ONE を追加できる。非 orientable X では twisted cohomology の制約を新たに調べる。有限 word にまで落とせるかは未決。
+2. (4,8) W=4,6 の全 finite exterior pairings に J-PIN の等号 row sign と J-DEF の局所配分、Q R04 の Δ+R_off=2、ANCHOR-AREA の motion field 条件を同時に課す。§9 の PHASE-RANK-ONE を鏡映を含め追加できる。有限 word にまで落とせるかは未決。
 3. anchor の運搬点と円弧 port の半径の relation を、Q R04 §7 の実在円板横断条件に変換する。特に D-on 型では全 unrecorded arcs が円弧であるため、円弧のない区間から carrier の方向・中心方程式を追加できる可能性がある。D-off 型の非material gap は独立に扱う。
 4. 4-pieces の個別候補では、k=3 の saturation が4で失われる四単位の追加資源を J0/J-ROWS の局所配分で限定する。特に (3,6),(4,6) で mixed/nondisk component の候補を明示的に列挙する。
 
@@ -352,3 +352,93 @@ Q R04 の (4,8) W=4,6 の残存 P は仮定を満たす。鏡映を含め rank1�
 §5.1 ANCHOR-AREA（または既存 DFA_ext）により a=√(2(1+√2))∈Q^ab(t)。E Lem.4.1 の a∉K∞ より a∉Q^ab。ゆえに t は代数的で、[Q^ab(t):Q^ab] は2の倍数。二円弧交換の二回転位相 α,β は整数係数の非自明関係 uα+vβ∈πQ を持つ。
 
 rank2 の独立位相型を鏡映も含め排除したが、rank1 でも α/β が無理数であり得る（例 α/π が無理数で β=α+π/4）。従って TORUS-DICHOTOMY の全排除ではない。係数体に a を含む代数的位相が実際の外周 word と中心制約を満たし得るかが次の課題。
+
+## 10. 選択直線担体からの完全 row graph と material port 資源
+
+### 10.1 J-SELECTED-ROWS
+
+§2 の H_ext は外周 quotient だけで成立するが、B R01 §1.2 の有限 selected carrier skeleton から E Lem.2.2 の内部 rows を含む graph も再構成できる。外部の vertex graph を使わない。
+
+全 owner intrinsic circles で両配置の original marked occurrences を集め、それらを含む最大直線 carrier の長さ集合を選ぶ。全 circles のその長さの最大直線 carrier を全て選択する。有限性は Jordan parametrization の径 packing。普通内部 seam で正長重複する二 carrier は、同一物理線分なら長さ一致、異なるなら一端点が他方の相対内部にありそこは original mark、従って両方選択。これは B R01 §1.2 の exact selection lemma である。
+
+二配置の選択 carrier occurrence を頂点とし、owner congruence と同配置の end-to-end whole-pair matching を交互に辿る。内部で whole pair を持たない（rim を含む）free occurrence は degree1、その他 degree2。有限 path は二つの free occurrences を対にし、正長と実在の両端対応を保存する。cycle は free occurrence に接しない。これにより E §2 (lem:connections, eq:row-sum) の μ を定義できる。非選択境界を finite polygon にする必要はない。
+
+各 full parent side は rim row。内部 free carriers を正長 overlap の連結成分にまとめると、各成分は一つの直線区間上の二銀行（banks）による全体の二つの分割をなす。理由：内部 carrier の各正則点に反対側の selected carrier があり、それが whole pair の一方であれば元 carrier も同じ whole pair の他方となるため free に反する。全有限 occurrence の endpoints で分ければ両側の coverage が一致する。両 bank が同一点で分割されれば正長 overlap はそこを越えないので、内部 row 内部の各 division は他 bank の一 carrier が通過する。逆に selected carrier が内部 original mark を通過するとき、その直線を挟む他 bank では owner が変わるから division がある。両 bank が無分割なら whole pair なので内部 row は少なくとも1 mark を持つ。row 両端は folds。rim での divisions は original open roots であり added cuts はここでは数えない。したがって E の全 row-length equations, μ/J wiring が実在する。
+
+内部 bank に±符号、rim に+符号を与える。E Lem.3.1 の τ bits と fold の符号変化の証明により J-PIN の二写像はそのまま成立する。内部 row 数も入れた N_r について 2a=2N_r−ℓ+q_sel、従って q_sel=ℓ+2b−2。E Lem.3.2, Prop.3.3, Cor.3.4 は同じ計算で成立する。rim を持たない component も、q_sel は正の偶数（全内部 row が mark を持つ）で circuit の奇数個数以上なので E eq:reserve の評価を持つ。全 selected row graph の総 marks は
+
+    q_sel = B_open + T_thr ≤ 4(k−1)−s_split.
+
+ここで B_open=両配置の actual open roots 数、T_thr=selected internal straight-through states 数、s_split=split parent tips 数。各 through state は内部 physical resource≥1 の distinct site、各 open root と split tip も resource≥1 だから不等式。これは E eq:shore と B の finite physical graph の接続である。
+
+### 10.2 外周 quotient と余剰の偶奇
+
+selected row graph の component F に属す full rim rows 全体を取る。実在 regular exterior return itinerary は各 step で F を変えない。whole matches と owner steps は free pair path 内、nonwhole ordinary overlap は同一 row 内にあるため。従って外周 H_ext の各 component は一つの F に包含される。各 added exterior cut も、その singular path の終わる through state と同じ F にある（B R01 §1.2–1.3 の cut→through injection）。
+
+F 内の refined exterior flats 数を w_F とすると
+
+    q_sel(F)−w_F = T_thr(F)−K_added(F) ≥0,
+    q_sel(F)−w_F ≡0 mod2.                    (ROW-EXCESS)
+
+後者は selected row Euler q_sel=ℓ+2b−2 と、同じ F の全 exterior paired intervals を数えた 2a_ext=ℓ+w_F の差。F に rim が無ければ w_F=0,q_sel≥2。これにより有限外周帰還は selected graph の mark budget の一部のみを消費し、各 row component の余剰は偶数になる。
+
+同一補曲面 P への局所割当でも cut→through injection が P を保存するので
+
+    q_sel(P):=B_open(P)+T_thr(P) ≥ w(P).    (LOCAL-ROWS)
+
+ROW-EXCESS の偶奇を各 P にまで無条件に課すことはしない。各 P が row component の union ではないためである。全方向同期や全 true angles の仮定がなくてもここまでの外部 row lemma は利用できる。
+
+### 10.3 PORT-CHARGE：正方形―正八角形の残存トーラス
+
+Q R04 TORUS-DICHOTOMY の D-on/off の二分枝に限定し、P の物理資源 R(P)=p+q_P、split tips s(P) とする。新しい局所評価は
+
+    w(P) ≤ q_sel(P) ≤ R(P)−s(P)−2.         (PORT-CHARGE)
+
+証明。D-on では Δ=2、R_off=0、全 unrecorded gaps が circular material。各 site の実 owner 数 d_real と D owner occurrence 数 d_D の差 Δ_z が missing occurrences。内部で D に接する site は recorded seam germ を持ち、その両 owner occurrence が D 上なので d_D≥2。従って内部 resource=d_real−2≥Δ_z。selected through site なら通過 carrier の両側 germ が straight なのでいずれも recorded（未記録弧は円弧）。向こう側の二 owner は相異なる（同じなら両 owner の straight-through half-disks が尽くし multi-site にならない）。従って d_D≥3、resource≥Δ_z+1。外周 root（split tip を含む）では二つの exterior germs の owner が相異なる。もし同じなら finite cyclic star でその owner が exterior wedge 全体を占め他 owner は存在できない。両 exterior germs は recorded なので d_D≥2、resource=d_real−1≥Δ_z+1。以上を足すと q_sel+s(P)+Δ≤R(P)。
+
+D-off では Δ=0,R_off=2 は相異なる内部 trivalent ports。二つの material circular germs ともう一本の germ しかないのでその二点に straight-through は存在しない（一本の straight germ では通過 carrier を作れない）。外周 root/split tip でもない。従って二つの resource1 は q_sel+s(P) の支払いとは独立で、同じ評価。□
+
+W=6 tip-free torus は Q R02/R03 の台帳で R(P)=4,w(P)=2,s(P)=0。ゆえに
+
+    q_sel(P)=w(P)=2,
+    T_thr(P)=K_added(P).                    (W6-PORT-SAT)
+
+すべての selected through states が added exterior cuts の singular endpoints として使われ、余分な through state は存在しない。残り2資源は正確に material ports の欠損に割り当てられる。W=4 tip-bearing torus は R(P)=6,w(P)=1 なので q_sel(P)+s(P)≤4。
+
+さらに D-on の内部 through site に port があるなら、その selected straight carrier は material circle に接する。through owner の straight boundary は局所半円板を占め、material の二円弧 germ はその内側に入れない。through line が円に非接線なら二円弧 germ は line の両側に入るので矛盾。従って center c、port z、through direction u に対し (c−z)·u=0、center は through owner の反対側。D-on の straight germ は record transport から得られるため u の成分は §9 の一位相係数体に属す。これは外周 port の既存接線制約（Q R04 §6.6）を内部 through port に拡張する。
+
+この評価は E の mark/free endpoint を D の missing occurrence と同一視するのではなく、両者を physical resource に課金する。W=6 の残存二型をどちらも否定するには不足する。port が内部の非through site にある可能性、中心円板の重複、他 owner の横断回数は残る。
+
+### 10.4 W=4,6 の外周 row signs は単独では矛盾しない
+
+Q R03 O4-SINGLE-CIRCUITS の fixed outer profile では square 各辺は 1 の cross interval と a−1 の same-cap interval に分かれ、残りの octagon 4 sides は same-cap pairs。各 linked H_ext component は二つの square rows と対応する二つの octagon rows を結ぶ3 edge tree（ℓ=4,q_F=2,b=0）。他の成分は octagon whole sides の2-row pair（ℓ=2,q_F=0,b=0）。linked component は J-ROWS から x=2,y=z=c=ι=0 で symmetric equality、sole rim pair は二 even returns。したがって W=4 の外周 graph の parity/rank は整合し、IET の無理位相とは直接矛盾しない。W=6 の TWO-FLAT-COMPRESS 逆操作はこの一 paired interval を両端 correspondence に沿って二分し、q_F を2,b を1増加し、2-flat circuit（even）を一つ加える。残りの paths は保存される。これも J-ROWS を満たす。ゆえに external row signs だけを根拠にこの二つの torus profiles を否定することはできない。PORT-CHARGE と中心方程式・実在 word の追加が必要。
+
+## 11. 追補：固定 word skeleton ごとの代数位相の有限化
+
+**PHASE-POLYNOMIAL.** (4,8) の W=4,6 の compact torus residual について、有限外周 pairings とその実在 owner words、各 complement の基点・生成 words、個別 motion の符号・整数 phase exponents e_i・root-of-unity factors ζ_i を固定する。この固定 word/phase data ごとに §9 の生成位相 t はある非零 Laurent polynomial の根に限られる。従って有限個の代数位相候補を exact arithmetic で求められる。
+
+証明。有限 cyclotomic field F に全 ζ_i、i=sqrt(−1)、両親の参照方向と座標を入れる。E Lem.4.1 より a∉F。motion multiplier ζ_i t^{e_i} の実部・虚部を形式変数 z を使い
+
+    (ζ_i z^{e_i}+ζ_i^(−1) z^(−e_i))/2,
+    (ζ_i z^{e_i}−ζ_i^(−1) z^(−e_i))/(2i)
+
+と書く。unit circle の z では実直交行列（符号−なら反映も含む）。実在 t の値に依存せず Laurent coefficients は F。B R02 §2.2 DFA_ext の finite linear system を作る。未知数は refined exterior endpoints、owner translations、side interval signed lengths、P の common fixed point。式は両 host の prescribed tip coordinates、side collinearity、全 return endpoint word equations、P の生成 affine word が common fixed point を固定する式である。disk の word は free graph で自明。これらの行列成分は F[z,z^(−1)] にあり、右辺は b0+a b1（b_j は F の定数 vector）。必要なら reference origins を固定してよい。固定した位相・符号 data は実在 word 由来なので X の determinant character に対応する。
+
+M(z) の rank over F(z) を r とする。拡大体 F(a)(z) 上で augmented matrix [M(z), b0+a b1] の rank が r と仮定する。すると有限個の例外を除く unit circle のすべての z で rank M=r、augmented rank=r、特に超越的な unit z で実線形 system が可解（行列と右辺は実、複素解の実部でよい）。しかし F(z) に a が属すことはない。B R02 §2.2 の formal HD argument を用いる。実方向行列の体 K⊂F(z) に対し a∉K なので one-scale b0-only の解が得られる。その formal endpoint data も共通固定点式を満たし、HD により両親の signed area が等しい。一方は unit polygon、他方 collapse なので矛盾。ここでは元の piece geometry を z に対して新たに実現できるとは仮定していない。formal HD の結論は固定 word と端点式だけで成立する。
+
+ゆえに augmented generic rank は r より大きい。非零の (r+1)-minor P(z) を一つ選ぶ。実在 t における rank M≤r（全 (r+1)-minor 恒等零）で、右辺は可解なので augmented rank≤r。従って P(t)=0。P は F(a) coefficients の非零 Laurent polynomial、monomial を掛けて ordinary polynomial となる。□
+
+この結論は B R02 §2.3 の「generic algebraically independent angles では separating field に留まる」という既存観察を、§9 の phase rank1 と finite endpoint/center constraints を利用して、固定 word data ごとの有限 algebraic candidate extraction に強める。実在円弧の向き・半径・strict sector constraints は別途検証する必要がある。T R05 MACRO では macro chain 数が有界でも raw word lengths は無界のままなので、これを (4,8) 全体の有限決定手続きと混同してはいけない。ζ_i の位数、e_i、word lengths の一様上限をまだ得ていない。
+
+### 11.1 追加の torsion 制約
+
+X orientable の場合に限り、actual linear loop group L⊂U(1)、N の visible subgroup C⊂L は有限 cyclic。L/C の rank は1（§9）。任意素数 p に対し F→L/C→(L/C)/p(L/C) は全射 homomorphism、N 上零。§5.2 の symplectic proof を F_p 係数で行うとこの quotient の dimension は≤1。有限生成 rank1 abelian group に非自明 torsion があればその素因子 p で dimension≥2。従って L/C≅Z、L の torsion は C に尽くされる。square/octagon の visible relative rotations は π/4 の整数倍なのでその位数は8の約数。鏡映混在時は §9 の mod2 proof を L_rot/C_rot の signed cocycle に適用して、quotient に2-primary torsion がないことまで従う（odd torsion はここでは排除しない）。C_rot は visible preserving subgroup の像。visible reflection が存在するのでその軸を gauge として linear loop を rotation と reflection bit に分解し、mod2 で符号を落とす。L_rot の有限2-primary 部分は visible subgroup に既に含まれる。
+
+従って §9 の rational dependence を、全保存の場合には uα+vβ∈(π/4)Z へ強められる（実際の回転角は mod 2π）。ただしこれも α/β の無理性を排除しない。
+
+## 12. 最終結果の台帳
+
+- 完成：任意 Jordan への E の一般下界・等号剛性の移植（J-ROW, J-BOUND, J-EQUALITY）、strict gcd 分枝の等号自体の排除（J-STRICT-GCD）、近下界多角形化（J-LOW-SLACK）、selected straight carrier の全 row graph と local port charge（J-SELECTED-ROWS, ROW-EXCESS, PORT-CHARGE）。
+- 完成：正方形―正八角形の残存 compact torus に対する鏡映込みの PHASE-RANK-ONE、代数的生成位相と有限 word data ごとの PHASE-POLYNOMIAL、上記 torsion 条件。ANCHOR-AREA は既存 DFA_ext の別証明であると明示した。
+- 未完：両 W=4,6 の D-on/off を全て排除する定理、LOCAL-CONE の無条件化、raw words の一様有限化、C12 の残存5組の閾値同値性、および全4ピース存在・不存在の分類。(4,8) の既存 [4,5] と7/12の台帳は変更しない。
+- 固定入力の全 Lean proof closure の再検証はしていない。E の Thm.1.1–1.3 の主張範囲と、上記使用した数理補題・Lean landmarks は明記した。すべて新規結果は紙上証明であり、第三者査読はない。今回未実行の有限列挙やソフトウェア検証を完成したものとはしない。
