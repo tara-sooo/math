@@ -126,7 +126,7 @@
 lake build +CurvedDudeney.Direct:olean
 lake env lean -DwarningAsError=true DirectExamples.lean
 lake env lean -DwarningAsError=true AuditDirect.lean
-lake build +CurvedDudeney.Direct.DiskClassification:olean +CurvedDudeney.Direct.StripVisits:olean
+lake build +CurvedDudeney.Direct.DiskClassification:olean +CurvedDudeney.Direct.StripFamily:olean
 lake env lean -DwarningAsError=true AuditDirectSkeleton.lean
 lake env lean -DwarningAsError=true AuditDirectPolygons.lean
 lake env lean -DwarningAsError=true AuditDirectTransport.lean
@@ -137,6 +137,6 @@ python3 scripts/check-v6-role-snapshots.py
 
 [DirectExamples](../DirectExamples.lean) では長さ2の区間が長さ1の二つの区間と部分的に重なる例を検査する。算術テストは6組、7組、6組の例外、局所上限が総数からは出ない例を含む。[AuditDirect](../AuditDirect.lean) は短縮経路の補助定理を含め、推移的な公理依存が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まるかを検査する。
 
-幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理、[AuditDirectPolygons](../AuditDirectPolygons.lean) の45定理、[AuditDirectTransport](../AuditDirectTransport.lean) の25定理から推移的に検査する。`AuditDirectPolygons` には `J` から選択区間と切れ目の上限を取り出す例と、補領域の仮定から円板数と三角形の頂点の所属を取り出す例がある。
+幾何との接続は [AuditDirectSkeleton](../AuditDirectSkeleton.lean) の18定理、[AuditDirectPolygons](../AuditDirectPolygons.lean) の45定理、[AuditDirectTransport](../AuditDirectTransport.lean) の34定理から推移的に検査する。`AuditDirectPolygons` には `J` から選択区間と切れ目の上限を取り出す例と、補領域の仮定から円板数と三角形の頂点の所属を取り出す例がある。
 
 [`research/dudeney-curved-direct-lean` の検証](../../../../.github/workflows/dudeney-fast-ci.yml) では、対象の Lean ファイルなどをプッシュすると GitHub Actions が [短縮経路の三つの入口](../fast-ci-request.json) と依存先を Lake でビルドし、使用例と公理依存を検査する。既存の Alpha・Beta・Eta も通常のモジュールとして読み込む。上記の Python スクリプトは固定入力や既存仕様を別途確認するために使える。

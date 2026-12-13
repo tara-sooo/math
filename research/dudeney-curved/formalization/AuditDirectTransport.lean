@@ -1,6 +1,6 @@
 import CurvedDudeney.Direct.PairedSides
 import CurvedDudeney.Direct.ReturnTrace
-import CurvedDudeney.Direct.StripVisits
+import CurvedDudeney.Direct.StripFamily
 import Lean.Util.CollectAxioms
 
 /-! Check limiting endpoint transport and the separation of return strips. -/
@@ -14,7 +14,10 @@ run_cmd do
     ``blocked_pair, ``opposite_of_free, ``Across.disjoint, ``Assignment.receives,
     ``Assignment.mate_square, ``Assignment.separated, ``Assignment.paired_sides,
     ``closed_unique, ``Matching.prefix_unique, ``Matching.reverse_crossing,
-    ``Straight.Leg.wide, ``Straight.Pairing.visit_unique]
+    ``Straight.Leg.wide, ``Straight.Pairing.visit_unique,
+    ``base_eq, ``return_avoids_kept, ``return_not_mark, ``return_unmarked,
+    ``strips_disjoint, ``strip_segment, ``removed_compact, ``removed_unmarked,
+    ``kept_avoids_strips]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name

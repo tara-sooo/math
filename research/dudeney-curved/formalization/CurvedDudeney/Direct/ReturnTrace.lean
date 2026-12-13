@@ -21,7 +21,7 @@ structure Trace (J : IncidenceGeometry I) (S : SkeletonCertificate F)
     (run (system J S).matching.step n x).label = b ∧
     loc (run (system J S).matching.step n x) = γ t
 
-private theorem motion_iso (v : Motion) : Isometry v.eval := by
+theorem motion_iso (v : Motion) : Isometry v.eval := by
   apply Isometry.of_dist_eq
   intro s t
   rw [Real.dist_eq, Real.dist_eq]
