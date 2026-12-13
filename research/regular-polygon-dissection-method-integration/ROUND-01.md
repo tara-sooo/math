@@ -14,7 +14,9 @@ H>gcd(m,n) で等号なら、両親の tip を含む補曲面は存在せず、�
 
 この場合の局所欠損は整数で、全補曲面を通じてちょうど一つの単位欠損となる。外部論文の vertex graph 自体を Jordan 境界に持ち込むのではなく、有限外周 row graph と owner-cylinder 補曲面を組み合わせるのが鍵である。
 
-**ANCHOR-AREA.** すべての局所補曲面の affine holonomy がそれぞれ固定点を持つなら、辺長比は全実在 owner motion の線形部と親の辺方向が生成する実係数体に属す。曲線弧には面積や接線を付与せず、局所中心を用いた端点差の線形評価を使う。この条件は正方形―正八角形の残存コンパクトトーラス型で成立する。さらに全運動が同一向き符号の場合、無理回転の位相の有理階数はちょうど一で、正方形―正八角形では生成位相が代数的・非根の unity でなければならない（§5）。
+**J-STRICT-GCD / J-LOW-SLACK (§8).** H>g なら J-BOUND の等号自体が不可能で、4d_J≥m+n+7−H。任意の H で 4k−m−n−4+H≤3 の Jordan 証人は負 Euler 補曲面を持たず、LOW-POLY により同数・同運動で多角形化できる。
+
+**ANCHOR-AREA.** すべての局所補曲面の affine holonomy がそれぞれ固定点を持つなら、辺長比は全実在 owner motion の線形部と親の辺方向が生成する実係数体に属す。曲線弧には面積や接線を付与せず、局所中心を用いた端点差の線形評価を使う。この条件は正方形―正八角形の残存コンパクトトーラス型で成立する。B R02 DFA_ext の common-fixed-point 分枝の別証明であり、新定理とは数えない。§9 の PHASE-RANK-ONE は鏡映を含め無理回転の位相の有理階数がちょうど一、正方形―正八角形では生成位相が代数的・非根の unity でなければならないことを示す。
 
 新しい一般定理は得られたが、トーラス二型の完全排除、LOCAL-CONE の無条件化、C12 の4ピース存在判定は未完。§6 の連立資源条件は今後の有限候補削減に使える。外部論文の3ピース排除そのものの一般 Jordan 化はここでは主張しない。
 
@@ -86,7 +88,7 @@ d=b−c−ι≥0 と置くと次の二 slack は J1,J2 から厳密に
     q_F−(x+y+2c−o+2ι)=2d+x+z+o−2,
     q_F−(ℓ_Q+y_P+2c−o+ι)=2d+x+ι+z_P+o−2 (ℓ_P>0).
 
-E Prop.3.3 (prop:rows, Wiring.symmetric, Wiring.side_cost) と同じ場合分けで非負。明示すると symmetric 側は x≥2 または d≥1 なら直ちに非負、x=0,d=0 なら z+o が正の偶数、x=1,d=0 なら o≥1 または両 rim に even return があって z≥2。one-sided 側は sole rim なら symmetric、linked なら x+ι≥1、これが1で d=0 のとき o≥1 または z_P≥1。parity は q_F≡y+o≡ℓ mod2 から得る。
+E Prop.3.3 (prop:rows, Wiring.symmetric, Wiring.side_cost) と同じ場合分けで非負。明示すると symmetric 側は x≥2 または d≥1 なら直ちに非負、x=0,d=0 なら z+o が正の偶数、x=1,d=0 なら o≥1 または両 rim に even return があって z≥2。one-sided 側は sole rim なら symmetric、linked なら x+ι≥1、これが1で d=0 のとき o≥1 または z_P≥1。x=0 の場合の parity は q_F≡y+o≡ℓ mod2 から得る（x>0 の crossing の mark parity を仮定しない）。
 
     q_F≥x+y+ρ+2ι,    ρ= o (o>0), 2 (o=0,c>0), 0 (c=0).   (J-ROWS)
 
@@ -128,6 +130,8 @@ gap arc の値は元の幾何面積ではなく有限加法的な端点評価で
 E Prop.4.3 (prop:visible; Diagram.visible_of_separation) は vertex graph の非tree free endpoint を強制する。J-DISK はそれと同一の graph 命題ではないが、以下の資源証明に必要な nondisk 回路の存在を強制する。物理的 free endpoint と D 上 missing occurrence を同一視しない。
 
 ### 3.3 HD/AQ との関係
+
+追補照合：B R02 §2.2 DFA_ext は nonnegative Euler または common-fixed-point の各補曲面に対して有限線形系と height displacement を使う既存定理である。ANCHOR-AREA はその固定点分枝の直接的端点評価による別証明であり、独立の新下界と数えない。両親の方向と全 motion entries が既に同じ K に入るなら、本証明では cross を別途仮定しないが、no-cross の未知の相対 phase を消去できるという主張ではない。
 
 record の第一式は K-linear projection された exterior vector cocycle の determinant 2-form で、E の方向適応面積は全自由直線方向を許すため、各辺を別 frame で評価する。ここでは実際の外周方向が係数体に入る場合に限定し、同一 frame で評価する。一方 gap の anchor は局所 affine cocycle の translation 部を local coboundary として消す選択である。HD の boundary height defect、AQ の面積形式が同じ determinant と translation telescoping を持つことから、この場合の障害は局所係数 cohomology と共通の構造を持つ。ただし E の任意方向の非 K 線分に対する aligned form と、AQ の有限行列そのものが同型という主張はしない。J-PIN は純粋な F2 incidence rank であり、実係数の Hermitian rank HKR/RHKR とは異なる必要条件。両方を同一 exterior pairing に課すことができるが、その rank の単純加算は未証明。
 
@@ -178,7 +182,7 @@ s>0 のとき r=0。P が disk なら no-cross のため m-cap の boundary vert
 
     2C_m≤m−A(m),  2C_n≤n−A(n).                 (J-EQUALITY)
 
-E Lem.5.3, Eq.5.2, Thm.1.2 等号部 (Diagram.separate_vertices, Diagram.separate_rows, Diagram.joint_bound) の Jordan 版である。さらに例外成分以外の pure P は disk、かつ (ω_P,w(P))=(2,0) または(1,1)。cornerless の欠損0成分は χ=w=0 となるが、全境界回路は refined exterior vertex を含むのでそのような成分は存在しない。例外成分の可能性は (i) pure nondisk χ=0, ω+w=2、(ii) cornerless χ=0,w=2、(iii) pure disk ω+w=4 に限る。cornerless χ=−1,w=0 は境界 vertex の必要性から不可。χ=0 の連結境界付き補曲面は annulus または Möbius band。したがってこの等号分枝では、負 Euler 補曲面が残らない。なお例外成分が disk のみという可能性は J-DISK で排除される。ゆえに例外は (i) または (ii) の一つの χ=0 成分で、残りすべて disks である。Q の局所低階数同値性を適用できる正確な条件は別途その補題の仮定を確認する。
+E Lem.5.3, Eq.5.2, Thm.1.2 等号部 (Diagram.separate_vertices, Diagram.separate_rows, Diagram.joint_bound) の Jordan 版である。さらに例外成分以外の pure P は disk、かつ (ω_P,w(P))=(2,0) または(1,1)。cornerless の欠損0成分は χ=w=0 となるが、全境界回路は refined exterior vertex を含むのでそのような成分は存在しない。例外成分の可能性は (i) pure nondisk χ=0, ω+w=2、(ii) cornerless χ=0,w=2、(iii) pure disk ω+w=4 に限る。cornerless χ=−1,w=0 は境界 vertex の必要性から不可。χ=0 の連結境界付き補曲面は annulus または Möbius band。したがってこの等号分枝では、負 Euler 補曲面が残らない。なお例外成分が disk のみという可能性は J-DISK で排除される。ゆえに例外は (i) または (ii) の一つの χ=0 成分で、残りすべて disks である。§8.1 ではこの唯一の χ=0 成分も cap parity に矛盾することを証明する。
 
 ### 4.4 系と数値的強化
 
@@ -210,7 +214,7 @@ Q R04 §8 と R02 OCTB/R03 の残存分類を固定前提とする。W=4,6 の�
 
 ANCHOR-AREA により a=√(2(1+√2))（octagon unit side に対する square side） は K=K0(全 owner matrices entries) に属す。K0⊂K∞（全 rational-angle sine/cosine の実係数体）で、E Lem.4.1 は a∉K∞ を与える。よって残存型は単に局所無理回転を持つだけでなく、実際の motion field が a を含まなければならない。任意の曲線残余を許しても、この条件から逃れられない。特に全 motion が rational-angle 行列の候補は排除される。
 
-### 5.2 PHASE-RANK-ONE（全 owner 同一 determinant の場合）
+### 5.2 PHASE-RANK-ONE の最初の向き保存証明（§9 で鏡映を含め強化）
 
 条件を明示する：X が orientable、同値に全実在 owner maps の determinant が同じ（target chart を反転すれば全 +）。この場合の残存コンパクトトーラスでは、相対回転位相の R/πQ における Q-rank はちょうど1。
 
@@ -222,7 +226,7 @@ ANCHOR-AREA により a=√(2(1+√2))（octagon unit side に対する square s
 
 さらに有限生成な owner 位相群の torsion quotient は rank1 の自由 Abel 群。ある非根の unity t∈U(1) を生成元の lift として、relative rotation multipliers は ζ_i t^{e_i}（ζ_i roots of unity, e_i∈Z）。実在 cross return 一つの multiplier は root of unity なので、最初の owner map の絶対位相も同じ形になる（cross word は二 placement 間で一回余分に forward owner を通る）。従って K⊂Q^ab(t)（実部分への包含）。§5.1 より a∈Q^ab(t)。もし t が超越的なら Q^ab(t) の代数数は Q^ab に限られ、a∉Q^ab（real cyclotomic field は K∞）に反する。よって t は代数的かつ非根の unity。a²∈Q(√2)、a∉Q^ab なので [Q^ab(t):Q^ab] は偶数。
 
-これは、例えば自由な超越位相を用いた円弧交換構成では正方形―正八角形のこの型を実現できないという新しい障害である。非 orientable X には上の symplectic 制約を無条件には適用しない。P が orientable であることだけでは X の orientability は従わない。外部 E Prop.7.3 の三 owner 線形群剛性を四 owner に持ち込む際も同じ区別が必要。
+これは、例えば自由な超越位相を用いた円弧交換構成では正方形―正八角形のこの型を実現できないという新しい障害である。非 orientable X には上の Q 係数 symplectic 制約を無条件には適用しない。ただし §9 で mod 2 位相 lattice を使いこの制限を除去する。P が orientable であることだけでは X の orientability は従わない。外部 E Prop.7.3 の三 owner 線形群剛性を四 owner に持ち込む際も同じ区別が必要。
 
 ### 5.3 free endpoint、端点不足、円弧手術の限界
 
@@ -264,3 +268,87 @@ E §9 triangle-square における二つの回転・半回転・鏡映に関す�
 4. 4-pieces の個別候補では、k=3 の saturation が4で失われる四単位の追加資源を J0/J-ROWS の局所配分で限定する。特に (3,6),(4,6) で mixed/nondisk component の候補を明示的に列挙する。
 
 総括：本ラウンドは外部結果の単なる再証明でなく、任意 Jordan への一般下界と等号剛性の拡張、曲線残余の係数体障害、条件付きトーラス位相 rank 制約を与えた。正多角形の最小値同値性自体はなお未解決。全 C12 の存在・不存在表を新規定理によって確定したわけではない。
+
+## 8. 追補：厳密 gcd 等号の完全排除と一般の近下界多角形化
+
+### 8.1 J-STRICT-GCD
+
+§4.3 の H>g, 4k=m+n+6−H の仮定の下、すべての補曲面は pure-tip または tip-free、N は二つの cap components に分離する。a_P の総和1と J-DISK より唯一の χ=0 補曲面 A が存在し、他は disks。X が連結なので A は両 N components に接する。Möbius band は一境界回路だから不可。A は annulus で各 cap に一つずつ境界回路を持つ。
+
+mod4 より少なくとも一方の rim は奇数。これを m とする。角度合同より m の全 tips は同じ pure P_m に属し、重み ω=1（H=A(m)+A(n), A(m)=1）。no-cross なので m-rim の区間はすべて同じ cap 内で対になるから
+
+    m+w_m≡0 mod2、よって w_m は odd.       (NC-PAR)
+
+P_m=A と仮定すると a_A=1,χ(A)=0 から w(A)=1。A の n 側境界回路には n-tip がないので最低1 flat が必要。従って m 側 flats は0。他の disks は m-tip を持たず、no-cross では n-tip disk は m-cap に触れず、tip-free disks は存在しない。ゆえに w_m=0、矛盾。
+
+P_m が disk なら a=0 から w(P_m)=1。A の m 側境界回路は tip-free だから正数 b_m の flats を持つ。他の m-cap disks は存在しない。NC-PAR より b_m は正の偶数、従って b_m≥2。A の総資源は ω_A+w(A)=2 なので ω_A=0,w(A)=2、A の n 側境界回路には tip も flat もない。B R01 §1.3 の「各 boundary circuit は少なくとも一つ refined exterior vertex を持つ」に反する。
+
+以上、等号の全可能性が消え、
+
+    4k≥m+n+7−H   whenever H>g.             (J-STRICT-GCD)
+
+これは E の一般下界単独を強化する場合がある。例えば m=5,n=11 なら H=2>g=1、E 一般下界 k≥5 に対して k≥6。より一般に互いに素の奇数 m,n で m+n≡0 mod4 の全対について E の k≥(m+n+4)/4 を k≥(m+n+8)/4 に強化する。B の全既存個別排除との最終 envelope 比較や文献優先権は主張しない。
+
+### 8.2 J-LOW-SLACK
+
+J-BOUND の右辺を B_*=m+n+6−H とし D_*=4k−B_*+2 とする。負 Euler の補曲面が一つでもあれば D_*≥4。
+
+証明：J-DEF の中央項は最低2。全 tips disks なら第三項も≥2。そうでなければ第一項≥1。mixed-tip P が存在し一方が奇数なら J4 で第三項≥1。両 rim 偶数なら D_* 偶数なので3以上から4以上。mixed-tip P が存在しない場合、負 Euler P が tip-bearing なら pure weight/parity より局所 ω−2χ+w≥4。負 Euler P が tip-free ならそれ自体が最低2を持ち、別の tip-bearing nondisk が最低2を持つ。全場合4以上。□
+
+従って 4k−(m+n+6−H)≤1 の Jordan 証人は全 P が χ≥0。T R05 §3 LOW-POLY の仮定に一致し、同数・同実在運動・物理接触位相（有限細分を除く）を保つ多角形化ができる。
+
+特に K_*=ceil((m+n+6−H)/4) とし、m+n+6−H≡0 または3 mod4 なら d_J≤K_* ⇔ d_poly≤K_*。もし d_J がこの下界を達成すれば d_poly=d_J。全 k の条件付き最小値同値性である。H>g で右辺が4の倍数なら §8.1 により双方不存在で、その場合の同値性は空虚。H=g または丸め余剰1では非空虚な適用可能性が残る。
+
+(4,8),k=4 では D_*=4 でちょうど定理の限界。これで TORUS-DICHOTOMY の全残余を消したとはしない。
+
+### 8.3 GEN/CG/CG0、HKR/RHKR
+
+B R03 §2 の E_0=gcd(m,2)+gcd(n,2), G=max(g,E_0), longer/shorter ratio L_*>1, λ=1+1/(ceil(L_*)−1) による CG は
+
+    k≥1+ceil((m+n−2G+(G−E_0)/λ)/4).
+
+CG0 は λ≤2 による比不要の下界、GEN は (G−E_0)/λ 項なし。J-BOUND は k≥1+ceil((m+n+2−H)/4)。A(j) は gcd(j,2) 以上その2倍以下なので E_0≤A(m)+A(n)≤2E_0。H=g のとき G=g、J-BOUND の ceiling 内分子と CG の差は 2+g−(g−E_0)/λ>0。H>g のとき H≤2E_0,G≥E_0 なので差は
+
+    2+2G−H−(G−E_0)/λ≥2+G+E_0−H≥2.
+
+よって J-BOUND は全対で CG/CG0/GEN 以上（整数丸めで同値の場合あり）。J-STRICT-GCD はさらに strict equality による余剰を要求する。この比較は B の全幾何強化・個別分類を置換するものではない。
+
+B R02 §10 SKR-HKR は ordered side-pairing の unsigned incidence kernel の skew rank と scale cross rank（人工 endpoint cycle の偶奇・signed basepoint sums）に関するもの。B R03 §6.2 RHKR は reflecting data の mixed rank ρ_real,t_real、defect D_def、parallel correction d0 について
+
+    ρ_real+ceil(t_real/2)+D_def≤2k−5+d0
+
+を要求する。ρ_real は本稿 J-ROWS の ρ と異なる。反映を無視した complex HKR の代入は不可。J-ROW の F2 cut/cycle rank は同じ side multigraph に属するが、HKR の ordered skew pairing は順序・符号も読むため同一 rank ではない。J-DEF/J-PIN の等号条件を満たす候補に HKR/RHKR を追加することが正しい結合方法。未実行の数値排除を主張しない。
+
+## 9. 追補：鏡映を含む PHASE-RANK-ONE
+
+§5.2 の向き保存仮定を除去する。一般に N 連結、補曲面が一つの once-holed torus P と disks のみ、親辺方向が有理角、P に無限角の回転があるとする。X は非 orientable でもよい。全 owner loop linear multipliers の rational-angle quotient は有理 rank 1。
+
+F=π1(Γ) を第一 placement を基点とする free group とする。線形部の determinant δ:F→{±1} と complex multiplier u(w) を用いる。向き反転なら z→u(w) conjugate(z)。位相 λ(w)=arg u(w) mod πQ は well-defined で
+
+    λ(wv)=λ(w)+δ(w)λ(v).
+
+両 cap を独立に水平第一辺で置いた座標で、すべての実在 exterior return multiplier は root of unity（反映時も二方向と determinant により決定）。従って F における N loop image 上 λ=0。
+
+δ が非自明なら N に reversing loop が存在する。X は N と P と disks の貼合せ、すべての貼合せ境界は一回路で N は連結。van Kampen で π1(X) は N と P の基づけた loops によって生成される。determinant character は X の orientation character（T R01/R05）だから orientable P 内の loop は全て δ=+1。N も全 + なら q_* 全射に反して δ 全体が自明。よって δ(s)=−1,λ(s)=0 の N-loop image s を選べる。
+
+右から s を掛けても λ は変わらず δ だけ変わる。従って Λ=λ(F) は preserving subgroup の像に等しく加法群をなす。δ 自明の場合も同じ。Λ は有限個の owner free generators の λ 値で生成される torsion-free finitely generated abelian group（R/πQ は Q-vector space）、rank r の free Z-module。
+
+mod 2 では符号 δ が消え、
+
+    λ_2:F→Λ/2Λ≅F2^r
+
+は全射 homomorphism となる。q_*:π1(X)→F 全射。双対の引戻し U⊂H^1(X;F2) は dim U=r、N に制限すると0、Γ は graph なので U の任意二元の cup product は0。
+
+F2 係数なら X の orientability を必要とせず閉曲面の mod 2 fundamental class がある。N に一境界 torus P と disks を貼り、各貼合せ境界は separating。Mayer–Vietoris より
+
+    ker(H^1(X;F2)→H^1(N;F2)) ≅ H^1(P;F2).
+
+具体的に P の二 handle curves の mod 2 dual classes を P 内部に支持させ X に延長する。境界制限は0（一境界は H_1(P;F2) で零）、N への制限も0。これら二元は X で交差数1を持ち、kernel の dimension2 を満たす。cup pairing はこの kernel 上 nondegenerate alternating。N が非 orientable でも変わらない。U は isotropic なので r≤1。無限位相の実在回転から r≥1。従って r=1。□
+
+この証明は orientation-twisted Q cup product の退化を回避するため、実際の finitely generated phase lattice の mod 2 reduction を先に取る。R/πQ 全体を F2 に還元したのではない（そのような還元は零）。reversing loop の λ=0 が全射性の重要な箇所。
+
+Q R04 の (4,8) W=4,6 の残存 P は仮定を満たす。鏡映を含め rank1。非根の unity t を Λ の生成元の実際の angle lift とすれば F の各 multiplier は ζ t^e（ζ root of unity,e∈Z）、determinant は別に ±。参照 owner A0 を固定すると各 A_i=A0 B_i, B_i relative loop。実在 cross return の線形部は A0 B（B loop word）で multiplier は root of unity。従って A0 も全 A_i も Q^ab(t) の成分を持つ。t の複素共役は t^−1 なのでこの体は conjugation-stable。
+
+§5.1 ANCHOR-AREA（または既存 DFA_ext）により a=√(2(1+√2))∈Q^ab(t)。E Lem.4.1 の a∉K∞ より a∉Q^ab。ゆえに t は代数的で、[Q^ab(t):Q^ab] は2の倍数。二円弧交換の二回転位相 α,β は整数係数の非自明関係 uα+vβ∈πQ を持つ。
+
+rank2 の独立位相型を鏡映も含め排除したが、rank1 でも α/β が無理数であり得る（例 α/π が無理数で β=α+π/4）。従って TORUS-DICHOTOMY の全排除ではない。係数体に a を含む代数的位相が実際の外周 word と中心制約を満たし得るかが次の課題。
