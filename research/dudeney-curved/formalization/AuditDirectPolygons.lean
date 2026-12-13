@@ -1,4 +1,4 @@
-import CurvedDudeney.Direct.CornerSample
+import CurvedDudeney.Direct.CornerArrival
 import Lean.Util.CollectAxioms
 
 /-! Check both the side-count argument and the use of the existing
@@ -19,7 +19,8 @@ run_cmd do
     ``Carrier.Assignment.no_branch_at_tip, ``Carrier.Assignment.exceptional_endpoint,
     ``Carrier.same_ray, ``Carrier.Trace.full_normal, ``Carrier.Assignment.exceptional_trace,
     ``Carrier.Trace.start, ``Carrier.Trace.advance, ``Carrier.Trace.switch_owner, ``Carrier.transfer_image,
-    ``Carrier.Trace.move_corner, ``Carrier.contactPair_of_free, ``Carrier.ContactPair.switch_corner]
+    ``Carrier.Trace.move_corner, ``Carrier.contactPair_of_free, ``Carrier.ContactPair.switch_corner,
+    ``Carrier.Trace.start_corner, ``Carrier.Trace.interior_end, ``Carrier.corner_arrival]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   for name in roots do
     let deps ← collectAxioms name
