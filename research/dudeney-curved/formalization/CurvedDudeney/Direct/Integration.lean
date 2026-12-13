@@ -1,4 +1,5 @@
 import Mathlib
+import CurvedDudeney.RoundFour
 
 /-!
 Finite cut parity and scalar radical elimination for the direct exterior route.
@@ -210,5 +211,22 @@ theorem endpoint_incidence_bound {V E S : Type} [Fintype V]
   have ds := Finset.card_sdiff_of_subset subset
   have le := Finset.card_le_card subset
   omega
+
+/-- The direct route needs only the three-piece contradiction at its final
+interface. The existing small-piece, four-piece and scale theorems are reused.
+This theorem does not supply the three-piece contradiction. -/
+theorem minimum_of_three (exclude : Three → False) : MinimumFour := by
+  refine ⟨Eta.upper, ?_⟩
+  intro k hk hd
+  by_cases hs : k < 3
+  · exact Alpha.smallExclusion k hs hd
+  · have he : k = 3 := by omega
+    subst k
+    obtain ⟨D⟩ := (dissection_iff triangle (square equalAreaSide) 3).mp hd
+    exact exclude D
+
+theorem arbitrary_minimum_of_three (exclude : Three → False) :
+    ArbitraryScaleMinimumFour :=
+  assemble_arbitrary (minimum_of_three exclude) Eta.smallScaleRigidity
 
 end CurvedDudeney.Direct.Integration
