@@ -75,21 +75,21 @@ theorem residual_pieces {C : Set Plane} (circle : IsJordanCurve C)
         (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩), whole i ⟨hi, he⟩ hx⟩, hi⟩
 
 variable {D : Three} {I : Incidence D} {F : Skeleton I}
-  {J : IncidenceGeometry I} {S : SkeletonCertificate F}
+  (J : IncidenceGeometry I) (S : SkeletonCertificate F)
   {G : Finset (Band (Occ F))} (P : (system J S).straight.Pairing G)
 
 /-- An arc description of the already chosen strip bases. -/
 structure StripArcs where
-  piece : StripIndex P → Fin 3
-  arc : StripIndex P → Arc
+  piece : StripIndex J S P → Fin 3
+  arc : StripIndex J S P → Arc
   boundary : ∀ j, (arc j).carrier ⊆ frontier (D.pieces (piece j))
-  image : ∀ j, stripBase P j = Prod.mk (piece j) '' (arc j).carrier
+  image : ∀ j, stripBase J S P j = Prod.mk (piece j) '' (arc j).carrier
 
 theorem strip_arcs
     (cover : Band.Cover ((system J S).straight.points (system J S).matching.regular) G) :
-    Nonempty (StripArcs P) := by
-  choose i x y spec using strip_segment P cover
-  have ne (j : StripIndex P) : x j ≠ y j := by
+    Nonempty (StripArcs J S P) := by
+  choose i x y spec using strip_segment J S P cover
+  have ne (j : StripIndex J S P) : x j ≠ y j := by
     intro eq
     have length := (spec j).1
     rw [eq, dist_self] at length
@@ -103,7 +103,7 @@ theorem strip_arcs
     exact (spec j).2.1
 
 namespace StripArcs
-variable {P} (B : StripArcs P)
+variable {J S P} (B : StripArcs J S P)
 
 /-- The strip ends are retained when removing the relative interiors. -/
 def remainder (i : Fin 3) := frontier (D.pieces i) \
@@ -118,7 +118,7 @@ theorem pieces_exist (i : Fin 3) : Nonempty (Pieces (B.remainder i)) := by
 def pieces (i : Fin 3) : Pieces (B.remainder i) := (B.pieces_exist i).some
 
 theorem stays {i : Fin 3} {x : Plane} (hx : x ∈ frontier (D.pieces i))
-    (off : (i, x) ∉ removed P) : x ∈ B.remainder i := by
+    (off : (i, x) ∉ removed J S P) : x ∈ B.remainder i := by
   refine ⟨hx, fun hit => off ?_⟩
   obtain ⟨j, hj⟩ := mem_iUnion.mp hit
   apply mem_iUnion.mpr
