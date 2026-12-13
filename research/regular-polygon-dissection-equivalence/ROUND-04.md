@@ -2,7 +2,7 @@
 
 2026-12-13 JST。正面積等面積の正多角形、閉 Jordan 円板による厳密閉被覆、内部の対ごとの素性、個別の任意平面等長変換（鏡映を含む）。一般境界の整長性、面積零、接線の存在を仮定しない。
 
-## 0. 主結果（第1保存点）
+## 0. 主結果
 
 **TWO-PORT（一般 Jordan 残余の二分岐剛性）.** 非孤立残余が有限個の proper arcs/全円からなる既存の有限ギャップ定理の設定で、二側 material marked ports が高々2個の局所補曲面について、その局所線形群が有限なら実在同期は有限である。整長性を仮定しない。無限同期がある場合、二分岐の残余帯は theta graph の二区間交換へ還元され、その実際の二つの帰還等長変換の群はコンパクト無限型でなければならない。全体・局所 H_P が平面に稠密でも、実在帰還の小群を用いる。§2。
 
@@ -16,7 +16,7 @@
 
 **R2-MULTIBOUNDARY-POLY（任意ピース数）.** 正多角形間の任意の Jordan 証人について、chi=-1 の三穴球面および二穴射影平面の局所補曲面では実在残余が有限。したがって負Euler補曲面がこれらの型だけで、他が LOW-POLY 型なら同数・同運動多角形化できる。有限位数8を含む非結晶学的な境界回転や、局所の全平面稠密並進を排除仮定としない。§4。
 
-特に (4,8) の R03 §8 の384件の残存二穴射影平面型は全て同数・同運動多角形化できる。既存の R03 有限検査の件数に依存せず、三穴球面も同じ一般定理で処理する。W=4,6 の一境界回路コンパクト無限円弧型は §2 の一般的な剛性を適用してさらに検討する。現段階では (4,8) の無条件の4ピース閾値同値性は未完成。C12 の確定閾値同値性は7/12を維持。
+特に (4,8) の R03 §8 の384件の残存二穴射影平面型は全て同数・同運動多角形化できる。既存の R03 有限検査の件数に依存せず、三穴球面も同じ一般定理で処理する。W=4,6 の一境界回路型についても、§6 の **R2-KLEIN-POLY**, **TWO-PORT-DIRECT**, **TORUS-DICHOTOMY** により Klein 型を完全処理し、残るトーラス型を二つの向き保存円弧交換と端点所属の二分岐に限定する。§7 **LOCAL-CONE** は複数局所中心を許す明示条件付き同数以下構成。無条件の (4,8) 閾値同値性は未完成。C12 の確定閾値同値性は7/12。
 
 ## 1. 固定入力と用語
 
@@ -166,3 +166,164 @@ twice-punctured projective plane の局所 H_P の線形部は有限：生成元
 ## 5. 第1保存点の状態
 
 ブランチ開始点 a9b69ea53f8df30fbd0506c7ae7b44f02c3bad12 と一致確認済み。ROUND-04.md だけを追加する。§§2–4 の証明は前回の未保存の証明の復元ではなく新規の紙上証明。今回の二穴射影平面型処理は既存の有限検査再実行を必要としない（その検査自体の再実行はここでは未実施）。以下の追加研究はこの保存点を前提とする。C12 の確定同値数7/12、(4,8) の最小値同値性未決着。Context と他の研究ブランチは変更しない。
+
+
+## 6. 二分岐無限円弧の向きと位相
+
+**TWO-PORT-DIRECT.** TWO-PORT の非有限場合の theta 交換では、二つの実在帰還等長変換 f,g はいずれも直接回転でなければならない。大弧 J は一つの幾何円上の proper circular arc。二小弧の正角度長 x,L-x は比が無理数で、帰還は J の角度長 L を法とする通常の無理回転。
+
+**R2-KLEIN-POLY.** 正多角形親、任意ピース数の Jordan 証人で、chi=-1 の一穴 Klein 瓶補曲面の実在残余は常に有限。R2-MULTIBOUNDARY-POLY と合わせ、chi=-1 の四位相型のうち一穴トーラス以外の三型を全て同運動多角形化できる。
+
+**TORUS-DICHOTOMY.** chi=-1、一境界回路、コンパクト局所 H_P の無限残余は、向き保存二弧交換だけに限られる。その D は連結 cycle rank1、Delta+R_off=2。二つの二側 material ports は (i) 両方 D 上、Delta=2,R_off=0、または (ii) 両方 D 外、Delta=0,R_off=2（相異なる内部 trivalent sites）のいずれか。片方だけ D 上の型は不可能。前者では全未記録弧が material の円弧、後者では material は D に接しない。局所中心を全体共通中心と同一視しない。
+
+### 6.1 反転付き二区間円弧交換は有限
+
+§2.3 から真の無限残余では <f,g> の閉包が compact infinite。共通中心 c を取る。大弧 J の実在 R は有限 seed のこの群の軌道（と有限例外）に含まれる。J は連結非退化、R は稠密、軌道閉包は有限個の相異なる同心円および点に含まれる。従って J はただ一つの正半径円上の proper arc（J の二端点は相異なる）。その角度座標を [0,L]、0<L<2pi とする。f,g は等長で共通中心を固定し、角度長を保存する。
+
+§2.2(c) の二反転は既に有限。片反転の場合は J の順序を選び f が第一部分を反転、g が第二部分を保存とする。第一部分の角度長を x (0<x<L) とすれば、f の範囲は [L-x,L]、g の範囲は [0,L-x]。f,g の J 上の制限は必ず
+
+    T(theta)=L-theta   (0<theta<x),
+    T(theta)=theta-x   (x<theta<L).
+
+親円の全周ではなく proper J 上の枝に対する式である。順序・端点像から分枝のラジアン lift が一意に定まる。例外端点を避けた任意 theta は第二枝の有限反復で (0,x) に入る。その後 (0,x) への第一帰還は
+
+    theta -> (L-theta) mod x.
+
+これは mod x の involution。従って通常点の軌道は有限。途中で cut endpoints に達する点は、有限例外集合を削除した通常道として有限の区間交換反復で止まる。各例外状態の隣接数が有限であるので、有限例外を戻しても seed から到達する全通常成分は有限。矛盾。
+
+従って無限時は f,g とも保存。角度交換は
+
+    T(theta)=theta+L-x mod L.
+
+x/L が有理なら有限なので無理である。これは既存 R04 SECTOR-EXCHANGE と同じ角度の二分割構造を、任意 Jordan の局所二分岐 material から導出したもの。大弧の中心が親頂点・親内部にあることや、owner が扇形を埋めることは結論しない。QED.
+
+### 6.2 局所中心の配置と物理二側 port 数
+
+H_P が compact なら P の基点で共通中心 c が存在。各水平 slot または残余 level graph の連結成分に c を運ぶには P 内の任意の basing path を取る。二つの basing の差は H_P の loop なので c を固定する。従って運んだ中心は well-defined（物理座標で同一点となる）。特に物理 site に接する全 P 内 owner germs は同じ物理中心を持つ：それらは P の同じ level graph の頂点で接続し、q のこの水平移動は恒等。
+
+このことから一つの物理 site にある compact circular material germs は高々2本。各 germ の半径はその site と運搬中心の距離、正半径なら同じ一幾何円の左右二方向しかない。異なる seam germs が同じ方向の円弧を共有することは有限多重点・ordinary two-owner 性に反する。中心で非退化円弧 germ は無い。物理 site が真の多重点なら、二つの material germs が隣接して一つの owner の両側をなす場合に二側 port はちょうど1個、そうでなければ0個。三 real owners 以上の site で2個の owner が両円弧を共有することも不可能（両側の近傍を占め、第三 owner の interior approach が無くなる）。外周 site でも exterior germ は直線で非 material、同じ結論。
+
+従って D 上では各二側 port が一つの missing owner occurrence を消費し、D 外では各 port が一つ以上の internal resource を消費する：
+
+    A <= Delta + R_off.                         (CIRC-PORT)
+
+一般の非コンパクト H_P にこの site ごとの1-port 評価を適用しない。
+
+P が chi=-1,boundary count1、無限実在残余なら、外周回路の D-walk は owner graph で freely trivial でない（そうなら R05 GAP の自由消去で omega(P)=0）。D は連結（全 D edges は一つの boundary walk に使われる）、cycle rank b>=1。DEF より b>=2 なら Delta=R_off=0 で R_P 空。従って b=1、Delta+R_off=2。compact case の CIRC-PORT と既存 A>=2 から
+
+    A=2, Delta+R_off=2.
+
+全 missing D owner occurrences は material ports、D 外の各 resource unit も一つの port に対応。特に D 外には port 以外の内部多重点が無く、各 port は resource1 の trivalent site。二つの port は同一物理 site ではない（placement-tagged sites）。
+
+### 6.3 material surface の埋込みと向き
+
+二分岐の局所 material の theta graph component から compact subsurface S を作る。これは X の P に埋め込んだ surface であり、物理平面内の circle cluster そのものではない。
+
+構成の詳細。各 base interval の owner cylinder 内の product rectangle を用い、両水平端では material seam interval の actual ordinary matches を貼り合わせる。split slot では大 interval を実際の cut で二分し、小 interval の水平側と貼る。frontier endpoint では縦辺を自由境界とする。真の物理 site で material seam germs が隣接し一つの owner が両側 material を持つ場合、その owner sector の両側に二つの相手側 sector portions が付く。この局所 union は cyclic link の連続した一区間で、topological half-disk（boundary point）。二つの material germs が隣接せず、その間に非material sectors が両側にある場合、局所 union は二つの sector blocks が同じ物理頂点を共有する。ここは頂点の十分小さい disk-star 内で二つの blocks の端を分離して丸める。これにより実在 material bands の連結性・interval matching は保たれ、別々の block の偶発的な点接触を surface の追加の handle として数えない。全円 owner の場合も original marks で proper base intervals に分割して同じ局所操作をする。有限物理グラフと有限 material arc endpoints による有限の操作であり、P boundary の middle strips は直線 F 内にあるから S を P の内側に取れる。親外周に接する material site も P 内部の cap-gap collars によって P の実境界から隔てられている。
+
+この有限 band surface は §2.1 の split/match graph に regular thickening として対応する。各 owner rectangle を一本の interval-band として幅方向へ収縮し、whole-interval match を degree-two connection、split slot で隣接する二小 interval の貼り合わせを trivalent junction とする。頂点の rounded sector blocks はそれぞれ円板近傍、対応する band は長方形なので、この分解から graph への deformation retract が得られる。特に theta component の S は connected compact surface with boundary, chi(S)=-1。別の degree-two cycles は無限 material の component にはなれない（§2.1）。S の境界の q-word は実在 material interval endpoints と物理 site の遷移を辿る。丸めた小 disk-star 内の経路は q が level vertex に収縮する部分なので、実在端点による評価は変わらない。
+
+X の orientation character は q-word の determinant と一致する（固定一般理論 R05 §1）。S の二つの自由ループは theta の二小 edge と共通大 edge を用いた f,g（§2.1）。TWO-PORT-DIRECT より双方 det=+1、従って S は orientable。chi=-1 から S は pants または once-holed torus。
+
+pants は不可能。各 boundary word は material frontier の actual endpoint を固定する。theta component の全 material points は、各 slot で運搬された局所共通中心の同じ正半径円上にある（§6.1 の J と各 full-edge isometry）。従ってその boundary start は中心ではない。境界 word は向き保存で共通中心を固定し、同時に中心以外の実在 endpoint を固定するので identity。pants の群は境界語により生成されるから、H_S=<f,g> が恒等群となる。無理角度交換と矛盾。
+
+よって S は orientable once-holed torus、ただ一つの boundary circuit。その boundary 上に二つの二側 marked ports が現れる：split node の大 owner は両側連続、二つの小側 endpoints の間には非material fan があるため、その vertex block の端が境界経路に当たる。
+
+### 6.4 一穴 Klein 瓶を閉じる
+
+chi(P)=-1,boundary count1 の Klein bottle minus a disk とする。RANK2-HOL により、局所群は離散、または compact。compact finite も有限なので残り compact infinite。もし無限実在残余があれば §§6.2–6.3 の S（orientable once-holed torus）が P 内部に埋め込まれる。
+
+P minus int(S) は connected compact surface：S の境界は一つの円であり、その外側 collar は連結。各 complement component は P の連結性より S の境界に接続するから、その collar に属す一成分しかない。境界数2（P boundary と S boundary）、chi=chi(P)-chi(S)=0。従って annulus、orientable。S と annulus を一つの境界に沿って貼った P は orientable となる（annulus の向きを必要なら反転して貼る）。Klein 型に反する。
+
+従って R2-KLEIN-POLY. QED.
+
+R2-MULTIBOUNDARY-POLY と合わせ、正多角形の chi=-1 局所補曲面は、唯一の未処理位相である once-holed torus を除いて有限同期する。これは任意 k に成立する。局所 H_P が compact な場合についても、非向き保存の二弧交換を単に排除仮定にしていない。
+
+### 6.5 TORUS-DICHOTOMY の端点所属
+
+残る once-holed torus, compact infinite, actual infinite R の場合。§6.2 で D は連結 cycle rank1、Delta+R_off=2。D-collar は annulus（P が orientable）、一つの P boundary と一つの inner boundary。outer holonomy は identity、inner も identity。この collar に入る record-end sectors は全記録済み弧を含む K_P のもの。境界の各未使用側は一つの owner の unrecorded gap germ に対応する。
+
+Delta+R_off=2 の飽和条件から、D vertex の gap fans は次の二種しかない。
+- 1 unrecorded seam germ: 二つの端の D owner occurrences が同じ germ を共有。
+- 2 consecutive unrecorded seam germs: 中間の owner がただ一つの missing occurrence であり、必ず二側 material port。従って二 germs は共に material。長い fan や material でない missing owner は飽和に反する。
+
+別の gap fan が同じ物理 site に存在しても、境界追跡では fan を区別する。
+
+もし D の任意の unused side に非退化 material germ が隣接すれば、D-collar の inner boundary を一周する間、上の二種の fan それぞれで material germ が次へ保存される。owner vertical edges でも actual isometry が material を運ぶ。D owner の反対側は記録済み straight germ であり、従ってその material germ は owner の material frontier。こうして inner boundary の point-and-side walk が material surface S の boundary walk に一致する。二つの round-off を物理頂点で同一視するのではなく、同じ endpoint-side と gap-fan に沿って追跡する。S の境界も一回路だから、この一致はその全境界を尽くす。実際 S の boundary walk の各次の step は当該 fan/owner-side により一意、inner walk を一周して初めの同じ側に戻るので、他の未訪問 S boundary sides は別回路を作るしかない。特に二つの ports は双方 D にある。
+
+逆に一つでも二側 port が D 上なら、その2-germ fan の両端は記録済み owner sides に隣接するため、上の追跡が開始できる。従って D 上の ports が1個だけの型は不可能。
+
+両方 D 上なら Delta=2,R_off=0。S boundary が D-collar inner boundary を尽くすので、K_P と material-band set の union は P 全体を覆う。局所確認：全 once-used D edge の欠けた側は material、twice-used edge は既に両 sides 記録。D vertices では全 gap fans がこの material により埋まる。D 外の material vertices で非material に面する frontier sides は S boundary に属し、既に D にあるため存在しない。普通の band interior は開近傍を持つ。従って union は P で relatively open かつ closed（有限 compact records と finite compact material arcs）、非空かつ P 連結より P。これにより全 unrecorded owner arcs が円 material となる。直線記録を全方向同時同期できるとは主張しない。
+
+両方 D 外なら Delta=0,R_off=2。D に material が接すれば、その unused side に非退化 germ が存在（record interior は直線で material でない。D owner の片側は記録済み、D 上の material frontier は一側 germ）。上の追跡は両 ports が D 上という矛盾を生む。従って material は D から離れている。D 外の2 multi-sites は互いに異なる resource1 trivalent ports に限られる。非material gaps の一般形状は残る。
+
+TORUS-DICHOTOMY. QED.
+
+### 6.6 二つの港の物理円弧側符号
+
+各 material carrier に interior が disk 側なら +1、外側なら -1 を付ける。owner congruence で符号保存、ordinary seam switch で反転。theta の共通大 edge の二端における large-owner sign を比較する。大 edge path は両端で owner congruence に接続するため、owner transitions の数を l とすると ordinary switches は l-1。両端の port が同じ placement なら l 偶数、従って signs は反対。異なる placement なら l 奇数、signs は一致。
+
+凸親の外周 site に二側 circular material port があるとする。真の polygon tip では内角<pi だから、同一円の相反 tangent directions の両 germ を含めず不可能。open-side flat では円は supporting line に接し、その中心は内側法線上（外側なら円弧が親外）。両円弧 germs を持つ large owner は disk-side：両 germ 間の sector のうち exterior を含まないものが円板内側であり、外側の二つの狭い sector は外周に接する別 owner に属す。従って外周二側 ports の符号は共に +1。
+
+ゆえに **EXTERIOR-PORT-PAIR:** compact two-port infinite residual の二側 ports がともに親外周にあるなら、両者は open-side flats で別々の placement にある。同じ cap の二外周 ports は不可能。これは局所 transport の符号のみから従い、中心の全体一致を仮定しない。
+
+W=6 tip-free rank-two では p=q=2, refined flats は2個なので、同一capの二 flats が両 ports となる型を排除する。ただし port が内部にある型は残り、この結果で W=6 全体の円弧型が閉じたとはしない。
+
+## 7. LOCAL-CONE：複数の局所中心での同数以下手術
+
+固定全体中心を要求した一般同値性 R05 CONE-REMOVE を、次の明示的条件付きで拡張する。円弧 material があるだけで条件成立とは推論しない。
+
+### 7.1 条件
+
+二配置 X=S,T のそれぞれに有限個の正半径閉円板 D_(X,j) を選ぶ。各配置内でこれらの閉円板は対ごとに素（正距離）。二配置間で個数・中心・半径が同じ必要はない。各円板内の親との共通部分は、その円周上の親断面の閉 radial cone（必要なら全円板、または頂点・辺の sector）とする。円板が親と空である場合は捨てる。
+
+各 owner と各円板の関係は次のいずれか。
+- owner は円板と disjoint。
+- owner はその円板の int に wholly contained。
+- crossing: owner boundary と円周の交点はちょうど2相異なる点、その間の片方の境界弧は円板内部（端点除く）、他方は円板外部（端点除く）。owner と円周の交わりは非退化 proper closed circular arc J で、その内点は owner interior。
+
+一つの owner が複数の円板を crossing してよい（inside arcs は互いに素）。全ての surviving owner の元の f_i は、その owner が crossing する source 円板を target の対応する crossing 円板へ集合として写し、その対応は当該 owner の crossing 円板集合間で全単射。wholly contained owner はその像も target のいずれかの円板 int に wholly contained であり、逆も成り立つ。従って削除される owner labels は両配置で同じ。円板の対応は owner ごとでよく、単一の global center や全体に作用する円板集合の permutation は要求しない。
+
+各親が円板内で非退化断面を持つとき、その円周上に crossing owners の arcs が全体を被覆する（上の条件と exact cover から自動的：wholly inside owners は円周に触れず、disjoint owners も同様）。外側で残す部分は非空。元の実在 R のうち、source/target の対応円板の閉和集合の外にあるものは有限とする。例えば全ての無限非孤立 material が適切な円板内にあり、外側の R が有限であると既に確認されている場合。
+
+### 7.2 構成と厳密性
+
+各 wholly contained owner を削除。surviving owner では各 crossing disk の内部を削除し、外側境界弧に接続する円周断面 J の radial sector（J の各点への中心からの閉線分の和）に置き換える。複数円板があっても各内部境界弧は intrinsic circle 上互いに素であり、端点も異なる。各旧 inside arc を、その円板の中心を経由する二本の radial segments で置換する。円板は配置内で正距離、旧外側 arc は該当円板に端点以外接しないから、各新円は simple Jordan curve。円周 arc J が proper なので二 radial rays は同一 ray にならない。反時計回り winding orientation を保つことは、外側に残した interior witness と、円板内の置換に対する相対 homotopy から従う。等価に、円板外の owner を元の境界弧で切った外側 Jordan region へ radial sector を各 J に沿って貼る。この説明で owner が複数円板を横切る場合も、各切断で一つの boundary arc を別 arc に置き換えるだけであり、disconnect/pinch を生じない。
+
+各親円板内は conical hypothesis と crossing arcs の正確な円周被覆から sectors により厳密に覆われる。arcs の angular interiors は pairwise disjoint（各 J 内点は owner interior）。外側は旧被覆と同じ。円周上でも閉被覆が一致し、内部の overlap はない。各 crossing owner の f_i は対応する円板と J を写すため radial sectors を写す（鏡映可）。wholly inside の labels は同じ集合を削除した。よって新しい厳密 Jordan witness は surviving owners と元の motions を用い、数は k 以下。
+
+新 witness の F,R を再計算する。円板内の新 physical branches は radial network の頂点や円周 endpoints、元の親 tips であり、各 incident real owner に非零 straight germ が存在する。親の conical part でも同様。円周の crossing endpoints は radial germs を持つ。したがって円板内・円周上の新 residual seeds は無い。
+
+surviving owner の actual isometry は、その crossing circle/disk membership を保存する。円板外の owner 点が相手配置で選択円板の内側へ写ることは無い：該当 owner がその target 円板を crossing するなら逆対応 source 円板があり、disjoint なら入らず、wholly contained label は既に削除。ordinary seam switches は同一物理座標なので配置内円板 membership を保存する。従って外側の新 legal residual paths が円板内へ入ることも、円板内 seed が外側へ運ばれることも無い。円板外の境界 germs・原物理 multi-sites・親 vertices は旧 witness と一致し、新しい R paths は旧 F を通らない（新選択骨格外の通常残余道は straight one-sided germ を持つことがない、固定有限同期補題）。よって外側 R は元の有限外側 R の部分集合。有限同期定理 B により厳密な同数以下多角形 witness へ置換できる。QED.
+
+### 7.3 射程
+
+LOCAL-CONE は複数の transported local centers を同時処理できる。ある owner が円板を複数回横切り、一円板上に二つ以上の disjoint crossing arcs を持つ場合は、この証明を適用しない（中心で pinched boundary を作り得る）。円板が親からはみ出し conical でない場合や、異なる局所円板の重なり、actual owner transport の円板対応が成立しない場合も未処理。特に正八角形の once-holed torus material について、二弧交換の存在だけでこの cutoff 条件を得たわけではない。
+
+既存一般・凸の無制限反例と矛盾しない：共通中心を持つ既存反例の円弧領域は親・owner crossing 条件を全て満たすとは限らない。条件付き構成は非整長な全体境界にも有効だが、無条件の円弧消去定理ではない。
+
+## 8. 正方形―正八角形への帰結と残余
+
+R02 OCTB で beta_tot<=2、負成分はあっても唯一の rank-two (chi=-1)、他は disks。R03 の W=0,2,8、W=4 tip-free の処理を使用する。今回の R2-MULTIBOUNDARY-POLY は R03 §8 の有限検査を使わず、多境界の rank-two 全型を処理。R2-KLEIN-POLY により一境界の非向き保存位相型も全て閉じる。
+
+| W / profile | Round 04 の結果 |
+|---|---|
+| 0,2,8 | 既存で全て多角形化 |
+| 4 tip-free | R03 で全て多角形化 |
+| 4 tip-bearing, b=3 | 今回一般定理で全て多角形化（R03 の再証明を含む） |
+| 4 tip-bearing, b=2（位数8） | **今回全て同数・同運動多角形化** |
+| 4 tip-bearing, b=1 Klein | **今回全て多角形化** |
+| 4 tip-bearing, b=1 torus | 離散・一方向・compact finite は既存で可。compact infinite actual residual は TWO-PORT-DIRECT/TORUS-DICHOTOMY に限定 |
+| 6 tip-free, b=2 | R02 および今回一般定理で可 |
+| 6 tip-free, b=1 Klein | **今回全て多角形化** |
+| 6 tip-free, b=1 torus | compact infinite actual residual のみ、同じ新二分岐構造に限定 |
+
+残る二型について、R03 O4-SINGLE-CIRCUITS と O6-COMPACT-RED の fixed exterior data は維持する。圧縮外周を実在一運動語にする仮定は置かない。新しい残余は両方とも **orientable once-holed torus, two-interval irrational direct circular exchange**。各型で D は連結 cycle rank1、二側 port は両方 D または両方 D 外（後者は2個の resource1 internal sites）。前者は全未記録弧が円弧、後者は非material gaps を残し material は D に接しない。外周二側 ports が両方同じ cap の場合は EXTERIOR-PORT-PAIR で不可。LOCAL-CONE の実在条件が成立する場合は同数以下置換できる。
+
+しかし固定 outer profile が必ず LOCAL-CONE 条件を満たす証明、および残るトーラスの全型についての不存在・同数多角形化は得ていない。従って (4,8) の無条件の d_J=d_poly は未完成。既存5ピース上界と4下界による [4,5] を維持する。C12 の閾値同値性7/12。五角形二組、三角形―六角形、正方形―六角形の無条件閾値に今回新しい決着はない。
+
+## 9. 検証
+
+新規結果は厳密な有限物理グラフと局所群、径 packing、二弧等長変換の端点等式、コンパクト曲面の分類からなる紙上証明。数値計算・整長性・有限全方向同期を仮定しない。R03 §8 の既存C++検査は今回再実行していない：新しい R2-MULTIBOUNDARY-POLY はその有限列挙結果や件数を必要としない。外部の第三者査読、Lean 形式化、過去全定理の全面監査は未実施。
+
+本稿の第1保存点（§§1–4）をコミット 63c1319f5b2d8ebf66d2cd7c1aa97fe0832b651b に保存、リモート全文一致を確認した。その後本追補を同じ ROUND-04.md に保存する。他研究ブランチ・Context・過去 Round ファイルは変更しない。
