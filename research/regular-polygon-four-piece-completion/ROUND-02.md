@@ -9,7 +9,7 @@
 実質的成果は次の二つ。
 
 - (3,8) の W=5 の全外周台帳を、反射を含む区間対応と端点回路、正長条件、真の根の資源と幾何で有限検査した。tip groups が2個の純型、および3個の型は全排除。残るのは (3,4),(0,4) の二つの tip-bearing disk と一つの tip-free two-flat annulus で、flat 配分 (2,1,2) 又は (0,3,2) の二種類のみ。W=3,7 は未排除。
-- (4,7) に同じ検査を実行。W=3 の D 型、W=5 の D 型のうち七角形群と一方の正方形半群が disk となる型を全排除し、W=5 の C 型を一種類に絞った。W=7 最後の一行は今回完走していない。
+- (4,7) に同じ検査を実行。W=3 の D 型、W=5 の D 型のうち七角形群と一方の正方形半群が disk となる型を全排除し、W=5 の C 型を一種類に絞った。W=7 の最後の一行 7D-7-11122 も追試で全配分を完走した。928 対応が残り、すべて no-cross（§5.2）。
 - 固定長ベクトルを持つ connected exterior・unique nonidentity annulus の all-preserving-return 型に対し、内部境界の長さや頂点数に依存しない、二変数面積形式の負共役による直接排除を整理した。(3,9) の A/B および (6,8) の W=4 の固定長3型に適用する。これは反射を含む全型の排除ではない。
 
 有限外周対応の非零件数は実現可能な分割の個数ではない。内部の有限性定理・全配置の半代数判定・新規構成は未完成である。
@@ -168,7 +168,7 @@ R01 §§2–3 を始点とする。W=1 と全 no-cross は既に排除。t は0�
 
 ### 5.2 (4,7)
 
-R01 の A=(4,7)、B=(4,0),(0,7)、C=(2,7),(2,0)、D=(2,0),(2,0),(0,7)。ラベル X,Y,Z。以下は inventory 名 W+型名+disk bitmask+flat vector。mask の低位から X,Y,Z、tip-free は A,B。W=1,3,5 の全 inventory と W=7 の4 inventory のローカル実行結果。no-cross も含むので R01 の no-cross 部分排除をすべて前処理には使っていない。
+R01 の A=(4,7)、B=(4,0),(0,7)、C=(2,7),(2,0)、D=(2,0),(2,0),(0,7)。ラベル X,Y,Z。以下は inventory 名 W+型名+disk bitmask+flat vector。mask の低位から X,Y,Z、tip-free は A,B。W=1,3,5,7 の全 inventory のローカル実行結果（W=7 最後の行は追試で補完）。no-cross も含むので R01 の no-cross 部分排除をすべて前処理には使っていない。
 
     inventory    layouts match length circuit phys core
     1A-0-1          2 2880 2880 205 205 205
@@ -214,9 +214,26 @@ R01 の A=(4,7)、B=(4,0),(0,7)、C=(2,7),(2,0)、D=(2,0),(2,0),(0,7)。ラベ�
     7D-7-1132       3364 665040 344160 30960 30960 7216
     7D-7-1312       2008 269400 175440 6038 5574 656
     7D-7-3112       2008 269400 175440 6038 5574 656
-    7D-7-11122      not completed
+    7D-7-11122      2950 225600 93120 928 928 928
 
-W=3 D 全排除。W=5 D の masks 5,6 は全排除（R01 の no-cross 排除から cross も含めた範囲に拡張）。W=5 C は (2,1,2) のみ。W=7 の最後の行は時間制限により打切り、零とは扱わない。W=1 A も残る。
+W=3 D 全排除。W=5 D の masks 5,6 は全排除（R01 の no-cross 排除から cross も含めた範囲に拡張）。W=5 C は (2,1,2) のみ。W=7 の最後の行も全配分の検査を完了した。928 対応すべてが no-cross であり、W_S=4 に集中する。W=1 A も残る。
+
+**7D-7-11122 の追試（全8配分、2026-12-14 JST）。** W_S は正方形上の refined flats 数。X,Y,Z は disks（それぞれ tip counts (2,0),(2,0),(0,7)、各 w=1）、A,B は tip-free chi=0（各 w=2）。A,B の annulus/Mobius の全4選択、各 cap への flat 配分、両 endpoint orders を検査した。以下は実行済みの専用版 `outer47_last.cpp` の stdout/stderr 集計。core は unique-annulus filter を適用しない（nondisk が2個）。cross は最後まで残った対応のうち cross を含む数。
+
+    W_S  layouts  match   length  circuit  phys  core  cross
+     0        0       0        0        0     0     0      0
+     1        0       0        0        0     0     0      0
+     2      240    5760        0        0     0     0      0
+     3       24    2880        0        0     0     0      0
+     4     2296   85440    46080      928   928   928      0
+     5       32    7680        0        0     0     0      0
+     6      358  123840    47040        0     0     0      0
+     7        0       0        0        0     0     0      0
+    sum    2950  225600    93120      928   928   928      0
+
+W_S=7 の零件は直接にも確認できる。Z の唯一の square flat は disk の sole-cap vertex なので両 incident flags が cross を要する。全 short vertices が Z である以上、対応する square interval の両端が Z でなければならない。しかし square 上に Z は一頂点だけであり、不可能。W_S=0,1 は X,Y の p=0 と根の必要数2で排除される。
+
+従ってこの inventory の cross 型は全排除、no-cross 型は R01 §6.2 の二つの混合 tip-free annulus と対向する真の根の型のみ残る。928 件は有限外周必要条件を満たす対応の数であり、実際の分割解の数ではない。今回未完走の外周台帳はなくなったが、この残存型の内部実現性は未決着。
 
 ### 5.3 再現コード
 
@@ -232,8 +249,15 @@ W=3 D 全排除。W=5 D の masks 5,6 は全排除（R01 の no-cross 排除か�
     ./outer47 7D-7-1132
     ./outer47 7D-7-1312
     ./outer47 7D-7-3112
-    # 未完走行を独立実行:
+    # 最終行の独立実行:
     ./outer47 7D-7-11122
+
+最終行は実行済みの専用版 [outer47_last.cpp](outer47_last.cpp) でも再現可能。共通版の SQUARE 分岐を対象 inventory に特化し、p=(0,0,4,1,1) を明示、nd=2 なので恒等的に通る coreok を除去、cross の通過数を追加した。その他の列挙・整数フィルタは同一。全配分を一括処理せず以下を独立実行した。
+
+    g++ -std=c++17 -O3 outer47_last.cpp -o outer47_last
+    for w in 0 1 2 3 4 5 6 7; do ./outer47_last "$w"; done
+
+実行版の Git blob SHA は c3239ae77c003d47cc42c964fdee0cc666527159、SHA-256 は 5ec4609e25faa1752e06497d1b5a0cf16b98863b5f450e1a4437f12aa1bc3d9e。コミット 795e5fc1fff407b84e9bb7629323aefbd40cee07 のリモート blob と実行時の blob が一致することを確認した。
 
 第一引数は inventory prefix、第二引数は任意の long-cap flats 数制限。全数表では第二引数なし。layouts は各 topology 選択込みの candidate partner list が空でない layout 数。match は全 pairings、length, circuit, phys, core は順次検査通過数。正の counts は未知の実現可能性を表す。counts の再実行確認をせずに独立検証済みの定理と呼ばない。
 
@@ -301,7 +325,7 @@ T6 ANG-FLOW では完全外周記録があるとき、disk の endpoint spine �
 | (3,9) | 未確定 | 4–8 | 固定長 all-preserving 型の統一排除、reflecting 残余 |
 | (4,5) | 未確定 | 4–6 | 新しい終端証明なし |
 | (4,6) | 未確定 | 4–5 | 新しい厳密構成なし |
-| (4,7) | 未確定 | 4–7 | W=3,5 の部分 inventory 排除、W=7 一行未完走 |
+| (4,7) | 未確定 | 4–7 | W=3,5 の部分 inventory 排除、W=7 全行完走（最後の型の cross 全排除、no-cross 928件残存） |
 | (4,8) | 未確定 | 4–5 | 新しい終端証明なし |
 | (4,10) | 未確定 | 4–7 | 新しい終端証明なし |
 | (5,6) | 未確定 | 4–7 | 新しい終端証明なし |
