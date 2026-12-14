@@ -7,7 +7,7 @@
 
 **TORUS-CHARGE:** 各一境界負 Euler 補曲面に対して、Euler 欠損に加え少なくとも2単位の角度/row 資源を必要とする。無限円弧交換を持つ一穴トーラスが h 個なら s+2≥4h。少なくとも一方が奇数辺で h≥1 なら s+2≥4h+1。これは任意 k の資源評価である。
 
-**LOW2-GCD-PROFILE:** s=2,H=g で多角形化の未処理一穴トーラスがあれば、負成分は唯一で χ=−1、その他すべて disks、N 連結。特に g>A(m)+A(n) では両親 even、すべての tip-bearing complement は primitive balanced (m/g,n/g) であり、torus tip-free なら W=g+2、tip-bearing なら W=g。後者の外周 pairing は全て長辺側だけが分割され、g/2 個の4-row trees と、残りの whole-side pairs に限定される。
+**LOW2-GCD-PROFILE:** s=2,H=g で多角形化の未処理一穴トーラスがあれば、負成分は唯一で χ=−1、その他すべて disks、N 連結。さらに g=A(m)+A(n) の境界も含め (§7)、両親 even、すべての tip-bearing complement は primitive balanced (m/g,n/g) であり、torus tip-free なら W=g+2、tip-bearing なら W=g。後者の外周 pairing は全て長辺側だけが分割され、g/2 個の4-row trees と、残りの whole-side pairs に限定される。前者は必ず同じ外周型の1対の区間を対応分割したもの (§7)。
 
 (4,8) を含む両偶数辺全体の s≤2 は本稿では未完成。既存の C12 7/12、(4,8) の [4,5] を維持する。以下では新定理と必要条件を区別する。
 
@@ -150,3 +150,158 @@ ODD-LOW2 により、奇数辺を含む無限系列の下界近傍閾値同値�
 ## 6. 検証・限界
 
 新規結果 §§2–4 は DEF+ の回路別資源の分離、F2 の偶数性、角度合同、row equality の有限代数から導いた紙上証明。外部研究の有限線分性を任意 Jordan に仮定しない。既存 Q4 の局所多角形化定理に依存する。非負 Euler の補曲面や無限同期のない torus は既存理論で処理し、無限残余の必要条件と不存在証明は混同しない。未解決の両偶数辺トーラスに対しては以下の追補で追加の代数・幾何剛性を検討する。
+
+## 7. LOW2-GCD-PROFILE の完全化：境界 gcd 分枝と tip-free 2-flat
+
+### 7.1 全 H=g で pure-tip group を排除
+
+§4.1 の equality inventory を使う。両親 even は ODD-LOW2 により必要。g>A(m)+A(n) は既に §4.2 で処理した。残る g=A(m)+A(n) では A(m),A(n)∈{2,4} なので g∈{4,6,8}。g=8 は両親とも 2 mod4 を要求するが g が4で割れることに矛盾。従って (g,A(m),A(n)) は (4,2,2) 又は (6,4,2)（交換可）のみ。
+
+まず §2.2 の equality 条件では、各 rim について単に「odd return が無ければ偶数」より強く
+
+    m ≡ Y_m mod2,   n ≡ Y_n mod2.          (SAT-RIM-PAR)
+
+実際 linked component は x=2,z=0、sole-rim component は x=0,z=0 又は2、I=0。ℓ_R=x+y_R+z_R の和を取るだけでよい。全 cross count X_c は偶数（各 linked component x=2）。
+
+N 連結かつ I=0 なので X_c>0。従って mixed-tip group が存在する。pure full-tip group はその rim の全 tips を使うので不可。残る pure group は必ず半分の tips を含む（ANGLE）。mixed group は §4.1 より primitive (a,b)=(m/g,n/g)。各 rim の tip fraction 総和1より、pure half-group 数は両 rim で等しい。mixed group があるので各0又は1。
+
+g=4 で両 rim に一つずつ pure half-group があるなら、両 rim は4の倍数であり、各 pure half-group の w は奇数。equality では pure odd group 一個につき odd return がちょうど1、それ以外の odd return は0。従って Y_m=Y_n=1。SAT-RIM-PAR に矛盾。
+
+g=6 で両 rim に一つずつ pure half-group があるなら、残り mixed groups はちょうど3個。equality では各 mixed group の2 cross terminal paths が X_c にちょうど1を与え、他の cross paths は無い。従って X_c=3 は偶数性に反する。
+
+以上、H=g の全未処理 s=2 において pure groups は存在しない。§4.2–4.3 の primitive balanced inventory と tip-bearing row-tree rigidity は strict dominance に限らず全 H=g に成立する。□
+
+### 7.2 全 tip-free torus は w(P)=2
+
+全 g mixed groups が disks、P tip-free torus とする。W=g+2、X_c=g,Y=0,I=Σ=0、c_total=1,o_total=0。唯一の flat-only circuit を含む外周 row component F を考える。b=c+d で、Y=0, x=0 なら z=2,d=0、linked なら x=2,z=0,d=0。従って F の b=1、q_F=ℓ (J1)。sole-rim なら ℓ=2、よって circuit は2 flats。linked なら ℓ=4、q_F=4、circuit は2又は4 flats。
+
+4 flats と仮定すると、F の4 cross terminal paths は全て zero-flat paths、すなわち各1回の μ link だけで一方の tip を他方の tip に結ぶ。1 cross interval pair の両 endpoint links が zero-flat crossings であれば両区間とも full side（異なる長さ）となり不可。従って4 paths は4 distinct cross pairs を必要とする。F は4 edges（a=ℓ+b−1）なので全 pairs が cross。両 rim の2 full rows の長さ総和が同じ（各 pair の長さを両側で一度ずつ数える）となり、L≠M に矛盾。
+
+ゆえに w(P)=2 が無条件に成立。§4.4 の TWO-FLAT-COMPRESS を a+b の偶奇に依らず適用できる。圧縮後の全 g mixed tip circuits を保存し、W'=g,X_c=g,Y=0,c=0、J-ROWS は equality である。§4.3 の4-row trees に帰着する。元はその任意1 pair を対応する内分比で双方分割したものに限られる。□
+
+### 7.3 最終 s=2 profile
+
+H=g の未処理証人は必ず次の形。a=m/g,b=n/g（ここだけ a は辺数商、octagon の辺長比とは別）。
+
+- 両偶数辺、唯一の orientable one-holed torus、他は disks、N 連結。
+- g 個の tip-bearing complements、全て (a,b) tips。純粋 tip group 無し。
+- torus が tip-bearing: W=g、各 mixed circuit に2 crossings、w=0,1,2 のいずれか。長辺側 g 本の辺のみ一度ずつ分割され、長さ M,L−M（L>M）。M は短辺 full side と cross、L−M は他の long row の残区間と tip-flat matching。同じ長辺側の g/2 個の residual pairs と g 個の cross pairs、その他は full-side pairs。
+- torus が tip-free: W=g+2、w(P)=2、上記外周型の1 pair を双方同じ内分比で分割しただけ。全実在 word が圧縮可能とは言わない。
+- a+b odd なら各 mixed group w=1。a+b even なら各 mixed group w∈{0,2}、各 g/2 個（tip-free の場合は圧縮後も他回路の flats は保存）。
+
+この theorem は全 s=2 residual の有限外周 inventory を与える。g=4,m=4,n=8 では Q3 の O4-SINGLE-CIRCUITS/O6-COMPACT-RED に一致する（Q3 の追加の辺順序制約も維持する）。これだけで torus を排除したとは言わない。
+
+## 8. 位相格子の primitive 構造と代数的制約
+
+以下 §8 は m,n,k を任意とし、N connected、唯一の負補曲面 P が orientable one-holed torus、他は disks、P の actual infinite compact circular exchange があるとする。LOW2-TORUS はこれらを満たす。F=π1(Γ) は rank k−1 の free owner group、q_*:π1(X)→F は全射。H_vis は π1(N) の based image とする（算術 H と区別）。
+
+### 8.1 実在交換基底の primitive phase 指数
+
+I1 §9 PHASE-RANK-ONE により、actual multipliers の rational-angle quotient Λ は rank1 free Z-module。orientation character δ は determinant、λ:F→Λ は λ(uv)=λ(u)+δ(u)λ(v) の cocycle で H_vis 上0。混合符号なら H_vis に reversing loop があることも I1 §9 の証明通り。Λ≅Z を選ぶ。
+
+Q4 §6.3 の実在 material theta thickening S⊂P は once-holed torus、P−int(S) は annulus（Q4 §6.4 と同じ Euler/connected argument）。従って S の実在二帰還 f,g は π1(P) の自由基底を与える（基点変更は適切に共役）。以下 f,g は実際の isometries だけでなく、その owner words を意味する際は明記する。π1(X) は π1(N) と基づけられた π1(P) により生成され、q_* 全射。λ は H_vis 上0、P 上 ordinary homomorphism（δ=+）。従って
+
+    p=λ(f), q=λ(g), gcd(p,q)=1.             (PHASE-PRIMITIVE)
+
+ここで q は graph map と別の整数。これは arbitrary torus basis の primitive 性ではなく、実際の二分岐交換語に対する結論。p 又は q が0でも gcd の意味は同じ。両0は不可。
+
+### 8.2 整数アーベル化の primitive 直線
+
+λ を integer orientation-twisted 1-cocycle として H^1(F;Z_δ) の類とする。混合符号でも preserving subgroup 上の非零 λ により coboundary ではない。引戻しは H^1(X;Z_δ) で N 上0。P は orientable で局所系 trivial。N と P の一境界貼合せ、disks の付加、H^0 の exact sequence、relative Poincare duality から、その類は P の handle 上の λ|P の twisted PD を延長したもの。
+
+具体的には λ(f)=p, λ(g)=q なら、P の H_1 で b0=q[f]−p[g] はその primitive kernel vector（符号選択可）。λ の twisted PD は ±b0 の X 内像である。N 上の類が0でも基点の twisted coboundary を調整できる；P の境界は separating、relative H^1(P,∂P;Z)→H^1(P;Z) が同型なので、N に零で延長した類との差は無い。必要ならこの議論は Q 係数で行い、最終 abelianization が torsion-free のため整数結論を回復する。
+
+任意 ordinary η∈H^1(F;Z) について λ cup η=0（F は graph）。X で orientation-twisted fundamental class に評価すると η(q_*b0)=0。η は F^ab=Z^(k−1) の全整数双対なので
+
+    q[f]_ab − p[g]_ab = 0.                  (TORUS-AB)
+
+左の係数 q は整数 λ(g)。これに gcd(p,q)=1 を合わせると、ある v∈F^ab について [f]_ab=pv, [g]_ab=qv。mod2 λ は ordinary homomorphism なので v mod2 は非零（p 又は q が odd）。全運動同一 determinant の場合 λ 自体が ordinary homomorphism なので λ(v)=1、v は primitive。さらに F^ab は H_vis^ab の像と Zv で生成され、λ(H_vis)=0。ゆえに visible image は ker λ に厳密に一致し
+
+    F^ab / image(H_vis) ≅ Z                (UNIFORM-VISIBLE-LATTICE)
+
+となる。実在語長や非可換 word はこの abelianization だけで有界にならない。
+
+### 8.3 全向き保存の場合：局所回転群は torsion-free
+
+全 relative linear parts preserving なら linear character F→U(1) は ordinary abelianization を通る。§8.2 の v の multiplier を τ とすれば、実在二回転の乗数は厳密に
+
+    multiplier(f)=τ^p, multiplier(g)=τ^q.
+
+根の unity の余分な係数も不要。gcd(p,q)=1 より局所回転群は <τ> ≅ Z（τ は非根の unity）。これは I1 §11.1 の「visible subgroup を法とした torsion-free」より強い、P の局所群自体の torsion-free 結論である。P は compact affine fixed-point group なので同じ結論が affine holonomy にも成立する。
+
+大弧の角度長を L_ang∈(0,2π)、第一小弧の長さを x∈(0,L_ang) とする（辺長 L と区別）。実際の f,g の角度 lift は α=L_ang−x>0, β=−x<0（Q4 TWO-PORT-DIRECT）。従って
+
+    q(L_ang−x)+p x ∈ 2π Z.                  (ANGLE-WIND)
+
+α/β は無理（x/L_ang 無理）なので、この整数は非零。p,q の一方が0ならその f 又は g は identity になるが、proper arc の非零 α,β には不可能。従って p,q≠0。
+
+また f g^−1 の回転角は L_ang mod2π。局所回転群に非自明な有限位数元が無いので
+
+    L_ang/π is irrational.                  (NO-RATIONAL-SPAN)
+
+したがって全運動同一向きの場合、全弧角が有理π倍の二分岐交換を完全排除する。一般の circular exchange では x/L_ang 無理でも L_ang/π は有理であり得るため、これは追加制約である。ただし proper arc 上の induced irrational rotation は τ の二つの冪で実現可能であり、ANGLE-WIND 自体は矛盾ではない。
+
+### 8.4 混合符号：残る torsion の正確な位置
+
+全 linear group の preserving 部分を L_rot⊂U(1)、visible preserving subgroup を C⊂L_rot とする。C は有限 cyclic。visible reversing loop の multiplier を持つ reflection s0 を基準とすると、全 linear group は L_rot ⋊ <s0>、s0 は inversion で作用。N と P の生成性から L_rot は C と f,g の rotations で生成される。従って L_rot/C は f,g の像で生成される rank1 finitely generated abelian group。
+
+I1 §11.1 の mod2 cup product を再述する：回転部分を C で割って mod2 に落とし、reflection bit を無視すれば F→(L_rot/C)/2(L_rot/C) は全射 homomorphism。visible 上0、P の2次元交叉形式上 isotropic なので dimension≤1。rank1 だから2-primary torsion は無い。よって
+
+    L_rot/C ≅ Z ⊕ Z/dZ,  d odd.             (MIXED-TORSION)
+
+λ の primitive kernel (q,−p) がこの torsion summand を生成する。従って実在 local rotation h=f^q g^(−p) の像の C を法とした位数は厳密に d。残る奇数 torsion はこの一元に尽くされる。局所 group の有限位数部分も h が生成する（全局所 rotations は f,g の積、phase が零になる exponent pair は (q,−p) の倍数）。
+
+TORUS-AB により h の owner word は F の commutator subgroup に属する。L_rot ⋊ <s0> の commutator subgroup は L_rot^2（反射による共役は inversion、rotation 同士は可換）。従って h は L_rot の平方部分群に属し、有限位数 h の 2-primary order は L_rot torsion の2-primary order の半分以下。後者の2-primary part は C に既に含まれる。奇数 d の上界はここからは得られない。
+
+これは混合符号を向き保存に読み替えた結果ではない。orientation-twisted λ と ordinary η の cup product は orientation system を持つため整数評価できるが、二つの twisted 類の積は untwisted であり、非 orientable X の odd-prime 係数では向き保存の場合と同じ交叉論法をそのまま使えない。
+
+### 8.5 全正多角形対で位相生成元は代数的
+
+ℓ=lcm(4,m,n)、K0=Q(sin(2π/m),cos(2π/m),sin(2π/n),cos(2π/n))。K0(i)=Q(ζ_ℓ) で、その real part は K0。E Lem.4.1 より正辺長比 a_scale∉K0、従って a_scale∉Q(ζ_ℓ)。
+
+両親の基準辺を水平にして exterior directions を表すと全 actual exterior return の linear multiplier は μ_ℓ（det は別）。N connected なので relative owner linear group は visible group と P の rotations で生成される。cross return 一つを基準にすれば absolute owner motions の linear parts も同じ係数体に属す。
+
+向き保存の場合、§8.3 により local rotations は τ の整数冪、全 relative rotations は visible μ_ℓ と τ により生成。B2 §2.2 DFA_ext を適用すると（P compact fixed-point、他 disks）
+
+    a_scale ∈ Q(ζ_ℓ,τ).
+
+τ が超越的ならこの体の代数的部分は Q(ζ_ℓ) に限られ、E Lem.4.1 に矛盾。従って τ は代数的な非根の unity。
+
+混合符号の場合、L_rot は rank1 finitely generated abelian group、torsion cyclic の位数は |C|d（d は §8.4 の odd integer）。torsion の2-primary part は C に尽くされ、全 multiplier は ζ_{ℓ d}^j τ^e（適切な free generator τ と visible reflection による gauge）。DFA_ext は
+
+    a_scale ∈ Q(ζ_(ℓ d),τ)
+
+を要求する。E Lem.4.1 で {3,6},{4,12} を除き a_scale∉Q^ab だから τ は代数的。例外二組も ℓ=12、d odd である。a_scale（又はその逆数）はそれぞれ sqrt(6)、(3+sqrt(3))/sqrt(2)。Q(ζ_(12d)) は sqrt(3) を含むが sqrt(2) を含まない。証明：N0=12d は4で割れ8で割れない。Q(ζ_lcm(N0,8)) で ζ_N0 を固定し ζ_8 を ζ_8^5 に送る automorphism が CRT により存在し、sqrt(2)=ζ_8+ζ_8^−1 を負に送る。従って sqrt(2)∉Q(ζ_N0)。ゆえに例外でも a_scale∉Q(ζ_(ℓ d))、τ 超越は不可能。
+
+以上、N connected・唯一一穴トーラスと disks の actual infinite compact exchange では全正多角形対・鏡映混在にも生成位相の代数性が成立。特に LOW2-TORUS の全残余に適用できる。代数的整数性や全共役の unit modulus はこの定理からは従わない。
+
+### 8.6 GALOIS-OFF-UNIT（負の平方共役がある場合）
+
+上の有限 cyclotomic field を F0 とし、a_scale²∈F0^real とする。正多角形の area ratio から常に成立する。σ0∈Gal(F0/Q) が a_scale² を負の実数に送ると仮定。σ0 の F0(τ) への任意 extension σ に対して
+
+    |σ(τ)| ≠ 1.                            (OFF-UNIT)
+
+証明。a_scale は実数で、実係数体 K generated by parent directions and owner motion matrix entries に属す（DFA_ext）。各 generator は F0 の real elements 又は root factors と τ^e の実部・虚部、すなわち (ζτ^e+ζ^−1τ^−e)/2 と (ζτ^e−ζ^−1τ^−e)/(2i) の式。σ0 は cyclotomic conjugation と可換。もし |σ(τ)|=1 なら、これら全ての σ-image は実数。従って σ(K)⊂R、σ(a_scale)∈R。しかし σ(a_scale)^2=σ0(a_scale²)<0、矛盾。□
+
+特に (4,8) の a_scale²=2(1+sqrt2) に対し sqrt2→−sqrt2 の automorphism は F0 上に延長可能なので、すべてのその上の τ-conjugates は unit circle 外。σ0 は F0 の全 automorphism の一部であり、全共役が off-unit とは言わない。Kronecker の定理を誤用して代数的 unit rotation を根の unity と断定しない。むしろ OFF-UNIT は「全 conjugates が絶対値1」の位相候補を（整性を問わず）排除する。
+
+## 9. 一般 genus に対する phase rank / 欠損の関係
+
+N connected、P_j は任意の connected complementary surfaces with boundary。位相 λ:F→R/πQ を determinant-twisted cocycle とし、Λ を F の有限 free generators の λ 値の additive Z-span とする。Λ は有限生成 torsion-free rank r。必ずしも λ(F)=Λ を仮定しない。符号が mod2 で消えるので F→Λ/2Λ は homomorphism、generator images が全体を生成するので全射。H_vis 上0（親方向が rational）。q_* 全射と graph cup-product zero から
+
+    U ⊂ ker(H^1(X;F2)→H^1(N;F2)), dim U=r,
+    U cup U =0.
+
+N connected なので relative cohomology の exact sequence で restriction kernel は H^1(X,N;F2) と同型。excision により ⊕_j H^1(P_j,∂P_j;F2)。P_j の boundary count を l_j、orientable genus を g_j、nonorientable crosscap number を c_j とし、h_j=2g_j 又は c_j。相対 degree-one group の次元は h_j+l_j−1。cup pairing の radical は l_j−1（boundary cycles）、非退化 quotient は capped-off P_j の mod2 intersection form、rank h_j。これは relative duality H^1(P_j,∂P_j)≅H_1(P_j) と、intersection pairing の boundary radical による。異なる P_j の supported classes の積は0。従って total radical R_b=Σ(l_j−1)、非退化 rank H_b=Σ h_j。任意 totally isotropic subspace は radical quotient で dimension≤floor(H_b/2)（U_bar⊂U_bar^⊥）だから
+
+    r ≤ Σ(l_j−1) + floor(Σ h_j / 2).        (PHASE-GENUS)
+
+nonorientable capped surfaces の form は alternating と仮定せず nondegenerate symmetric として扱う。N disconnected では H^0 relative sequence の correction が必要であり、この形では主張しない。
+
+特に補曲面が h 個の one-holed tori と disks のみなら r≤h、TOPO-CHARGE より
+
+    r ≤ h ≤ floor((s+2)/4),
+    odd rim and h≥1: h ≤ floor((s+1)/4).
+
+これは一般の高階数を直接有限同期する定理ではないが、局所円弧交換数・genus と位相自由度の同時制約である。鏡映を含む場合、r は基準 chart の全 multipliers の additive phase lattice rank であり、pure rotation subgroup の rank 以下と誤って述べない（rotation rank は r 以下）。
+
