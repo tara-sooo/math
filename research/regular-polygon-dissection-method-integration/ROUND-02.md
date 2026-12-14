@@ -9,6 +9,12 @@
 
 **LOW2-GCD-PROFILE:** s=2,H=g で多角形化の未処理一穴トーラスがあれば、負成分は唯一で χ=−1、その他すべて disks、N 連結。さらに g=A(m)+A(n) の境界も含め (§7)、両親 even、すべての tip-bearing complement は primitive balanced (m/g,n/g) であり、torus tip-free なら W=g+2、tip-bearing なら W=g。後者の外周 pairing は全て長辺側だけが分割され、g/2 個の4-row trees と、残りの whole-side pairs に限定される。前者は必ず同じ外周型の1対の区間を対応分割したもの (§7)。
 
+**PHASE-PRIMITIVE / TORUS-AB (§8):** 実在二帰還語 f,g の位相指数 p,q は gcd(p,q)=1、owner abelianization では [f]=pv,[g]=qv。同一向きの場合、局所回転群自体が無限巡回かつ torsion-free。混合符号では visible rotation subgroup を法とした torsion は奇数位数で一元 h=f^qg^(−p) に集約される。全正多角形対で（唯一トーラス・他 disks の仮定下）位相生成元は代数的。辺長比平方の負共役に対応する位相共役は単位円上にない。
+
+**ENDPOINT-ROW / MULTI-PORT / TWO-PORT-HANDLE (§10):** 任意補曲面の物理分岐と端点不足、選択 row excess の厳密な局所恒等式。compact 局所群の複数無限 material 成分に対する資源上界。任意の階数で ports が高々2個なら、無限残余には埋め込まれた一穴 orientable torus が必要（従って genus 0、又は crosscap 数1,2は有限同期）。§11 の octagon では可視回転位数4以下、W6 level ごとの飽和、D-on core の角度不変量、実在円弧の owner 曲率ベクトルを導く。
+
+**ODD-STRICT-LOW4 / ODD-LOW3-DIRECT (§12):** H>g かつ一方 odd で s≤4 なら負 Euler 特性の総絶対値は高々1。従って (3,5),(4,5) の未処理補曲面は一穴トーラスに絞られる。s=3 の同一向き運動証人は全て固定運動多角形化できる。
+
 (4,8) を含む両偶数辺全体の s≤2 は本稿では未完成。既存の C12 7/12、(4,8) の [4,5] を維持する。以下では新定理と必要条件を区別する。
 
 ## 1. 固定入力・用語
@@ -296,7 +302,7 @@ N connected なので relative cohomology の exact sequence で restriction ker
 
     r ≤ Σ(l_j−1) + floor(Σ h_j / 2).        (PHASE-GENUS)
 
-nonorientable capped surfaces の form は alternating と仮定せず nondegenerate symmetric として扱う。N disconnected の correction は §10.1 で証明する。
+nonorientable capped surfaces の form は alternating と仮定せず nondegenerate symmetric として扱う。N disconnected では位相基点の補正が必要であり、§10.1 に補正つき上界を与える。
 
 特に補曲面が h 個の one-holed tori と disks のみなら r≤h、TOPO-CHARGE より
 
@@ -308,15 +314,17 @@ nonorientable capped surfaces の form は alternating と仮定せず nondegene
 
 ## 10. 一般資源恒等式、複数円弧交換の予算、より高階数の有限同期
 
-### 10.1 PHASE-GENUS の disconnected-N 版
+### 10.1 PHASE-GENUS の disconnected-N 版（基点補正つき）
 
-d_N=#components(N) (1 又は2)。§9 の λ mod2 は、N の各 component の loop を F の共通基点へ運ぶ basing path が非可視であっても零。実際その path を u、局所可視 loop を v とすると λ(v)=0 in its chart、λ(uvu^−1)=(1−δ(v))λ(u)+δ(u)λ(v)。mod2 では第1項も零となる。親の基準辺水平 chart を使用する。従って §9 の U は N が非連結でも restriction kernel に入る。
+d_N=#components(N) (1 又は2)。N connected では §9 をそのまま使う。N が二成分なら、水平基準辺 chart の両 cap 間の based transport の位相 α∈R/πQ を一つ固定し、Λ'=Λ+Zα とする。局所可視 loop v の位相は各 cap の chart で0。第2 cap から共通基点へ運ぶと、向き character のため位相は ±(1−δ(v))α となり得る。α が Λ に属すとは限らないので、Λ/2Λ への直接還元でこれを零とすることは正当でない。Λ'/2Λ' では零になる。
+
+Λ'/Λ は巡回群（有限又は無限）なので、Λ/2Λ→Λ'/2Λ' の kernel 次元は高々1。従って F→Λ'/2Λ' の像次元は r−1 以上。α∈Λ+2Λ' などという追加仮定は置かない。より正確には e_base=dim ker(Λ/2Λ→Λ'/2Λ')∈{0,1} とおけば像次元 r−e_base。従って dual isotropic space U⊂ker(H^1(X;F2)→H^1(N;F2)) がこの次元で得られる。
 
 H^0(X;F2)→H^0(N;F2)→H^1(X,N;F2)→H^1(X;F2) の exact sequence により、relative group から restriction kernel への kernel は次元 d_N−1。excision で各 H^1(P_j,∂P_j) に見ると、この kernel は boundary constants の connecting classes、従って relative intersection pairing の boundary radical に含まれる。radical 次元を d_N−1 減らし、非退化 quotient の rank は変わらない。§9 と同じ isotropic dimension bound により
 
-    r ≤ Σ(l_j−1) − (d_N−1) + floor(Σ h_j/2).     (PHASE-GENUS+)
+    r ≤ Σ(l_j−1) − (d_N−1) + floor(Σ h_j/2) + e_base.     (PHASE-GENUS+)
 
-ここで h_j=2 orientable genus 又は nonorientable crosscap number、l_j=boundary count。N の二成分は X の連結性により少なくとも一つの多境界 P で接続されるから Σ(l_j−1)≥d_N−1。これは T5/B2 の relative generator budget Σ(1−χ)−(d_N−1) を、mod2 cup product で改善した phase-rank 版である。非連結時、absolute owner motion の未固定 cap relative orientation をこの式で排除するものではない。
+d_N=1 では e_base=0。d_N=2 でも例えば α∈Λ なら e_base=0、一般には e_base≤1 まで。ここで h_j=2 orientable genus 又は nonorientable crosscap number、l_j=boundary count。N の二成分は X の連結性により少なくとも一つの多境界 P で接続されるから Σ(l_j−1)≥d_N−1。非連結時の未固定 cap relative orientation を無視しない形である。これは T5/B2 の relative generator budget と同時利用できる。
 
 ### 10.2 ENDPOINT-ROW（全補曲面の厳密恒等式）
 
@@ -444,3 +452,83 @@ mixed-sign case では p x+q(L_ang−x) は h の有理π angle lift で、非�
 物理 parent area から直接評価できる形：円弧の oriented double-area integral は det(c,z_end−z_start)+R_radius²·signed angle（通常の円弧の積分）。active theta の全 arc radius は同じ（等長輸送）なので各 owner の angular area part は R_radius² C_i/2。D-on の非記録弧がこの active material 全体である場合には、直線 shoelace 部・anchor endpoint 部とこの項で owner area を表せる。D-off の nonmaterial gaps は任意 Jordan、そこに line/circular area integral を仮定しない。全 owner の C_i 和は0、よって parent の総面積に angular part は現れない。これ単独で個々の owner area や radius を有界化できない（anchor 部が符号付きであるため）。
 
 この不変量は「局所円弧交換の角度関係」と「各 owner に必要な実在円弧数」を結ぶ。位相指数の一様上界や、同一 owner の全 material arcs が一つの transported center を持つことは導いていない。
+
+
+## 12. 余剰3,4の追加定理
+
+### 12.1 ODD-STRICT-LOW4：より深い負Euler成分の排除
+
+定理：H>g、少なくとも一親が odd、s≤4 なら、Σ_(P nondisk)(−χ(P))≤1。特に負 Euler 成分があれば唯一の χ=−1 成分であり、他は disk, annulus, Möbius band のみ。負成分が一穴 orientable torus 以外なら Q4/T5 により同数同実在運動で多角形化できる。
+
+証明。D0=s+2≤6。F2≥6 なら F1=F3=0 しかなく、全 nondisks tip-free となり R'≥2 に矛盾。F2=4 の場合 F1+F3≤2。以下これも排除する。
+
+(a) mixed-tip component がある。全 tips が disks にある場合、H>g による mixed disk weight strict surplus から F1>0、nondisk は tip-free だから F3≥R'≥2、矛盾。nondisk に tips がある場合、mixed nondisk ならその weight>1、mixed disk しかなくてもその strict surplus と tip-bearing nondisk weight≥1 が加わって F1>1。I1 J4 の odd-rim mixed-tip 条件より F3≥1、再び矛盾。
+
+(b) mixed-tip component がない。H=A(m)+A(n) なので α=A(m),β=A(n)。I1 §4.3 同様、各局所量 ω_P+w(P)−2χ(P) は非負偶整数。nondisk では ω+w≥2（pure odd w は ω≥1、pure even w は ω≥2、tip-free は w≥2）。F2=4 かつ D0≤6 のため、nondisk はただ一つ、χ(P)=−2、ω+w=2。他は全て disks、局所量0。
+
+さらに F1+F3≥2 はその唯一の nondisk の資源で既に使い尽くされる：tip-free なら R'≥2、pure even なら ω≥2、pure odd なら ω≥1 に加えその境界回路群に少なくとも一つの odd terminal return 又は odd flat-only circuit がある（全 w が odd、cross terminal path はない）。この追加 return/circuit は pure disks の支払い u と重ならない。従って 2I=0。mixed-tip group がないので X_c=0 でもある。N は二 cap components。唯一の nondisk P は両方に接する必要がある。
+
+no-cross なので各 cap j の refined flats 数 W_j≡j mod2。cap の全 tips が pure disks にある場合、それらの disks の w の和は j mod2 になる（各 pure group の parity は w≡r−2r/j mod2、全 r=j）。その cap における P の boundary flats は従って even。P が pure-tip-bearing なら、反対 cap の全 tips は disks 上にあり、P が反対 cap に接するためにはそこに少なくとも2 flats が必要。しかし ω≥1、ω+w=2 から w≤1。P が tip-free なら両 cap の全 tips が disks 上にあり、両 cap でそれぞれ最低2 flats、合計4必要だが w=2。矛盾。
+
+以上 F2=4 も不可能。F2≤2 が得られた。□
+
+**C12 への系。** (3,5),(4,5) の4ピースはともに s=4、H>g、odd rim を持つ。従って階数3以上の補曲面および複数の負Euler成分は存在しない。未処理は唯一の χ=−1 一穴 orientable torus（他成分は非負 Euler）である。§8 の「他はすべて disks」という条件はこの系から直ちに得られないので、その位相結論を無条件にここへ転用しない。
+
+### 12.2 ODD-LOW3-DIRECT：余剰3の同一向き運動多角形化
+
+定理：s=3 の Jordan 証人が全 owner motions 同一 determinant なら、同数・同実在運動で多角形化できる。より強く、s=3 で一穴トーラスが存在するなら、必ず実在の orientation-reversing same-cap exterior return がある。
+
+まず s=3 の parity は両親 odd、H=g≥3 (g odd) を強制する。両 even、又は一方 even なら B even。両 odd でも H=2 なら B even。D0=s+2=5。
+
+F2≥4 は不可：F2≥6 は数値的に不可。F2=4 なら F1+F3≤1。全 tips が disks 上なら R'≥2。nondisk 上 tips かつ mixed component なら F1≥1,F3≥1（J4）。mixed component がない場合は pure nondisk 又は tip-free nondisk の局所 ω+w−2χ≥2−2χ から D0≥6。従って F2≤2、残る負成分は唯一 χ=−1。非トーラス三位相は既知多角形化。
+
+その P が一穴 orientable torus と仮定。F2=2, F1+F3=3。
+
+全 groups pure とすると両親 odd なので各親全 tips が一 pure group に入る。tip-free P なら F1≥g−2≥1、F3≥R'≥2。等号には g=3、両純粋 group が disks、I=0、その他 nondisk なしが必要。P が pure-tip-bearing なら F1≥g−1≥2、F3≥1（その w は odd、追加 odd return）、等号には g=3、他方 pure disk、I=0、その他 nondisk なしが必要。どちらも X_c=0, I=0 で N は二成分だが、全 complements が一境界なので X をつなげない。よって mixed groups があり、両親 odd なので pure groups は一つもない。
+
+ANGLE により mixed group の割合は等しく (r/m=v/n) で ω=g r/m は正整数（half-difference は奇数分母なので不可）。u=0、F1=g−t。
+
+- P tip-free の場合：R'≥2 より F1=0 又は1。F1=1 なら F3=2、X_c=t,Y=I=Σ=0、全 circuits は P の唯一の even circuit、SAT-PARITY に矛盾。F1=0 なら全 tip groups は g 個の primitive mixed disks。他の tip-free nondisk は R' を更に2消費し不可能。F3=3。
+- P mixed の場合：F1≥1,F3≥1。F1=2 なら F3=1 は全て P の extra crossing に使われ、Y=I=Σ=R'=0、SAT-PARITY に矛盾。F1=1 なら g 個の primitive mixed groups、うち g−1 disks。F3=2、他の tip-bearing nondisk は weight budget により、tip-free nondisk は R' budget により不可。
+
+どちらも N connected、その他 disks、X_c≥g、I=0、o=0（tip-free P のみ唯一の even circuit）。残りの1単位の選択は X_c=g+1 又は Y=1 又は Σ=1。X_c=g+1,Y=0,Σ=0 なら SAT-PARITY により両親 even、不可。Y=1,X_c=g,Σ=0 なら全 linked components の x は2なので X_c は even、不可。従って
+
+    X_c=g, Y=0, Σ=1, I=0, o=0.
+
+ただ一つ exceptional row component F_* が σ=1、しかも X_c が odd なので F_* の x は odd。他成分は x=0,2 で各 rim の row 数は even。F_* では 2d+x+z=3。x=3,d=z=0 なら b=c,o=0 の J-ROWS pin equality が各 rim row 数 even を要求するが、各3 rows で矛盾。x=1,d=0,z=2 なら同じ rank equality により各 rim row 数 even、全 rim 数も even となり矛盾。残るのは
+
+    x=1,d=1,z=0, ℓ_m=ℓ_n=1, b=c+1, q_F=2c+2.
+
+**二-row exceptional component の実在運動制約。** P mixed なら c=0。P tip-free でも F_* が唯一の even circuit を含まなければ c=0。c=0 なら row graph の edges は2本、連結性より cross edge と same-row loop（全 cross では row 長が等しいため不可）。loop は長辺 row にあり、cross 長 M、loop 各 occurrence 長 (L−M)/2、L>M。2 loop intervals は隣接するか cross interval を挟む。loop が同一 row の反対順 endpoint matching なら、隣接時は flat singleton circuit、離れている時は両 row tips を直結する same-rim return を作る。いずれも c=0, x=1, y=z=0 に反する。従って loop intervals は同順 matching。
+
+P tip-free の even circuit が F_* にある場合 c=1、q_F=4。circuit 長は w=2 又は4。w=2 の場合 Q3 TWO-FLAT-COMPRESS で対応区間の二分を戻す。他の terminal paths, X_c,Y は保存され、q_F の総和が2減り c が1減るので Σ=1 が保存される。上と同じ two-row exceptional component に帰着する。圧縮された一対の affine maps は元の二対の actual maps と同一である：共通分割点の像、同じ方向の接線対応、cap-to-cap parity から determinant も一致する。このため圧縮後の反転 affine return は元の実在 return にも現れる。圧縮 word 自体を実在化する必要はない。
+
+w=4 の場合、F_* の全4 flats は唯一の circuit にあり、2 terminal cross paths はともに zero-flat。両端が full tip-tip である cross pair は L≠M により不可だから、別々の cross edges が必要。a=ℓ+b−1=3 より残る1 edge は loop（全 cross は長さ矛盾）、長辺 row に属す。各 row の両 tips は異なる cross intervals の端点にあるため、長辺 row の2 loop intervals は中央で隣接。反対順 matching は中央 flat singleton circuit を作るため不可。ここでも同順 matching。
+
+同一 cap、同一 full side 上の同順で異なる二区間への exterior return の actual isometry は、その接線の向きを保存し、inward side を outward side に送る（owner steps は偶数、ordinary seam switches は奇数）。従って determinant −1（さらに同一支持線上の異なる区間なので非零並進を伴う glide reflection）。全 owner motions が同一 determinant なら偶数 owner steps の積は +1 であり矛盾。
+
+以上、s=3 で同一向きなら一穴トーラスは不可能、残る負成分は既知多角形化。□
+
+この結果は s=2 の両偶数辺 H=g の残存型を解いたものではない。また s=3 の混合鏡映証人では、例外 row の glide reflection が実在することを示しただけで、その全候補を排除したわけではない。
+
+## 13. 結論と未解決箇所
+
+Round 01 の s≤1、s=2,H>g と本稿 ODD-LOW2 を合わせると、s≤2 の一般命題でなお残るのは両親 even、H=g、s=2 の唯一一穴 orientable torus のみ。LOW2-GCD-PROFILE はその全外周 inventory を与えるが、実在語の一様長さ上限、odd torsion の上限、固定運動又は運動変更による同数多角形化は未確立。§8 の位相格子条件は abstract torus basis と実在交換語を区別して導いたものであり、Laurent 方程式の全語一括排除ではない。
+
+(4,8) の W=4,6 の D-on/off はなお未完。W6 では両 port の位置予算を level ごとに飽和させ、D-on core の一定角度条件まで得た。D-off に全未記録弧円弧性を仮定しない。LOCAL-CONE の全仮定が自動的に成立することも証明していない。位相生成元の代数性と OFF-UNIT は新たな候補排除だが、単位円上の代数的非根の unity 一般を排除するものではない。
+
+C12 の現在の閾値同値性解決数は 7/12 のまま。未解決5組は次の通り：
+
+| 対 | s | 本稿の進展 | 4-piece 閾値 |
+|---|---:|---|---|
+| (4,8) | 2 | 全残存 profile、primitive 位相、torsion・Galois・W6 物理資源・曲率ベクトル制約 | 未解決 |
+| (3,5) | 4 | ODD-STRICT-LOW4 により負成分は高々一つの χ=−1、非トーラスは多角形化 | 未解決 |
+| (4,5) | 4 | 同上 | 未解決 |
+| (3,6) | 6 | 一境界負 Euler 数/局所 port の一般予算を利用可能 | 未解決 |
+| (4,6) | 6 | 同上 | 未解決 |
+
+新たな4ピース不存在を主張しない。(4,8) の既存範囲 4≤d_J≤d_poly≤5 も更新しない。残存トーラスが実際に存在するか、又は固定運動多角形化に失敗しても運動変更で同数多角形化できるかは別問題である。
+
+次に優先する課題は、§7 の二種類の exterior inventory のもとで §10 の ENDPOINT-ROW を D-core と material theta の owner-index vectors に同時適用し、§8 の primitive 整数直線と §11.4 の曲率ベクトルを物理 owner occurrence 数へ落とすこと。特に四 owner の同一向きの場合、正負それぞれに2π以上の active curvature が必須なので、その物理円弧本数を実在 graph から上界評価できれば排除へ進める。混合鏡映は torsion の奇数部分が別途必要。D-off の非material gaps については独立に扱う。
+
+本稿は固定入力に基づく紙上の数学研究である。新定理の証明は上に記したが、Lean 形式化、第三者査読、既存全固定入力の再監査、全語・全幾何候補の有限列挙は実施していない。
