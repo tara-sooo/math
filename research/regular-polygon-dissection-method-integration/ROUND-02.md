@@ -296,7 +296,7 @@ N connected なので relative cohomology の exact sequence で restriction ker
 
     r ≤ Σ(l_j−1) + floor(Σ h_j / 2).        (PHASE-GENUS)
 
-nonorientable capped surfaces の form は alternating と仮定せず nondegenerate symmetric として扱う。N disconnected では H^0 relative sequence の correction が必要であり、この形では主張しない。
+nonorientable capped surfaces の form は alternating と仮定せず nondegenerate symmetric として扱う。N disconnected の correction は §10.1 で証明する。
 
 特に補曲面が h 個の one-holed tori と disks のみなら r≤h、TOPO-CHARGE より
 
@@ -305,3 +305,142 @@ nonorientable capped surfaces の form は alternating と仮定せず nondegene
 
 これは一般の高階数を直接有限同期する定理ではないが、局所円弧交換数・genus と位相自由度の同時制約である。鏡映を含む場合、r は基準 chart の全 multipliers の additive phase lattice rank であり、pure rotation subgroup の rank 以下と誤って述べない（rotation rank は r 以下）。
 
+
+## 10. 一般資源恒等式、複数円弧交換の予算、より高階数の有限同期
+
+### 10.1 PHASE-GENUS の disconnected-N 版
+
+d_N=#components(N) (1 又は2)。§9 の λ mod2 は、N の各 component の loop を F の共通基点へ運ぶ basing path が非可視であっても零。実際その path を u、局所可視 loop を v とすると λ(v)=0 in its chart、λ(uvu^−1)=(1−δ(v))λ(u)+δ(u)λ(v)。mod2 では第1項も零となる。親の基準辺水平 chart を使用する。従って §9 の U は N が非連結でも restriction kernel に入る。
+
+H^0(X;F2)→H^0(N;F2)→H^1(X,N;F2)→H^1(X;F2) の exact sequence により、relative group から restriction kernel への kernel は次元 d_N−1。excision で各 H^1(P_j,∂P_j) に見ると、この kernel は boundary constants の connecting classes、従って relative intersection pairing の boundary radical に含まれる。radical 次元を d_N−1 減らし、非退化 quotient の rank は変わらない。§9 と同じ isotropic dimension bound により
+
+    r ≤ Σ(l_j−1) − (d_N−1) + floor(Σ h_j/2).     (PHASE-GENUS+)
+
+ここで h_j=2 orientable genus 又は nonorientable crosscap number、l_j=boundary count。N の二成分は X の連結性により少なくとも一つの多境界 P で接続されるから Σ(l_j−1)≥d_N−1。これは T5/B2 の relative generator budget Σ(1−χ)−(d_N−1) を、mod2 cup product で改善した phase-rank 版である。非連結時、absolute owner motion の未固定 cap relative orientation をこの式で排除するものではない。
+
+### 10.2 ENDPOINT-ROW（全補曲面の厳密恒等式）
+
+任意の P で以下を数える（B1 §1.2–1.4, Q4 §3, I1 §10.1 の同一 finite exterior record interface）。
+
+- r,v: 両親 tip 数。S: split parent tips 数。J: true boundary roots 数（split tips と open roots）。B_open=J−S。
+- K: added exterior cuts 数。w=B_open+K。
+- T_thr: selected straight carrier の internal through states 数（各 internal multi-site 高々1）。
+- q_sel=B_open+T_thr。
+- R(P)=p+q_P: physical excess resource。各真の外周 root に1、各 selected through に1を支払った後の未使用量 Ξ=R(P)−J−T_thr≥0。
+- e_row=T_thr−K≥0: B1 の local cut→through injection の余剰。I1 LOCAL-ROWS より e_row=q_sel−w。
+- D の component 数 c_D、cycle rank b_D、missing owner occurrences Δ、off-D resource R_off。
+
+B1 EULER と Q4 ENDPOINT-DEFICIT から
+
+    Ξ + e_row = r+v−S−2χ(P)
+              = r+v−S+2(b_D−c_D)+Δ+R_off.       (ENDPOINT-ROW)
+
+証明は厳密な差し引き：R(P)=r+v+w−2χ(P)、J=S+B_open、w=B_open+K。従って R−J−T_thr+(T_thr−K)=r+v−S−2χ。DEF を代入して第2式。全非負性は実在物理資源と cut→through injection から。I1 ROW-EXCESS の偶奇は selected row components 単位であり、e_row(P) の各 P にまで偶数性を仮定しない。
+
+### 10.3 COMPACT-PORT-CHARGE（任意 compact local holonomy）
+
+P の affine holonomy H_P が compact（有限でもよい）とする。局所固定中心を slot ごとに Q4 §6.2 の方法で運ぶ。非孤立 material はこの中心を持つ円弧（有限個の seed radii から来る）であり、同一物理 site の P 内 germs は同じ transported center を持つ。従って Q4 CIRC-PORT の通り、二側 material port は一 site 高々1、D 上なら Δ、D 外なら R_off を1消費する。
+
+さらに、D-on/off dichotomy や χ=−1 を仮定せず、
+
+    A_ports ≤ Ξ.                            (COMPACT-PORT-CHARGE)
+
+証明。内点 port には相異なる2本の circular material germs がある。少なくとも3 real owners が存在するので resource≥1。selected straight-through state が同じ site にあるなら、互いに反対方向の2本の straight germs が更に存在する。circular germs は局所直線でないからこの2本と相異なる。よって物理 graph degree≥4、resource≥2。through への1を払った後でも1余る。外周 port は両 germ が material なので exterior chain の中間 owner。少なくとも3 real owners、resource≥2、boundary-root への1を払っても1余る。各 port site distinct、支払いは重複しない。□
+
+従って
+
+    A_ports + e_row + S ≤ r+v−2χ(P),
+    A_ports ≤ Δ+R_off.                       (PORT-LEDGER)
+
+I1 §10.3 PORT-CHARGE の場合ごとの証明は、この一般恒等式と局所 resource argument で一括できる。一般非compact H_P では一 site 高々1 port を仮定しない。
+
+### 10.4 複数独立交換と有限同期
+
+Q4 §2.1 の finite material split/match graph を使う。追加 cuts は base interval の内点での split。各 connected component 内の base interval は二 placement slots を持ち、その両 slots は congruence edge で同じ component に属す。whole matching の slots を数えれば、その成分の追加 cuts 数 I_mat は偶数（2v+I_mat が pair count の2倍）。I_mat=0 なら whole-arc cycle の有限同期。よって infinite actual residual を支える成分は I_mat≥2。その cuts は material ports へ inject する（一般同値性 R01 Prop.2.1、Q4 §2.1）。成分間で ports を重複計数しない。
+
+h_mat=そのような互いに異なる split/match connected components 数とすると、compact P で
+
+    2 h_mat + e_row + S ≤ r+v−2χ(P),
+    2 h_mat ≤ Δ+R_off = −2χ(P)+2c_D−2b_D.    (MULTI-PORT)
+
+同様に実在無限 residual を持つ distinct transported radii の数も h_mat 以下。各 material band 内で radius は一定、各 split node でも全隣接 material arcs は同一中心・同一円上だから、radius は成分ごとに一定。これは global common center を仮定した R05 RADIUS-BUDGET を、局所 compact P に拡張する。
+
+特に compact P で右辺のいずれかが2未満なら infinite material は無く有限同期。χ=−1, tip-free なら infinite P で厳密に A_ports=Ξ=2,e_row=0。**tip-free torus の saturation は w=2 や (4,8) に依らず任意 k。**
+
+### 10.5 TWO-PORT-HANDLE：高階数曲面での新しい有限同期条件
+
+任意 P において A_ports≤2 と仮定（compactness は仮定不要）。もし infinite material があれば、Q4 TWO-PORT-DIRECT により唯一の infinite component は theta、actual f,g は同一中心を持つ直接回転。Q4 §6.3 の rounded material-band thickening S⊂int(P) を取る。S の自由基底は f,g なので orientable、χ(S)=−1。ここでは whole H_P が compact とは限らないが、S の based holonomy は <f,g>、従ってその共通中心は S 内の slot へ well-defined に運べる。theta の全 material bands は同一正半径円に運ばれ、S の boundary walks はその円上の actual endpoints を固定する。よって各 boundary word は共通中心とその外の一点を固定する orientation-preserving isometry、identity。S が pants なら全 π1(S) が boundary words で生成され、f,g も identity、矛盾。従って **S は embedded orientable one-holed torus**。
+
+したがって P が orientable genus0、又は nonorientable crosscap number 1,2（任意 boundary count）なら、A_ports≤2 は有限同期の十分条件。この P は orientable one-holed torus を含み得ない。証明：そのような S の外側 complement は連結（S の境界が一つで collar 連結、P 連結）。orientable genus0 なら χ の加法性と boundary count から genus≥1 を強制して矛盾。nonorientable P なら complement に nonorientability が残る（両者 orientable なら一境界沿いの gluing で P orientable）。crosscap number c は complement の crosscap number c' に2を加えたもの、従って c≥3。□
+
+より一般に、各々2-port infinite component の material thickenings は、有限 sector round-off を別々に取れば互いに素な embedded one-holed tori になる（同一物理 site の異なる sector blocks は Q4 §6.3 の rounding で分離）。その数は orientable P の genus 以下、nonorientable P の floor((crosscap−1)/2) 以下。この主張は4以上の ports を持つ単一成分を genus1 とみなしていない。compact P に対しては MULTI-PORT と組み合わせられる。
+
+## 11. 正方形―正八角形：実在 D-core と可視回転の追加剛性
+
+### 11.1 可視回転の位数を4へ改善
+
+Q3 O4-SINGLE-CIRCUITS では square の4 full sides は各1 cross unit interval と a_scale−1 の same-cap interval。octagon の4 cross sides は交互の辺。残る4 octagon sides も交互で same-cap pairs。square first cross side と octagon first cross side を水平とする。cross の方向は両親とも π/2 格子。square same-cap の両側方向も π/2 格子。octagon same-cap の方向は π/4+π/2 格子。orthogonal return matrix の multiplier は、preserving なら方向差（必要ならπ加算）、reversing なら方向和（必要ならπ加算）。従って全 return multipliers は μ_4。特に visible preserving subgroup C の位数は4の約数（I1 §11.1 の8より強い）。
+
+W=6 は一 pair の対応分割（Q3 TWO-FLAT-COMPRESS/O6-COMPACT-RED）。圧縮で actual word 一致は主張しないが、二 subpair の actual affine maps は同一：両者は split point の endpoint 対応と一つの side tangent の向き対応で決まり、endpoint order も圧縮条件により同じ。2D orthogonal matrix の決定には determinant が必要だが、ここでは cap-to-cap の parity が determinant と endpoint order を結び付ける（B9 CIRANGLE の directed cap convention）。従って両 maps は同じで、圧縮 pair の map を与える。全 visible linear multipliers の μ4 制限は W=6 でも成立。さらに visible affine maps は基準 origins を固定すると全て Q(a_scale,sqrt2) の成分を持つ。W6 の split fraction はこの affine map の決定に不要。
+
+§8.3 の uniform-sign case では local τ の整数冪が全局所群、visible factor は μ4。parent directions を含む coefficient field は Q(ζ8,τ)。mixed-sign case では §8.4 の d odd に対して全 torsion 位数は |C|d≤4d（整除関係）、local torsion generator h=f^q g^(−p) の 2-primary order は高々2。従って
+
+    order(h) divides 2d, d odd.
+
+奇数 d の一様上界は得ていない。GALOIS-OFF-UNIT はこの全候補を対象とする。
+
+### 11.2 D-on tip-free torus の CORE-LINE invariant
+
+任意の tip-free χ=−1 compact infinite once-holed torus の D-on 型を考える。Q4 TORUS-DICHOTOMY により D connected, cycle rank1, Δ=2,R_off=0、全 unrecorded arcs は material circles。§10.4 より Ξ=2,T_thr=K、全物理資源は root/through と二 ports に尽くされる。D-collar は annulus。一意の graph core cycle を C_D とする（tree branches を除いた cycle。parallel edges を許す）。D の各 edge は外周境界回路に少なくとも一度使われる。annular regular neighborhood において tree edge の両 sides は同一 boundary component に現れるので、全 tree branches は外周側。inner boundary は C_D を一周し、各 core edge は片側記録、もう一方 material。各 core vertex では inner gap fan に接する二つの recorded straight germs の supporting lines は一致する。
+
+最後の主張を物理資源から証明する。内点で port 無し、through 無しなら resource0、二 owner、記録 germ を共有。through 有りなら resource1、三 owner、二本の straight-through rays は同一直線上で、他の二 owner の material gap はその間にある。内点 port で through 無しなら resource1、三 owner、二 material germs と一本の recorded seam ray、両 recorded owners はこれを共有。port と through が同時なら resource2、四 owner、二 circular germs と二 collinear straight-through rays。外周は tip-free なので全 exterior root が flat、両 exterior rays は同一直線上（port の有無によらない）。exterior added cut は d_D=1 の leaf で core には現れない。余分な branch resource は Ξ=2 により存在しない。従って全 core vertices で一本の無向線 ℓ_z が定義できる。
+
+局所中心 c_z は Q4 §6.2 の実在輸送点。core の material endpoint は中心と異なる（positive-radius arc）。vertical core edge の実在 owner motion は ℓ_z と c_z,z をそれぞれ partner に輸送する。vertex gap fan の両側でも ℓ_z は同一、c_z は物理 site で同じ。従って core cycle 全体で
+
+    κ = |<u_z, z−c_z>| / |z−c_z|          (CORE-LINE)
+
+は一定（u_z は ℓ_z の unit direction、符号任意）。特に κ=0 が一箇所で成立すれば全記録支持線が local material circle の接線。
+
+一箇所の exterior port 又は internal through-port は Q4 §6.6/I1 PORT-CHARGE の接線条件から κ=0 を強制する。κ=0 の場合、両 ports の large owner sign は disk-side +。内点 port でも tangent line 上の他の recorded germs は円板外にあるから、二円弧の内側 sector は large owner に属す（他 owner の seam germ が内側に無い）。Q4 の material 大 edge に沿う side-sign parity から両 ports は異なる placement に必要。
+
+さらに 2-flat tip-free torus で両 flats が同一 cap の true roots なら、κ=0 は不可能。二 roots とも core 上で、一側 material germ を持つ。接線なら circle center は凸親の inward normal 側にある。同一 cap の二つの actual return endpoint paths の affine maps は（その flat における）inward side を outward side に送る。理由：owner steps 数偶数、ordinary seam switches 数奇数、各 owner map は owner interior side を保ち、ordinary switch は反対にする。従って一方の inward center を他方の outward center へ輸送するが、実在 center は両方 inward、矛盾。これは return path の actual word と中心輸送を使う。
+
+結論：
+- W=6 D-on で exterior port 又は through-port があれば全 D-core tangent、両 ports 異なる placements。
+- W=6 D-on で2 flats が同じ cap の true roots なら、ports はともに内点 nonthrough、core angle κ≠0。少なくとも一方が exterior port の型もこれで排除する（Q4 は両方が同一cap exterior の場合だけを排除していた）。
+- W6 の両 flats が true roots かつ別 cap なら、各 cap の2物理資源から root1を差し引いた1が port に尽くされるので各 cap に1 port。D-on/off の双方で成立。
+
+CORE-LINE は中心が親内部にあること、円板同士の非重複、一 owner 一横断を意味しない。LOCAL-CONE の全条件を導いたとは言わない。W4 tip-bearing では split tips と余分な枝が記録支持線を非collinear にするので、同じ κ の全 core 不変性を無条件に主張しない。
+
+### 11.3 W6 の全資源配置の厳密式
+
+P tip-free,w=2,χ=−1 なら ANGLE/EULER より各 level resource p=q_P=2。各 cap i の true roots J_i、selected through T_i、port count A_i を数える。§10.3 の site-by-site inequality が global equality Ξ=2,A_ports=2 を達成するので、各 level でも
+
+    J_i+T_i+A_i=2,
+    A_S+A_T=2,   T_S+T_T=2−(J_S+J_T).        (W6-LEDGER)
+
+D-off ports は distinct interior trivalent で through なし、D-on port が root/through と一致しても追加 unit として数える。added-cut→through map は actual singular paths の全単射。従って余分な selected through、余分な内部分岐資源はない。両 flats が同一 cap true roots なら反対 cap に両 ports（D-on/off の双方）。両 flats が別 cap true roots なら各 cap に1 port。added cuts がある場合にはその singular path が終端する cap に T_i が課金されるので、圧縮 pair の形だけで T_i の所属を決めてはいけない。
+
+### 11.4 円弧曲率の owner vector（新しい不変量）
+
+§8 の唯一の compact torus の active material theta を用いる。親側の局所符号を基準にして、実在三 edge paths E0（large）, E1（第一 small）, E2（第二 small）を同一 split node A から他方 B へ向ける。各 path は congruence steps と ordinary switches の列。owner i を S→T に通過する回数から T→S の回数を引いた Z^k ベクトルを V_j とする。E0,E1,E2 は同じ two placements に始終するため V_1−V_0,V_2−V_0 は loop abelianization（sum coordinates0、F^ab の自然な表現）。Q4 の f,g の owner words はそれぞれ E0 を逆に閉じた E1,E2（基点変更による共役は abelianization に影響しない）。よって
+
+    [f]_ab=V_1−V_0, [g]_ab=V_2−V_0.
+
+各 material base interval は一つの owner congruence edge に対応し、円弧の signed curvature integral をその owner の positive boundary direction に対して取る。disk-side owner なら +angle length、outside-side なら −angle length。congruence step は sign を保ち（鏡映時も正向きの境界順を反転して比較）、ordinary switch は sign を反転する。step ごとの placement crossing direction も交互に反転する。従って edge path 内の curvature sign は、固定符号 ε_j とその owner crossing direction の積。split node A の large owner と two small-side owners は円弧の反対側にあるため ε_1=ε_2=−ε_0。各 edge の arc angular lengths は L_ang,x,L_ang−x。
+
+各 owner のこの active theta からの signed circular curvature の総和を C_i、vector を C とすると
+
+    C = ε_0 (L_ang V_0−x V_1−(L_ang−x)V_2)
+      = −ε_0 (x [f]_ab+(L_ang−x)[g]_ab)
+      = −ε_0 (p x+q(L_ang−x)) v.             (CURVATURE-VECTOR)
+
+最後の式は TORUS-AB を使い、v を sum-zero Z^k に埋め込む。これは角度を arbitrary Jordan arcs に付与したものではなく、実在円弧 material だけの通常曲率である。D-on/off の両方、鏡映混在にも成立。whole-circle components は Q4 の original marks で proper intervals に分けてから数える。active theta 以外の finite whole-arc cycles があればその曲率は C に含めない。
+
+uniform-sign case では ANGLE-WIND により C=±2π n_w v, n_w∈Z\{0}。v primitive, sum v_i=0 なので少なくとも一 owner の active material curvature≥2π、別 owner は≤−2π。各 base arc は proper で角度<2π、従って両 owner に少なくとも二本の同符号 material arc occurrences が必要。**active material が各 owner に一つの proper circular arc しか持たない型は不存在**。また全弧角 L_ang が有理π倍の型も §8.3 で排除済み。
+
+mixed-sign case では p x+q(L_ang−x) は h の有理π angle lift で、非零（零なら α/β 有理）だが 2π 整数倍とは限らない。これは local torsion order の追加制約に依存する。
+
+物理 parent area から直接評価できる形：円弧の oriented double-area integral は det(c,z_end−z_start)+R_radius²·signed angle（通常の円弧の積分）。active theta の全 arc radius は同じ（等長輸送）なので各 owner の angular area part は R_radius² C_i/2。D-on の非記録弧がこの active material 全体である場合には、直線 shoelace 部・anchor endpoint 部とこの項で owner area を表せる。D-off の nonmaterial gaps は任意 Jordan、そこに line/circular area integral を仮定しない。全 owner の C_i 和は0、よって parent の総面積に angular part は現れない。これ単独で個々の owner area や radius を有界化できない（anchor 部が符号付きであるため）。
+
+この不変量は「局所円弧交換の角度関係」と「各 owner に必要な実在円弧数」を結ぶ。位相指数の一様上界や、同一 owner の全 material arcs が一つの transported center を持つことは導いていない。
