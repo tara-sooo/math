@@ -10,13 +10,13 @@ Use WILD-HOLES, WILD-2M, WILD-CENTER, WILD-TRANS3 of [R1]. A counterexample with
 
 This round proves:
 
-**DISCRETE-FINITE.** For any discrete relative isometry group G (in fact any number of labels), either:
-- the two side counts are the exceptional pair (3,6) or (4,12); or
-- G has rank-two translation lattice and the polygon edge-angle classes modulo rational multiples of pi have disjoint orbits under its linear group. In this second case BOTH regular polygons separately have constant orbit sum under G. If p is the order of the finite linear group, every even side count is <=12p and every odd side count is <=6p.
+**DISCRETE-FINITE (final, strengthened in §3.3).** For any discrete relative isometry group G (in fact any number of labels), rank 1 is impossible. Rank 2 is possible only if the actual finite sets of transformed unoriented side directions of the two hosts are disjoint, and BOTH regular polygons separately have constant orbit sum under G. If p is the order of the finite linear group, every even side count is <=12p and every odd side count is <=6p. If their angle-class orbits modulo pi Q coincide, the pair must be (3,6) or (4,12), and even then the actual direction sets must be disjoint.
 
-In particular p<=12, so every discrete counterexample to the main theorem is among the 106 side counts
-    {even 4,6,...,144} union {odd 3,5,...,71}.
-There are at most 5565 unordered nonidentical pairs. These are bounds on the candidate set, NOT 5565 feasible pairs or an enumeration of actual witnesses. In the orientation-preserving case p<=6, reducing the bounds to even <=72 and odd <=36. A discrete rank-one group has only the two exceptional pairs as possible candidates. This is a finite reduction for the discrete case, not for the entire unrestricted problem.
+Since p<=12, every discrete counterexample to the main theorem is among the 106 side counts
+    {even 4,6,...,144} union {odd 3,5,...,71},
+and at least one count lies in the 16-element small set
+    {even 4,6,...,24} union {odd 3,5,...,11}.
+Thus at most 1560 unordered nonidentical pairs remain. These are bounds on the candidate set, NOT 1560 feasible pairs or an enumeration of actual witnesses. In the orientation-preserving case p<=6, reducing the general bounds to even <=72 and odd <=36. This is a finite reduction for the discrete case, not for the entire unrestricted problem.
 
 **WILD-LOCUS.** For each hole-free regular closed connected-interior core A define B(A) as the closure of its non-locally-connected points. In each placement, B(A_i) is contained in the union of the other cores' bad loci. A nonempty B(A_i) contains more than one point, and if A_i is not Jordan it contains no Jordan curve. Consequently at least two of the three cores in a counterexample are non-Jordan. If exactly two are non-Jordan, their bad loci agree in each placement, and their relative isometry is of finite order (a reflection or a rational-angle rotation, since their motions are distinct).
 
@@ -108,7 +108,7 @@ Let e be the number of points in X on the relative interiors of original sides a
 
 Thus 2sv/j is a strictly positive integer, so j<=2sv<=12p. If j is odd, j divides sv and j<=sv<=6p. The factor s cannot be silently discarded: a constant orbit sum need not be divisible by a point stabilizer. The cancellation of the stabilizer in the coset bound is what yields the stated estimate.
 
-Apply this to both hosts when their angle-class orbits are disjoint, by §2.1. This proves DISCRETE-FINITE.
+Apply this to both hosts when their angle-class orbits are disjoint, by §2.1. This proves the initial discrete finite bound, which is strengthened in §3.3.
 
 A related exact necessary condition for arbitrary discrete witnesses (whether or not individual orbit sums are constant) is obtained by comparing the two small-circle averages. For any vertex orbit X, with r=#Vert(S) intersect X, v=#Vert(T) intersect X,
 
@@ -116,7 +116,57 @@ A related exact necessary condition for arbitrary discrete witnesses (whether or
 
 Here the same s multiplies both sides and cancels; the other terms are integers or half-integers before multiplication. This is an actual point-orbit condition, valid even at nontrivial stabilizers. It uses no original boundary germs. It can filter the finite candidate pairs and any proposed discrete motion data, but it has NOT been shown for a dense group, for which infinitely many translated host polygons can meet every neighborhood.
 
-The finite bound is independent of N_int and does not prove that any of these pairs has a three-core witness. For rank 1, only the two scale-exception pairs can survive; for rank 2 the universal side-count bounds are even <=144, odd <=72. With p<=6 the corresponding bounds are even <=72, odd <=36. An orientation-preserving and reflection-allowing witness are both covered.
+The initial finite bound is independent of N_int and does not prove that any of these pairs has a three-core witness. Section 3.3 below eliminates rank 1 entirely and sharpens the rank-two candidate list. The universal side-count bounds from this subsection are even <=144, odd <=72; with p<=6 they are even <=72, odd <=36.
+
+
+### 3.3 Final sharpening: actual direction overlap is impossible, and both counts cannot be large
+
+This section strengthens the preceding discrete classification; the final statement in §0 and the table in §6 include this sharpening.
+
+First replace angle classes in the matching argument by the actual finite sets of unoriented directions. Write q for the order of the rotation subgroup of G (q in {1,2,3,4,6}, with q<=2 in rank 1). Let D_S^+,D_T^+ be the side directions of the H-images for H=G^+. If G has an orientation-reversing r with linear reflection R, the two reflected direction sets are R D_S^+,R D_T^+.
+
+Suppose that the full G-direction sets of S and T intersect. If necessary replace T by rT to arrange D_S^+ intersect D_T^+ nonempty: an intersection between two reflected sets may be reflected back, and an intersection between a reflected S direction and an unreflected T direction may be reflected to interchange the roles. These steps use that R conjugates the finite rotation group to itself. Set axes along a side of S and put
+
+    K = Q(sin(2pi/m), cos(2pi/m),
+          sin(2pi/n), cos(2pi/n),
+          sin(2pi/q), cos(2pi/q)).
+
+For q=1 the last two generators are just 0,1. An actual shared direction expresses one side direction of T as a product of rotations through multiples of 2pi/m, 2pi/n, 2pi/q, up to reversal. Thus the unit vectors for both unreflected direction sets belong to K^2, as do all rotation matrices of G^+.
+
+In the mixed case let D^+=D_S^+ union D_T^+ and D^-=R D^+. If these are disjoint, the distributional-gradient separation of §2.1, now using the actual directions, gives grad(F_S^(G^+)-F_T^(G^+))=0; the same strip-support or equal-area integration argument gives equality of the orbit sums. If they intersect, R maps some unit direction u from D^+ to a unit direction v from D^+, up to sign. Choose that sign in v so that Ru=v. With J the rotation by pi/2, RJu=-Jv, hence
+
+    R = [v, -Jv] [u, Ju]^t.
+
+All these entries are in K. The entire full-G linear group and the unit directions of all transformed hosts are therefore in K. Use full-G orbit-sum equality. In the orientation-preserving case no splitting is needed.
+
+The projected face-area argument in §2.2 applies in all cases, and it now excludes EVERY pair. Indeed outside the two scale exceptions, the ratio is not in any real cyclotomic field by CORE §6. For (3,6) and (4,12), CORE's K0 is Q(sqrt(3)), and the sine and cosine of each crystallographic angle 2pi/q for q=1,2,3,4,6 are already in this field. Thus K=K0 and the stronger K0 separation of CORE §6 excludes these pairs as well. In particular no actual common unoriented direction orbit is possible, even in the exceptional pairs.
+
+It follows that the full direction sets are disjoint for every discrete witness. The gradient argument forces both F_S and F_T individually to be positive integer constants, which excludes rank 1 completely. Rank 2 remains subject to §3.2. The earlier rational-angle-class argument still gives a supplementary restriction: if the two (larger) classes modulo pi Q have the same orbit, the pair must be (3,6) or (4,12), even though their actual full direction sets must be disjoint.
+
+There is also a further finite candidate reduction. For a regular j-gon with constant orbit sum, the orbit of any vertex contains v original vertices in p/s lattice cosets, and by §3.2 v>=j/(2s), or v>=j/s for odd j. Consequently:
+
+- If j>2p (even) or j>p (odd), two distinct vertices in this orbit belong to the same lattice coset. Their nonzero chord is in Lambda.
+- If j>4p (even) or j>2p (odd), at least three distinct vertices belong to a single coset. The two chords from one of them are real-linearly independent (a line meets the circumcircle in at most two points).
+
+Suppose both hosts have a nonzero lattice chord, and one host has two real-independent lattice vectors which, in its side-aligned axes and after dividing by its side length L, have coordinates in a finite real cyclotomic field. This second condition holds if that host has three vertices in a single lattice coset. It also holds if q>=3 and it has just one lattice chord: rotate the chord by a generating rotation, giving an independent vector in Lambda whose normalized coordinates are again in a real cyclotomic field. Two independent vectors in the rank-two lattice are a Q-basis of its Q-span. Hence in that host's axes EVERY lattice vector has coordinates in L K'^2 for a finite real cyclotomic K'.
+
+Take the other host's nonzero lattice chord and express its squared length in the first host's axes and in its own side-aligned axes. With M its side length, this gives
+
+    L^2 (a^2+b^2) = M^2 (c^2+d^2),
+
+where a,b belong to K' and c,d belong to the other host's real side-direction field (the normalized chord is a sum of unit side vectors). Neither squared sum is zero, nor can it be zero under an embedding of the common real cyclotomic field. Thus every real cyclotomic conjugate of (L/M)^2 is strictly positive. Outside the scale exceptions this contradicts the negative-conjugate test of CORE §6. This argument does not require the relative orientations of the hosts to be rational angles.
+
+In particular, in every discrete witness at least one side count lies in
+
+    {even 4,6,...,24} union {odd 3,5,...,11}.              (3.2)
+
+Proof: suppose both counts exceed 24 if even, or 12 if odd. Since p<=12, both have a nonzero lattice chord. If q>=3, the preceding rotation supplies the independent basis. If q<=2, then p<=4, and each count is also above the three-vertices threshold (4p even, 2p odd), so the same basis comes from two chords. Neither host pair can be one of the scale exceptions under the assumed large-count condition. Contradiction.
+
+Together with the original bounds even <=144 and odd <=72, (3.2) reduces the finite discrete list to at most
+
+    binom(106,2)-binom(90,2)=1560
+
+unordered pairs: 106 total possible side counts, 16 in the small set (3.2), and 90 outside it. This is a rigorous upper bound on the finite list, not a feasibility enumeration. All discrete rank-one groups have been eliminated, and all discrete rank-two witnesses must have disjoint actual transformed side directions and constant individual orbit sums. The theorem still allows the possibility of rank-two witnesses in this finite list; it does not conclude that any such witness exists.
 
 ## 4. WILD-LOCUS — local version of the Dudeney barrier argument
 
@@ -151,7 +201,7 @@ Here is a general compact-continuum observation needed to handle infinite rotati
 
 Every component C_l meets the perimeter of Q. For completeness, if it did not, the equality of components and quasicomponents in the compact metric space A intersect Q gives a clopen set containing C_l and disjoint from A intersect frontier Q: for each point of the latter compact set separate it by a clopen neighborhood of C_l, and take a finite intersection. This nonempty clopen set then lies in int Q, is also open and closed relative to A, and misses A minus Q, contradicting connectedness. This is the elementary boundary-bumping argument.
 
-Pass to a subsequence of C_l converging in the Hausdorff metric to a nonempty compact continuum C contained in A intersect Q. Compactness of the nonempty compact subsets of a compact metric space follows by finite nets and a diagonal subsequence; connectedness passes to Hausdorff limits, since a separation into two positively separated compact sets would disconnect all sufficiently close approximants. The limit contains p and a point on the perimeter. For every y in C intersect int Q, points from infinitely many distinct C_l approach y. A connected relative neighborhood of y contained in int Q would contain such points and hence meet distinct components of A intersect Q, impossible. Thus every such y is non-LC in A. By connectedness of C and the distance-to-p function, there are such points other than p. In particular B(A) cannot be a singleton (indeed the closure contains a nondegenerate continuum, since it contains C intersect int Q; for the argument below only two points are needed).
+Pass to a subsequence of C_l converging in the Hausdorff metric to a nonempty compact continuum C contained in A intersect Q. Compactness of the nonempty compact subsets of a compact metric space follows by finite nets and a diagonal subsequence; connectedness passes to Hausdorff limits, since a separation into two positively separated compact sets would disconnect all sufficiently close approximants. The limit contains p and a point on the perimeter. For every y in C intersect int Q, points from infinitely many distinct C_l approach y. A connected relative neighborhood of y contained in int Q would contain such points and hence meet distinct components of A intersect Q, impossible. Thus every such y is non-LC in A. By connectedness of C and the distance-to-p function, there are such points other than p. In particular B(A) cannot be a singleton (for the argument below only two points are needed).
 
 For a hole-free non-Jordan core, K=frontier A contains no Jordan curve. This is the cycle certificate in [DG] §2: if J subset K is a Jordan curve, U and V are connected and avoid J; they must occupy distinct sides since K is nowhere dense and the plane minus K is U union V. A point of K outside J would have a neighborhood missing one of these domains, contrary to common frontier. Thus K=J and A is the closed Jordan disk, a contradiction. Hence B(A) contains no Jordan curve either.
 
@@ -193,13 +243,13 @@ At this point every counterexample has exactly three hole-free regular closed co
 
 | Group regime | Remaining side counts | Boundary restriction |
 |---|---|---|
-| Discrete, rank 1 | (3,6),(4,12) only | >=2 non-Jordan; if exactly 2 their relative motion finite order |
-| Discrete, rank 2, common direction-class orbit | (3,6),(4,12) only | same |
-| Discrete, rank 2, disjoint direction-class orbits | even <=144, odd <=72; both hosts individually constant orbit sums | same; actual orbit-angle condition (3.1) |
+| Discrete, rank 1 | Impossible (§3.3) | — |
+| Discrete, rank 2, intersecting actual full direction sets | Impossible (§3.3) | — |
+| Discrete, rank 2, disjoint actual full direction sets | At most 1560 pairs (§3.3); both hosts individually constant orbit sums; common rational-angle-class orbit only in the two exceptional pairs | >=2 non-Jordan; if exactly 2 their relative motion finite order; actual orbit-angle condition (3.1) |
 | Nondiscrete, translation closure proper | no finite side bound established | all 3 non-Jordan; common parallel reflection direction; Q-independent horizontal shifts |
 | Closure contains all plane translations | no finite side bound established | >=2 non-Jordan; if exactly 2 their relative motion finite order |
 
-The exact finite candidate bound in the discrete regime follows from orbit sums, distributional gradients and a six-vertex lattice-coset lemma, not from CORE's finite physical graph. In the nondiscrete regimes the orbit sums used in §§1–3 need not be locally finite; applying the discrete projection or angle argument there would be unjustified. Ordinary invariant weights under a dense plane translation group only give the already-known equal-area condition. This is a genuine obstruction to extending that particular proof, not a counterexample to the main theorem.
+The exact finite candidate bound in the discrete regime follows from orbit sums, distributional gradients, a six-vertex lattice-coset lemma and the negative-conjugate chord-basis obstruction, not from CORE's finite physical graph. In the nondiscrete regimes the orbit sums used in §§1–3 need not be locally finite; applying the discrete projection or angle argument there would be unjustified. Ordinary invariant weights under a dense plane translation group only give the already-known equal-area condition. This is a genuine obstruction to extending that particular proof, not a counterexample to the main theorem.
 
 A prioritized next direction is to use the closed bad-locus inclusion (4.1) as an intrinsic dynamical constraint on the three owners when all are non-Jordan, and to exploit the finite-order relative motion in the exactly-two-wild full-density regime. For the discrete finite candidates the constant-orbit-sum condition and (3.1) can be combined with the finite order of the bad-locus relative motion and the two-generator group structure. No exhaustive enumeration of the discrete motion parameter space or dense mixed-motion space, new dissection counterexample, or proof of the remaining regimes has been obtained in this round.
 
