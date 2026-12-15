@@ -1,0 +1,15 @@
+1 fam=0 P/Q=9/4 k=1 boxes=846 leaves=173 geoms=1
+2 fam=0 P/Q=1/1 k=1 boxes=828 leaves=68 geoms=2
+3 fam=0 P/Q=9/16 k=1 boxes=1412 leaves=268 geoms=3
+4 fam=0 P/Q=9/16 k=2 boxes=1264 leaves=225 geoms=4
+5 fam=0 P/Q=9/25 k=1 boxes=1812 leaves=290 geoms=5
+6 fam=0 P/Q=9/25 k=2 boxes=1670 leaves=313 geoms=6
+7 fam=0 P/Q=1/4 k=1 boxes=1658 leaves=236 geoms=7
+8 fam=0 P/Q=1/4 k=2 boxes=1984 leaves=335 geoms=8
+9 fam=0 P/Q=1/4 k=3 boxes=2204 leaves=293 geoms=9
+10 fam=1 P/Q=12/16 k=1 boxes=1294 leaves=322 geoms=10
+11 fam=1 P/Q=12/36 k=1 boxes=1894 leaves=505 geoms=11
+12 fam=1 P/Q=12/36 k=2 boxes=1220 leaves=224 geoms=12
+13 fam=2 P/Q=9/28 k=1 boxes=3394 leaves=667 geoms=13
+14 fam=2 P/Q=9/28 k=2 boxes=3590 leaves=765 geoms=14
+TOTAL candidates=14 boxes=25070 survivor_boxes=4684 surviving_geoms=14
