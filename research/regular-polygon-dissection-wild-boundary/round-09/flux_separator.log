@@ -1,0 +1,9 @@
+count=2000 boxes=2000 survivors=2000 geoms=1
+count=4000 boxes=4000 survivors=4000 geoms=1
+count=6000 boxes=6000 survivors=6000 geoms=1
+count=8000 boxes=8000 survivors=8000 geoms=4
+count=10000 boxes=10000 survivors=10000 geoms=5
+count=12000 boxes=12000 survivors=12000 geoms=7
+TOTAL input=12616 boxes=12616 survivors=12616 geoms=8
+2,1 3,1 3,2 4,1 5,1 6,1 8,1 10,1 
+symbolic_boxes=12198 symbolic_cut_events=102120 new_mask_cuts=27760

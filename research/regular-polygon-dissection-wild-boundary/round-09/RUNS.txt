@@ -1,0 +1,28 @@
+Round 09 completed commands (from round-09 directory in repo):
+  python3 list.py .. candidates.csv
+  g++ -O3 -std=c++17 level_all.cpp -o level_all
+  ./level_all candidates.csv 64 30 2 > head.csv 2>head.log
+  ./level_all candidates.csv 32 100 31 > mid1.csv 2>mid1.log
+  ./level_all candidates.csv 32 169 101 > mid2.csv 2>mid2.log
+  ./level_all candidates.csv 32 205 170 > tail1.csv 2>tail1.log
+  ./level_all candidates.csv 32 242 206 > tail2.csv 2>tail2.log
+  g++ -O3 -std=c++17 edge_cover.cpp -o edge_cover
+  ./edge_cover head.csv 64 > cover.csv 2>cover.log
+  g++ -O3 -std=c++17 separator_cover.cpp -o separator_cover
+  ./separator_cover cover.csv 128 > separator.csv 2>separator.log
+  python3 exact_flux.py witness > witness_flux.txt
+  python3 witness_support.py > witness_support.txt
+
+Initial candidates: 2265 in m=2..242, 241 distinct periods.
+Range totals: (candidates, after edge capacity, boxes, residual boxes, residual geometries)
+2..30: 268 100 135112 33074 23
+31..100: 683 216 53922 0 0
+101..169: 641 209 65192 0 0
+170..205: 334 109 43720 0 0
+206..242: 339 112 50460 0 0
+Total: 2265 746 348406 33074 23
+Point cover: input 33074 boxes; 4250 retained; 8 geometries.
+Separator+rim alternation with finer subdivision: input 4250; 27890 processed; 12616 retained; 8 geometries.
+Residual (m,k): 2,1 3,1 3,2 4,1 5,1 6,1 8,1 10,1
+Exact vertical datum m=2,k=1,c=0,C=1/3: all 3166 scalar constraints pass. Not a physical dissection.
+The optional exact_flux.py odd mode is an exact one-dimensional arrangement solver, but its whole run was interrupted and no claim of a completed odd-family classification is made. Other incomplete exploratory runs are not used.
