@@ -1,0 +1,7 @@
+# Round 16: rim-only badness is excluded
+
+**Partial exclusion, not the general theorem.** In a distinct equal-area regular-host witness with three non-Jordan cores, the closed bad sets cannot all be confined to the true host rims. At least one placement must have an interior closed-bad point, and hence an interior nondegenerate bad continuum by R2.
+
+The [rim-only exclusion proof](round-16/rim_only_exclusion.md) uses finite rim signatures, common support lines, and elementary side-normal/translation geometry. It leaves one mixed crossed arrangement after the elementary analysis. Its bad interval contacts cycle in finitely many actual physical points outside a countable exceptional set. The independent [whole-carrier return theorem](round-16/rim_only_exterior_return.md) excludes a signed affine charge even with those exceptional roots; D3 LINE-SCALE would force a forbidden side-length ratio. Positive planar area of other frontier portions is not excluded or assumed absent.
+
+Separately, [the straight bad interval obstruction](round-16/straight_bad_interval_obstruction.md) shows a nonzero affine charge needs a nondegenerate straight bad segment if no good owner leaks into bad support, or if each core frontier has finitely many arcwise components. The argument does not assert that this segment is interior; the new rim-only exclusion only gives a separate interior bad continuum. Nor do these results exclude the general case with an interior bad continuum and infinite closed-owner dynamics.
