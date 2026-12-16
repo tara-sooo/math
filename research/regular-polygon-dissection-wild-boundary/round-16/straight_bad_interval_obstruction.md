@@ -1,5 +1,7 @@
 # A charged affine orbit also forces a straight bad interval in two structural regimes
 
+**Superseded by a stronger unconditional result.** The subsequent [interior straight-bad theorem](interior_straight_bad_obstruction.md) removes both extra structural hypotheses below and places the resulting segment in a host interior. The original conditional proof is kept as a separate line of reasoning.
+
 **Paper theorem.** In a regularized three-non-Jordan witness, suppose either (i) there is no good-owner leakage at a closed bad point, or (ii) every core frontier has finitely many arcwise components. If no individual closed bad locus contains a nondegenerate straight segment, then every actual D3 oriented affine-line charge is zero. Thus a charged orbit cannot be supported merely by bad continua with no straight intervals under either structural hypothesis. The alternative of arbitrarily many arcwise components with good leakage is not addressed.
 
 Here *no good-owner leakage* means that at a point in the union of the closed bad sets, every actual closed contacting label is bad at that point, in both placements. The statement uses the closed bad sets, not the unclosed pointwise failure set.
