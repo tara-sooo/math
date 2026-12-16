@@ -1,0 +1,8 @@
+Reproduction: python3 round-12/verify_dense_square.py
+Tool exit code: 0
+
+exact base geometry: 12-, 6-vertex base pieces A,B, one strict contact subsegment
+exact cut clearance: six pairwise disjoint interior disks, radius 1/4096
+exact side/vertex fans: central 3-label, each satellite 2-label
+exact relative group: nonzero commutator translation and 30-degree linear part
+all exact algebraic regression assertions passed

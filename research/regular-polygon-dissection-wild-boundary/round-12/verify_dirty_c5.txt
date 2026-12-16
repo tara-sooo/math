@@ -1,0 +1,12 @@
+Reproduction: python3 round-12/verify_dirty_c5.py
+Independent replay tool exit code: 0
+
+S: 10 distinct main and 10 distinct shadow frames, no collisions
+T: 10 distinct main and 10 distinct shadow frames, no collisions
+C5 exact affine return: (h g)^5 = id; all 20 edges and unused-label shadow identities verified
+vacancy dimers (0, 0): 2 matching(s): 10101010101010101010 01010101010101010101
+vacancy dimers (0, 1): 1 matching(s): 10001010101010101010
+vacancy dimers (1, 0): 1 matching(s): 00101010101010101010
+vacancy dimers (1, 1): 1 matching(s): 00001010101010101010
+All four selected vacancy combinations verified by exhaustive seed propagation.
+Scope: exact frame identities/distinctness and binary occupancy only; no geometric sine-comb or global dissection verification.
