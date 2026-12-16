@@ -9,3 +9,9 @@
 - [Uniform period bound](round-26/folded_gap_certificates.txt). The original exact R06 verifier proves \(d>27963/16777216>1/600\), all phases and continuous placements in the proper-nondiscrete square/hexagon lane. Generic \(D\le3239774\), reducing the raw unsigned tuple list from 5,841,985,180 to 157,391,077 before all later filters.
 
 Classical proofs and exact computations, not Lean formalizations. No conclusion is claimed for the remaining proper-nondiscrete or full-plane-dense possibilities.
+
+## Second checkpoint
+
+- [Large-period completion](round-26/larger_period_completion.md). **All proper-nondiscrete \(d\ge3/40\) are excluded**, all three hexagon phase families and every real placement. The thirteen lower-norm cases still open under convex cover were eliminated by the inherited exact fiber checker. An additional 196 even vertex-up entries close the symmetric phase up to the same endpoint. An independent audit matched the exact input sets and both terminal box counts; no remainder.
+- [Rank-one angular occupancy](round-26/laminate_angular_occupancy.md). At almost every occupied radius, the actual angular support of the infinite nonzero-derivative straight locus has measure at least \(\pi/[2h(2M+1)]\), with \(h\) the torsion order and \(M\) the step exponent maximum. Whole-carrier length \(L\) yields an explicit positive area lower bound without any ambient triple-nullity assumption.
+- [Finite-angle, rank-two essential interval](round-26/rank_two_whole_carrier_essential_triple.md). In the projected-rank-two D3 area regime with positive whole-carrier escaping mass, finite orthogonal image and only localized straight-infinite-triple nullity, the entire original-length essential triple-bad interval also follows without any irrational angular generator. In the other alternative, positive localized triple area is genuinely bad, straight-through and infinite.
