@@ -1,3 +1,5 @@
 # Native-agent Round 25 — batching exact exclusion of neighboring small-period orientations
 
 **Research checkpoint.** [Four further phase magnitudes](round-25/nearby_small_period_orientations.md) are completely excluded for both relative signs, all \(k\), all real centers and all three real horizontal shifts: 326 entries, \(64{,}308\) boxes in the final finite exact trees, zero remaining. The [grouped implementation](round-25/cover_small_period_shapes.py) also supports a prescribed closed integer norm interval under its checked center bounds. This is progress within the proper-nondiscrete hexagon–square lane, not the exclusion of all periods, dense motion groups, or arbitrary triple contacts. No distinct-host counterexample is established.
+
+The complete generic integer-norm annulus **5185 <= D <= 5350** is also excluded, comprising 13 magnitude pairs and 1,002 signed square–hexagon orientations, with no surviving continuous center/shift boxes. See [annulus theorem and replay](round-25/annulus_5185_5350.md) and [raw output](round-25/annulus_5185_5350_results.txt).

@@ -137,6 +137,9 @@ def group(data):
         if row[-2:]!=(0,0):
             row=transmit_shape(p,j,y,k,12,18000)
             all_rows.append(row)
+        if row[-2:]!=(0,0):
+            row=transmit_shape(p,j,y,k,12,25000)
+            all_rows.append(row)
         reviewed.append(all_rows)
     p.stdin.close();assert p.wait()==0
     return j,y,reviewed
