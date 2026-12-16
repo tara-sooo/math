@@ -1,0 +1,34 @@
+# One small-period hexagon orientation excluded for all square angles and centers
+
+**Executed exact parameter exclusion.** In the proper-nondiscrete hexagon–square problem, take the hexagon side as one and the physical transverse period
+\[
+                  d=\frac{3}{\sqrt{5952}}<\frac1{24}.
+\]
+Use the nonhorizontal hexagon phase data of [Round 06](../ROUND-06.md) with \((J,|Y|)=(72,16)\). Then neither relative sign admits a three-motion witness for **any** of the square phases allowed by the distinguished-side arithmetic, **any** real horizontal and vertical centers, and **any** real effective horizontal displacements. This does not exclude other hexagon orientations at the same period or other periods.
+
+Normalize all lengths by \(d\), so the actual upward step is one. Set \(D=72^2+3\cdot16^2=5952\). The first centered hexagon vertex is \((\sqrt3Y/3,J/3)\), followed by rotations by \(60^\circ\). The normalized area is \(A'=D\sqrt3/6\). The established [proper-nondiscrete square-side reduction](../ROUND-08.md) gives at least one square side of the form \((U,k)\) with \(k\) integral and both projections nonzero. Choose its vertical sign positive and use a simultaneous horizontal reflection if necessary for \(U>0\); this retains both signs of the hexagon's \(Y\). Its other side is then \((-k,U)\) up to the choice of traversal, and \(U=\sqrt{A'-k^2}>0\). The exact condition is \(1\le k\le41\) (checked with the algebraic area). This is the set of \(82\) unsigned-square, relative-hexagon-sign entries tested. The shifts are **relaxed** to three independent horizontal numbers, with no ratio, lattice-membership, or separation bound needed for their test.
+
+## 1. Eliminate all horizontal coefficients by a closed interval mask
+
+Let the absolute vertical centers be \(c,C\), and use coordinates \(s=c-C,\ e=-c-C\). Existence of nonempty cores for the fixed and reversing motions gives \(|s|,|e|\le H_S+H_T<60\) from overlap of the vertical supports, where \(H_S\) and \(H_T\) are the centered half-heights. Thus the full outer center parameter box is \([-60,60]^2\). No center sign or horizontal center choices are discarded. In the centered horizontal coordinates of the two hosts, label \(i\) sends \(x\mapsto x+r_i\). For a source sample of height \(y\) relative to its center, the possible target heights are \(y+s,\ y+s+1,\ -y+e\). For a target sample \(y\) the incoming source heights are \(y-s,\ y-s-1,\ -y+e\).
+
+For each label and fixed source or target sample point, the polygonal half-plane inequalities for its image or inverse image give a closed interval of eligible \(r_i\), with lower endpoint a maximum of affine functions in one of \(s,e\), upper endpoint a minimum. The square strips use \(Ux+ky\) and \(-kx+Uy\); the hexagon uses its six directed supporting sides. On a center box take the minimum of each affine lower bound and the maximum of each affine upper bound, giving one **outer interval** for \(r_i\) at that sample. This permits a larger owner set and can never discard actual ownership.
+
+Given these intervals for one label, every set of samples it can actually own is contained in the mask at a closed left endpoint: if its real \(r_i\) lies in some nonempty set of these intervals, the largest of their left endpoints belongs to each of them. An endpoint sweep adds all starts, records the mask, then removes all ends; hence true ties and zero-width intervals are retained. Removing a mask included in a larger one is safe for an outer **coverage** test. If no triple of masks covers all samples, the whole center box is excluded for all \(r_1,r_2,r_3\). Otherwise the checker bisects a largest side into two closed children. It reports any truncation boxes or resolution-limited ones as unresolved, not excluded.
+
+Sample points are the vertices and equal edge subdivision points of both real host outlines, in centered coordinates. All source and target samples must belong to some closed owner by actual compact cover. No assumption on the measure or topology of seams is used in this test.
+
+## 2. Exact arithmetic and complete finite result
+
+The algebraic coefficient generator works in \(\mathbb Q(\sqrt3,U)\) (with \(U^2=A'-k^2\)); signs compare squares in the quadratic subfield. Affine coefficients are enclosed at scale \(Q=2^{20}\) with exact floor and upper successor. A floating approximate starting integer is used only to seed the floor search; the final two inequalities are corrected and checked algebraically. Each center-box multiplication is enclosed by its interval corners at scale \(Q^2\), with exact signed integer floors/ceilings in the compiled checker. Mask comparisons and endpoint ties use those integer intervals only. Every half-plane division used in this shape family has nonzero algebraic denominator.
+
+The following complete procedure was executed:
+- Six subdivisions per edge, i.e. \(36+24=60\) samples: all \(82\) cases tested, \(80\) fully excluded. Two cases had unresolved leaves at the tested resolution.
+- Both exceptions were restarted from the **whole** center domain with eight subdivisions per edge, not only from a favorable subset of boxes. The \((Y,k)=(16,6)\) replay had \(1195\) boxes, \(598\) rejected leaves and none unresolved; \((Y,k)=(-16,41)\) had \(2973\) boxes, \(1487\) rejected leaves and none unresolved.
+- The \(82\) final exact binary trees (using the replay rather than the incomplete earlier tree for each exception) have \(17150\) total nodes, \(8616\) terminal exclusions, zero unresolved. They satisfy \(17150=2\cdot8616-82\). This count is a check on processing each final split tree, not a substitute for the mask tests.
+
+An independent fresh implementation for the original positive-phase \(k=33\) entry used exact fixed-point scale \(2^{24}\), the adjacent-vertex-sum hexagon normals, and separate event sweeps. It found the same \(97\) nodes, \(49\) closed terminal boxes, zero unresolved. The packaged full-run output is [recorded here](regular_center_cover_results.txt).
+
+Run [the coefficient generator and runner](regular_center_cover.py) with Python 3 and C++17 (GCC), beside [the separate integer checker](center_cover_checker.cpp) and the existing [algebraic module](nonhorizontal_regular_hall.py). Compilation and execution occur in an isolated temporary directory. All data are generated from \(J,Y,k\); no preselected center boxes or candidate horizontal shift list is used. The complete reproduced run treats both signs. The earlier [actual-point Hall witness](exact_regular_host_hall_window.md) illustrates a different, geometry-exact obstruction. The present sampled **closed-coverage** argument uses the much larger set of points and fully quantifies the independent center and horizontal parameters for this orientation.
+
+The unrestricted problem, all other remaining small-period orientations, and genuine distinct-host counterexamples are still open.
