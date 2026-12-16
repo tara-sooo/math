@@ -1,0 +1,7 @@
+Reproduction: python3 round-14/radial_gap_exact.py
+Exit code: 0
+
+3-4: epsilon_star > 1/28000; certified floor lower bound 37806371/10^12
+3-6: epsilon_star > 1/18000; certified floor lower bound 57409766/10^12
+4-6: epsilon_star > 1/170000; certified floor lower bound 6088509/10^12
+All inequalities verified by exact rational intervals (no float inputs or decisions).
