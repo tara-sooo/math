@@ -1,0 +1,46 @@
+# Two-dimensional component and hole-fill propagation for exact core matching
+
+**Classical necessary test.** In the three-core regularization let the compact part \(A_i\) be the closure of its nonempty connected open interior, and suppose \(\mathbb R^2\setminus A_i\) is connected, as in the established two-domain reduction. For fixed actual rigid motions one can turn the two connectivity properties into separate rigorous finite operations on planar permitted and forced sets. This extends [Round 10's horizontal separators](../ROUND-10.md) to curved/oblique barriers, pinched necks, and enclosed holes. It can be used directly in the plane, or after the symbolic transverse and moment filters of R19/R21. It is not a completeness or termination theorem for exact dissections.
+
+## 1. A plane formulation of the point matching bounds
+
+For each label take a **closed** outer permitted set \(E_i\subset S\) in the source, and a compact forced set \(M_i\subset E_i\), with invariant \(M_i\subset A_i\subset E_i\) for every candidate witness in the current branch. For example initialize \(E_i=S\cap f_i^{-1}T\), \(M_i=\varnothing\). The corresponding target data are exactly \(f_iE_i,f_iM_i\); if independent target bounds are available, pull them back and intersect the outer/source data or adjoin their certified forced parts consistently.
+
+The two unions of permitted sets must cover their hosts. All uniquely possible points
+\[
+ S\setminus\bigcup_{j\ne i}E_j,\qquad
+ T\setminus\bigcup_{j\ne i}f_jE_j
+\]
+are actually in \(A_i\) or \(f_i A_i\), respectively, by exact closed cover. Adjoin the first and the pullback of the second to \(M_i\), taking closure in the plane since \(A_i\) is closed. An open subset of \(M_i\) lies in \(\operatorname{int}A_i\). No other core can meet that open subset, by regular closure and disjoint interiors. Remove the forced interiors from each competing \(E_j\), in both placements. To remove a competing source region forced in the target, use its actual pullback, rather than combining abstractly compatible matches across parameters. Removing open regions leaves closed permitted sets. A distinct forced label conflicting with a competing forced interior, or a forced point outside its own permitted set, refutes the branch.
+
+This planar description does not require a finite linear group or a discrete transverse period. Alternatively one can apply any fixed finite symbolic version of R10 interval propagation on the generic phase bands, then turn the permitted and forced outputs into closed planar sets. The closure is in **both plane coordinates** at the fixed actual parameter, not separate closure in each fiber (which can miss limits onto a band endpoint). Actual interior points can be approximated by dense generic matching points in their own core, so that closed permitted bound holds for all of \(A_i\). No area additivity of closed core slices or piece boundaries is used.
+
+## 2. Connected interior selects one actual planar component
+
+For an outer permitted set \(E_i\), every point of \(\operatorname{int}A_i\) lies in \(\operatorname{int}E_i\). The connected open interior lies in one connected component \(V_i\) of \(\operatorname{int}E_i\). Regular closure gives \(A_i\subset\overline{V_i}\). Therefore branch over those components, discarding branches incompatible with any forced data, and replace \(E_i\) by \(\overline{V_i}\) and its image in the other placement by \(f_i\overline{V_i}\). Reapply actual point, width or moment checks on each surviving branch. This works even if two permitted components touch along a line, at one point, or on an isolated phase cut: a point of an ambient open core cannot use a connection through a point outside the interior of the permitted set.
+
+An abstract exact strictness example is a label permitted only in the union of the two closed diamonds \(|x-1|+|y|\le1\) and \(|x+1|+|y|\le1\), with nonempty open forced patches near each center. Both permitted lobes have exactly the same open vertical projection; a missing horizontal band cannot rule out the two forced patches. They touch only at the origin. The interior-component test rules the label out. This is an example of permissible/forced data, not a claim that these particular diamonds arise in an exact regular-host parameter.
+
+## 3. Connected exterior fills all enclosed forced holes
+
+Dually, if \(M_i\subset A_i\) is compact, every bounded connected component of \(\mathbb R^2\setminus M_i\) lies wholly in \(A_i\). Otherwise the connected open complement of \(A_i\) would meet such a bounded component but also the exterior of a sufficiently large disk (since \(A_i\) is compact), and is itself contained in \(\mathbb R^2\setminus M_i\). This contradicts the component separation. Equivalently remove the unbounded component of \(\mathbb R^2\setminus M_i\) from the plane and adjoin the result to \(M_i\). Components are taken in the whole plane, not in a plotting box or within only one host. If the fill hits a forbidden point, is not contained in \(E_i\), or meets an open competing forced chamber, the branch fails. Otherwise its interior can be propagated to both placements. Do not fill holes in an **outer** permitted region unless its enclosing frontier has actually been forced.
+
+For example a forced compact polygonal band forming an annulus requires its central polygon to belong to the same label; a forced competing open patch there is incompatible even if its own permitted interior is connected and all horizontal levels allow both labels somewhere. This is another exact logic example, not a regular polygon dissection.
+
+## 4. Finite parametric meaning
+
+For a prescribed finite set of numbers of labels and planar rigid-motion parameters, finitely many steps of the planar construction before component splits yield semialgebraic sets. The Boolean, actual isometric-transport, fiberwise-closure and fiberwise-interior operations are first-order real operations (or polyhedral in the fixed finite symbolic interval setting). Fixed-depth exact R10 propagation under a bounded slot count is also a finite semialgebraic calculation, using finitely many branches at endpoint comparisons.
+
+At a continuous family of parameter values the term “component” still has a finite semialgebraic interpretation. Apply [Hardt's semialgebraic local triviality theorem](https://www.jstor.org/stable/2374240) to the parameter projection of the family of **fiberwise interiors**. Over each of finitely many semialgebraic subsets of the parameter space the fibers are semialgebraically trivial, so the finitely many components in one model fiber give finitely many component subfamilies. Refine across all labels or steps. Fiberwise closure is expressible by quantifying approaching points at that same parameter; a joint ambient closure over varying parameters would be too coarse. Hole filling can be treated the same way with the family of open complements of the compact forced sets, designating their unique unbounded component by intersection with a common outer collar outside the bounded source parameter domain. Without a known common bound one can split the parameter domains into bounded algebraic cases or use a radius depending semialgebraically on the outer data.
+
+Thus every fixed finite pruning-and-fill depth yields a rigorous finite parameter rejection test, using exact component choices and actual relative motions. It can be combined with independent width, moment, and pointwise-position tests already proved. It does not assert that finitely many rounds close the remaining hexagon–square pitches, that such an implementation is cheap, or that surviving semialgebraic branches provide a connected-core realization.
+
+## 5. A finite polygonal lock is already an exclusion
+
+At fixed planar parameters, the direct set operations starting from polygonal hosts and actual rigid maps (without curved auxiliary bounds) keep all permitted and forced sets polyhedral: finite Boolean operations, closure, interior, connected components, and filling planar bounded complementary components can be taken on a finite arrangement of straight segments. The set may still include isolated segments or points; the actual cores are regular closed.
+
+In one such branch, suppose the three closed permitted sets \(E_i\) in the source have pairwise disjoint interiors. Then any actual witness would have
+\[
+                         A_i=\overline{\operatorname{int}E_i}.
+\]
+The inclusion from left to right is regular closure and \(\operatorname{int}A_i\subset\operatorname{int}E_i\). Conversely, within \(\operatorname{int}E_i\) the other closed permitted sets have nowhere dense intersections, since none contains an open subset there. The dense remaining points have only owner \(i\); closedness and exact cover give the reverse inclusion. Thus a locked possible witness would actually have finite straight boundary in each part. The existing [Ariga regular-polygon lower bound, aiXiv:2612.04409](https://aixiv.online/abs/2612.04409) applies to that boundary class (connected interiors, arbitrary independent reflections), contradicting distinct regular hosts and only three cores. It is not asserted here that all noncongruent-host branches become locked, or that any positive overlap of permitted sets is evidence of an actual wild witness.
