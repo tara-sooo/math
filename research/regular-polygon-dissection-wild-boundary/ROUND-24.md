@@ -1,0 +1,8 @@
+# Native-agent Round 24 — exact Hall tests on actual regular host geometry
+
+**Research checkpoint, not an exclusion of the whole residual family.**
+
+- [A strict three-to-two Hall witness](round-24/exact_regular_host_hall_window.md) uses a nonhorizontal regular hexagon and square at a small transverse period, and actual motions satisfying the listed lattice, side and shear arithmetic. Every required vertex of a finite actual depth-two test has a single possible mate at least somewhere, yet a set of three source vertices has just two target neighbors. All decisions are exact and remain valid in a displayed open box of actual offsets and centers. The same orbit also gives an exact full two-layer max-flow/min-cut certificate. The result is for one configuration and neighborhood, not all motions with that period or all previously remaining pitches.
+- [Finite Hall templates](round-24/finite_hall_templates_in_the_plane.md) give a general planar semialgebraic rejection test on finitely many actual words, with the explicit three-to-two pattern and the need to preserve actual word identities when changing parameters. Full generic physical orbit failure has a finite Hall obstruction; simultaneous local selection and connected interiors remain separate.
+
+Reproduction: [nonhorizontal regular geometry](round-24/nonhorizontal_regular_hall.py) uses rational algebraic-field comparisons and integral max flow. [Horizontal torus regression](round-24/horizontal_torus_regression.py) tests the earlier archived, already-excluded actual host geometry by fixed-phase automaton. Both scripts were executed. No distinct-host counterexample is established.

@@ -1,0 +1,28 @@
+# Finite Hall templates as exact planar geometry tests
+
+**Classical necessary test, with a robust actual example.** One can search for a finite Hall obstruction directly among planar images and inverse images of the true hosts, without forming a quotient or assuming any boundary regularity. Each fixed word-depth test is semialgebraic over the motion data, with care about structural word identities. The method is exact for finding failure of pointwise geometric matching on a generic physical orbit; its passing cases need not supply simultaneous or connected pieces.
+
+## 1. A three-to-two template using only five alternative exclusions
+
+Let the actual motions be \(\mathrm{id},g,h\) (any direct or reversing isometries), source host \(S\), target host \(T\). Consider the following open region of possible base points:
+\[
+\begin{split}
+ \mathcal P={}&\operatorname{int}(S\cap hS\cap g^{-1}hS
+                              \cap T\cap g^{-1}T)\\
+  &\setminus\bigl(h^{-1}T\ \cup\ hT\ \cup\ hg^{-1}T\
+                  \cup\ g^{-1}hT\ \cup\ g^{-1}hg^{-1}T\bigr).
+\end{split}
+\]
+The word actions are ordered as actual compositions, rightmost first. For a generic \(p\in\mathcal P\), the three source points \(p,h^{-1}p,h^{-1}gp\) lie in \(S\). The first can be sent only to \(p\) or \(gp\); the second only to \(p\); the third only to \(gp\). If the three source maps, and the two target maps, are distinct actual isometries, these points are distinct within their respective placements for generic \(p\), since any nonidentity isometry has a fixed set of empty interior. The same conclusion can instead be checked directly by distinctness of the chosen physical points. In either case this is a Hall contradiction. The adjacency pattern of the [executed regular hexagon–square example](exact_regular_host_hall_window.md) is exactly this template. Unit forcing can also detect this pattern; the template is a direct way to exclude open parameter regions and to check purely geometric input without propagation.
+
+For fixed polygon hosts and actual moves, nonemptiness of \(\mathcal P\) is an exact finite arrangement test on their image and inverse-image edges. In parameter space one may quantify just the coordinates of a physical \(p\), with strict support inequalities for the retained images and absence from the unwanted closed polygons. The template's intended shared targets are related by free cancellations \(hh^{-1}=\mathrm{id},\,hh^{-1}g=g\), so they do not split under ordinary small perturbations of the motions.
+
+## 2. General finite templates and the limit of the relaxation
+
+Use the actual finite set of word maps up to a chosen length from the normalized label generators and their inverses. For a generic base point, each source lift of that window is a physical point in \(S\), and its at most three target neighbors are the actual images lying in \(T\), including neighbors outside the selected window. Similarly for target-restricted Hall subsets. A proposed Hall subset has a finite list of required physical points, a list of eligible images, and a list of impossible images. Membership in the interiors and nonmembership in the opposite closed hosts are strict finite conditions. Compare **actual distinct points**, not the number of distinct formal words.
+
+At fixed parameters, on the complement of finitely many transported true polygon interfaces and accidental coincident-point loci, the finite pattern is locally constant in the base point. Therefore a strict finite deficit in an open cell excludes a real dissection: the countable actual saturation of all unknown piece frontiers is nowhere dense one closed frontier at a time, and its complement is dense. It contains generic starting points in that cell whose actual open owners would have to give an injection contrary to Hall's inequality. This reasoning demands no area-null boundary hypothesis.
+
+Conversely, on a generic orbit the physical geometric graph is countable and locally finite. If it has no perfect matching, some finite subset on one side violates Hall: Hall on all finite subsets gives injections by finite-choice compactness on each side, and the bipartite Cantor–Bernstein construction selects an edge-bijection from the two injections. Each finite witness is contained in some bounded word window of the actual orbit. Thus increasing-window tests are complete for **failure of geometric point matching on a generic orbit** and nothing more. They do not test simultaneous Baire selection, connected interiors, or the assigned behavior on the true compact boundaries. The [selector obstruction](../round-23/locally_constant_rotation_selectors.md) is a separate step even when every rooted orbit is feasible.
+
+For fixed finite word radius, the rejection condition is semialgebraic in continuous rigid-motion and host parameters, using the finite alternatives for host intersections and equality of tracked word maps. A generic base point only identifies two words that represent the identical actual isometry; any equality of distinct affine maps at one point can be discarded by choosing another base in the open witness cell. Robustness across parameter changes, however, requires the neighbor identifications not to split there: a nonstructural relation true at an isolated parameter can split one target into two, removing a deficit. One can branch on these actual word identities or work in a parameter stratum with fixed identities; template cancellations like §1 are robust without such qualifications. A failure covering a whole compact residual parameter family with uniformly structural witnesses could be reduced to finitely many open certificates by compactness, but such coverage is not proved here.
