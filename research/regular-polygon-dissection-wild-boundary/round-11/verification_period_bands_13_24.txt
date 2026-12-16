@@ -1,0 +1,106 @@
+BAND n=13 raw=430 horizontal=39 odd=39 physical_input=352
+CENTER-AGG shards=4 candidates=352 geoms=13 tested=405302 no_centers=39787 vertical=40499 shift=3013 point=118528 leaves=2192
+FIBER 9/1348 k=7 res=64 input=2 boxes=2 center=0 vertical=0 shift=0 cover=0 hole=2 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1468 k=2 res=64 input=27 boxes=27 center=0 vertical=0 shift=0 cover=0 hole=27 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1444 k=10 res=64 input=120 boxes=372 center=0 vertical=0 shift=0 cover=60 hole=185 collision=1 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1308 k=11 res=64 input=40 boxes=40 center=0 vertical=0 shift=0 cover=0 hole=40 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1372 k=9 res=64 input=139 boxes=331 center=0 vertical=0 shift=0 cover=25 hole=210 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1308 k=8 res=64 input=717 boxes=873 center=0 vertical=0 shift=0 cover=21 hole=774 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1308 k=16 res=64 input=45 boxes=45 center=0 vertical=0 shift=0 cover=0 hole=45 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1492 k=7 res=64 input=975 boxes=1151 center=0 vertical=0 shift=0 cover=14 hole=1049 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1488 k=3 res=64 input=29 boxes=29 center=0 vertical=0 shift=0 cover=0 hole=29 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1488 k=7 res=64 input=2 boxes=2 center=0 vertical=0 shift=0 cover=0 hole=2 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1396 k=12 res=64 input=39 boxes=39 center=0 vertical=0 shift=0 cover=0 hole=39 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1396 k=16 res=64 input=56 boxes=56 center=0 vertical=0 shift=0 cover=0 hole=56 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1516 k=4 res=64 input=1 boxes=1 center=0 vertical=0 shift=0 cover=0 hole=1 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=13 center_only=339 physical=13 unresolved_geometries=0 unresolved_boxes=0
+BAND n=14 raw=492 horizontal=43 odd=22 physical_input=427
+CENTER-AGG shards=4 candidates=427 geoms=9 tested=461598 no_centers=44825 vertical=49072 shift=4091 point=132161 leaves=2272
+FIBER 9/1548 k=17 res=64 input=40 boxes=40 center=0 vertical=0 shift=0 cover=0 hole=40 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1764 k=3 res=64 input=44 boxes=44 center=0 vertical=0 shift=0 cover=0 hole=44 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1612 k=9 res=64 input=175 boxes=333 center=0 vertical=0 shift=0 cover=13 hole=241 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1764 k=8 res=64 input=1 boxes=1 center=0 vertical=0 shift=0 cover=0 hole=1 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1684 k=10 res=64 input=114 boxes=114 center=0 vertical=0 shift=0 cover=0 hole=114 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 1/196 k=11 res=64 input=88 boxes=290 center=0 vertical=0 shift=0 cover=55 hole=134 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1548 k=8 res=64 input=757 boxes=907 center=0 vertical=0 shift=0 cover=12 hole=820 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1764 k=21 res=64 input=1 boxes=1 center=0 vertical=0 shift=0 cover=0 hole=1 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1756 k=7 res=64 input=1052 boxes=1244 center=0 vertical=0 shift=0 cover=0 hole=1148 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=14 center_only=418 physical=9 unresolved_geometries=0 unresolved_boxes=0
+BAND n=15 raw=458 horizontal=23 odd=47 physical_input=388
+CENTER-AGG shards=4 candidates=388 geoms=4 tested=411874 no_centers=34698 vertical=43777 shift=4829 point=122607 leaves=1532
+FIBER 9/1812 k=8 res=64 input=811 boxes=961 center=0 vertical=0 shift=0 cover=12 hole=874 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1876 k=9 res=64 input=719 boxes=865 center=0 vertical=0 shift=0 cover=10 hole=782 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1924 k=22 res=64 input=1 boxes=1 center=0 vertical=0 shift=0 cover=0 hole=1 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/1924 k=8 res=64 input=1 boxes=1 center=0 vertical=0 shift=0 cover=0 hole=1 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=15 center_only=384 physical=4 unresolved_geometries=0 unresolved_boxes=0
+BAND n=16 raw=637 horizontal=49 odd=25 physical_input=563
+CENTER-AGG shards=4 candidates=563 geoms=4 tested=543578 no_centers=38746 vertical=63912 shift=5293 point=163460 leaves=2532
+FIBER 9/2064 k=3 res=64 input=2 boxes=2 center=0 vertical=0 shift=0 cover=0 hole=2 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2100 k=8 res=64 input=1725 boxes=2043 center=0 vertical=0 shift=0 cover=26 hole=1858 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2044 k=7 res=64 input=486 boxes=494 center=0 vertical=0 shift=0 cover=4 hole=486 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2236 k=10 res=64 input=319 boxes=319 center=0 vertical=0 shift=0 cover=0 hole=319 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=16 center_only=559 physical=4 unresolved_geometries=0 unresolved_boxes=0
+BAND n=17 raw=680 horizontal=52 odd=53 physical_input=575
+CENTER-AGG shards=4 candidates=575 geoms=4 tested=545004 no_centers=39177 vertical=69039 shift=5380 point=158727 leaves=2427
+FIBER 9/2412 k=8 res=64 input=1960 boxes=2304 center=0 vertical=0 shift=0 cover=36 hole=2096 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2356 k=7 res=64 input=462 boxes=474 center=0 vertical=0 shift=0 cover=6 hole=462 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2416 k=9 res=64 input=2 boxes=2 center=0 vertical=0 shift=0 cover=0 hole=2 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2404 k=14 res=64 input=3 boxes=3 center=0 vertical=0 shift=0 cover=0 hole=3 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=17 center_only=571 physical=4 unresolved_geometries=0 unresolved_boxes=0
+BAND n=18 raw=803 horizontal=55 odd=28 physical_input=720
+CENTER-AGG shards=4 candidates=720 geoms=7 tested=664684 no_centers=41621 vertical=85559 shift=8027 point=195689 leaves=4214
+FIBER 9/2812 k=9 res=64 input=3 boxes=3 center=0 vertical=0 shift=0 cover=0 hole=3 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2692 k=7 res=64 input=102 boxes=102 center=0 vertical=0 shift=0 cover=0 hole=102 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2692 k=27 res=64 input=143 boxes=143 center=0 vertical=0 shift=0 cover=0 hole=143 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2748 k=27 res=64 input=583 boxes=953 center=0 vertical=0 shift=0 cover=0 hole=768 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2812 k=27 res=64 input=1646 boxes=1876 center=0 vertical=0 shift=0 cover=7 hole=1754 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2884 k=27 res=64 input=1123 boxes=1425 center=0 vertical=0 shift=0 cover=24 hole=1250 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2748 k=8 res=64 input=614 boxes=1940 center=0 vertical=0 shift=0 cover=203 hole=1074 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=18 center_only=713 physical=7 unresolved_geometries=0 unresolved_boxes=0
+BAND n=19 raw=763 horizontal=29 odd=59 physical_input=675
+CENTER-AGG shards=4 candidates=675 geoms=8 tested=628632 no_centers=39589 vertical=80475 shift=7149 point=188531 leaves=1212
+FIBER 9/3108 k=8 res=64 input=244 boxes=244 center=0 vertical=0 shift=0 cover=0 hole=244 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/2964 k=27 res=64 input=265 boxes=565 center=0 vertical=0 shift=0 cover=23 hole=392 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3136 k=15 res=64 input=87 boxes=191 center=0 vertical=0 shift=0 cover=52 hole=87 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3184 k=28 res=64 input=255 boxes=255 center=0 vertical=0 shift=0 cover=0 hole=255 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3024 k=28 res=64 input=3 boxes=3 center=0 vertical=0 shift=0 cover=0 hole=3 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3052 k=27 res=64 input=196 boxes=306 center=0 vertical=0 shift=0 cover=12 hole=239 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3172 k=9 res=64 input=3 boxes=3 center=0 vertical=0 shift=0 cover=0 hole=3 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3148 k=27 res=64 input=159 boxes=281 center=0 vertical=0 shift=0 cover=20 hole=200 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=19 center_only=667 physical=8 unresolved_geometries=0 unresolved_boxes=0
+BAND n=20 raw=955 horizontal=61 odd=31 physical_input=863
+CENTER-AGG shards=4 candidates=863 geoms=9 tested=680922 no_centers=43738 vertical=96306 shift=8901 point=193825 leaves=1017
+FIBER 9/3492 k=8 res=64 input=98 boxes=98 center=0 vertical=0 shift=0 cover=0 hole=98 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3484 k=28 res=64 input=118 boxes=118 center=0 vertical=0 shift=0 cover=0 hole=118 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3276 k=28 res=64 input=194 boxes=194 center=0 vertical=0 shift=0 cover=0 hole=194 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3364 k=27 res=64 input=76 boxes=180 center=0 vertical=0 shift=0 cover=52 hole=76 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 1/400 k=16 res=64 input=69 boxes=169 center=0 vertical=0 shift=0 cover=28 hole=91 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 1/400 k=28 res=64 input=71 boxes=171 center=0 vertical=0 shift=0 cover=27 hole=94 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3252 k=27 res=64 input=121 boxes=121 center=0 vertical=0 shift=0 cover=0 hole=121 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3376 k=28 res=64 input=153 boxes=203 center=0 vertical=0 shift=0 cover=3 hole=175 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3484 k=15 res=64 input=117 boxes=117 center=0 vertical=0 shift=0 cover=0 hole=117 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=20 center_only=854 physical=9 unresolved_geometries=0 unresolved_boxes=0
+BAND n=21 raw=1073 horizontal=65 odd=65 physical_input=943
+CENTER-AGG shards=4 candidates=943 geoms=3 tested=728106 no_centers=48816 vertical=104873 shift=9044 point=204881 leaves=145
+FIBER 9/3856 k=15 res=64 input=134 boxes=134 center=0 vertical=0 shift=0 cover=0 hole=134 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3628 k=10 res=64 input=2 boxes=2 center=0 vertical=0 shift=0 cover=0 hole=2 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3900 k=8 res=64 input=9 boxes=9 center=0 vertical=0 shift=0 cover=0 hole=9 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=21 center_only=940 physical=3 unresolved_geometries=0 unresolved_boxes=0
+BAND n=22 raw=1094 horizontal=69 odd=34 physical_input=991
+CENTER-AGG shards=4 candidates=991 geoms=3 tested=729556 no_centers=48967 vertical=107815 shift=9393 point=202185 leaves=244
+FIBER 9/4036 k=10 res=64 input=3 boxes=3 center=0 vertical=0 shift=0 cover=0 hole=3 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/3972 k=16 res=64 input=98 boxes=98 center=0 vertical=0 shift=0 cover=0 hole=98 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/4252 k=15 res=64 input=143 boxes=143 center=0 vertical=0 shift=0 cover=0 hole=143 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=22 center_only=988 physical=3 unresolved_geometries=0 unresolved_boxes=0
+BAND n=23 raw=1178 horizontal=36 odd=72 physical_input=1070
+CENTER-AGG shards=4 candidates=1070 geoms=3 tested=797152 no_centers=55138 vertical=119781 shift=11399 point=216109 leaves=357
+FIBER 9/4368 k=16 res=64 input=124 boxes=124 center=0 vertical=0 shift=0 cover=0 hole=124 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/4672 k=15 res=64 input=153 boxes=153 center=0 vertical=0 shift=0 cover=0 hole=153 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/4492 k=17 res=64 input=80 boxes=80 center=0 vertical=0 shift=0 cover=0 hole=80 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=23 center_only=1067 physical=3 unresolved_geometries=0 unresolved_boxes=0
+BAND n=24 raw=1349 horizontal=75 odd=38 physical_input=1236
+CENTER-AGG shards=4 candidates=1236 geoms=3 tested=837932 no_centers=58187 vertical=131862 shift=11125 point=222177 leaves=409
+FIBER 9/4788 k=16 res=64 input=132 boxes=132 center=0 vertical=0 shift=0 cover=0 hole=132 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/4912 k=17 res=64 input=108 boxes=108 center=0 vertical=0 shift=0 cover=0 hole=108 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/5116 k=15 res=64 input=169 boxes=169 center=0 vertical=0 shift=0 cover=0 hole=169 collision=0 separator=0 lostflux=0 leaves=0 limited=0
+RESULT n=24 center_only=1233 physical=3 unresolved_geometries=0 unresolved_boxes=0
