@@ -9,3 +9,8 @@
 - [Original folded verifier replay](round-27/folded_gap_450_replay.txt): the unchanged R06 routine certifies \(d>37283/16777216>1/450\), all phases. Its \(1/400\) run stopped at the fixed-point subdivision cutoff and proves nothing for that proposed bound. Additional continuum cuts and verifications are in progress.
 
 Classical statements and verified finite arithmetic where indicated. No Lean verification, no general exclusion of smaller periods or the full-plane-dense regime.
+
+## Second checkpoint
+
+- [Audited scalar continuum certificate](round-27/certificate_small_d.md): **\(d>37450/2097152>1/56\)** for every proper-nondiscrete regular hexagon/square candidate, without enumerating angles or centers. New shear comparisons, reflected-hole and cap tests are combined with exact outward signed area bands. The \(1/64\) control replay matched across two executions. The stronger \(1/56\) run closed all 984,920 terminal boxes; attempted \(1/52,1/48\) runs at the recorded cap did not finish and carry no exclusion. Generic arithmetic shrinks to \(D\le28222\), plus the symmetric vertex-up bound.
+- [Normal spray](round-27/escaping_normal_spray.md) and [tangent-ball reach](round-27/escaping_tangent_ball_reach.md): on the bivalent actual escaping germ families, maximal one-bank openings (and larger tangent reaches) are summable at almost every ray, with **no restriction** on angular group or projected rank. The disjointness mechanism is unique nearest-frontier projection, and record guard bottlenecks approach a third closed owner or the true rim. It does not forbid such degenerating escape.

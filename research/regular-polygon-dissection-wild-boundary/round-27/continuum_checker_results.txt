@@ -1,0 +1,32 @@
+Independent local Node v24.24.0 control:
+v24.24.0
+{"den":64,"Q":2097152,"D":32768,"done":169415,"leaf":84708,"empty":18704,"failed":0,"pending":0,"maxDepth":22}
+
+Local parallel attempts with the unchanged program; reports tagged by fixed-point D or denominator:
+THRESHOLD 56
+THRESHOLD 48
+THRESHOLD 52
+{"done":500000,"leaf":249991,"left":17,"empty":5597,"D":37450}
+{"done":500000,"leaf":249990,"left":19,"empty":2262,"D":43691}
+{"done":500000,"leaf":249990,"left":19,"empty":2077,"D":40330}
+{"done":1000000,"leaf":499992,"left":15,"empty":13971,"D":37450}
+{"done":1500000,"leaf":749991,"left":17,"empty":22542,"D":37450}
+{"den":56,"Q":2097152,"D":37450,"done":1969839,"leaf":984920,"empty":49355,"failed":0,"pending":0,"maxDepth":27}
+EXIT 56 0
+{"done":1000000,"leaf":499992,"left":15,"empty":2917,"D":43691}
+{"done":1000000,"leaf":499992,"left":15,"empty":6561,"D":40330}
+{"done":1500000,"leaf":749990,"left":19,"empty":3772,"D":43691}
+{"done":1500000,"leaf":749991,"left":17,"empty":10587,"D":40330}
+{"done":2000000,"leaf":999991,"left":17,"empty":4335,"D":43691}
+{"done":2000000,"leaf":999991,"left":17,"empty":11724,"D":40330}
+{"done":2500000,"leaf":1249991,"left":17,"empty":4942,"D":43691}
+{"done":2500000,"leaf":1249990,"left":19,"empty":16226,"D":40330}
+{"done":3000000,"leaf":1499989,"left":21,"empty":6543,"D":43691}
+{"done":3000000,"leaf":1499990,"left":19,"empty":20928,"D":40330}
+{"done":3500000,"leaf":1749988,"left":23,"empty":7307,"D":43691}
+{"den":48,"Q":2097152,"D":43691,"done":3500000,"leaf":1749989,"empty":7307,"failed":0,"pending":23,"maxDepth":31}
+EXIT 48 1
+{"done":3500000,"leaf":1749990,"left":19,"empty":39165,"D":40330}
+{"den":52,"Q":2097152,"D":40330,"done":3500000,"leaf":1749991,"empty":39165,"failed":0,"pending":19,"maxDepth":30}
+EXIT 52 1
+
