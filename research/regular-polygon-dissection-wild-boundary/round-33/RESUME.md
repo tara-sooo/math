@@ -23,3 +23,5 @@ The index gives each exact result and hypotheses. Notable proved directions: dis
 2. Focus on **how a straight all-infinite full triple arm with an incoming good bank can coexist with the actual three moves**, or on a true obstruction/example that separates it from the existing same-host fixtures. In the arithmetic rank-two stabilizer lane, use realized holonomy, exact angular sector capacities, and triple-bad radial arms, not an unjustified cyclic cancellation.
 3. If pursuing geometry-only feasibility, start beyond the already excluded nonparallel reciprocal-phase and parallel cap/centroid families. Keep full solid cover, finite-size Hall, all-depth fractional Hall, closed ownership, and connected cores as distinct levels. Do not claim a candidate until its level is checked.
 4. Continue on a new dedicated branch only after the user resumes. No further remote writes, research, background delegation, or schedules are implied by this pause checkpoint.
+
+Additional unclosed tangential, shared-only, and finite-rank-two routes are documented in [parked proof sketches](PARKED_PROOF_SKETCHES.md). They are intentionally not asserted as completed results.
