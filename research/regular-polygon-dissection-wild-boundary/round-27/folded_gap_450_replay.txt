@@ -1,0 +1,20 @@
+Executed with the original Round 06 source and O3 GCC, settings 450 and 400.
+Scope and method: ROUND-06, square–hexagon, undilated hexagon side one.
+The 450 replay yields the proved outward bound d>37283/16777216.
+The 400 replay exits at fixed-point termination and is not a disproof or lower-bound certificate.
+Generic exact bound from the successful run: D<=1822470. Before subsequent filters, 137202 unsigned magnitude pairs and 66340091 unsigned full orientations.
+GAP_DENOMINATOR 400
+GAP_DENOMINATOR 450
+CERTIFIED pair=6 d=37283/16777216 tested=98290009 leaves=49145005
+GAP_EXIT 450 0
+6 97300000 leaves=48649990 stack=21
+6 97700000 leaves=48849992 stack=17
+6 98100000 leaves=49049994 stack=13
+6 98200000 leaves=49099995 stack=11
+FAIL discrete
+GAP_EXIT 400 1
+6 120100000 leaves=60049982 stack=37
+6 120200000 leaves=60099980 stack=41
+6 120300000 leaves=60149981 stack=39
+6 120400000 leaves=60199982 stack=37
+
