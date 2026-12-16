@@ -1,0 +1,9 @@
+# Round 15: supporting-line arithmetic and finite-collar rim palettes
+
+These notes extend the first [Round 15 checkpoint](ROUND-15.md). The general all-three-wild question remains open.
+
+- [Support-height congruence](round-15/fourier_support_sum.md) converts limiting Fourier phase balance into exact membership of the signed support-height sum in the projected translation module, when its rank is at most one or when a rank-two basis ratio has bounded partial quotients. In the aligned quartic cyclotomic regime, an apothem norm obstruction follows. It excludes all distinct host side counts except the named exceptional pairs under the stated gcd and alignment assumptions, without controlling seam area. This is not exact balance on individual affine line orbits. Exact symbolic arithmetic for representative examples is in the accompanying script.
+- [Quartic almost-period obstruction](round-15/cyclotomic_fourier_barrier.md) proves bounded-product near-normal \(1/t\) phase errors are possible exactly in aligned directions for the full cyclotomic module; the unaligned rational-angle \(C_5\) example \(e^{i\pi/4}\) requires at least the \(t^{-1/2}\) scale in a bounded transverse strip.
+- [Rim palettes and primary anchored surgery](round-15/r15-rim-palettes-and-surgery.md) and [the final two-variable case](round-15/r15-last-theta-rim-palette.md) normalize certified clean finite **framed** cycle/theta templates on one common straight rim line, given an outer tame collar. They do not extract a collar from arbitrary bad support or include all physical theta components with reflection holonomy. Use the proofs only with the stated graph, chart and collar hypotheses.
+
+These are paper arguments; the arithmetic script verifies the displayed radicals and conjugate signs, not the general geometric or Fourier assertions. No distinct-host counterexample is produced.
