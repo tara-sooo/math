@@ -1,0 +1,36 @@
+Round 26: exact uniform transverse gap for square/hexagon
+
+Scope: proper nondiscrete; unit hexagon side; the two-sided folded
+area-Hall displacement inequality proved in Round 06. This bound
+includes generic and both symmetric phase geometries and all real parent
+centers. It does not address full-plane-dense relative motions.
+
+Independent execution of the unchanged round-06/verify_gap.cpp:
+ g++ -std=c++17 -O3 round-06/verify_gap.cpp -o /tmp/verify_gap_round26
+ /tmp/verify_gap_round26 6 1000
+ /tmp/verify_gap_round26 6 600
+
+Both commands exited zero; combined terminal lines:
+CERTIFIED pair=6 d=16778/16777216 tested=18452787 leaves=9226394
+CHECK_EXIT 0 12
+CERTIFIED pair=6 d=27963/16777216 tested=32223281 leaves=16111641
+CHECK_EXIT 0 13
+LOG_TAIL 1000
+6 17700000 leaves=8849991 stack=19
+6 17800000 leaves=8899993 stack=15
+6 18100000 leaves=9049995 stack=11
+6 18200000 leaves=9099992 stack=17
+LOG_TAIL 600
+6 31800000 leaves=15899996 stack=9
+6 31900000 leaves=15949995 stack=11
+6 32000000 leaves=15999995 stack=11
+6 32100000 leaves=16049992 stack=17
+
+With the verified outward rounding the stronger run proves
+d>27963/16777216>1/600. Thus generic d=3/sqrt(D) implies
+D<=3239774 by the *strict* integer test D*27963^2<9*16777216^2.
+Exact arithmetic enumeration before later geometric filters gives 244136
+unsigned magnitude pairs, 157391077 unsigned tuples and 314782154 signed
+entries. Round 06's raw unsigned generic list contained 5841985180 tuples.
+Replay the integer counts with count_generic_norms.py. Vertex-up with
+even m=3/d now has m<=1798, not part of the counts above.

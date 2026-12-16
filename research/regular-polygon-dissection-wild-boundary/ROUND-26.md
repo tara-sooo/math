@@ -1,0 +1,11 @@
+# Native-agent Round 26 — straight-carrier invariants and stronger period bounds
+
+**Research checkpoint, not a complete proof or a counterexample.**
+
+- [Straight laminates and focal factor](round-26/straight_laminates_focal_factor.md). Outside a saturated planar-null exception, every closed owner at a straight through-point carries the same direction and is closed bad, even at triple contacts of positive area. An invariant radius and a singular equivariant focal measure arise from the transverse derivative. A finite-stabilizer focus cannot be an atom of the infinite-orbit area.
+- [Exact angular–radius area formula](round-26/laminate_angular_radius_count.md). The area density is radius times the number of points in the angle/radius fiber. Consequently finite orthogonal image precludes positive area of infinite straight-carried orbits with nonzero derivative, even with positive-area triple contact. In the countable infinite-angle case, almost every infinite orbit on the nonzero-derivative locus uses infinitely many directions.
+- [Whole-carrier triple dichotomy](round-26/whole_carrier_triple_dichotomy.md). In the one-irrational-generator unbounded whole-carrier setting, either there is positive area of synchronized straight-through infinite triple-bad points with nonzero derivative, or the original-length essential triple-bad interval of R20 persists. No ambient triple-nullity hypothesis.
+- [Exact convex-cover solver](round-26/exact_convex_cover.md). Full two-way solid cover reduces to finite fixed-shape linear Boolean relations, including interior holes. Some 2,977 of 2,990 signed generic entries with \(145\le D\le1600\) are excluded, including the complete annulus \(437\le D\le1600\). Thirteen lower-norm entries are unexcluded by these tests.
+- [Uniform period bound](round-26/folded_gap_certificates.txt). The original exact R06 verifier proves \(d>27963/16777216>1/600\), all phases and continuous placements in the proper-nondiscrete square/hexagon lane. Generic \(D\le3239774\), reducing the raw unsigned tuple list from 5,841,985,180 to 157,391,077 before all later filters.
+
+Classical proofs and exact computations, not Lean formalizations. No conclusion is claimed for the remaining proper-nondiscrete or full-plane-dense possibilities.

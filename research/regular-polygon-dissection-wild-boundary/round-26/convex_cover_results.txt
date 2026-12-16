@@ -1,0 +1,31 @@
+J Y k mode boxBound atomCount SMTbytes status
+13 -1 6 outer bound 10 atoms 996 bytes 145577 unsat
+11 -3 6 outer bound 9 atoms 994 bytes 144789 unsat
+13 1 2 outer bound 9 atoms 996 bytes 145376 sat
+11 3 1 outer bound 8 atoms 994 bytes 145015 sat
+12 2 1 outer bound 8 atoms 994 bytes 145072 unknown
+13 1 3 outer bound 10 atoms 996 bytes 145278 unknown
+13 3 1 outer bound 9 atoms 996 bytes 145138 sat
+12 2 2 outer bound 9 atoms 994 bytes 144892 unknown
+15 1 3 outer bound 11 atoms 994 bytes 145046 unsat
+14 2 2 outer bound 10 atoms 996 bytes 145053 sat
+14 4 1 outer bound 10 atoms 994 bytes 145100 unknown
+16 4 1 outer bound 11 atoms 996 bytes 145253 sat
+16 2 2 outer bound 11 atoms 996 bytes 145263 unsat
+15 3 1 outer bound 10 atoms 996 bytes 145365 unknown
+16 2 3 outer bound 11 atoms 996 bytes 145059 unsat
+15 3 2 outer bound 11 atoms 996 bytes 145003 unknown
+17 5 1 outer bound 12 atoms 994 bytes 144910 unsat
+17 1 4 outer bound 12 atoms 996 bytes 145329 unsat
+18 4 2 outer bound 13 atoms 996 bytes 145089 unsat
+20 4 2 outer bound 14 atoms 996 bytes 145064 unsat
+17 3 2 outer bound 12 atoms 996 bytes 144984 sat
+22 6 1 outer bound 16 atoms 996 bytes 145273 unsat
+19 5 1 outer bound 14 atoms 996 bytes 145279 sat
+21 3 3 outer bound 15 atoms 994 bytes 145029 unsat
+
+Control runs and algebraic-mode timeout:
+68 14 7 outer bound 47 atoms 996 bytes 145286 unsat
+72 16 33 outer bound 55 atoms 996 bytes 145954 unsat
+12 2 5 outer bound 9 atoms 994 bytes 144998 unsat
+68 14 7 algebraic bound 47 atoms 996 bytes 317848 unknown
