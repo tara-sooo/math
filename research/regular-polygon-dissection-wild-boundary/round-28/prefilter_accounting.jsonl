@@ -1,0 +1,10 @@
+{"lo":8001,"hi":15000,"vertex":false,"budget":220,"rows":514,"cases":29258,"eliminated":27822,"nodes":531988,"fail":1436}
+{"lo":15001,"hi":20000,"vertex":false,"budget":220,"rows":372,"cases":26226,"eliminated":25781,"nodes":257535,"fail":445}
+{"lo":20001,"hi":24000,"vertex":false,"budget":220,"rows":296,"cases":23445,"eliminated":23274,"nodes":153496,"fail":171}
+{"lo":24001,"hi":28222,"vertex":false,"budget":220,"rows":310,"cases":26732,"eliminated":26654,"nodes":127954,"fail":78}
+{"lo":74,"hi":166,"vertex":true,"budget":220,"rows":47,"cases":3006,"eliminated":2766,"nodes":67286,"fail":240}
+{"manifest":"generic-a.jsonl","raw_sha256":"c3a7afb75e74960aad87201e04a798d512bb70c6e414fc437e66bcce31747f86"}
+{"manifest":"generic-b.jsonl","raw_sha256":"3a85a7516a4d84882e255f480e12e162a5187bc9d7fd31850811b38e49057bd0"}
+{"manifest":"generic-c.jsonl","raw_sha256":"a288f00ce55684763fdbed7f8e8684e982dae79e19c35298ddfa145f005f6d2e"}
+{"manifest":"generic-d.jsonl","raw_sha256":"565aa01aa30d189fca273a42f99151c3d5bfdefad6d2da10383fdc5970b37ed8"}
+{"manifest":"vertex.jsonl","raw_sha256":"0866e945524f49157147580b794eca611604dd74e932ce881d06f193bfe3962a"}
