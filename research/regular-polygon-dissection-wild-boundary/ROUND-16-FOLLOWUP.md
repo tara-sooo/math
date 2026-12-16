@@ -1,0 +1,11 @@
+# Round 16: exterior charge reductions and matched outer gates
+
+This checkpoint does not settle arbitrary all-three-wild dissections. It records exact restrictions on what an unresolved witness must realize.
+
+1. [A charged actual affine line forces an infinite physical bad orbit](round-16/charged_orbit_infinite_bad.md). Escaping germs that stay away from the closed bad loci are excluded using a finite trimmed straight skeleton, without a length assumption on the curved frontiers. The closure of a given infinite physical orbit cannot approach a finite orbit. In particular if all closed bad roots have finite physical closed-owner orbits, exact affine-line balances hold, even with positive area and bad true-rim contacts.
+2. [Saturated outer neighborhoods with finite physical gates](round-16/physical_orbit_collar.md). Finite physical closed-owner orbits, despite possible angular holonomy at bad roots, give an ambient saturated cut. One can choose a polygonal cut with locally ordinary charts or a finite topological cut with genuinely finite transverse gates. Neither automatically gives finite matching states in its interior.
+3. [Rim-only exterior return](round-16/rim_only_exterior_return.md). When all closed bad points are on the true rim, affine-line balance follows if their physical closed-owner orbits are finite arclength-a.e.; isolated good-wall leakage can be ignored in this result. The new step uses a tail of exact whole straight carriers rather than assuming uniform orbit size. A separate geometric study of the rim support is ongoing.
+4. [Area imbalance and actual leakage](round-16/bad_mass_leakage.md). Any difference in bad-union or triple-bad area must pass through positive-area good-wall leakage, with an exact signed mass identity. Zero area of such overlays yields a genuine restricted fractional allocation; it does not mean absence of closed leakage.
+5. [Additional support estimate](round-16/support_deficit_sharpening.md) sharpens the Steiner-point angular bound with the maximum possible first harmonic of a bounded angular deficit.
+
+The arguments are paper-level. The fixed-word trace bounds and same-square regressions in the previous checkpoint remain valid; none of these notes proves that every bad orbit is finite or that badness is confined to rims.
