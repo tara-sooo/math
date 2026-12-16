@@ -1,0 +1,10 @@
+# Native-agent Round 21 — geometric limits on collinear obstruction models and efficient transverse tests
+
+**Research checkpoint, not the unrestricted solution.**
+
+- [Narrow same-host collinear exchange](round-21/narrow_collinear_same_host.md). If the rectangle width is \(W<L+\max(a,b)\) for \(L=a+b\), the unique-lift corridor forces every infinite physical orbit onto at most four exceptional heights, with no boundary regularity assumption.
+- [Boundary residue cover and sorted matching](round-21/collinear_boundary_residue_cover.md). At arbitrary width an infinite physical orbit forces at least \(L/2\) of horizontal moved-boundary length at its height: the exact boundary residues and their inverse rotation must cover the phase circle. The area of infinite physical orbit points is at most \(2W/L\) times the area of that moved-union boundary. The underlying finite slot matching in a boundary-free neighborhood is uniquely order-preserving.
+- [Horizontally convex moved union](round-21/horizontally_convex_moved_union.md) proves that even a wide same host with arbitrarily many canonical adjacent exchange windows cannot have a positive-area infinite orbit locus if each horizontal section of the moved union is connected. The exceptional infinite heights are locally finite in the interior of the active vertical projection. [Single-window rows](round-21/single_window_collinear_rows.md) give the explicit six-cycle special case. These are restrictions on obstruction models, not claims about distinct regular hosts.
+- [Small-period mirror and centroid tests](round-21/transverse_mirror_and_centroid_lp.md). In the residual proper-nondiscrete hexagon–square geometry, opposite-edge flux saturation can prohibit even a single interior-core height, where forced positive mass above and below then contradicts connectedness. An exact integral of finite overlap-capacitated transport LPs imposes the global horizontal centroid without arbitrary phase sampling. No cutoff covering all unresolved pitches is established.
+
+All arguments are classical. No distinct-host counterexample is established.
