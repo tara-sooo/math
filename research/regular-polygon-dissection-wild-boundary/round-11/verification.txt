@@ -1,0 +1,51 @@
+parity periods pre_mask masked
+even 2999 4832456 1055486
+odd 2999 4834066 1055991
+total 5998 9666522 2111477
+TOTAL candidates=14 boxes=25070 survivor_boxes=4684 surviving_geoms=14
+TOTAL mode=base resolution=16 phases=5 candidates=11 horizontal_skipped=3 geoms=11 tested=20662 no_centers=1400 vertical=497 shift=0 point=4827 leaves=3633
+TOTAL mode=shift resolution=16 phases=5 candidates=11 horizontal_skipped=3 geoms=11 tested=20588 no_centers=1394 vertical=491 shift=14 point=4813 leaves=3608
+TOTAL mode=base resolution=64 phases=5 candidates=11 horizontal_skipped=3 geoms=11 tested=81174 no_centers=2559 vertical=2836 shift=0 point=12737 leaves=22481
+TOTAL mode=shift resolution=64 phases=5 candidates=11 horizontal_skipped=3 geoms=11 tested=80326 no_centers=2540 vertical=2795 shift=26 point=12540 leaves=22288
+TOTAL mode=shift resolution=64 phases=17 candidates=11 horizontal_skipped=3 geoms=11 tested=79578 no_centers=2505 vertical=2954 shift=85 point=12143 leaves=22128
+FIBER 1/4 k=1 res=64 input=1993 boxes=16875 center=0 vertical=0 shift=0 cover=118 hole=2953 collision=6361 separator=0 lostflux=2 leaves=0 limited=0
+FIBER 1/4 k=2 res=64 input=2180 boxes=49926 center=0 vertical=0 shift=0 cover=1293 hole=16538 collision=8222 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 1/4 k=3 res=64 input=2219 boxes=14277 center=0 vertical=0 shift=0 cover=241 hole=2517 collision=5490 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/16 k=1 res=64 input=2407 boxes=43647 center=0 vertical=0 shift=0 cover=783 hole=12361 collision=9872 separator=0 lostflux=11 leaves=0 limited=0
+FIBER 9/16 k=2 res=64 input=2024 boxes=33174 center=0 vertical=0 shift=0 cover=426 hole=9303 collision=7857 separator=1 lostflux=12 leaves=0 limited=0
+FIBER 9/28 k=1 res=64 input=4740 boxes=59564 center=0 vertical=0 shift=0 cover=1449 hole=22207 collision=8463 separator=18 lostflux=15 leaves=0 limited=0
+FIBER 9/28 k=2 res=64 input=1140 boxes=65630 center=0 vertical=0 shift=0 cover=256 hole=21542 collision=11568 separator=0 lostflux=19 leaves=0 limited=0
+FIBER 9/28 k=2 res=64 input=4626 boxes=175000 center=0 vertical=0 shift=0 cover=819 hole=55878 collision=32484 separator=0 lostflux=62 leaves=0 limited=1140
+FIBER 9/4 k=1 res=64 input=1443 boxes=12843 center=0 vertical=0 shift=0 cover=384 hole=1396 collision=5362 separator=0 lostflux=1 leaves=0 limited=0
+TOTAL mode=shift resolution=64 phases=17 candidates=11 horizontal_skipped=0 geoms=10 tested=70064 no_centers=3052 vertical=1064 shift=136 point=18456 leaves=12360
+FIBER 9/52 k=1 res=64 input=3367 boxes=21545 center=0 vertical=0 shift=0 cover=902 hole=6058 collision=5478 separator=0 lostflux=18 leaves=0 limited=0
+FIBER 9/52 k=2 res=64 input=1856 boxes=12558 center=0 vertical=0 shift=0 cover=653 hole=4128 collision=2418 separator=0 lostflux=8 leaves=0 limited=0
+FIBER 9/52 k=3 res=64 input=1033 boxes=4895 center=0 vertical=0 shift=0 cover=260 hole=1500 collision=1201 separator=0 lostflux=3 leaves=0 limited=0
+FIBER 9/64 k=1 res=64 input=861 boxes=1553 center=0 vertical=0 shift=0 cover=15 hole=282 collision=910 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/64 k=2 res=64 input=2088 boxes=8636 center=0 vertical=0 shift=0 cover=120 hole=3039 collision=2171 separator=0 lostflux=32 leaves=0 limited=0
+FIBER 9/64 k=4 res=64 input=1564 boxes=3182 center=0 vertical=0 shift=0 cover=39 hole=714 collision=1620 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/76 k=1 res=64 input=1461 boxes=10711 center=0 vertical=0 shift=0 cover=955 hole=2909 collision=2222 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/76 k=2 res=64 input=69 boxes=121 center=0 vertical=0 shift=0 cover=26 hole=41 collision=28 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/76 k=3 res=64 input=38 boxes=38 center=0 vertical=0 shift=0 cover=0 hole=33 collision=5 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/76 k=4 res=64 input=23 boxes=23 center=0 vertical=0 shift=0 cover=0 hole=18 collision=5 separator=0 lostflux=0 leaves=0 limited=0
+TOTAL mode=shift resolution=64 phases=17 candidates=25 horizontal_skipped=0 geoms=18 tested=114216 no_centers=5019 vertical=1320 shift=364 point=34614 leaves=15869
+FIBER 1/16 k=2 res=64 input=133 boxes=133 center=0 vertical=0 shift=0 cover=0 hole=30 collision=103 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 1/16 k=3 res=64 input=2400 boxes=2400 center=0 vertical=0 shift=0 cover=0 hole=1088 collision=1169 separator=0 lostflux=143 leaves=0 limited=0
+FIBER 1/16 k=6 res=64 input=429 boxes=429 center=0 vertical=0 shift=0 cover=0 hole=35 collision=394 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/100 k=1 res=64 input=15 boxes=15 center=0 vertical=0 shift=0 cover=0 hole=14 collision=1 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/100 k=2 res=64 input=792 boxes=806 center=0 vertical=0 shift=0 cover=0 hole=140 collision=650 separator=0 lostflux=9 leaves=0 limited=0
+FIBER 9/100 k=5 res=64 input=789 boxes=793 center=0 vertical=0 shift=0 cover=0 hole=150 collision=637 separator=0 lostflux=4 leaves=0 limited=0
+FIBER 9/112 k=1 res=64 input=2286 boxes=12896 center=0 vertical=0 shift=0 cover=1289 hole=2557 collision=3718 separator=0 lostflux=27 leaves=0 limited=0
+FIBER 9/112 k=2 res=64 input=1305 boxes=1853 center=0 vertical=0 shift=0 cover=91 hole=797 collision=685 separator=0 lostflux=6 leaves=0 limited=0
+FIBER 9/112 k=3 res=64 input=58 boxes=58 center=0 vertical=0 shift=0 cover=0 hole=43 collision=15 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/112 k=5 res=64 input=47 boxes=47 center=0 vertical=0 shift=0 cover=0 hole=36 collision=11 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/124 k=1 res=64 input=167 boxes=167 center=0 vertical=0 shift=0 cover=0 hole=72 collision=91 separator=0 lostflux=4 leaves=0 limited=0
+FIBER 9/124 k=2 res=64 input=2202 boxes=2284 center=0 vertical=0 shift=0 cover=3 hole=904 collision=1330 separator=0 lostflux=6 leaves=0 limited=0
+FIBER 9/124 k=3 res=64 input=1516 boxes=1648 center=0 vertical=0 shift=0 cover=32 hole=597 collision=953 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/124 k=5 res=64 input=99 boxes=137 center=0 vertical=0 shift=0 cover=19 hole=60 collision=39 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/84 k=1 res=64 input=1347 boxes=3165 center=0 vertical=0 shift=0 cover=33 hole=914 collision=1291 separator=0 lostflux=18 leaves=0 limited=0
+FIBER 9/84 k=2 res=64 input=1726 boxes=16120 center=0 vertical=0 shift=0 cover=573 hole=5449 collision=2882 separator=0 lostflux=19 leaves=0 limited=0
+FIBER 9/84 k=3 res=64 input=303 boxes=6725 center=0 vertical=0 shift=0 cover=50 hole=2464 collision=1000 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/84 k=4 res=256 input=42 boxes=42 center=0 vertical=0 shift=0 cover=0 hole=23 collision=19 separator=0 lostflux=0 leaves=0 limited=0
+FIBER 9/84 k=4 res=64 input=255 boxes=9083 center=0 vertical=0 shift=0 cover=46 hole=3272 collision=1309 separator=0 lostflux=0 leaves=42 limited=0
+d>=1/4: horizontal 15 (R10); odd vertex-up 15 (§1); shift+point only 8; physical 36 (no residual).
