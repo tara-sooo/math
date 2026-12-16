@@ -1,0 +1,8 @@
+Reproduction: python3 round-13/verify_rim_fixture.py
+Exit code: 0
+
+exact A star order and actual bottom segment: [(-1/20,0),(0,0)]
+exact B contact: strict side subsegment at p, with 120-degree upper fan
+six exact disjoint windows of radius 2^-20: one true rim, five interior
+nonzero commutator translation and exact 30-degree linear action
+all exact geometric regression assertions passed
