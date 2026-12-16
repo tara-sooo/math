@@ -1,0 +1,5 @@
+Independent local Node v24.24.0 replay of ../round-28/verify_small_d_bigint.js at denominator 56 and budget 3500000; exit 0.
+{"done":500000,"leaf":249991,"left":17,"empty":5597,"D":37450}
+{"done":1000000,"leaf":499992,"left":15,"empty":13971,"D":37450}
+{"done":1500000,"leaf":749991,"left":17,"empty":22542,"D":37450}
+{"den":56,"Q":2097152,"D":37450,"done":1969839,"leaf":984920,"empty":49355,"failed":0,"pending":0,"maxDepth":27}
