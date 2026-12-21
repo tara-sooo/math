@@ -24,12 +24,14 @@ constexpr V E[3]={{D,0},{-D/2,A},{-D/2,-A}};
 
 constexpr I angle=5235988;
 I R,r,base,d,phi;
+bool small,split_run,min_first;
+int part,seen=0,taken=0;
 I sm(V z){return R/2+min(z.x,-z.x/2-A*abs(z.y)/D);}
 I len2(V z){return z.x*z.x+z.y*z.y;}
 I sq(I n){return n*n;}
 V phase(I t){
     I x=D,y=t,c=D,s=t,a=t*t/D;
-    for(I i=2;i<=16;i+=2){
+    for(I i=2;i<=(small?20:16);i+=2){
         x=-x*a/(D*i*(i-1));
         y=-y*a/(D*i*(i+1));
         c+=x;s+=y;
@@ -52,7 +54,7 @@ I expansion(I v){
     I gap=D*D-r*r;
     I u=gap/d+2;
     for(int i=0;i<3;i++)u=gap/max(d,2*c-u)+2;
-    return (u*(t.y+100)/r+1)*1012/1000+2;
+    return (u*(t.y+100)/r+1)*(small?1036:1012)/1000+2;
 }
 I reach(I q,I l,I h){
     V t=phase(q);
@@ -60,6 +62,13 @@ I reach(I q,I l,I h){
     return 2*rho*(phase(max(I(0),max(l,-h))).x+100)/D+2;
 }
 bool trim(Parameters &B){
+    if(min_first){
+        for(int i=1;i<3;i++){
+            B.x[0].hi=min(B.x[0].hi,B.x[i].hi);
+            B.x[i].lo=max(B.x[i].lo,B.x[0].lo);
+            if(B.x[0].lo>B.x[0].hi)return false;
+        }
+    }
     I f[3],g[3],l[3],h[3];
     for(int i=0;i<3;i++){
         if(B.mode[i]){
@@ -156,6 +165,11 @@ bool kill(Probe Z,Motion m[]){
 I nodes,bad,pruned,live;
 int depth,stop;
 void solve(Parameters b,int level){
+    // No probes or changed probe order before the deterministic partition.
+    if(split_run&&level==17){
+        if(seen++%4!=part)return;
+        taken++;
+    }
     depth=max(depth,level);nodes++;
     if(!trim(b)){pruned++;return;}
     I width=-1;
@@ -166,7 +180,7 @@ void solve(Parameters b,int level){
             if(score>width){width=score;pick=p;}
         }
     }
-    if(level>=12){
+    if(level>=(split_run?17:12)){
         Motion m[3];I W=0;
         for(int i=0;i<3;i++){m[i].init(b,i);W=max(W,m[i].m);}
         size_t cap=W>D/6?0:W>D/11?25:W>D/17?55:W>D/26?159:W>D/35?530:W>D/50?1700:probes.size();
@@ -185,9 +199,12 @@ void solve(Parameters b,int level){
     *pick={old.mid(),old.hi};solve(b,level+1);
 }
 int main(int argc,char **argv){
-    if(argc!=4)return 2;
+    if(argc!=4&&argc!=5)return 2;
     int group=atoi(argv[1]),n=atoi(argv[2]),tangent=atoi(argv[3]);
+    small=group<=8;
     switch(group){
+        case 7:r=9009600;R=14513750;base=10;d=5130000;phi=4487990;break;
+        case 8:r=9238700;R=14755759;base=10;d=5550000;phi=3926991;break;
         case 9:r=9396000;R=14922070;base=20;d=5840000;phi=3490659;break;
         case 10:r=9510000;R=15041232;base=20;d=6050000;phi=3141593;break;
         case 11:r=9590000;R=15195000;base=66000;d=6200000;phi=0;break;
@@ -196,17 +213,25 @@ int main(int argc,char **argv){
         default:return 2;
     }
     if(tangent<0||tangent>1||n<0||n>(tangent?7:3)||(tangent&&group>10))return 2;
-    stop=62;init();
+    split_run=group==7&&!tangent&&n>=2;
+    if(split_run!=(argc==5))return 2;
+    part=split_run?atoi(argv[4]):0;
+    if(part<0||part>=4)return 2;
+    min_first=split_run&&n==3;
+    stop=74;init();
     for(int j=-tangent;j<=tangent;j++)for(int k=-tangent;k<=tangent;k++){
         Parameters b={};
         b.mode[0]=tangent;b.mode[1]=j;b.mode[2]=k;
         for(int i=0;i<3;i++){
             b.sign[i]=(tangent?(n>>i&1):(i<n))?-1:1;
-            b.x[i]={-7600000,7600000};b.q[i]={0,7600000};
-            b.b[i]={-21100000,21100000};
+            I w=small?8000000:7600000;
+            I v=small?27100000:21100000;
+            b.x[i]={-w,w};b.q[i]={0,w};
+            b.b[i]={-v,v};
         }
         b.b[0]={0,0};
         solve(b,0);
     }
+    if(split_run)printf("part %d %d %d ",part,seen,taken);
     printf("%d %d %d %lld %lld %lld %d\n",group,n,tangent,(long long)nodes,(long long)pruned,(long long)bad,depth);
 }

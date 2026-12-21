@@ -1,6 +1,6 @@
-# A triangle and all regular polygons from nine sides on
+# A triangle and all regular polygons from eight sides on
 
-**Theorem.** For the equilateral triangle versus every equal-area regular $n$-gon with $n\ge9$, every triple of isometries fails a strict open Hall test of rank at most two. Consequently a compact dissection needs at least four interior components. This strengthens the [twenty-side bound](../round-35/triangle_twenty.md). The proof includes a finite [integer calculation](check_annulus.cpp). No Lean check is claimed.
+**Theorem.** For the equilateral triangle versus every equal-area regular $n$-gon with $n\ge8$, every triple of isometries fails a strict open Hall test of rank at most two. Consequently a compact dissection needs at least four interior components. This strengthens the [twenty-side bound](../round-35/triangle_twenty.md). The proof includes a finite [integer calculation](check_annulus.cpp). No Lean check is claimed.
 
 For the model, component reduction, and the meaning of the one- and two-site tests see [the triangle–hexagon proof](interior.md#1-the-shorter-dependency-chain). In short, three slots must geometrically cover both hosts. If two different slots at one root in one open host lead to interior points in the other host where all competing returns are strictly exterior, the two points are distinct. On sufficiently small disjoint disks both returns are compulsory and demand the same disk. This contradicts either a compact dissection or a fractional allocation. This argument works in both tag orders and for either orientation of every isometry.
 
@@ -14,11 +14,15 @@ The following intervals suffice. The [rational checks](constants.py) use decreas
 
 | $n$ | $r$ | center $R_0$ | radius $b_R$ | $d$ |
 |---|---:|---:|---:|---:|
+| 7 | .90096 | 1.451375 | .000001 | .513 |
+| 8 | .92387 | 1.4755759 | .000001 | .555 |
 | 9 | .9396 | 1.492207 | .000002 | .584 |
 | 10 | .9510 | 1.5041232 | .000002 | .605 |
 | 11–13 | .9590 | 1.5195 | .0066 | .620 |
 | 14–17 | .9749 | 1.5365 | .0075 | .648 |
 | 18 and above | .9848 | 1.5475 | .0085 | .665 |
+
+The seven-side row is included for the cases in the replay below. Its ordinary sign classes 2 and 3 still require completion in this revision.
 
 As in [the six-side case](hexagon.md#1-forced-sectors), the side and altitude exceed two. Each triangle tip has its unique slot. Its image $y\in T$ is the apex of a cone of angle $\alpha$, which is the whole geometric image mask when clipped to $T$. Each extreme ray stays in $T$ up to distance $d$. By convexity every intermediate ray reaches at least $ad$. The cone meets the rim in a continuous forward arc of far exits plus possibly its own apex, including also the whole straight leg from apex to far exit for a tangent ray. See [the forward-arc argument](hexagon.md#2-counting-hexagon-corners). At most one extreme ray can be tangent at a given apex, since the polygon angles exceed $\alpha$. For $n\ge11$ even one is impossible because a side is shorter than $d$.
 
@@ -37,7 +41,7 @@ Intersecting the two extreme rays gives
       y=e^{\mathrm i b}(c-\rho e^{2\mathrm i x}),\qquad
       \ell_\pm=2\rho\cos(\pi/6\mp x).
 \]
-These equations also follow by subtracting the proposed apex from both endpoints. Since $\min\ell_\pm\ge d$, the bounds $\rho\le1$ and $\min\ell_\pm\le2\sin h$ give $|x|\le\arccos(d/2)-\pi/6<.76$ and $0\le q\le\alpha-d/2<.76$.
+These equations also follow by subtracting the proposed apex from both endpoints. Since $\min\ell_\pm\ge d$, the bounds $\rho\le1$ and $\min\ell_\pm\le2\sin h$ give $|x|\le\arccos(d/2)-\pi/6<.76$ and $0\le q\le\alpha-d/2<.76$ for $n\ge9$. For $n=7,8$ both upper bounds are below $.80$.
 
 For either extreme ray let $u_0=\ell-\ell'\ge0$. A nonpositive $\beta$ needs no outward enlargement because $Z$ is obtained by moving $X$ backwards along its ray and the radial dot product remains positive. For positive $\beta$, write $\Delta$ for the outward angular change. Both positions stay in the same quadrant relative to the ray, hence
 \[
@@ -49,7 +53,7 @@ The last inequality uses $\ell\le2\cos\beta$. Start with $U=(1-r^2)/d$ and repla
 \[
                U\ \leftarrow\ (1-r^2)/\max(d,2\cos\beta-U).
 \]
-These are still upper bounds on $u_0$, monotone in positive $\beta$. We may take $D_\pm=1.012\,U\sin\beta/r$ on that side. Indeed $(1-r^2)/(dr)<.214$ and $\sin(1.012 z)\ge1.012 z-(1.012 z)^3/6\ge z$ for $0\le z\le.214$. This estimate uses the compulsory **length** to control the denominator, so it remains finite even close to tangency.
+These are still upper bounds on $u_0$, monotone in positive $\beta$. We may take $D_\pm=1.012\,U\sin\beta/r$ on that side for $n\ge9$. Indeed $(1-r^2)/(dr)<.214$ and $\sin(1.012 z)\ge1.012 z-(1.012 z)^3/6\ge z$ for $0\le z\le.214$. For $n=7,8$ use the factor $1.036$ instead, since $(1-r^2)/(dr)<.409$ and $1.036-1.036^3(.409)^2/6>1$. This estimate uses the compulsory **length** to control the denominator, so it remains finite even close to tangency.
 
 A supporting leg needs a different endpoint. If the lower extreme follows a side from $y$, the far exit is the next vertex of the unit polygon, the chord direction points to it, and $\beta_-=\pi/2-\pi/n$. Thus $x=\alpha-\pi/n+q$ and the lower end of the rim arc may be as far back as the apex. Use $D_-=2\pi/n$, the entire angular length of that side. At the upper end use the ordinary estimate (here $\beta_+<0$). Reflect this rule for upper tangency. In particular the lower bound $d$ was used for the **far** exit, never for the zero length at the apex.
 
@@ -59,14 +63,14 @@ For each cone take the enlarged interval
 \[
                    [b-h-D_-,\ b+h+D_+].
 \]
-The three projected intervals cover the full circle by the actual rim cover, since isolated points cannot fill an open gap. For each interval the sum of its two enlargements is at most $.70$ by §1, including a possible tangent. In particular its length is at most $2\alpha+.70<\pi$. No two can cover. No interval is contained in another, so sorting by starting ends sorts the finishing ends in the same cyclic order. More explicitly, take consecutive lifts of the starts and extend the list periodically. The ends must strictly increase to avoid containment. The next start cannot exceed the current end since that would leave a gap.
+The three projected intervals cover the full circle by the actual rim cover, since isolated points cannot fill an open gap. For each interval the sum of its two enlargements is at most $.70$ when $n\ge9$, including a possible tangent. For $n=7,8$ it is at most $.90$, since $2(1.036)(.409)<.90$ and $2\pi/7<.90$. In particular the interval length is always at most $2\alpha+.90<\pi$. No two can cover. No interval is contained in another, so sorting by starting ends sorts the finishing ends in the same cyclic order. More explicitly, take consecutive lifts of the starts and extend the list periodically. The ends must strictly increase to avoid containment. The next start cannot exceed the current end since that would leave a gap.
 
 In this order put $E_i=\exp(2\pi\mathrm i\,i/3)$ with $i=0,1,2$. Rotate coordinates by $-b_0$ and write $b_i=2\alpha i+\delta_i$ in the new coordinates, using the same cyclic lifts. Then $\delta_0=0$ and
 \[
            \delta_{i+1}-\delta_i
             \le D_{i,+}+D_{i+1,-}-q_i-q_{i+1}.               \tag{1}
 \]
-Here $\delta_3=\delta_0$. Summing any one or two consecutive inequalities uses each side at most once, so $|\delta_i|\le2.10$. No radial position or phase of the polygon is imposed by this rotation. Only its inscribed and circumscribed disk bounds will be used from here on.
+Here $\delta_3=\delta_0$. Summing any one or two consecutive inequalities uses each side at most once, so $|\delta_i|\le2.10$ for $n\ge9$ and $|\delta_i|\le2.70$ otherwise. No radial position or phase of the polygon is imposed by this rotation. Only its inscribed and circumscribed disk bounds will be used from here on.
 
 Permute the source tips by a symmetry to write them $R E_i$ in this same label order. The axis in label $i$ has multiplier $E_i e^{\mathrm i(\delta_i+x_i)}$. For positive determinant the reach to the next source tip is bounded by $\ell_-$ and the one to the preceding tip by $\ell_+$. For negative determinant exchange the choices. On every source side the two incident bounds must sum to at least $2+d$ because the opposite slot misses the side. These inequalities and (1) are the geometric pruning rules.
 
@@ -90,22 +94,23 @@ For each source probe a possible slot is discarded if its model image radius exc
 
 ### Implementation checks
 
-* The integer scale is $10^7$. The three stored angle variables are $x,q,\delta$. Their initial ranges are $[-.76,.76]$, $[0,.76]$, $[-2.11,2.11]$, with $\delta_0$ fixed. For tangencies the constant $\alpha-\pi/n$ is enclosed with six units to spare in the linear relation between $x$ and $q$. The other end uses the ordinary expansion. The code takes upper bounds on $\beta$ using the range endpoints. In "expansion" the cosine bound is downwards and sine upwards on $[0,1.29]$, and every division for an upper bound adds at least one unit. In "reach" use the smallest $q$ and the smallest possible absolute angle argument since $\rho$ decreases and all these cosines are positive. For (1) take the current maximum slack and restrict each left-side variable in turn by that slack, using the other variables' most favorable endpoints. Four passes suffice for the calculation. More passes are unnecessary for validity.
-* "phase" evaluates the cosine through degree 16 and sine through degree 17. On $|t|\le2.11$ the alternating remainder is less than one unit. The stored square costs less than one unit. For a term of degree $j$ obtained by recurrence, the new error in units is bounded by one plus $(2.11^2 E+|T|)/(j(j-1))$, with $E$ the preceding error in units and $T$ the preceding true term in ordinary coordinates. Starting with $E=0$ at degree zero or one gives at most two units per term (use $|T|\le2.3$). Thus each coordinate costs below 20 units. This covers also the angle estimates in the geometry tests, where 100 units are used on the trigonometric factors or on $\rho$. The constants $a,\pi/6$ are stored within one unit. The input count constants are checked by the rational script.
-* The error in the vector $B$ from rounding is below 200 units, by two complex products of trigonometric factors and the division by $2a$. A center $C$ costs below 250, the multiplier below 100, and each evaluation costs below 1000 including complex product truncation since the inputs relative to the centers have norm below 6. Indeed the first input is in a host, $|C_0|\le R_0+1.16$, and a second step for a competing return starts only at a nominal interior point. The extra 4000 units cover both steps, rounding of all radii and margins, and the scalar norms tested by squaring. Probe tests only run for $M\le1/6$, so the lower radial thresholds remain positive. All products and squared norms are below $4(20\cdot10^7)^2<2^{63}$.
+* The integer scale is $10^7$. The three stored angle variables are $x,q,\delta$. Their initial ranges are $[-.76,.76]$, $[0,.76]$, $[-2.11,2.11]$, with $\delta_0$ fixed for $n\ge9$. For $n=7,8$ use $[-.80,.80]$, $[0,.80]$, $[-2.71,2.71]$, still with $\delta_0=0$. For tangencies the constant $\alpha-\pi/n$ is enclosed with six units to spare in the linear relation between $x$ and $q$. The other end uses the ordinary expansion. The code takes upper bounds on $\beta$ using the range endpoints. In "expansion" the cosine bound is downwards and sine upwards on $[0,1.33]$, and every division for an upper bound adds at least one unit. In "reach" use the smallest $q$ and the smallest possible absolute angle argument since $\rho$ decreases and all these cosines are positive. For (1) take the current maximum slack and restrict each left-side variable in turn by that slack, using the other variables' most favorable endpoints. Four passes suffice for the calculation. More passes are unnecessary for validity.
+* "phase" evaluates the cosine through degree 16 and sine through degree 17. On $|t|\le2.11$ the alternating remainder is less than one unit. The stored square costs less than one unit. For a term of degree $j$ obtained by recurrence, the new error in units is bounded by one plus $(2.11^2 E+|T|)/(j(j-1))$, with $E$ the preceding error in units and $T$ the preceding true term in ordinary coordinates. Starting with $E=0$ at degree zero or one gives at most two units per term (use $|T|\le2.3$). Thus each coordinate costs below 20 units. For $n=7,8$ use degrees 20 and 21, with $|t|\le2.71$. The remainder again costs less than one unit and the same recurrence gives at most three units per term. For degrees two and three use the exact starting terms and thereafter $|T|\le3.7$. Thus the coordinate cost is below 32 units, and below 20 on $|t|\le1.33$ by the smaller argument bound (terms beyond degree three cost less than 1.5 units each). This covers also the angle estimates in the geometry tests, where 100 units are used on the trigonometric factors or on $\rho$. The constants $a,\pi/6$ are stored within one unit. The input count constants are checked by the rational script.
+* The error in the vector $B$ from rounding is below 200 units, by two complex products of trigonometric factors and the division by $2a$. A center $C$ costs below 250, the multiplier below 120, and each evaluation costs below 1100 including complex product truncation since the inputs relative to the centers have norm below 6. Indeed the first input is in a host, $|C_0|\le R_0+1.16$, and a second step for a competing return starts only at a nominal interior point. The extra 4000 units cover both steps, rounding of all radii and margins, and the scalar norms tested by squaring. Probe tests only run for $M\le1/6$, so the lower radial thresholds remain positive. All products and squared norms are below $4(20\cdot10^7)^2<2^{63}$.
 * Exactly as in the other certificates the grid supplies strict witnesses. A failure to find one requires further subdivision. The split includes the midpoint in both closed children. Weighted widths only affect search order. Reaching the depth or width stop on any unresolved box prints its center and returns failure.
 
 ### Replay
 
-Use Python 3.9+ and a C++17 compiler. The [output](check_annulus.txt) lists group, sign index, whether slot zero is a lower tangent, node visits, deletions by inequalities, deletions by probes, and maximum depth. Twice the sum of the two deletion counts equals visits plus the number of roots (one in ordinary mode, nine with a distinguished tangent). Every case exits successfully.
+Use Python 3.9+ and a C++17 compiler. The [output](check_annulus.txt) lists group, sign index, whether slot zero is a lower tangent, node visits, deletions by inequalities, deletions by probes, and maximum depth. Twice the sum of the two deletion counts equals visits plus the number of roots (one in ordinary mode, nine with a distinguished tangent). The listed cases exit successfully. The seven-side ordinary classes 2 and 3 have a separate split mode reserved for the remaining runs.
 
 ~~~sh
 python3 constants.py
 g++ -std=c++17 -O3 check_annulus.cpp -o band
-for g in 9 10 11 14 18; do
+for s in 0 1; do ./band 7 "$s" 0 || exit 1; done
+for g in 8 9 10 11 14 18; do
     for s in 0 1 2 3; do ./band "$g" "$s" 0 || exit 1; done
 done
-for g in 9 10; do
+for g in 7 8 9 10; do
     for s in 0 1 2 3 4 5 6 7; do ./band "$g" "$s" 1 || exit 1; done
 done
 ~~~
