@@ -152,3 +152,7 @@ The entries below count **survivors**. The last step covers the residual three-c
 | $---$ | 4309 | 3586 | 1366 | 6 | 384 | 0 |
 
 This exhausts the determinant and continuous parameters and proves the theorem. All inequalities concern geometric masks. In particular the proof applies even to convex targets without a specified finite number of sides under the stated radial and triangle-scale conditions.
+
+## 5. Second implementation
+
+[replay_triangle_twenty.js](replay_triangle_twenty.js) implements the complete cell enumeration separately, with a common BigInt denominator for each pose, integer coordinates, and 32-bit mask words. Run it with Node.js. Its first field is the number of leading minus signs. In a V8 replay the four cases were called separately with a substituted output sink. All **18** count vectors (908,201 tests, including intermediate refinements) reproduced [the Python output](check_triangle_twenty.txt) exactly. This checks the implementation of the grid tests and the subdivision, not the analytic reduction to those cells. Use the Python script for the rational rate and scale checks.
