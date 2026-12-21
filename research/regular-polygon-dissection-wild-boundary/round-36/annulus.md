@@ -1,6 +1,6 @@
-# A triangle and all regular polygons from eight sides on
+# A triangle and all regular polygons from seven sides on
 
-**Theorem.** For the equilateral triangle versus every equal-area regular $n$-gon with $n\ge8$, every triple of isometries fails a strict open Hall test of rank at most two. Consequently a compact dissection needs at least four interior components. This strengthens the [twenty-side bound](../round-35/triangle_twenty.md). The proof includes a finite [integer calculation](check_annulus.cpp). No Lean check is claimed.
+**Theorem.** For the equilateral triangle versus every equal-area regular $n$-gon with $n\ge7$, every triple of isometries fails a strict open Hall test of rank at most two. Consequently a compact dissection needs at least four interior components. This strengthens the [twenty-side bound](../round-35/triangle_twenty.md). The proof includes a finite [integer calculation](check_annulus.cpp). No Lean check is claimed.
 
 For the model, component reduction, and the meaning of the one- and two-site tests see [the triangle–hexagon proof](interior.md#1-the-shorter-dependency-chain). In short, three slots must geometrically cover both hosts. If two different slots at one root in one open host lead to interior points in the other host where all competing returns are strictly exterior, the two points are distinct. On sufficiently small disjoint disks both returns are compulsory and demand the same disk. This contradicts either a compact dissection or a fractional allocation. This argument works in both tag orders and for either orientation of every isometry.
 
@@ -21,8 +21,6 @@ The following intervals suffice. The [rational checks](constants.py) use decreas
 | 11–13 | .9590 | 1.5195 | .0066 | .620 |
 | 14–17 | .9749 | 1.5365 | .0075 | .648 |
 | 18 and above | .9848 | 1.5475 | .0085 | .665 |
-
-The seven-side row is included for the cases in the replay below. Its ordinary sign classes 2 and 3 still require completion in this revision.
 
 As in [the six-side case](hexagon.md#1-forced-sectors), the side and altitude exceed two. Each triangle tip has its unique slot. Its image $y\in T$ is the apex of a cone of angle $\alpha$, which is the whole geometric image mask when clipped to $T$. Each extreme ray stays in $T$ up to distance $d$. By convexity every intermediate ray reaches at least $ad$. The cone meets the rim in a continuous forward arc of far exits plus possibly its own apex, including also the whole straight leg from apex to far exit for a tangent ray. See [the forward-arc argument](hexagon.md#2-counting-hexagon-corners). At most one extreme ray can be tangent at a given apex, since the polygon angles exceed $\alpha$. For $n\ge11$ even one is impossible because a side is shorter than $d$.
 
@@ -101,12 +99,17 @@ For each source probe a possible slot is discarded if its model image radius exc
 
 ### Replay
 
-Use Python 3.9+ and a C++17 compiler. The [output](check_annulus.txt) lists group, sign index, whether slot zero is a lower tangent, node visits, deletions by inequalities, deletions by probes, and maximum depth. Twice the sum of the two deletion counts equals visits plus the number of roots (one in ordinary mode, nine with a distinguished tangent). The listed cases exit successfully. The seven-side ordinary classes 2 and 3 have a separate split mode reserved for the remaining runs.
+Use Python 3.9+ and a C++17 compiler. The [output](check_annulus.txt) lists group, sign index, whether slot zero is a lower tangent, node visits, deletions by inequalities, deletions by probes, and maximum depth. For unsplit rows twice the sum of the two deletion counts equals visits plus the number of roots (one in ordinary mode, nine with a distinguished tangent). The listed cases exit successfully. For the two ordinary sign classes 2 and 3 at $n=7$ the following conventions modify this count.
+
+In the all-minus class at seven sides, take $x_0\le x_1,x_2$ by simultaneous cyclic relabeling and resetting the angular origin to the new $b_0$. The $x_i$ are relative angles, and the bounds on $\delta_i$ apply to any cyclic start. In both split classes, the four runs have identical traversal down to level 17 before any probe is used. Number the nodes encountered there in depth-first order, starting at zero and counting before trimming. Run $j$ takes exactly those with index congruent to $j$ modulo four. Its row starts with "part", $j$, the number $V$ encountered, and the number $O$ taken. The $V$ values agree within each class (7700 and 7198 respectively), and the four $O$ values sum to $V$. Here visits plus one equal twice the sum of the deletion counts **plus** $V-O$, accounting for skipped subtrees. All 66 rows together have 2,112,083,410 visits, including repeated upper trees. The maximum depth is 61, below the failure limit of 74.
 
 ~~~sh
 python3 constants.py
 g++ -std=c++17 -O3 check_annulus.cpp -o band
 for s in 0 1; do ./band 7 "$s" 0 || exit 1; done
+for s in 2 3; do
+    for j in 0 1 2 3; do ./band 7 "$s" 0 "$j" || exit 1; done
+done
 for g in 8 9 10 11 14 18; do
     for s in 0 1 2 3; do ./band "$g" "$s" 0 || exit 1; done
 done
