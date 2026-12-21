@@ -195,3 +195,106 @@ limiting lines.
 This is a necessary geometry in the corresponding lanes of the
 three-core regular-polygon problem. It is not a proof of the unrestricted
 lower bound or a Lean formalization.
+
+## E. Stronger clear-wing conclusions: original stabilizers suffice
+
+The research lead supplied the following shorter, stronger argument for
+wings with a **finite stabilizer of their original supporting line**.
+It is distinct from §B, which does not assume this condition and uses a
+noncollinear body to discard an exceptional family. Take any two-sided
+full-frame omega trajectory \((h_t)\) of the original actual ray
+\((g_n)\), retaining the discrete passing labels. For fixed \(t\),
+there are original times \(n_j+t\) bearing its passing pair with
+\(g_{n_j+t}\to h_t\). Distinct original tagged frames can send the
+given input line \(\ell\) to the same line only a finite number of
+times, bounded by its stabilizer. Each label of the selected pair
+therefore carries infinitely many different actual image lines tending
+to the given limiting wing. Its local Jordan wall cannot be good at
+a relative interior point of this wing: in a smaller disk the wall would
+be exactly the straight segment while these approximating segments
+enter the disk off that line. Closedness includes endpoints. Do this
+at **every integer time** for each initially finite-stabilizer wing.
+The omega trajectory is an actual word and consists of bad edges on
+all of them. There are still no identity subwords. Hence the two-point
+argument leaves at most one parameter with finite set of physical images.
+Full-frame collision and the §C bad-component barrier apply once more
+to this new actual bad word.
+
+Thus even for **a single wing and arbitrary angular rank**, initial
+finite line stabilizer alone suffices for a nondegenerate closed
+triple-bad interval all of whose points have physically infinite
+bad-only component. This is stronger in that lane than the one-wing
+sufficiencies in §D. The finiteness was used on the *original* ray
+approximating the omega frames, not asserted for limit supporting lines.
+
+If the initially carried polygonal arc has **finite image-line pencils**
+for all its wings in addition to finite stabilizers, the possible single
+exception is only a *tip*. Indeed, otherwise some internal point \(y\)
+of the arc visits only finitely many physical sites in the new
+trajectory. There are infinitely many distinct frames of the same tag
+and determinant carrying it to exactly the same \(p\). Among them take
+two arbitrarily close different frames. They differ by a nonzero
+arbitrarily small rotation around \(p\). If \(y\) was inside a straight
+wing, this forces a transverse crossing of two limiting wing interiors.
+If \(y\) was a genuine bend, the two rotated copies of its two rays
+around \(p\) have alternating endpoints on a small circle. Equivalently
+two transverse sections, one on the incoming and one on the outgoing
+arm, have opposite crossing orders. These are stable crossings of the
+original omega packet, impossible by the finite-pencil two-by-two
+approximation, no-loop and subtree argument in
+[noncrossing full frames](ordered_frames_and_angular_area.md), §1.
+This use of no stable crossing is about the original omega frames, not
+an assumption that all limit lines also have finite pencil. It yields
+bad-only infinitude at every relative interior point and, since there
+is at most one parameter with finitely many physical images, at least
+one of the two tips as well.
+
+In [the large-\(k\) alternative](long_infinite_bad_polygonal_packets.md)
+the chosen supports do have finite original pencils: the very same
+negative-width exclusion makes each line disjoint from \(\mathcal M\),
+and there is no tangent translation; use
+[the orbit-line incidence lemma](orbit_line_incidence_and_noncrossing_omega.md).
+Consequently in its coherent alternative one may retain **at least
+\(L-1\)** consecutive *complete* sides in the new triple-bad copy
+with physically infinite bad-only component at every point. Only the
+edge incident to the possibly exceptional tip ever needs to be discarded.
+
+Finally the one-parameter exception disappears as well if the rotation
+part of the stabilizer of any candidate finite set's anchor, for the
+loops actually taken, has angular rank at most one (finite torsion is
+allowed). In particular finite or rank-one relative angular data
+suffice. To see this in the only nontrivial case, suppose \(y\) has
+finite physical image set on the positive trajectory. Fix frames
+identifying one reference \(p\) with each of those finitely many
+tagged site values. In these coordinates the steps along the trajectory
+are taken from finitely many elements fixing \(p\), a subgroup of
+\(O(2)\); the represented holonomies include all path prefixes closed
+by those reference paths. The reference paths may be taken along the
+same trajectory so that their inverses are actual legal edges at the
+anchor. If this angular group is finite, infinitely many distinct
+full frames are impossible. If rank one, separate rotation/reflection
+and finite torsion and use a signed integer exponent of its irrational
+generator. Left multiplication by a member of the finite step list
+changes that lifted exponent by a bounded integer (use the signed phase
+in [the rank-one slice note](rank_one_finite_strands.md)). Distinct
+frames and finitely many anchors/finite angular flags imply unbounded
+integer exponents. Their visited values form a syndetic set on an
+integer half-line. Thus after closure finitely many translates of
+the finite union of angular omega sets cover the phase circle. These
+are compact sets indexed also by the finitely many anchors, tags,
+passing pairs and determinant/torsion choices. By Baire some one of
+them contains an open angular interval. At that fixed physical anchor,
+with one fixed passing label, a nondegenerate straight portion of the
+body with nonconstant distance from \(y\) then sweeps an open planar
+patch under the corresponding rotations or rotated reflections.
+For example take an interior subinterval away from the perpendicular
+foot of \(y\) on its line: the joint radius and angle parameters have
+nonzero area Jacobian there. This open patch would be contained in the
+one passing frontier, which has empty interior. This is impossible.
+For a tip one may simply use its incident radial wing and obtain an
+ordinary sector. No rank-two circle-density conclusion is inferred.
+
+The large-\(k\) doubly shared alternative that may arise already at a
+finite word continues to concern full physical infinitude; these
+clear-wing improvements apply to the separate **coherent infinite-word**
+alternative.
