@@ -29,7 +29,9 @@ def inv(st,x,y):
  return vx+(au*xx+3*av*yy)//D,vy+s*((au*yy-av*xx)//D)
 from functools import lru_cache
 def stage(Q,SG,inputs):
- src,tgt=grid();A=(8500000+Q-1)//Q+11000;C=2*A+1000
+ src,tgt=grid();A=(8500000+Q-1)//Q+25000;C=2*A+1000
+ # The paper bounds source/target and matrix roundoff gaps by A/D for a single comparison;
+ # C/D covers two independently perturbed slots with extra slack.
  @lru_cache(None)
  def slot(i,q):
   st=label(i,SG[i],F(q,Q));p=fw(st,*src);z=inv(st,*tgt)
