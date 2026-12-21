@@ -1,0 +1,58 @@
+# Actual relays of whole prime-end impressions and whole bad components
+
+**Statement.** A prime-end impression launched from a material multi-contact is paired with a definite opposite-charge multi-contact by an actual word, or a congruent copy of the *entire* impression occurs in the three closed bad loci in one tag. In the analogous whole-bad-component relay, a component containing an embedded triod can only be paired finitely. These are constraints on the actual three material moves, not an exclusion of all possible unequal-host matches.
+
+Let \(A_i=\overline{U_i}\) be the usual regularized non-Jordan cores, \(U_i=\operatorname{int}A_i,\ V_i=S^2\setminus A_i,\ F_i=\partial U_i=\partial V_i\). Both \(U_i,V_i\) are simply connected sphere domains. Let \(B_i\subset F_i\) be the closed bad locus of the earlier reductions. Each actual isometry takes its own \(U_i,V_i,F_i,B_i\) to those of the same material in the other tag. Put
+\[
+ \Xi_P=K_P\cup\{x\in\partial P:\text{at least two material cores contain }x\},
+ \qquad K_P=A_1\cap A_2\cap A_3 .
+\]
+This compact multi-contact includes shared true rim: a meeting there need not be a material triple.
+
+## 1. The local dual prime end
+
+A nondegenerate prime-end impression of \(U_i\) **or** \(V_i\) lies entirely in \(B_i\). Outside \(B_i\) the frontier is locally a Jordan arc with the two domains on opposite sides by [the local Jordan theorem](../ROUND-12.md). Only a singleton impression of either domain can contain a point in such an open local wall: flatten a subarc by an ambient sphere homeomorphism and use the [flat halfdisk argument](shared_bank_prime_impressions.md). Ambient sphere homeomorphisms preserve prime ends, the equivalence of defining null chains, and impressions, by uniform continuity in both directions. This applies also at an exclusively owned polygon vertex, with its local wedge. In particular a nondegenerate impression misses all exclusively owned true rim.
+
+If two simply connected sphere domains \(U,V\) agree in an open neighborhood \(W\) of an entire impression \(I\) of a prime end of \(U\), a tail of its defining chain is also a defining chain of a prime end of \(V\), with the very same physical impression. The nested compact shadow closures of a null chain for the end eventually lie in \(W\) because their intersection is \(I\). Each sufficiently late crosscut has its interior in both domains and endpoints on their common local frontier. Its selected open shadow is unchanged: this connected open set has closure in \(W\), its boundary relative to \(V\) is in the crosscut, and the other local bank is nonempty. Therefore it is a component of \(V\) minus the crosscut. Nested chains and equivalence transfer in both directions, so the individual end is recovered by the reverse operation. This does not say there is never another end with the same physical impression.
+
+Suppose an impression \(I\) of side \(U_i\) or \(V_i\) misses \(\Xi_P\). It then misses *all* true rim and lies inside the host. Each of its points belongs to at least one other material since it is on the interior frontier of \(i\); the two alternatives are disjoint closed subsets without a triple. By connectedness the same single partner \(j\) covers the whole \(I\). A neighborhood of this compact continuum is in the host and misses the third closed core. There
+\[
+                 U_i=V_j,\qquad V_i=U_j,\qquad F_i=F_j
+\]
+as equalities of local germs, by the exact cover and the regular-open interiors. The preceding chain lemma transfers the individual prime end to the **opposite side of \(j\)** with its entire impression unchanged. The transfer is an involution. Bivalence at just one point of \(I\) does not suffice.
+
+## 2. A reversible matching, or a whole triple-bad copy
+
+Make a graph of states \((P,i,\sigma,\zeta)\), where \(\sigma\) is interior/exterior and \(\zeta\) an individual prime end on that side with nondegenerate impression \(I\). There is one motion edge using \(f_i\) or its inverse, which changes the tag and preserves the side, including for a mirror. If \(I\) misses \(\Xi_P\), also put in one involutive local-transfer edge, which preserves the physical continuum and changes the label and the side. If \(I\) meets \(\Xi_P\), stop local transfer and call that a terminal state, or portal. Each portal has degree one and each other state degree two. Consequently a portal either pairs with another distinct portal by a finite alternating path, or it launches an infinite ray.
+
+A finite path transports the whole impression by a definite word of the actual three moves. It has one more motion edge than local-transfer edge. With charges
+\[
+ +:\ (S,\mathrm{interior}),(T,\mathrm{exterior}),\qquad
+ -:\ (T,\mathrm{interior}),(S,\mathrm{exterior}),
+\]
+the two terminals have opposite charge. A same-tag terminal is allowed but must then have the opposite side. This is an actual-word matching for each congruence class of impressions, not just a tally of possible geometric shapes.
+
+On an infinite ray take any starting \(p\in I\cap\Xi_P\). Every following physical site is bivalent and nonterminal and the chosen continuation uses the other original label. Its tagged physical walk cannot repeat: a cycle of bivalent vertices, including one with two parallel edges, cannot first be entered from an earlier path without a third edge or an earlier repetition. Returning to the marked \(p\) is itself impossible since every following continuum misses its tagged \(\Xi\). Thus the tagged frames do not repeat and each such starting \(p\) has infinite actual physical component.
+
+At internal sites the entire moved \(I\) is an impression of both successive materials; it is in both closed bad loci. By the [full-frame collision theorem](frame_collision_and_corners.md), two distinct pair types have a common limiting **full frame** in one tag. Closedness of the bad sets puts the image of the entire \(I\), not just a subarc, in the three \(B_i\) there. For all \(p\in I\cap\Xi_P\) the images under that very same frame still have infinite component by [fixed-component saturation](finite_orbit_accumulation_and_coherent_carriers.md). In particular a nondegenerate starting triple subsegment of a marked impression supplies that whole subsegment of infinite sites in the collision. The tag of collision is not fixed. Together with [the shared-bank finite impression markers](shared_bank_prime_impressions.md), this tests real continuations from a source triple; the rigid placement need not map its three starting impressions to one common target location.
+
+## 3. Transport and finite pairing of branching bad components
+
+One can instead use a whole nondegenerate connected component \(C\) of \(B_i\). The motion edge transfers it exactly as a whole component. If \(C\) avoids \(\Xi_P\), the same connectedness argument produces one bivalent partner \(j\) and an open neighborhood \(W\) of all of \(C\) where \(F_i=F_j\) and \(B_i=B_j\). Taking the closed locus of local-connectivity failure is local on open neighborhoods. Then \(C\) is a *whole component of \(B_j\)*. Otherwise take a strictly larger \(B_j\)-component \(D\) containing \(C\), and an open neighborhood \(W_0\) of \(C\) with \(\overline W_0\subset W\) and \(D\setminus\overline W_0\ne\varnothing\). The compact-continuum boundary-bumping theorem says that the component of \(D\cap\overline W_0\) containing \(C\) reaches \(\partial W_0\); this enlarges \(C\) inside \(B_i\), impossible. This gives an involutive whole-component handoff and the same pairing/ray alternative, now without an interior/exterior sign.
+
+Assume \(C\) contains an embedded topological triod \(Y\) (three simple arms meeting only at one common end). For any fixed material and tag there are only finitely many bad components congruent to \(C\). Otherwise choose congruence frames for a sequence of distinct such components and extract a convergent subsequence, since their locations stay bounded. About the three leaves of the limit triod choose small disjoint closed round disks excluding the branch point and the other arms. All sufficiently near copied triods have branch point outside the disks and each arm reaches the interior of its proper disk while avoiding the other two. Three copies from distinct components would be disjoint. Clip each of their arms at first hitting its designated disk; the three distinct endpoints in each disk can be joined by a star with interiors in the open disk. Together these six stars form a subdivision of \(K_{3,3}\) in the sphere, impossible. No finiteness is claimed for disjoint congruent straight segments.
+
+There are thus finitely many whole-component states for this branchy congruence class in both tags and all labels. A terminal in this class necessarily pairs by a finite whole-component path. There are congruent numbers modulo two of terminal material incidences in source and target: for each label the total numbers of source and target copies coincide under its move, and the nonterminal incidences in either tag pair off by the local alternate-label involution. So if a source shape has exactly three terminal incidences as one common whole component of three materials, then the target must have the same shape tied to its material triple or shared true rim somewhere.
+
+An oriented refinement marks the pair of *physical sets* \((C,I)\), where \(I\subset C\) is a nondegenerate impression. The symmetry group of \(C\) is finite: compact symmetries fix a center, and an infinite orthogonal symmetry group would supply a whole circle in \(C\), impossible in a non-Jordan two-domain frontier ([R16](../round-16/slit_contact_dynamics.md)). Consequently the fixed joint congruence class has finitely many physical copies of \(I\) for each of the finitely many possible whole \(C\)'s. Count states \((P,i,C,I,\sigma)\) for existence of such an impression of the specified side, counting the same physical \(I\) on the same side once even if several prime-end parameters give it. When \(C\) misses \(\Xi_P\), the local-domain correspondence transfers both the whole component and the existence of this exact impression, reversibly switching sides. Terminate when \(C\), not necessarily \(I\), meets \(\Xi_P\). The finite graph now pairs the two charges of §2 exactly, giving
+\[
+ \#(\mathrm{interior\ terminal\ flags})-\#(\mathrm{exterior\ terminal\ flags})
+           \quad\hbox{equal in source and target}
+\]
+for each such marked shape. No assertion that every shape has nonzero index is made.
+
+An infinite actual component through a point of a triod-containing whole bad component \(C\) must at some actual switch leave exact whole-component transport: the next label does not carry this very continuum as a whole component of its bad locus. In fact whole-component transports realize only finitely many frames: their ranges are among finitely many \(C\)-copies and the stabilizer is finite. Hence they cannot produce arbitrarily many distinct physical sites. This does not prohibit a partial overlap, a strictly larger bad component for the other material, or a good owner available at a particular site. These are genuine remaining alternatives.
+
+**Scope.** A full triple segment by itself does not force a triod. Terminal shapes may be matched in the same tag, split on a proper subset, or match a shared true rim rather than the material triple. There is no proof here excluding all such systems for unequal hosts and no Lean verification.
+
+**Review.** The individual-end local correspondence, rigid and opposite-side involutions, finite pairing versus full-frame triple-bad collision, whole-component boundary-bumping step, triod packing and finite-frame escape alternative were independently audited before recording.
