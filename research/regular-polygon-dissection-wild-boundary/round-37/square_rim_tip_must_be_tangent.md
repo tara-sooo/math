@@ -2,6 +2,8 @@
 
 **All triangle–square poses.** Let \(y_i=f_i(v_i)\) be the images of the three true triangle tips of a hypothetical actual three-core equidissection into an equal-area square \(Q\). If \(y_i\in\partial Q\), then one boundary ray of its \(60^\circ\) tip sector lies on a true square supporting line and has **positive** length along the rim. In particular a nontangent tip cannot land even on an ordinary point of a square side. If all three tip images lie on the square boundary then all three have positive supporting legs. This is not a conclusion for arbitrary measurable transportation.
 
+The exclusion itself was already obtained by [the direct 7,224,280-box theorem](triangle_square_no_nontangent_rim_apex.md) at **8fab527bd90a822a56a07365a662ea45ed7902ed**. This note supplies a shorter replacement argument and does not claim an additional pose range.
+
 We use the independently checked [all labels exclusive on the true rim](square_all_labels_exclusive_rim.md). The argument is a generalization of the accessible opposite-hit mechanism in [the triangular source arm paper, §§2–3](triangle_square_physical_source_arms.md).
 
 ### The isolated rim point
