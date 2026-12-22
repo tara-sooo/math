@@ -10,8 +10,9 @@ Normalize the first tip to the bottom side with tangent pointing right. The seco
 | 0,1 | same side, opposite directions | 32 | 1,288,016 | 34 | 0 |
 | 1,1 | adjacent sides, both pointing towards their common corner | 32 | 2,458,892 | 41 | 0 |
 | 2,1 | opposite sides with parallel arrows pointing in the same physical direction | 32 | 1,321,684 | 36 | 0 |
+| 3,1 | adjacent sides, both pointing away from their common corner | 16 independent; all 32 covered by symmetry | 3,331,478 (16 roots) | 41 | 0 |
 
-Every listed run exited successfully with no depth-limit leaf and empty DFS stacks on all 32 roots. To replay a row, run `node check_two_tangent_square_apexes.js e d` with its two integers, no external dependencies. The full cut-code vectors (in the same order as the program) are:
+For the first four rows all 32 roots were directly replayed, their runs exited successfully, and all DFS stacks were empty with no depth-limit leaf. For (3,1) the two-sector record and exact symmetry below suffice. To replay a row, run `node check_two_tangent_square_apexes.js e d` with its two integers, no external dependencies. The full cut-code vectors (in the same order as the program) are:
 ```
 0 0  [48672,6530,12824,17300,478,6252,219,1571,1309,2221]
 0 1  [643992,50650,229036,100262,3007,61167,17864,27885,34434,119719]
@@ -19,4 +20,18 @@ Every listed run exited successfully with no depth-limit leaf and empty DFS stac
 2 1  [660826,106775,138734,121405,2110,6987,5128,35819,70807,173093]
 ```
 
-The seven possible *unordered* relations identify (1,0) with (3,0) by exchanging the two tangent tips and applying a square symmetry. Indeed these are the two orders of a head-to-tail pair on adjacent sides, whereas (1,1) and (3,1) are the inward- and outward-pointing pairs respectively. Exchanging the two distinguished source vertices is permitted by a triangle symmetry; the signs and third rotation are unrestricted. At this checkpoint the remaining unordered relations are (1,0)≃(3,0), (2,0), and (3,1). No run for these is being declared complete from a prefix or depth limit.
+The seven possible *unordered* relations identify (1,0) with (3,0) by exchanging the two tangent tips and applying a square symmetry. Indeed these are the two orders of a head-to-tail pair on adjacent sides, whereas (1,1) and (3,1) are the inward- and outward-pointing pairs respectively. Exchanging the two distinguished source vertices is permitted by a triangle symmetry; the signs and third rotation are unrestricted. The remaining unordered relations at this checkpoint are (1,0)≃(3,0) and (2,0). No unfinished non-equivalent region is being declared covered.
+
+
+## Exact reflection for the outward-adjacent row
+
+For (3,1), y₀=(a,0) points right and y₁=(0,1−b) points up. Exchange the two source labels by the triangle reflection ψ:(x,y)↦(L−x,y) and apply to the target the reflection τ:(x,y)↦(y,x). These maps return the first two directed roles to the same normalized class, with (a,b) replaced by (1−b,1−a); the first two determinant signs interchange, and the third is unchanged. To check the **third angle chart** exactly, use complex coordinates and write C for standard conjugation. The derivatives of ψ and τ are −C and iC; the third linear map before conjugacy is R C^t, R=exp(iθ), t=0 or 1. After the two reflections it is
+```
+       (i C) R C^t (−C) = −i conj(R) C^t .
+```
+Therefore (q,u) is carried to (3−q,−u) in the four rational quarter charts. The full square of allowed third apexes is invariant. Thus all 8 determinant roots of q=0 cover q=3 as well, and the 8 roots of q=1 cover q=2. The direct checker outputs for the two completed sectors, with no open root or stack, were:
+```
+sector 3 1 0 8 2458258 41 0
+sector 3 1 1 16 3331478 41 0
+```
+This proves the entire outward-adjacent relation; the symmetry is invoked *after* checking all roots in each representative sector, not to justify terminating an individual DFS early. For independent analytic necessary conditions on the two opposite arrows and the adjacent outward arrows see [directed rim order and compulsory polygons](two_tangent_rim_order_and_contact.md).
