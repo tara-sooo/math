@@ -66,3 +66,12 @@ seek.append((xs[1][0]-xs[0][0]).lo/2)
 assert min(seek)>F(8,100)
 print("PASS: marked rim + two common points: strict margin > 1/100")
 print("PASS: 2-to-1 disks: all margins > 8/100; radius 1/100 works")
+# Three target points in the interiors of the chosen arcs have only their
+# own geometrically possible label, even before selecting amorphous pieces.
+for i,(edge,k) in enumerate(((1,7),(2,21),(3,27))):
+    a=interp(Q[edge],Q[(edge+1)%4],F(k,50))
+    for j in range(3):
+        slack=S(g(j,a))
+        if i==j: assert min(t.lo for t in slack)>F(1,10)
+        else: assert -min(t.hi for t in slack)>F(1,10)
+print("PASS: strict unique geometric label on each of three open square rim arcs")
