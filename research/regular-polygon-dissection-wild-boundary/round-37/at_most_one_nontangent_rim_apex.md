@@ -13,3 +13,26 @@ Each triangle mask contains at most two square corners including the apex: this 
 **A useful noncorner refinement.** On an all-rim pose suppose i is nontangent and the other two tips are not themselves true square vertices. When j's marked edge is the right vertical edge, its two corner directions from y_j straddle or bound the positive horizontal ray. Their containing cone has width 60 degrees; every nonzero direction of the cone therefore has strictly positive horizontal component. The analogous k cone points left. Thus neither mask can reach the *opposite* vertical edge except possibly at its own apex if on that edge. A tangent rim tip with this orientation cannot lie on a vertical edge, since its tangent ray would need zero horizontal component. Hence both j,k tips lie on the two horizontal edges. The nontangent i apex lies in both masks and can only be on one of the horizontal edges as well. If the two tangent tips lie on the same horizontal edge, their masks cannot overlap on the other horizontal edge: for example from the bottom edge with a horizontal tangent the requisite horizontal progress to the top is at least cot(60 degrees)=1/√3 on each side, and these progress amounts sum to more than the square width. Thus all three apexes lie on that same edge in this last case. The claims about horizontal versus vertical edges do not silently include corner-apex masks, which need not straddle the horizontal in the stated sense.
 
 These conclusions require neither smoothness nor zero boundary area. They classify an actual-core stratum; they do not yet eliminate it.
+
+## Quantitative opposite-corner concentration, even if the two other apexes are interior
+
+In fact no apex at all can be a true square corner in the presence of the nontangent i. If (say) j lands at one square corner, its 60-degree mask cannot cover the whole 90-degree germ. The two-mask cover then makes the other mask k approach and contain that corner, contrary to their disjoint 2+2 partition of the four corners.
+
+Choose horizontal coordinates so R=(x,a), the apex of the mask handling the right vertical edge, and L=(X,b), the apex of the left-edge mask. Their directions straddle the respective horizontal towards their captured target corners, because neither landing is one of those corners. In particular each right-pointing ray has strictly positive horizontal component, and every left-pointing ray has strictly negative horizontal component. Thus the nontangent i apex, belonging to both masks, cannot be in the relative interior of either of those vertical edges, except possibly if it were another apex there. A coincident pair there would require a tangent among the two, but the right/left-pointing mask cannot be tangent to a vertical edge. More directly: R or L on a vertical rim would require a vertical tangent (the nontangent apex is unique), inconsistent with its horizontal cone. Thus i is on a horizontal edge.
+
+Set Delta=X−x. Looking at all points of the *bottom edge* covered by the two true triangle masks, the right- and left-pointing infinite cones have nonempty intersection on this edge: the true right corner can be in R only and the true left corner in L only; their closed traces on the edge must meet. Similarly on top. Write u_R,v_R for the unsigned angles of the right cone below/above horizontal, and u_L,v_L for the left cone below/above its horizontal axis. Each pair sums to 60 degrees. Inspect the horizontal progress from an apex to those two edges. The two inequalities are
+```
+ Delta ≥ a cot(u_R) + b cot(u_L),
+ Delta ≥ (1−a) cot(v_R) + (1−b) cot(v_L).
+```
+A zero opening angle towards a transverse level not containing the apex would miss that level and hence the corresponding designated square corner, so cannot occur. If the apex is on the level itself, take its corresponding zero displacement term as zero; these bounds also follow by the one-sided limit with zero ordinate unchanged. We have used only necessary cone reach, not falsely identified a finite triangle with its infinite cone.
+
+For u+v=60 degrees,
+```
+ (cot u − 1/√3)(cot v − 1/√3) = 4/3.
+```
+Weighted AM--GM gives a cot u+(1−a) cot v ≥ (1+4√(a(1−a)))/√3. The endpoint case a=0,1 follows directly. Adding the two row inequalities yields
+```
+ 2√3 Delta ≥ 2+4[√(a(1−a))+√(b(1−b))].
+```
+In particular Delta≥1/√3. Write d_R=min(a,1−a), d_L=min(b,1−b). Each d is less than 1/6: its increasing square-root term at 1/6 is √5/6 > (√3−1)/2, which would already exceed the bound with Delta≤1. Hence √(d(1−d))≥√5 d and d_R+d_L≤(√3−1)/(2√5)<1/6. These elementary strict comparisons are both equivalent to 3(√3−1)<√5. If the apices were near the same horizontal edge, then their two horizontal progress lengths to the far horizontal edge would each be at least (1−d)/√3, because no ray is more than 60 degrees from the horizontal. Their sum would exceed (11/6)/√3>1, contradicting the displayed row inequality. Thus R,L are near opposite horizontal edges and their vertical separation is >5/6. In an all-rim configuration with one nontangent apex, its two tangent partners are actually on different parallel horizontal edges. The same-edge conditional in the previous paragraph is therefore eliminated by this quantitative bound. These estimates are independent of angles, determinant signs and the positions of the two other tips.
