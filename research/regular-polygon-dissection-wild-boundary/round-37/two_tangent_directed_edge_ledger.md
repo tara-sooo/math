@@ -57,3 +57,19 @@ all [32,1570044,34,0]
 All four processes exited 0. The cut-count vector appears above. This is not an extrapolation from the previous 23-root prefix or a claim about the old uncontracted (2,0) program reaching its own limit. The six old rows used 18,094,964 nodes; the seven displayed runs together used 19,665,008 nodes on 224 continuous root boxes.
 
 **Consequence.** No two transported triangular tips can be tangent on the true square rim in any actual three-core witness. Since an individual nontangent landing has already been [excluded](triangle_square_no_nontangent_rim_apex.md), at most **one** of the three transported triangle tips can lie on the square rim, and that possible one must be tangent. At least two tips are therefore in the open square. This does not exclude exactly one tangent or the entire all-interior case, give a uniform distance from the rim, establish a fractional-allocation impossibility, or prove the full four-component lower bound.
+
+
+## Redundant direct replay of (2,0) without the new rear-corner construction
+
+As a separate check of the **mathematical route**, the common [six-row checker](check_two_tangent_square_apexes.js) at `5041674668811df134d17ab0622abb15667962b8` also finishes this seventh case, without its later special contractions or the east-winner/third-rear-corner results. Use `trun([2,0,q,s0,s1,1],48,5000000)` for each of the four quarters and four choices of the first two signs. This is 16 root boxes. The other 16 are equivalent without any assumption on the materials: exchange the first two source tips by reflection in the perpendicular bisector of their common source side and apply the square half-turn, permuting the two material names. The normalized pair of arrows is unchanged. Since the source reflection has linear part `-conjugation` in this horizontal-base convention and the target has linear part `-I`, the rotation factor of the third map is unchanged while its determinant switches. The third landing is simply the square half-turn of its earlier position; the two other determinants are exchanged and negated. Thus this involution preserves each free quarter but pairs the two values of the last sign even at closed endpoints.
+
+Actual quarter counts for that positive last sign (four roots each) were:
+```
+q=0 [4,2912390,42,0]
+q=1 [4,2025522,41,0]
+q=2 [4,1956280,41,0]
+q=3 [4,2486310,37,0]
+all  [16,9380502,42,0]
+cuts [4690243,462473,757470,1125070,5378,34205,101271,253790,691994,1258608]
+```
+The four runs terminated with exit 0; none reached a depth or node cutoff with a live box. The earlier 1,570,044-node full-determinant replay with the new geometric reduction remains substantially cheaper and was independently repeated by the project auditor. The 9,380,502-node computation here is a second route from the older hypotheses, not an assertion that a second researcher independently ran all four of these extra processes.
