@@ -93,6 +93,18 @@ from the interior to the exterior half-plane. Determinants are evaluated
 on the actual transported directions, so all reflected placements are
 included.
 
+The tails are shared actual material, so terminal switches and the entire
+tails must fit **both** true triangle masks, not merely the corresponding
+two support half-planes. Two $60^\circ$ two-wing packets have at most one
+transverse relative-interior meeting in total: an individual wing cannot
+enter through both forward boundary rays of the other convex cone, since
+its intersection with that cone is an interval. If two crossings use
+different wings on both sides, each root lies strictly outside both
+support half-planes of the other's cone. Thus $y_B-y_A$ is in the cone of
+directions of $B$ and its negative in that of $A$. Since each aperture
+is acute, projection along $y_B-y_A$ strictly separates the two rooted
+cones, contradicting a meeting.
+
 An earlier crossing may itself be forbidden by more information:
 whenever a point on its prescribed inward tail is exposed as a locally
 good point of the corresponding material (not necessarily a root), the
