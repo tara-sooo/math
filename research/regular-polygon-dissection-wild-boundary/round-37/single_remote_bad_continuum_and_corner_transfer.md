@@ -64,7 +64,7 @@ If instead \(\theta\le25^\circ\), (2) has right-hand side at most \(\cos25^\circ
  .0131\,\max\{1/\cos\theta,\ 1/(\sin\theta\tan\delta)\}
  < .0131/(.399\cdot .087)<.38,
 \]
-contradicting \(t>.39\). The crude inequalities \(\cos25^\circ<.9064,\ \sin25^\circ<.4227,\ \tan5^\circ>.087\) follow, for example, from \(333/106<\pi<22/7\) and the ordinary alternating Taylor bounds (cosine through degree four, sine through degree five at \(25^\circ\), and \(\tan u>u\)). No numerical search or approximate feasibility verdict is used.
+contradicting \(t>.39\). The crude inequalities \(\cos25^\circ<.9064,\ \sin25^\circ<.4227,\ \tan5^\circ>.087\) follow, for example, from \(333/106<\pi<355/113\) and the ordinary alternating Taylor bounds (cosine through degree four, sine through degree five at \(25^\circ\), and \(\tan u>u\)). No numerical search or approximate feasibility verdict is used.
 
 ## 4. The reentrant \(270^\circ\) corner is a *physical* transfer; tangent and clipped cases
 
