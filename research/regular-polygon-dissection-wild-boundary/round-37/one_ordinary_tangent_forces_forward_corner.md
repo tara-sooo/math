@@ -64,3 +64,14 @@ Every initial sign triple uses the same full seven-coordinate continuous box, in
 ```
 
 Total: **8 roots; 1,581,156 boxes; maximum depth 36; zero depth-cutoff survivors and zero remaining stacks.** The ten indexed cut counts, index 0 being an ordinary split, are `[790574,3045,362858,291197,1,0,6473,16556,18973,91479]`. Both first-sign processes exited 0. This is a complete exclusion of the stated missing-corner continuous family, not of all one-tangent families. The fixed checker and paper have been read back from the research branch; independent replay is to be recorded separately from this author run.
+
+
+## 5. Audit and five remaining rim orders
+
+The independent project auditor read the fixed article and the pinned checker and independently ran all eight determinant roots. The individual root counts above, all ten cut counts, depth 36, empty stacks and exit 0 matched, including **1,581,156** visited boxes. The auditor confirmed the closure argument after excluding finitely many noncoincident rim hits at each fixed depth and the elementary first-image noncoincidence, which works even without invoking the global zero-remote result.
+
+The new material prefix can be used in the *same* physical rim selection in both tags. In the square choose an exclusive \(I\) anchor just after \(Y\). The other two exclusive anchors cannot lie in \([Y,B]\), because all of this interval is in \(I\). As before, the \(I\) arc must start at \(Y\). If its outgoing selected switch was before \(B\), the next selected arc runs beyond \(B\) (it contains a rival exclusive anchor). Move that switch forward to \(B\); this preserves both true-material inclusions. Thus we may always assign \(B\) to \(I\), whether or not it is shared, in the cyclic listing \(B,C,D,A\) starting rightward along the bottom (equivalently the usual counterclockwise mathematical traversal of \(Q\)). Distribute any true vertices coinciding with switches to either allowed adjacent block, assigning \(B\) to \(I\). No material can see two opposite square vertices. The ordered counts on the \(I\), successor and predecessor blocks are therefore exactly among
+\[
+ (1,2,1),\quad(1,1,2),\quad(2,1,1),\quad(2,2,0),\quad(2,0,2).
+\]
+These are candidate types, not five established geometric realizations. In the first two types an interior-tip label holds a whole genuine unit side (top or west); in the last three \(I\) itself holds **the entire elbow \(Y\to B\to C\)**, not just the two square marks. As always true overlaps are allowed. In a block with zero assigned vertices there is still a genuine open exclusive anchor.
