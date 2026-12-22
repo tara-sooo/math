@@ -94,10 +94,14 @@ This proves the theorem without assuming the upper-side fullness that
 was used in the first application of that same exact certificate.
 
 For the other possibility of a **shared single adjacent** corner
-the same five-corner count and pointwise gate still give opposing
+whose second owner is also foreign (in particular, if no apex lands
+on any true square corner), the same five-corner count and pointwise gate still give opposing
 pairs of marks, the actual gap switch, and a nonremote tangent
 along the other nonremote's true baseline. This is a necessary
 reduction, not an exclusion: the baseline section of \(D_i\) is no
 longer forced to be a singleton, so the far-anchored contradiction
 cannot be carried over. If the single adjacent corner is exclusive,
-the incidence count need not yield opposing doubles at all.
+the incidence count need not yield opposing doubles at all. The same
+caution applies when its only extra owner is that material’s own apex.
+The far-corner proof above already forces this extra owner to be bad
+and hence foreign.
