@@ -1,0 +1,303 @@
+'use strict';
+// One actual forward corner, and a separate top or west unit-bar double.
+// The bottom rim and one true source-side switch are fixed simultaneously. Outputs incomplete on a nonempty DFS stack.
+const D=2**20, K=[[0,0],[D,0],[D,D],[0,D]],sgs=[1,-1];const BI=BigInt, DD=BI(D);
+function isqrt(n){let a=n,b=(n+1n)>>1n;while(b<a){a=b;b=(b+n/b)>>1n;}return a;}
+const P=Number(isqrt(3n*DD**2n)),L=Number(isqrt(isqrt(16n*DD**4n/3n))),H=Number(isqrt(isqrt(3n*DD**4n)));
+const V=[[0,0],[L,0],[Math.floor(L/2),H]],angV=[30,150,270],center=[Math.floor(L/2),Math.floor(H/3)];
+const floor=Math.floor, min=Math.min,max=Math.max,abs=Math.abs,cos30=[D,floor(P/2),D/2,0,-D/2,-floor(P/2),-D,-floor(P/2),-D/2,0,D/2,floor(P/2)];
+const cosAt=t=>cos30[((t/30)%12+12)%12],uvs=new Map;
+function rot(t,u){if(u===undefined)return [cosAt(t),cosAt(90-t)];let a=uvs.get(u);
+ if(!a){const v=BI(u),den=DD*DD+v*v;a=[Number((DD*DD-v*v)*DD/den),Number(2n*v*DD*DD/den)];uvs.set(u,a);}
+ let [c,s]=a;for(let j=((t/90)%4+4)%4;j-->0;)[c,s]=[-s,c];return [c,s];}
+function rim(e,x){switch(e){case 0:return [x,0];case 1:return [D,x];case 2:return [D-x,D];case 3:return [0,D-x];}}
+function map(i,e,x,sign,dir,u=undefined){
+ const p=rim(e,x),[c,s]=rot(90*e+(u===undefined?(dir?150:30):90)-sign*angV[i],u);
+ return [...V[i],...p,c,s,sign];
+}
+function fw(z,x,y){x-=z[0]; y=(y-z[1])*z[6];return [z[2]+floor((z[4]*x-z[5]*y)/D),z[3]+floor((z[5]*x+z[4]*y)/D)];}
+function iv(z,x,y){x-=z[2]; y-=z[3];return [z[0]+floor((z[4]*x+z[5]*y)/D),z[1]+z[6]*floor((z[4]*y-z[5]*x)/D)];}
+function tri(x,y){return min(y,(P*x-D*y)/(2*D),(P*(L-x)-D*y)/(2*D));}
+function sq(x,y){return min(x,D-x,y,D-y);}
+function probes(N){let a=[[],[]],edges=[];function add(i,x,y){x=floor(x);y=floor(y);if((i===0?tri:sq)(x,y)>32)a[i].push([x,y]);}
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)for(let m=1;m<N;m++){let x=floor((V[i][0]*m+V[j][0]*(N-m))/N),y=floor((V[i][1]*m+V[j][1]*(N-m))/N);edges.push([x,y,i,j]);}
+ for(let m=0;m<=N;m++){let u=floor(D/512+(D-2*(D/512))*m/N),w=D/512;for(let [x,y] of [[u,w],[u,D-w],[w,u],[D-w,u]])add(1,x,y);}
+ for(let i=0;i<=N;i++)for(let j=0;j<=N-i;j++){let k=N-i-j,x=(V[0][0]*i+V[1][0]*j+V[2][0]*k)/N,y=(V[0][1]*i+V[1][1]*j+V[2][1]*k)/N;add(0,x+(center[0]-x)/256,y+(center[1]-y)/256);}
+ for(let i=1;i<=N;i++)for(let j=1;j<=N;j++)add(1,i*D/N,j*D/N);
+ return {a,edges};}
+let G0=probes(8),G1=probes(16),G2=probes(32),G3=probes(64);
+
+const cvcache=new Map,skcache=new Map;
+function cvCacheGet(u){if(cvcache.has(u))return cvcache.get(u);
+ let U=BI(u),Z=DD*DD-U*U,R=BI(P+1),B=2n*U*DD;
+ let den=R*Z-DD*B; let val=[u?Number(DD*Z/B):1e12,den>0n?Number(DD*(DD*Z+R*B)/den):D/2];cvcache.set(u,val);return val;}
+function sk(x){let p=skcache.get(x);if(p===undefined){p=Number(isqrt(BI(x)*(DD-BI(x))));skcache.set(x,p);}return p;}
+const base=Array.from({length:3},()=>new Map);
+function ch3(i,u,sign){
+ let key=u*2+(sign===1?0:1),data=base[i].get(key);if(data)return data;
+ let angle=(i===0?30:(i===1?210:90))-sign*angV[i];
+ if(i===2)data=[cosAt(30-sign*angV[2]),cosAt(90-30+sign*angV[2])];
+ else{
+ let [co,si]=rot(0,-u),ca=cosAt(angle),sa=cosAt(90-angle);
+ data=[floor((ca*co-sa*si)/D),floor((sa*co+ca*si)/D)];
+ }
+ base[i].set(key,data);return data;
+}
+function ncut(cfg,lo,hi,k,G,deep,last=false){
+ const r=lo.map((a,i)=>hi[i]-floor((a+hi[i])/2)),c=lo.map((a,i)=>hi[i]-r[i]);
+ const mode=cfg[3],quarter=cfg[4],pre=(mode===0?1:0), jArrow=cfg[2]===1?0:1;
+ const tw=ch3(1,c[5],cfg[1]), wrot=mode===0?tw:[tw[1],-tw[0]]; const T=[[...V[0],c[0],c[1],...rot(90*quarter,c[2]),cfg[0]],
+ [...V[1],...(mode===0?[D-c[3],D-c[4]]:[D-c[4],c[3]]),...wrot,cfg[1]],
+ [...V[2],c[6],0,...ch3(2,0,cfg[2]),cfg[2]]];
+ const E=[80+r[0]+r[1]+4*r[2],80+r[3]+r[4]+4*r[5],80+r[6]];
+ const F=[[],[]];
+ for(let i=0;i<3;i++){let [vx,vy,bx,by,cc,ss,sg]=T[i],A=cc,B=-sg*ss,C=ss,M=sg*cc;
+ F[0].push([A,B,C,M,D*bx-A*vx-B*vy,D*by-C*vx-M*vy]);
+ F[1].push([A,C,B,M,D*vx-A*bx-C*by,D*vy-B*bx-M*by]);
+ }
+ function dst(side,i,x,y){let z=F[side][i],u=floor((z[0]*x+z[1]*y+z[4])/D),v=floor((z[2]*x+z[3]*y+z[5])/D);return side===0?sq(u,v):tri(u,v);}
+ const cornerList=mode===0?[[2,1],[0,2],[1,3],[1,0]]:[[2,1],[1,2],[1,3],[0,0]];
+ for(let [l,kk] of cornerList)if(dst(1,l,...K[kk])< -E[l])return 2;
+ const h=c[6];if(dst(1,pre,h,0)<-E[pre]-r[6])return 2;
+ for(let n=0;n<G.edges.length;n++){let q=G.edges[n],i=q[2],j=q[3];if(dst(0,i,q[0],q[1])<-E[i]&&dst(0,j,q[0],q[1])<-E[j])return 3;}
+ function blk(side,i,x,y,err,n,seam){
+  const z=F[side][i],u=floor((z[0]*x+z[1]*y+z[4])/D),v=floor((z[2]*x+z[3]*y+z[5])/D),ez=err+E[i]+64,ds=side===0?sq(u,v):tri(u,v);
+  if(ds < -ez)return true;
+  if(n===0)return false;
+  const s1=1-side,j=(i+1)%3,l=(i+2)%3;
+  if(seam){return ds>ez&&blk(s1,j,u,v,ez,n-1,true)&&blk(s1,l,u,v,ez,n-1,true);}
+  const qs=F[s1];for(let m=0;m<3;m++)if(m!==i){
+   const a=qs[m],uu=floor((a[0]*u+a[1]*v+a[4])/D),vv=floor((a[2]*u+a[3]*v+a[5])/D),ea=ez+E[m]+64;
+   if((side===0?tri(uu,vv):sq(uu,vv))>ea&&blk(side,(m+1)%3,uu,vv,ea,n-1,false)&&blk(side,(m+2)%3,uu,vv,ea,n-1,false))return true;
+  }
+  return false;
+ }
+ const A=[r[0]+r[1],r[3]+r[4],r[6]];
+ for(let i=0;i<3;i++){const j=(i+1)%3,l=(i+2)%3,z=T[i],a=A[i];if(dst(1,j,z[2],z[3]) < -a-E[j] && dst(1,l,z[2],z[3])< -a-E[l])return 2;}
+ const anchors=[[lo[0],hi[0],lo[1],hi[1]],(mode===0?[D-hi[3],D-lo[3],D-hi[4],D-lo[4]]:[D-hi[4],D-lo[4],lo[3],hi[3]]),[lo[6],hi[6],0,0]];
+ function reach(i,j){
+  let z=T[i],dx=V[j][0]-V[i][0],dy=(V[j][1]-V[i][1])*z[6],xx=(z[4]*dx-z[5]*dy)/D,yy=(z[5]*dx+z[4]*dy)/D,
+    ex=20+(i===2?0:4*r[i===0?2:5]),a=anchors[i],b=D;
+  if(xx>ex)b=min(b,Math.ceil(D*(D-a[0])/(xx-ex))+2);
+  if(xx< -ex)b=min(b,Math.ceil(D*a[1]/(-xx-ex))+2);
+  if(yy>ex)b=min(b,Math.ceil(D*(D-a[2])/(yy-ex))+2);
+  if(yy< -ex)b=min(b,Math.ceil(D*a[3]/(-yy-ex))+2);
+  return b;
+ }
+ let rr=[[],[],[]];
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){
+  rr[i][j]=reach(i,j);rr[j][i]=reach(j,i);
+  if(rr[i][j]+rr[j][i]<D)return 3;
+ }
+ // Compulsory sector from real distance to the other two inverse square masks.
+ const RR=[];
+ for(let i=0;i<3;i++){
+  const j=(i+1)%3,l=(i+2)%3, ax=V[i][0],ay=V[i][1],
+   ro=max(L-Math.ceil(1.415*D)-8,min(-dst(0,j,ax,ay)-E[j]-8,-dst(0,l,ax,ay)-E[l]-8));
+  RR[i]=ro;
+  for(let t of [j,l]){
+   let x0=floor(ax+(V[t][0]-ax)*ro/(L+2)),y0=floor(ay+(V[t][1]-ay)*ro/(L+2));
+   if(dst(0,i,x0,y0)<-E[i]-12)return 2;
+  }
+ }
+
+ if(k>=5){
+  for(let i=0;i<3;i++){
+   let j=(i+1)%3,l=(i+2)%3;
+   const fx=F[0][i];
+   for(let frac of [0,2,4])for(let w of (frac===0?[2]:[0,1,2,3,4])){
+    let mult=frac*(RR[i]-16)/(4*(L+2)),dx=floor(mult*((4-w)*(V[j][0]-V[i][0])+w*(V[l][0]-V[i][0]))/4),
+    dy=floor(mult*((4-w)*(V[j][1]-V[i][1])+w*(V[l][1]-V[i][1]))/4),
+    x=V[i][0]+dx,y=V[i][1]+dy,u=floor((fx[0]*x+fx[1]*y+fx[4])/D),v=floor((fx[2]*x+fx[3]*y+fx[5])/D),
+    ei=A[i]+32+(i===2?0:Math.ceil(2*r[i===0?2:5]*(abs(dx)+abs(dy)+6)/D));
+    for(let m of [j,l]){
+     let iz=F[1][m],xx=floor((iz[0]*u+iz[1]*v+iz[4])/D),yy=floor((iz[2]*u+iz[3]*v+iz[5])/D),
+     dist=min(1.415*D,abs(u-T[m][2])+abs(v-T[m][3])+2*(ei+A[m])+8),
+     err=ei+A[m]+40+(m===2?0:Math.ceil(2*r[m===0?2:5]*dist/D)),rr0=RR[m]-err-12;
+     if(rr0>0&&tri(xx,yy)>err+12&&(xx-V[m][0])**2+(yy-V[m][1])**2<rr0*rr0)return 2;
+    }
+   }
+  }
+ }
+
+ function cp(side,i,x,y){
+  const z=F[side][i];return [floor((z[0]*x+z[1]*y+z[4])/D),floor((z[2]*x+z[3]*y+z[5])/D)];
+ }
+ function rollout(side,i,ax,ay,bx,by,steps,noFirstEnd,initialErr=0,getSet=false){
+  const got=[],rw=[r[2],r[5],0],origLen=Math.ceil(Math.hypot(bx-ax,by-ay))+2*initialErr+8;
+  function marked(){let end=-1;for(let a of got){if(a[0]>end+1)return false;end=max(end,a[1]);}return end>=D;}
+  function insert(u,v){if(u>v)return;
+   let n=0;while(n<got.length&&got[n][1]<u-1)n++;
+   while(n<got.length&&got[n][0]<=v+1){u=min(u,got[n][0]);v=max(v,got[n][1]);got.splice(n,1);}
+   got.splice(n,0,[u,v]);}
+  function hs(s,x,y){
+   if(s===1)return [x,D-x,y,D-y];
+   return [y,(P*x/D-y)/2,(P*(L-x)/D-y)/2];
+  }
+  function clip(A,B,u,v){
+   if(A<0&&B<0)return null;
+   if(A<0)u=max(u,floor(-D*A/(B-A))-3);
+   if(B<0)v=min(v,Math.ceil(D*A/(A-B))+3);
+   return u<=v?[u,v]:null;
+  }
+  function go(src,l,p0,p1,u,v,e,ed,rem,first){
+   if(marked())return;
+   const s2=1-src,q0=cp(src,l,...p0),q1=cp(src,l,...p1),
+     ea=e+E[l]+80, da=ed+Math.ceil(2*rw[l]*origLen/D)+40,
+     K0=hs(s2,...q0),K1=hs(s2,...q1),noise=16+Math.ceil((abs(q0[0])+abs(q1[0])+abs(q0[1])+abs(q1[1]))/D);
+   for(let j=0;j<K0.length;j++){const z=clip(K0[j]+ea+noise,K1[j]+ea+noise,u,v);if(!z)return;[u,v]=z;}
+   if(!rem){insert(u,v);return;}
+   if(!first||!noFirstEnd)for(let j=0;j<K0.length;j++){
+    if(abs(K1[j]-K0[j])>da+2*noise+8)continue;
+    const z=clip(-K0[j]+ea+noise,-K1[j]+ea+noise,u,v);if(z)insert(z[0],z[1]);
+   }
+   if(marked())return;
+   go(s2,(l+1)%3,q0,q1,u,v,ea,da,rem-1,false);
+   go(s2,(l+2)%3,q0,q1,u,v,ea,da,rem-1,false);
+  }
+  go(side,i,[ax,ay],[bx,by],0,D,initialErr,2*initialErr,steps,true);return getSet?got:marked();
+ }
+ function course(src,lis,p0,p1,n){
+   let v=0;for(let l of lis){
+    let first=true;
+    if(src===0&&l===2){ // I's horizontal source side is the one joining I and jArrow.
+      const j=jArrow,w=V[2],z=V[j];if((p0[0]===w[0]&&p0[1]===w[1]&&p1[0]===z[0]&&p1[1]===z[1])||
+       (p1[0]===w[0]&&p1[1]===w[1]&&p0[0]===z[0]&&p0[1]===z[1]))first=false;
+    }
+    if(src===1&&l===2&&p0[1]===0&&p1[1]===0)first=false;
+    const G=rollout(src,l,p0[0],p0[1],p1[0],p1[1],n,first,src===0?4:0,true);
+    for(let [u,b] of G)if(u<=v+2&&b>=v){v=b;break;}
+    if(v>=D-2)return true;
+   }return false;
+ }
+ if(k>=6){
+  let n=k<13?1:k<20?2:k<26?3:k<34?5:k<43?7:8;
+  const qx=floor(V[2][0]+(D-h)*(V[jArrow][0]-V[2][0])/L),qy=floor(V[2][1]+(D-h)*(V[jArrow][1]-V[2][1])/L);
+  if(blk(0,jArrow,qx,qy,r[6]+12,n,true))return 3;
+  if(!rollout(0,jArrow,V[jArrow][0],V[jArrow][1],qx,qy,n,true,r[6]+12))return 3;
+  if(!rollout(1,pre,0,0,h,0,n,true,r[6]+3))return 2;
+  const lists=mode===0?[[2,0],[0,1],[1]]:[[2,1],[1],[1,0]];
+  for(let side=1;side<4;side++)if(!course(1,lists[side-1],K[side],K[(side+1)%4],n))return 2;
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(!(j===2&&i===jArrow)){
+   if(!course(0,[i,j],V[i],V[j],n))return 3;
+  }
+ }
+ if(k>=4){
+  let nd=k<12?3:k<19?5:7,nn=k<12?4:k<18?8:16;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==j){
+   let n=D-rr[j][i];if(n<D/32)continue;for(let den of [1,2]){let t=floor(n/den),x=floor(V[i][0]+t*(V[j][0]-V[i][0])/D),y=floor(V[i][1]+t*(V[j][1]-V[i][1])/D);if(blk(0,i,x,y,4,nd,true))return 3;}
+  }
+  for(let i=0;i<3;i++)if(blk(0,i,V[i][0],V[i][1],4,nd,true))return 3;
+  if(blk(1,pre,h,0,r[6]+4,nd,true))return 2;
+  for(let n=0;n<=nn;n++){let t=n*D/nn;if(t<=lo[6]&&blk(1,pre,t,0,0,nd,true))return 2;if(t>=hi[6]&&blk(1,2,t,0,0,nd,true))return 2;
+   for(let [u,v,owners] of [[D,t,mode===0?[2,0]:[2,1]],[t,D,mode===0?[0,1]:[1]],[0,t,mode===0?[1]:[1,0]]])if(owners.every(l=>blk(1,l,u,v,0,nd,true)))return 2;
+  }
+  for(let a of G0.edges)if(blk(0,a[2],a[0],a[1],4,nd,true)&&blk(0,a[3],a[0],a[1],4,nd,true))return 3;
+ }
+ if(deep>0){
+  const nn=deep===1?8:16;
+  for(let n=0;n<=nn;n++){let t=n*D/nn;if(t<=lo[6]&&blk(1,pre,t,0,0,deep,false))return 2;if(t>=hi[6]&&blk(1,2,t,0,0,deep,false))return 2;
+   for(let [u,v,owners] of [[D,t,mode===0?[2,0]:[2,1]],[t,D,mode===0?[0,1]:[1]],[0,t,mode===0?[1]:[1,0]]])if(owners.every(l=>blk(1,l,u,v,0,deep,false)))return 2;
+  }
+  if(blk(1,pre,h,0,r[6]+4,deep,false))return 2;
+  for(let a of G.edges)if(blk(0,a[2],a[0],a[1],4,deep,false)&&blk(0,a[3],a[0],a[1],4,deep,false))return 3;
+ }
+ for(let side=0;side<2;side++){
+  const g=G.a[side],zs=F[side];for(let m=0;m<g.length;m++){let q=g[m],x=q[0],y=q[1],missing=0,forced=0;
+   for(let i=0;i<3;i++){
+    const z=zs[i],u=floor((z[0]*x+z[1]*y+z[4])/D),v=floor((z[2]*x+z[3]*y+z[5])/D);
+    const sign=side===0?sq(u,v):tri(u,v);
+    if(sign< -E[i]){missing++;continue;}
+    let j=(i+1)%3,l=(i+2)%3;
+    if(sign>E[i]&&dst(1-side,j,u,v)<-(E[i]+E[j]+32)&&dst(1-side,l,u,v)<-(E[i]+E[l]+32))forced++;
+   }
+   if(missing===3)return 4+side;if(forced>=2)return 6+side;
+  }
+ }
+ if(deep>0)for(let side=0;side<2;side++){let g=G.a[side];for(let j=0;j<g.length;j++){let x=g[j][0],y=g[j][1];
+  if(blk(side,0,x,y,0,deep,false)&&blk(side,1,x,y,0,deep,false)&&blk(side,2,x,y,0,deep,false))return 8+side;
+ }}
+ return 0;
+}
+function contract(a,b,mode){
+ const cap=(i,v)=>{b[i]=min(b[i],Math.ceil(v)+2);}, floorcap=(i,v)=>{a[i]=max(a[i],floor(v)-2);};
+ for(let it=0;it<4;it++){
+   if(!a.every((v,i)=>v<=b[i]))return false;
+   let l0=cvCacheGet(b[5])[0],l1=cvCacheGet(a[5])[1],gap=0,tail=(mode===0?a[6]:0);
+   let d=D-a[3],front=a[4]*l0,rear=(D-b[4])*l1;
+   if(front>(d-gap)*D||rear>(d-tail)*D)return false;
+   cap(3,D-gap-front/D);cap(3,D-tail-rear/D);
+   cap(4,(d-gap)*D/l0);floorcap(4,D-(d-tail)*D/l1);
+   if(mode===0)cap(6,d-rear/D);
+   let m=min(a[4]*(D-a[4]),b[4]*(D-b[4]));
+   if(m>d*d-d*D*D/(P+1)+16*D)return false;
+ }
+ return a.every((v,i)=>v<=b[i]);
+}
+
+function linearContract(a,b,cfg,kind){
+ const mode=cfg[3],sg=cfg,mid=a.map((v,i)=>floor((v+b[i])/2)),rad=mid.map((v,i)=>b[i]-v);
+ const q0=rot(90*cfg[4],mid[2]),q1t=kind===2?rot(90*cfg[5],mid[5]):ch3(1,mid[5],cfg[1]),q1=kind===1&&mode===1?[q1t[1],-q1t[0]]:q1t,q2=ch3(2,0,cfg[2]);
+ const Q=[q0,q1,q2],ar=[rad[2],rad[5],0],eb=ar.map(r=>4*r+40);
+ const X=[[0,0,1],[D,(kind===1&&mode===1)?4:3,-1],[0,6,1]],Y=[[0,1,1],(kind===1&&mode===1)?[0,3,1]:[D,4,-1],[0,0,0]];
+ const K0=Array.from({length:4},(_,k)=>[[K[k][0],0,0],[K[k][1],0,0]]),VY=[[0,6,1],[0,0,0]];
+ const names=kind===2?[[2,1],[2,2],[0,3],[1,0]]:kind===0?[[2,1],[2,2],[1,0],[1,3]]:mode===0?[[2,1],[0,2],[1,3],[1,0]]:[[2,1],[1,2],[1,3],[0,0]];
+ const pre=kind===2?1:(mode===0?1:0),jArrow=sg[2]===1?0:1;
+ function dot(i,xx,yy){const [c,s]=Q[i];return [floor((c*xx-s*sg[i]*yy)/D),floor((s*xx+c*sg[i]*yy)/D)];}
+ function np(i,e){return e===0?dot(i,0,D):dot(i,e===1?floor(P/2):-floor(P/2),-D/2);}
+ const Norms=Array.from({length:3},(_,i)=>[0,1,2].map(e=>np(i,e)));
+ function row(){return Array(9).fill(0);}
+ function coord(t,p,k){t[0]+=k*p[0];t[p[1]+1]+=k*p[2];}
+ function prop(q){let hi=q[0]+16*D;for(let j=0;j<7;j++)hi+=q[j+1]*(q[j+1]>=0?b[j]:a[j]);if(hi<0)return false;
+  for(let j=0;j<7;j++){let c=q[j+1];if(c===0)continue;let bound=(c>0?b[j]:a[j])-hi/c;if(c>0)a[j]=max(a[j],floor(bound)-2);else b[j]=min(b[j],Math.ceil(bound)+2);}
+  return a.every((w,i)=>w<=b[i]);}
+ function trg(i,point,dir=null){
+  return Norms[i].map(([nx,ny],e)=>{const t=row();t[0]=D*(eb[i]+(i===2-e?H:0));coord(t,point[0],nx);coord(t,point[1],ny);coord(t,X[i],-nx);coord(t,Y[i],-ny);
+   if(dir)t[8]=nx*dir[0]+ny*dir[1];return t;});
+ }
+ function reach(i,j,len,sgt,avar){
+  const ang=[[0,0,60],[180,0,120],[240,300,0]][i][j],[ux,uy]=dot(i,cosAt(ang),cosAt(90-ang)),out=[];
+  for(const [p,u] of [[X[i],ux],[Y[i],uy]])for(const k of [1,-1]){
+    const t=row();t[0]=D*(eb[i]+(k===1?0:D))+k*len*u;coord(t,p,k*D);t[8]=k*u*sgt;if(avar)t[7]+=k*u;out.push(t);
+  }return out;
+ }
+ function ext(rows,M){
+  const lower=row(),upper=row();lower[8]=D;upper[8]=-D;upper[0]=D*M;rows.push(lower,upper);const pos=[],neg=[];
+  for(const p of rows)if(p[8]>0)pos.push(p);else if(p[8]<0)neg.push(p);else if(!prop(p))return false;
+  for(const p of pos)for(const q of neg){let f=-q[8]/D,g=p[8]/D;const t=p.map((v,i)=>f*v+g*q[i]);if(!prop(t))return false;}
+  return true;
+ }
+ let fixed=[];for(const [i,k] of names)fixed.push(...trg(i,K0[k]));fixed.push(...trg(pre,VY));
+ fixed.push(...reach(jArrow,2,L-D,0,true));
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==j)fixed.push(...reach(i,j,L-Math.ceil(1.415*D)-12,0,false));
+ if(!fixed.every(prop))return false;
+ for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(!(i===jArrow&&j===2))if(!ext([...reach(i,j,0,1,false),...reach(j,i,L,-1,false)],L+2))return false;
+ const lists=kind===2?[[2],[2,0],[0,1]]:kind===0?(mode===0?[[2],[2,0,1],[1]]:[[2],[2,1],[1]]):mode===0?[[2,0],[0,1],[1]]:[[2,1],[1],[1,0]];
+ for(let e=1;e<4;e++){const owners=lists[e-1],base=K0[e],dir=[[1,0],[0,1],[-1,0],[0,-1]][e];
+  for(let j=0;j<owners.length-1;j++)if(!ext([...trg(owners[j],base,dir),...trg(owners[j+1],base,dir)],D))return false;
+ }
+ return true;
+}
+
+function nrun(cfg,depth=33,lim=1e8,offset=0){
+ let lo=[0,0,-D/2,0,0,0,0], hi=[D,D,D/2,7*D/16,D,Math.ceil(.578*D),D],w=[1,1,4,1,1,4,1],stats=Array(10).fill(0),open=0,count=0,maxd=0,stack=[[lo,hi,0]],fails=[];
+ while(stack.length&&count<lim){let [a,b,k]=stack.pop();count++; if((count%2000000)===0)console.log("checkpoint",cfg,count,maxd,open,stack.length);maxd=max(k,maxd);if(!contract(a,b,cfg[3])||!linearContract(a,b,cfg,1)){stats[1]++;continue;} let q=ncut(cfg,a,b,k,G0,k>=10?1:0);
+ if(!q&&k>=16)q=ncut(cfg,a,b,k,G1,k>=24?2:1);
+ if(!q&&k>=31)q=ncut(cfg,a,b,k,G2,2);
+ stats[q]++;if(q)continue;
+ if(k>=depth){open++;if(fails.length<2)fails.push([a,b]);continue;}
+ let ix=0;for(let j=1;j<7;j++)if((b[j]-a[j])*w[j]>(b[ix]-a[ix])*w[ix])ix=j;
+ let m=floor((a[ix]+b[ix])/2),al=a.slice(),bh=b.slice();al[ix]=bh[ix]=m;
+ stack.push([a,bh,k+1],[al,b,k+1]);}
+ return [count,open,maxd,stats,stack.length,fails];
+}
+
+
+function main(){
+ const p=process.argv.slice(2);if(!p.length||!['0','1'].includes(p[0])||p.length>3||(p[1]!==undefined&&!['-1','1'].includes(p[1]))||(p[2]!==undefined&&!['0','1','2','3'].includes(p[2])))throw Error('usage: node program.js mode [first-sign] [free-quarter], mode 0 = (1,1,2), mode 1 = (1,2,1)');
+ const mode=Number(p[0]),heads=p[1]?[Number(p[1])]:sgs,qs=p[2]?[Number(p[2])]:[0,1,2,3],total=Array(10).fill(0);let num=0,n=0,depth=0,bad=0;
+ for(let a of heads)for(let q of qs)for(let b of sgs)for(let c of sgs){const cfg=[a,b,c,mode,q],o=nrun(cfg,52,2750000);
+  console.log('ROOT',JSON.stringify([cfg,o[0],o[1],o[2],o[3],o[4],o[5]]));num++;n+=o[0];depth=max(depth,o[2]);bad+=o[1]+o[4];o[3].forEach((v,i)=>total[i]+=v);}
+ console.log('TOTAL',JSON.stringify([num,n,depth,bad,total]));if(bad)process.exitCode=1;
+}
+if(require.main===module)main();
