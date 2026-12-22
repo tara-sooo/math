@@ -1,4 +1,4 @@
-# A triangle--square witness cannot meet all three opposite sides
+# A triangle--square witness has a strictly inactive opposite supporting line
 
 **Scope.** Equal area, arbitrary compact pieces and arbitrary Euclidean motions including reflections. This is a theorem about an *actual three connected-core witness* after the established regularization. It does not exclude all triangle--square poses, nor assert the same result for a fractional assignment. All distances below are in units of the square side. This is a classical mathematical proof, not yet Lean.
 
@@ -8,7 +8,13 @@ Let \(S\) be the equilateral triangle of area one and \(Q=[0,1]^2\). Its side le
 \]
 The three source regular-closed materials \(A_i=\overline{U_i}\) have connected nonempty disjoint interiors; the same holds for their respective images \(A_i'=f_i A_i\) in \(Q\). Write \(v_i\) for the source vertex held exclusively by label \(i\), \(y_i=f_i v_i\), and \(n_i\) for the unit target direction from \(y_i\) towards the midpoint of the opposite triangle side. Such a labeling exists: \(L>\operatorname{diam}Q=\sqrt2\), so no one core can contain two source vertices. At \(v_i\) the other two closed labels are absent, and the entire triangle sector in a neighborhood belongs to \(A_i\). Thus \(y_i\) is a good, locally polygonal point of its own material. Let \(W_i=f_i S\), the 60-degree cone at \(y_i\) truncated by \((w-y_i)\cdot n_i\le h\).
 
-**Theorem.** At least one \(A_i\) is disjoint from its *opposite closed true side* \([v_j,v_k]\). Equivalently, all three opposite-side contacts cannot occur together. Disjointness here means positive distance between the two compact sets. In view of the independently established actual source-rim lemma below, at least one actual pair contact \(A_j\cap A_k\) has a point outside \(A_1\cap A_2\cap A_3\).
+**Theorem.** At least one \(i\) satisfies the strict *square-mask* inequality
+\[
+         M_i=\max_{z\in Q}(z-y_i)\cdot n_i<h .
+\]
+In particular the **whole inverse square** \(f_i^{-1}Q\) is strictly on the apex side of, and a positive distance from, the infinite line supporting the opposite true triangle side \([v_j,v_k]\). In this slot the base cutoff in \(W_i\cap Q\) is redundant. Consequently the three *actual* opposite-side hits cannot all occur either, and at least one actual source pair \(A_j\cap A_k\) contains a point outside \(A_1\cap A_2\cap A_3\).
+
+A sharper alternative proved below: if \(\|n_i\|_1\ge h\) for all three axes, then at least one **double actual corner owner** (as defined in §2) has \(M_i<h\). Otherwise an axis has \(\|n_i\|_1<h\), which immediately implies \(M_i<h\) because \(y_i\in Q\).
 
 ## 1. Two topological inputs, with their precise roles
 
@@ -21,15 +27,15 @@ The remainder is elementary square geometry and incidence counting. The distinct
 
 Call a square vertex **foreign for \(i\)** if it is not \(y_i\). Count genuine incidences \(z\in A'_i\) at foreign square vertices \(z\). Every square vertex has at least one such incidence. In fact if no apex lands on it this is just coverage. If one does land, its exact local sector has angle \(60^\circ<90^\circ\), so some other closed label also occurs. Two different apices cannot land there: two full 60-degree sectors in the square's 90-degree sector would have overlapping interiors.
 
-Each \(i\) has at most two foreign incidences. Opposite square corners subtend angle at least 90 degrees at every other point of \(Q\) (the square is inside the circle with this diagonal as diameter), whereas \(W_i\) has aperture 60 degrees. Thus if there are two incidences for \(i\), their vertices are adjacent. Call such \(i\) *double*. Assume now all three materials have opposite-side contact, hence each attains the level \(h\) inside \(Q\).
+Each \(i\) has at most two foreign incidences. Opposite square corners subtend angle at least 90 degrees at every other point of \(Q\) (the square is inside the circle with this diagonal as diameter), whereas \(W_i\) has aperture 60 degrees. Thus if there are two incidences for \(i\), their vertices are adjacent. Call such \(i\) *double*. To prove the sharper alternative by contradiction, assume that all three axes satisfy \(\|n_i\|_1\ge h\) and that *every double* has \(M_i\ge h\). For a nondouble label no actual opposite-side contact and no condition on its apex beyond \(y_i\in Q\) will be used.
 
-For a double label, put its two foreign corners on the bottom edge using a symmetry. The apex lies above the edge, since both distinct bottom corners are foreign and cannot both lie in a cone based on the line segment between them. The downward vertical ray from the apex lies between the rays to the two corners, so the cone axis is within 30 degrees of that vertical. The maximum of \((z-y_i)\cdot n_i\) on \(Q\) is attained at a bottom corner (at both only if vertical). Both bottom corners are in \(A_i'\subset W_i\), so the maximum is at most \(h\); opposite-side contact makes it exactly \(h\). A vertical axis could not reach \(h>1\). Consequently the maximum is attained at a *unique* bottom corner \(c_i\), and the actual opposite-side contact is mapped to \(c_i\). By §1 at least two labels are bad at \(c_i\). They are both foreign there because a label is good at its own apex.
+For a double label, put its two foreign corners on the bottom edge using a symmetry. The apex lies above the edge, since both distinct bottom corners are foreign and cannot both lie in a cone based on the line segment between them. The downward vertical ray from the apex lies between the rays to the two corners, so the cone axis is within 30 degrees of that vertical. The maximum of \((z-y_i)\cdot n_i\) on \(Q\) is attained at a bottom corner (at both only if vertical). Both bottom corners are in \(A_i'\subset W_i\), so the maximum is at most \(h\); the assumed bound on this double makes it exactly \(h\). A vertical axis could not reach \(h>1\). Consequently the maximum is attained at a *unique* bottom corner \(c_i\), which the label actually owns. Its inverse image is on the actual opposite side: the positivity constraints for the 60-degree cone hold because this is an owned corner and the base inequality there is an equality. By §1 at least two labels are bad at \(c_i\). They are both foreign there because a label is good at its own apex.
 
 Let \(t\) be the number of doubles and \(b\) the number of distinct \(c_i\)'s amongst them. There are at most \(3+t\) foreign incidences but at least \(4+b\). Thus \(t\ge b+1\). In particular two doubles have the **same** far corner \(c\). Their respective other incident corners need not be different. By a common symmetry take \(c=(0,0)\).
 
 ## 3. An improved forced radius at each triangle tip
 
-Write \(\theta\in[0,45^\circ]\) for the acute angle from any one of the three axes to its nearest coordinate axis. Set \(a=\sin\theta,\ b=\cos\theta\) temporarily. Since the apex and one of its base points are in the square, its width along this direction satisfies \(a+b\ge h\). Hence
+Write \(\theta\in[0,45^\circ]\) for the acute angle from any one of the three axes to its nearest coordinate axis. Set \(a=\sin\theta,\ b=\cos\theta\) temporarily. By the hypothesis for this contradiction, the width of the square along this direction satisfies \(a+b\ge h\). Hence
 \[
  a\ \ge\ \tfrac12\bigl(h-\sqrt{2-h^2}\bigr)>.399
 \]
@@ -44,7 +50,7 @@ For any \(j\ne i\), the image of \(v_i\) under \(f_j\) is \(y_j+Lw\) for one of 
 \[
  \rho=.8L-1>.215,
 \]
-are *forced* to the respective owners: neither other transformed feasibility mask can reach them. Here \(h<1.3161\), and \(1.6/1.3161-1>.215\) (or check the fourth powers directly). Points strictly inside an open sector are points of material interior. This argument uses only that *each geometric mask can reach its opposite side*; actual bad contacts are needed only for §2.
+are *forced* to the respective owners: neither other transformed feasibility mask can reach them. Here \(h<1.3161\), and \(1.6/1.3161-1>.215\) (or check the fourth powers directly). Points strictly inside an open sector are points of material interior. This entire radius estimate uses only the three axis widths. Actual incidences and the topological bad-contact inputs are needed only for §2.
 
 ## 4. One explicit point inside both forced target sectors
 
@@ -78,4 +84,4 @@ which follows from \(h>1.316\) and \(\sqrt3<1.733\). Thus \(q\) is strictly insi
 
 The numerical constants are strict rational inequalities (for instance \(1.316^4<3<1.3161^4\)). No enumeration, boundary-measure statement, orientation convention for the three motions, or putative connectedness of a fractional split was used.
 
-**Remaining scope.** Cases with zero, one, or two opposite-side contacts are not excluded by this theorem. It does not infer that the absent *actual* opposite-side contact is absent from the corresponding unoccupied feasibility mask.
+**Remaining scope.** Cases with zero, one, or two actual opposite-side contacts are not all excluded by this theorem. If exactly two actual opposite-side contacts occur, the third label necessarily has the strict supporting-line clearance above. The theorem neither resolves all triangle--square witnesses nor asserts an obstruction for the weaker fractional-only problem.
