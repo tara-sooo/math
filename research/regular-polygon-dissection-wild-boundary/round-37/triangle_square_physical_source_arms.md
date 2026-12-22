@@ -77,7 +77,22 @@ sides; its other component lies entirely in the relative interior of
 $e_{jk}$, since $A_i$ contains neither of the endpoints $v_j,v_k$.
 In particular the opposite contact is a single closed interval or point,
 and the entire $i$-trace on its incident sides is just the two uninterrupted
-prefixes at its tip.
+prefixes at its tip. If there is *no* opposite hit, then $P_{jk}\setminus A_i$
+is nonempty by (2) and contains an interior-host point: for a rim witness,
+its small half-disk missing $A_i$ meets both other open materials; if the
+open interior-host half-disk contained no pair contact, it would be the
+disjoint union of two nonempty relatively closed sets. R14 then gives just
+one component of the $i$ rim trace, the closed arc about $v_i$. Thus in
+*every* case the two incident traces are exactly closed full prefixes,
+and the overlap of the end labels on any chosen side is exactly one
+closed interval or point. If the opposite label also hits that side,
+the entire overlap is triple by (2), so every possible switch on it
+lies in all three masks under each of their corresponding maps.
+For the square, any such opposite hit and the image of its source tip
+are in diagonally opposite corner squares of side
+$1-\sqrt{\sqrt3-1}<0.145$: their distance is at least the altitude
+$3^{1/4}$ and each unit-square coordinate difference is at most one.
+Only the far contact, not the tip, is intrinsically bad by §3.
 
 If $p$ in that opposite trace admits access from $U_i$ by an arc with open
 part in $U_i$, then $P_{jk}=K=\{p\}$. Now join that access to the $v_i$
