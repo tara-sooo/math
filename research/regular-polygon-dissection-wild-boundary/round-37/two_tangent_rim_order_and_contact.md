@@ -17,27 +17,27 @@ A separate rim test: [Round 14, §2, final paragraph on pair blocks](../round-14
 ## 2. Opposite sides, arrows in opposite physical directions
 
 Normalize y_0=(a,0) pointing right and y_1=(1-b,1) pointing left. Then
-[
+$
                  a+b < 1-1/\sqrt3.
-]
+$
 Indeed the two triangle masks satisfy, respectively,
-[
-  x-y/\sqrt3\ge a,qquad x-y/\sqrt3\le 1-b-1/\sqrt3 .
-]
+$
+  x-y/\sqrt3\ge a,\qquad x-y/\sqrt3\le 1-b-1/\sqrt3 .
+$
 They have a true pair contact so the weak inequality is necessary. At equality the supporting lines coincide, are incident to both rim apexes, and the entire common mask is on this common oblique supporting line. Inside the square this line is exactly the segment [y_0,y_1]; the two root points are distinct and all other points of the segment are in the open square (this also holds when a=0 or b=0). Pick any true pair point z. Its inverse in each participating source triangle lies on an original true side incident to the corresponding source vertex, not merely on an extension. By the exact prefix property [y_0,z] and [z,y_1] are both subsets of actual transported true-side frontiers. Their union is a proper square crosscut in the **physical seam**. This contradicts [Round 16, slit cells and crosscuts, §1](../round-16/slit_contact_dynamics.md): no physical seam arc from one true rim root to another has its open part in the host interior, since such an arc together with one rim subarc is a Jordan loop different from the whole true rim. This is a strict exclusion at equality even for z equal to one landing.
 
 ## 3. Adjacent sides, both arrows away from the common corner
 
 Normalize y_0=(a,0) pointing right and y_1=(0,c) pointing up, with 0<a,c<1. The closed set
-[
+$
   P=Q\cap\{x-y/\sqrt3\le a\}\cap\{y-x/\sqrt3\le c\}
-]
+$
 belongs to the *third* true closed core. Its relative interior in the open square (with both inequalities strict) is exclusively third. Indeed the first inequality, when strict, excludes W_0, and the second, when strict, excludes W_1. P has nonempty interior, and strict interior points are dense in P: mix any point with a sufficiently small strictly positive diagonal point satisfying both strict inequalities. Closed coverage proves ownership of P. In particular the full axis rectangle [0,a]×[0,c] is in that material, and its open interior is exclusive.
 
 When the two oblique supporting rays meet within Q, their intersection is
-[
-  p_* = ((3a+\sqrt3,c)/2,(\sqrt3,a+3c)/2).
-]
+$
+  p_* = ((3a+\sqrt3\,c)/2,(\sqrt3\,a+3c)/2).
+$
 The two near rays are segments from y_0,y_1 to p_* (the formulas give positive displacements for a,c>0). If p_* lay in both actual A'_0 and A'_1, both segments would be actual source-side prefixes. When p_* is interior their union is a forbidden proper seam crosscut. When p_* is on the rim but distinct from the two apexes, either one of the two segments already gives such a crosscut unless it lies in the rim; its oblique direction rules that out. Thus p_* is **strictly absent from at least one of the two competing true materials**, in addition to belonging to the closed third material. If the supporting rays meet outside Q, only the clipped polygon conclusion is made. The third target apex may be interior and no regularity of its entire boundary is needed.
 
 The same proof gives a useful local rule in other charts: two actual source-side prefixes whose distinct roots land on the true rim cannot meet while traveling along two interior rays from those roots unless their joined trace avoids a proper crosscut. In particular transverse interior intersections of such rays are forbidden. One must use *actual prefixes*, not the mere intersection of their mask-supporting lines.
