@@ -58,7 +58,14 @@ void initpoints(){for(int i=1;i<=2;i++)for(int level=0;level<3;level++){
    prob[i][level].push_back({(a*cap[i][0].x+b*cap[i][1].x+c*cap[i][2].x)/n,
                             (a*cap[i][0].y+b*cap[i][1].y+c*cap[i][2].y)/n});}
 }}
-bool in0(P z,I e){return sm(z)>e+70 && abs(z.x)+abs(z.y)+2*e+80<100000;}
+bool in0(P z,I e){
+ if(sm(z)<=e+70)return false;
+ if(abs(z.x)+abs(z.y)+2*e+80<100000)return true;
+ return qm(m[1].f(z))<-(e+m[1].e+150)&&qm(m[2].f(z))<-(e+m[2].e+150);
+}
+bool coversTarget(P z){
+ return sm(z)>=-70||sm(m[1].g(z))>=-(m[1].e+120)||sm(m[2].g(z))>=-(m[2].e+120);
+}
 bool insideFirst(int l,P z,I e){P p=m[l].g(z);return cm(l,p)>e+m[l].e+130;}
 struct Extra{int l;vector<Spot> q;};
 // All these q are points in the same actual connected re-entry packet.
@@ -77,6 +84,14 @@ bool follow(int root,vector<Spot> in,int depth,int level){
 }
 int prove(I W){
  int level=W>D/15?0:W>D/30?1:2;
+ // In particular these points are in the compulsory target outside corner caps.
+ const int n=level==2?48:16;
+ for(int k=0;k<=n;k++){I u=(I)k*D/n;
+  if(!coversTarget({D,u})||!coversTarget({u,D})||!coversTarget({0,u}))return 3;
+ }
+ if(level>=1)for(int k=1;k<12;k++)for(int j=1;j<12;j++){
+  P z{(I)k*D/12,(I)j*D/12};if(!coversTarget(z))return 3;
+ }
  for(int i=1;i<=2;i++){vector<Spot> next;
    for(P x:prob[i][level]){P y=m[i].f(x);I e=m[i].e+65;
     if(qm(y)<-e-80||in0(y,e)||insideFirst(3-i,y,e))return 1;
