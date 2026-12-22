@@ -61,3 +61,21 @@ $$
 In particular it owns the entire west vertical side, and it owns D exclusively. Its apex cone must therefore see A,D. When the third apex is interior, its bisector is within 30 degrees of the left normal, with the exact two-endpoint aperture inequality in the [checker note, §1](two_tangencies_on_one_square_side.md). The east side here is exclusive to 0, whereas exclusivity of the whole *west* chain is not asserted.
 
 For the proof, the label 1 trace on $V_1V_0$ starts at $V_1$ and has length exactly $L-(1-a)$ by §4. The top true side meets $W_1$ only along the image of this source side. Thus its complete top trace is exactly the closed segment with x-coordinate between $t$ and $1-b$. By §2, $t>1+1/\sqrt3-L>0$, and $t<2-L<1/2<1/\sqrt3$. The first strict geometric inequality $L<1+1/\sqrt3$ follows from $L^2=4/\sqrt3<4/3+2/\sqrt3$ (equivalently $\sqrt3>3/2$); $L>3/2$ follows from $L^4=16/3>81/16$. Thus label 1 misses D and every top point with $0\le x<t$. Label 0 on that edge requires $x\ge a+1/\sqrt3>t$. These points are therefore exclusive to 2 and their entire closure belongs to 2. On the west side and the bottom before $y_0$, label 0 is absent. Label 1 cannot be exclusive there: its exclusive component starts at $y_1$, goes left along the top, and cannot pass the non-1 point D. Hence those rim segments belong to 2 by closed coverage and passage to the endpoints. This proves the stated chain without claiming any new global exclusion for a fractional assignment.
+
+
+## 6. Strict winner interval and a marked piece of its opposite-bank wall
+
+Still normalize 0 as the winner. The inverse of the east bar, $w(t)=f_0^{-1}(1,t)$ for $0\le t\le1$, is in its physical frontier. The point $w(0)$ is on the source-side tangent. The segment immediately after it enters the source interior: the winning triangle cone boundaries have angles 0 and 60 degrees at $y_0$, and the vertical line $x=1$ from $(1,0)$ initially satisfies both cone-side inequalities strictly as well as the opposite-side cutoff. The latter is strict since $1-a<1<L$. Convexity of the triangle gives $w(t)\in\operatorname{int} S$ for all $0<t<1$. If $w(1)$ were also on the rim, the east bar itself would be a forbidden proper source crosscut by Round 16. Thus $w(1)$ is **strictly interior** too, and the two scalar bounds for 0 to capture its far corner become strict:
+$$
+       1-(2H-1)/\sqrt3<a<1-1/\sqrt3 .
+$$
+
+Label 0 has a straight half-plane germ at each $w(t)$ for $0<t<1$ because the whole square edge is exclusive in its square placement. Wherever $f_1(w(t))$ strictly misses $Q$, label 2 is then the *actual* owner on the complementary source bank: a neighborhood avoids 1 and the two remaining regular-closed materials fill it. The same closed ownership holds at limiting endpoints. The following explicitly locates a nondegenerate such interval for the three nonreciprocal sign choices.
+
+Use the checker normalization $V_0=(0,0),V_1=(L,0),V_2=(L/2,H)$, write $R$ for rotation by 60 degrees, and $C(x,y)=(x,-y)$. The first linear part is $I$ for $s_0=+$ and $RC$ for $s_0=-$; the second is $R$ for $s_1=+$ and $C$ for $s_1=-$. In the $(+,+)$ case the x-coordinate of $f_1(w(t))$ is
+$$
+       (3-L-a-2b-\sqrt3\,t)/2.
+$$
+It is negative for every $t>(3-L-a-2b)/\sqrt3$. This threshold is strictly below 1 throughout the winner region, since $a\ge0$, $L>3/2$ and $\sqrt3>3/2$. Thus label 2 owns $w(1)$ and the closed upper end of this bar past the threshold (intersected with $[0,1]$).
+
+For $(-,+)$ the same x-coordinate is $(1+a-L-2b+\sqrt3\,t)/2$, and for $(-,-)$ it is $(3-2L-a-2b+\sqrt3\,t)/2$. Both are strictly negative at $t=0$: for the former, $a<1-1/\sqrt3<L-1$ (use $L>3/2$ and $1/\sqrt3>1/2$), and for the latter $2L>3$. Hence label 2 owns a positive lower interval and has the exact complementary 90-degree source germ at $w(0)$. In particular for both negative first signs the prescribed 2-trace from its own $V_2$ to the exact source switch is followed by an actual right-angle elbow along the east-bar inverse. These are physical incidences and not merely intersections of geometric masks. In the reciprocal $(+,-)$ case the east wall maps instead to $x=2-L-a-b$ under the other tangent motion for all heights and the top/left/bottom chain of §5 is the useful independent alternative.
