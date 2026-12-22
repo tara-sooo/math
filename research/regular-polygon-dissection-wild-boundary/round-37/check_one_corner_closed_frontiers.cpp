@@ -1,0 +1,136 @@
+// One true square-corner tip, normalized by dihedral symmetry. Compile this file.
+// The complete Round 37 closed-apex verifier is reused unchanged.
+#define main standard_square_verifier_main
+#include "check_square_closed_apices.cpp"
+#undef main
+
+// A candidate *closed frontier* edge. A foreign incidence at a true square
+// corner must continue on its opposite site even if that site is on the
+// triangle rim (the true angle there is at least pi, never another tip).
+bool seam_edge(int tag,int i,V z,I dz,int depth,bool require_next,const Motion m[]){
+ const Motion&a=m[i]; V w=tag?a.g(z):a.f(z); I ew=dz+a.e+pad;
+ I margin=tag?sm(w):hm(w); if(margin < -ew)return false;
+ if(!depth||(!require_next&&margin<=ew))return true;
+ for(int j=0;j<3;j++)if(j!=i&&seam_edge(1-tag,j,w,ew,depth-1,false,m))return true;
+ return false;
+}
+// If a positive conditional step is used, the site and its relevant image
+// are true host points. Upper/lower bounds use a nominal interior inverse
+// or forward evaluation, or assume a true legal image in a miss test.
+struct Wt{int lo,hi;};
+Wt weight(int tag,int i,V z,I dz,int depth,const Motion m[]){
+ auto&a=m[i]; V w=tag?a.g(z):a.f(z); I dw=dz+a.e+pad;
+ I mar=tag?sm(w):hm(w); if(mar < -dw)return {0,0};
+ if(!depth)return {0,12};
+ bool inside=mar>dw;
+ int l=inside?12:0,u=12;
+ for(int j=0;j<3;j++)if(j!=i){auto q=weight(1-tag,j,w,dw,depth-1,m); l-=q.hi;u-=q.lo;}
+ if(!inside)l=0;
+ return {max(0,l),max(0,u)};
+}
+I gateLeaves=0;
+bool gateFail(int mode,const Box &B,const Motion m[],I W){
+ int ds=W>D/9?1:W>D/16?2:W>D/25?3:W>D/38?4:5;
+ int a=-1,c=-1;
+ auto has=[](int i,int t){return ((t+4-fr[i])%4)<nz[i];};
+ for(int i=1;i<3;i++){if(has(i,0))a=i;if(has(i,2))c=i;}
+ if(a<0||c<0||a==c)abort();
+ int bits[4]={0,0,0,0};
+ for(int t=0;t<4;t++)for(int i=0;i<3;i++) {
+    if((i==0 && t!=1)||(i>0&&!has(i,t)))continue;
+    if(!seam_edge(1,i,Z4[t],0,ds,true,m))continue;
+    bits[t]|=1<<i;
+ }
+ for(int t=0;t<4;t++)if(!bits[t])return true;
+ if(W<D/6){
+   for(int t=0;t<4;t++){
+     int l=0,u=0;
+     for(int i=0;i<3;i++){
+       if(i==0&&t==0){l+=2;u+=2;continue;}
+       if(!(bits[t]&(1<<i)))continue;
+       auto q=weight(1,i,Z4[t],0,min(ds,4),m);
+       if(q.lo>q.hi)return true;
+       l+=q.lo;u+=q.hi;
+     }
+     if(l>3||u<3)return true;
+   }
+ }
+ // Protected complete true sides. The C-owner alone occupies C and the
+ // A-foreign owner occupies the AD-germ, whereas label 0 occupies the
+ // AB-germ. If 0 actually owns B it holds the whole AB: both other labels
+ // meet an off-AB rim point absent from 0 (the AD germ and true C).
+ // If the C-owner owns D it holds CD: the other two own A, absent from it.
+ // If the A-foreign owner owns D it holds AD: 0 meets the AB germ missing
+ // from it, the C-owner meets C missing from it.
+ auto seg=[&](int i,int k){
+   V end=Z4[(k+1)%4],start=Z4[k];
+   int div=W>D/12?4:W>D/26?8:16;
+   for(int t=1;t<div;t++){
+     V q=start+(end-start)*(t*D/div);
+     if(!seam_edge(1,i,q,4,ds,false,m))return false;
+     if(W<D/10){
+       V p=m[i].g(q);
+       if(forced(0,p,m[i].e+pad+4,i,m,ds>=3?2:1))return false;
+     }
+   }
+   return true;
+ };
+ // If these segments cannot exist, rule out the corresponding owner of
+ // their far endpoint; the resulting sets must still cover all corners.
+ if((bits[1]&1)&&!seg(0,0))bits[1]&=~1;
+ if((bits[3]&(1<<c))&&!seg(c,2))bits[3]&=~(1<<c);
+ if((bits[3]&(1<<a))&&!seg(a,3))bits[3]&=~(1<<a);
+ if(!bits[1]||!bits[3])return true;
+ // Every triangle side is covered by its two endpoint labels. The two
+ // complete image segments from its ends admit a single switch jointly.
+ if(W<D/5){
+   const int div=W>D/16?8:W>D/28?16:32;
+   for(int i=0;i<3;i++){
+    int j=(i+1)%3; bool lostI=false;
+    for(int t=1;t<div;t++) {
+     V q=m[i].v+(m[j].v-m[i].v)*(t*D/div);
+     if(!lostI&&!seam_edge(0,i,q,50,ds,false,m))lostI=true;
+     if(lostI&&!seam_edge(0,j,q,50,ds,false,m))return true;
+    }
+   }
+ }
+ return false;
+}
+int runmode;
+void search_gate(Box B,Stats&st,int d,int stop){
+ if(d==7){if(visited++%parts!=part)return;owned++;}
+ st.depth=max(st.depth,d); st.nodes++;
+ if(d<30||d%3==0){if(!reduce_box(B)){st.h++;return;}}
+ if(d>=7){
+   Motion m[3];I W=0;for(int i=0;i<3;i++){build(i,B,m[i]);W=max(W,m[i].e);}
+   if(W<=D/3&&gateFail(runmode,B,m,W)){++gateLeaves;st.two++;return;}
+   // valid() repeats some safe contractions; the two may simply be
+   // interleaved (all upper rows remain enclosures on every smaller box).
+   if(!valid(B,st,d))return;
+ }
+ if(d>=stop){st.print();for(auto k:B.p)printf("%lld ",(long long)k.mid()); puts("");exit(1);}
+ int k=0;I best=-1;for(int i=0;i<9;i++){I w=B.p[i].w()*(i%3==0?2:1);if(w>best){best=w;k=i;}}
+ Range old=B.p[k];if(best<=2){st.live++;return;}
+ B.p[k].hi=old.mid();search_gate(B,st,d+1,stop);
+ B.p[k]={old.mid(),old.hi};search_gate(B,st,d+1,stop);
+}
+
+int main(int argc,char**argv){
+ if(argc!=3)return 2;
+ int mode=stoi(argv[1]),signs=stoi(argv[2]);
+ if(mode<0||mode>=5||signs<0||signs>=8)return 2;
+ static const int list[5][2]={{4,10},{6,11},{10,11},{8,10},{9,11}};
+ init(); Box B={}; part=0;parts=1;Stats st;
+ for(int i=0;i<3;i++){
+    const int code=i?list[mode][i-1]:9,n=code/4,k=code%4;
+    nz[i]=n; fr[i]=k; E5[i]=n==1?Z4[k]:N[k];
+    if(n==2){X[i]={H,H};Y[i]={-2*H,0};vm[i]=4641018;}
+    else {X[i]={D,0};Y[i]={-D,D};vm[i]=13290495;}
+    B.s[i]=signs>>i&1?-1:1;
+    B.p[3*i]={-vm[i],vm[i]};B.p[3*i+1]=B.p[3*i+2]={0,D};
+ }
+ B.p[0]={4641015,4641018};B.p[1]={4226496,4226499};B.p[2]={0,0};
+ runmode=mode;search_gate(B,st,0,86);
+ printf("%d %d %lld %lld %lld ",mode,signs,visited,owned,(long long)gateLeaves);st.print();
+ return st.live==0?0:1;
+}
