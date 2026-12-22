@@ -1,0 +1,52 @@
+# No two isometries mutually cover two different equal-area regular polygons
+
+**Theorem.** For distinct-side-count equal-area closed regular polygons \(S,T\) and *any two* Euclidean isometries \(f_1,f_2\), the following pair of inclusions is impossible:
+\[
+ S\subset f_1^{-1}T\cup f_2^{-1}T,\qquad T\subset f_1 S\cup f_2 S.       \tag{1}
+\]
+This is a solid-mask theorem, not an impossibility theorem for three masks. In particular it does not assert the full four-component lower bound. Neither connections, boundary regularity, nor any area allocation for the supposed pieces is used. It includes reflections, nonzero glides and arbitrary alignments. The [first proof](no_two_direct_or_reflection_solid_covers.md) settled every relative direct isometry and ordinary reflection. Here a local two-corner obstruction shortens the rotation case, completes the nonzero glide case, and gives a useful stability corollary.
+
+Fix \(3\le n<m\), with \(S\) the \(n\)-gon, interchanging the hosts and inverting both motions if needed. Normalize \(f_1=1,\ f_2=g\) by placing the target in source coordinates. Write \(R_j,r_j,s_j,\theta_j\) for circumradius, apothem, side length and interior angle at fixed area. Then \(R_n>R_m,\ r_n<r_m,\ s_n>s_m,\ \theta_n<\theta_m\); for instance \(R_j^2=2A/[j\sin(2\pi/j)]\). Set \(\beta=\pi/m,\ c=\cos\beta\). For odd \(j\) put \(H_j=R_j(1+\cos(\pi/j))\), its width from a horizontal upper edge to the opposite vertex. It strictly decreases with \(j\) to the equal-area circle diameter, whereas the even edge-normal width \(2r_j\) is below that diameter. The derivative proof is given in [the width calculation](no_two_direct_or_reflection_solid_covers.md#1-two-elementary-widths).
+
+## 1. A local configuration ruled out by the other cover
+
+Assume (1). Suppose a true vertex \(y\) of \(T\) locally equals the **union of two source vertex sectors**: both copies of an \(S\)-vertex at \(y\) are individually contained in the target sector and together fill it. This is impossible. Since each source sector has smaller aperture, one of its two rays must match one target ray, the other sector matching the other target ray. In each inverse target copy there is accordingly a true matched vertex \(p\) of \(S\) and an incident source edge pointing in the direction of a target edge; their inward sides agree. The next source vertex \(z\) on this edge is outside that target copy: it is beyond the end of its shorter edge on a supporting line.
+
+The vertices of \(S\) that one target copy can contain lie in an **open semicircle** of the circumcircle of \(S\). Indeed its enclosing disk has radius strictly smaller than \(R_n\); from the source circumcenter the dot product of every captured radius vector with the target-center displacement is positive. A concentric smaller disk captures none. Thus each target copy captures at most \(\lceil n/2\rceil\) vertices. When equality holds they are consecutive: the entire open semicircle contains no more than that many. Since \(p\) is captured and its next neighbor \(z\) is not, a maximal block containing \(p\) runs from \(p\) in the traversal *away* from \(z\).
+
+Take the matched source edge horizontal at the top, with \(p\) its right endpoint. For odd \(n\), a maximal block of \((n+1)/2\) vertices away from \(z\) reaches the bottom source vertex at depth \(H_n\). The target copy supported on the same line has vertical width only \(H_m\) or \(2r_m\), strictly smaller than \(H_n\). Thus **neither** target copy can reach its maximal count and the two together do not cover all \(n\) source vertices.
+
+For even \(n\), both target copies must capture exactly \(n/2\) source vertices, since their union covers \(S\). The block from \(p\) away from \(z\) therefore contains the right endpoint of the opposite horizontal source side, directly below \(p\) at depth \(2r_n\).
+
+* If \(m\) is even, the true target vertex opposite \(y\) is at depth \(2r_m\) relative to *each* of its two support lines at \(y\). Each source copy is supported by the corresponding line and reaches depth only \(2r_n\). This target vertex cannot be covered.
+* If \(m\) is odd, the target midpoint opposite \(y\) similarly lies at depth \(R_m(1+c)c\) from both incident support lines. Consequently the target cover requires \(R_m(1+c)c\le 2r_n\). Conversely look at either inverse target copy aligned with the horizontal top edge at \(p\). Its bottom vertex is directly below the midpoint of its own top edge, at depth \(R_m(1+c)\) and horizontal distance \(s_m/2\) from the line through \(p\). Its adjacent lower support lines rise at angles \(\pm\beta\). The compulsory bottom source vertex directly below \(p\) can therefore have depth at most
+\[
+              R_m(1+c)-(s_m/2)\tan\beta=R_m(1+2c-1/c).
+\]
+This contradicts the first inequality: the difference of the two bounds is \(R_m(1-c)^2(1+c)/c>0\).
+
+This local obstruction makes **no assumption on the relative orientation of the two frames**.
+
+## 2. Existence of the local configuration for nonzero glide
+
+Put \(g(u,v)=(u+d,-v)\), \(d\ne0\). The maximum \(M\) of \(|v|\) agrees between the hosts by (1); \(M>0\). The extreme set of each host consists of its faces on the two parallel lines \(v=M,-M\), allowing an empty face.
+
+If one source face is an entire horizontal edge, its length is \(s_n>s_m\). To cover it by the two candidates requires a target edge on **both** extreme lines: only one face arrives from each line, and one edge of length \(s_m\) and a point cannot cover it. Thus \(m\) is even, and \(2M=2r_m\). For odd \(n\) the source width measured from its extreme horizontal edge is \(H_n>2r_m\), which exceeds the strip. For even \(n\) that width is \(2r_n<2r_m\); hence the other extreme line has no source point. On the sole nonempty line the source edge must then equal the union of the two target edge intervals pulled back to that line: each target point has only one possible donor. Its two endpoints are covered separately, not both by one short interval. In fact each endpoint belongs to just one of the two intervals, because if both intervals met at one extremal endpoint neither could reach the opposite endpoint. Near this endpoint the one possible target and the one possible donor are inverse to each other; the two germs must coincide, contrary to their distinct interior angles. An extreme target edge with no source edge cannot be covered by two source points either.
+
+We are left with at most two true points per host in the two extreme lines. At every extreme target vertex both possible sources must be present: otherwise its larger sector would have a neighborhood covered by only one smaller sector. The incidence graph on the two tagged extreme sets has edges from the two maps \(1,g\). It has no cycle: any nonbacktracking alternating cycle would be a nonzero power of \(g\) fixing a point, impossible for a nonzero glide. The two candidates at any target point are distinct. Thus there cannot be two target points each of degree two with at most two source points. There is exactly one extreme target vertex \(y\); its two extreme source neighbors are the only ones (each source extremal must have an available target extremal). Each has just this *one* available target, in a full neighborhood, since the other candidate is outside the closed opposite host. The sector at \(y\) is therefore the exact union from §1. Contradiction.
+
+## 3. The other relative motion types
+
+Ordinary reflections and translations, including the identity, were treated in [§§2,4 of the first proof](no_two_direct_or_reflection_solid_covers.md). For a nonidentity rotation one may avoid computing the angle or the center explicitly. On the common maximum-radius circle about its center, every maximizing target point needs both maximizing source vertices by the angle difference. If the target is centered there, its \(m>n\) vertices already contradict this. Otherwise it has one maximizer or two *adjacent* maximizers; the latter cannot both belong to the source vertex star because \(s_m<s_n\). There is thus exactly one target maximum \(y\) and two distinct source neighbors, with no other available target in their neighborhoods. This gives exactly §1 again. These cases and §2 exhaust all plane isometries.
+
+## 4. A quantitative consequence, with the correct quantifiers
+
+For true rims put
+\[
+ D(f_1,f_2;S,T)=
+ \max\!\left\{\max_{x\in\partial S}\min_i d(f_i x,T),\
+                   \max_{y\in\partial T}\min_i d(f_i^{-1}y,S)\right\}.
+\]
+If two convex closed masks cover the rim of a convex polygon they cover all of it: either one covers that rim by itself, or their relatively closed rim traces intersect, and coning from a common point to the rim suffices. Hence \(D>0\) by the theorem. At fixed area and unordered pair \(n,m\), there is a **uniform** \(\delta_{n,m}>0\) below every such \(D\). Normalize both host centers/orientations since all relative placements are included in the maps. Along any minimizing sequence with \(D\to0\), take a subsequence where each linear part converges and each translation either converges or escapes to infinity. Escaping maps become unavailable uniformly on the fixed bounded hosts in both directions. A pair of finite limits contradicts the theorem; a single finite limit would have to carry the hosts exactly onto each other, and zero finite limits cannot cover a rim. This proves the uniformity without computing the optimum.
+
+In every hypothetical three-core dissection, omit one specified label and use its two complementary isometries. The omitted material is indispensable on an open true-rim arc in at least one tag, even if its competitors are given their *whole solid opposite hosts*. There is a closed subarc there of strictly positive length with positive clearance from both geometric competitor masks; at fixed counts and scale its length and clearance can be bounded below uniformly, by the preceding paragraph and 1-Lipschitz continuity along the rim (shorten the uniform constant below one quarter of either perimeter). The corresponding inner neighborhood of the true rim belongs only to this material. This applies to all three omissions independently, not necessarily on the same tag. In particular every material has at least one relatively open, locally Jordan true-frontier arc and its transported copy; none of the three entire frontiers can be an indecomposable continuum. No conclusion about regularity of the rest of a frontier, the sign of a rim defect, or nonexistence of a three-material partition follows here.
