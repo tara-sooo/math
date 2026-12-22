@@ -79,4 +79,38 @@ For \(\delta>0\) the alternative \(q\in\partial S\) occurs precisely when \(t=1\
 
 Finally \(\delta=0\) requires \(y=0\) since \(b\) lies in the cone. The lower true side is tangent to the bottom side. The interval \([y_i,b]\) is then actually owned by \(A'_i\): both ends are owned and its preimage lies on the incident true side where the remote material's trace is a single tip prefix by [the exact source rim ledger](triangle_square_physical_source_arms.md). Its length is \(1-x>.94\) by (2). Beyond \(b\), the remaining lower true side belongs to the compulsory \(j\) cap; \([b,z]\) is in its closure as before. This endpoint case satisfies (6); no exit parameter \(y/\sin\delta\) is assigned to it.
 
+## 5. Stationary current on the remote bad set, with an exact small convex test
+
+There is also an exact relation, pointed out by the square-topology researcher:
+\[
+                    B_i=B_j\cup B_k\qquad\text{in }S .               \tag{7}
+\]
+Every point of \(B_j\) is bad for another label by WILD-LOCUS. If this other label is not \(i\), the point is in \(K\), and (1) puts it in \(B_i\) anyway. The argument for \(k\) is identical. Conversely every point of \(B_i\) requires another bad label. This equality of **entire** closed sets does not assert \(B_j=B_k\), or the analogous relation in the square.
+
+Normalize coordinates by label \(i\) and set \(g_l=f_i^{-1}f_l\) for \(l=j,k\), \(B=B_i\). At every \(x\in B\), its target site \(f_i x\) is bad for \(i\) and hence for at least one other label \(l\). The site \(x'=f_l^{-1}f_i x\) belongs to \(B_l\subset B\), with \(g_lx'=x\). Thus every point of the nonempty compact \(B\) has a backward two-move continuation in \(B\), **using a genuine bad incidence on both tags**. Choose an infinite backward trajectory and take a weak subsequential limit of its empirical probabilities, retaining the labels on individual steps. Compactness and the telescoping endpoint discrepancy \(O(1/N)\) give finite nonnegative measures \(\mu_j,\mu_k\) such that
+\[
+  \mu_j+\mu_k=(g_j)_*\mu_j+(g_k)_*\mu_k,\quad
+  \mu_j(B)+\mu_k(B)=1,\quad
+  \operatorname{supp}\mu_l\subset B_l\cap g_l^{-1}B .
+\]
+No area is assigned to a frontier, and the two masses need not both be positive. Loops, periodic paths and point masses are allowed.
+
+Put \(V=S\cap f_i^{-1}Q\), \(H_l=V\cap f_l^{-1}Q\cap g_l^{-1}V\). Each \(H_l\) is a computable compact convex polygon, possibly a segment, point or empty. The preceding support is in \(H_l\). With the squared norm taken about any chosen common origin, form
+\[
+     T_l(z)=\big(g_l z-z,\ |g_l z|^2-|z|^2\big)\in\mathbb R^3 .
+\]
+Although the potential is quadratic, **this vector is affine in \(z\)** for every rigid map, including a reflection or glide. Integrating the two coordinate functions and the squared norm in the preceding balance gives
+\[
+            0\ \in\
+          \operatorname{conv}\bigcup_{l=j,k}
+                   T_l\big(\operatorname{vert}H_l\big).             \tag{8}
+\]
+Empty polygons contribute nothing; a point or a segment contributes its extreme points. Thus one finite fixed-pose convex-hull test (three unknown separating coefficients) can disqualify a candidate without knowing any mass or length of its boundary. A witness to failure is a potential \(a\cdot z+b|z|^2\) whose increase under both legal moves is strictly positive on their respective polygons. Formula (8) is only necessary. The use of \(g_l^{-1}V\) is important: it is the return of a bad point to \(B\), not a generic square-mask hit. Tighter finite polygonal outer approximations to the same actual sites can also be used when they are proved.
+
+For example, if both \(g_l\) are nonidentity direct rotations with different centers \(c_j,c_k\) and angles \(\gamma_j,\gamma_k\), set \(d=c_j-c_k\). For a positive-mass label \(l\), its input barycenter \(\bar z_l\) belongs to \(\operatorname{conv}(B_l\cap g_l^{-1}B)\subset H_l\) and necessarily
+\[
+          \bar z_l\in c_l+R_{-\gamma_l/2}\mathbb R d .
+\]
+Indeed the two integrated displacement vectors sum to zero, while the difference of the two quadratic moments is twice the sum of their inner products with their rotation centers. Each integrated displacement is therefore perpendicular to \(d\). The linear map \(R_\gamma-I\) is a nonzero scalar times \(R_{\gamma/2+\pi/2}\), giving the line stated. If only one mass is positive then its barycenter is exactly its rotation center. These are pose restrictions on the actual one-remote branch, not claims of recurrence of a specific true corner, absence of finite orbits or sufficiency for dissection.
+
 **Boundary of the result.** The argument eliminates adjacent-corner remote axes at or below \(25^\circ\), forces an explicitly colored two-arm cap and gives a finite geometric test (5) on the surviving open angular range. It does not show that an admissible axis or a surviving nominal pose has a three-piece dissection. The cases of a single remote core and of no remote core are not closed here.
