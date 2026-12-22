@@ -10,17 +10,19 @@ Normalize the first tip to the bottom side with tangent pointing right. The seco
 | 0,1 | same side, opposite directions | 32 | 1,288,016 | 34 | 0 |
 | 1,1 | adjacent sides, both pointing towards their common corner | 32 | 2,458,892 | 41 | 0 |
 | 2,1 | opposite sides with parallel arrows pointing in the same physical direction | 32 | 1,321,684 | 36 | 0 |
+| 1,0 | adjacent head-to-tail (also 3,0 by swapping labels) | 32 | 6,252,580 | 45 | 0 |
 | 3,1 | adjacent sides, both pointing away from their common corner | 16 independent; all 32 covered by symmetry | 3,331,478 (16 roots) | 41 | 0 |
 
-For the first four rows all 32 roots were directly replayed, their runs exited successfully, and all DFS stacks were empty with no depth-limit leaf. For (3,1) the two-sector record and exact symmetry below suffice. To replay a row, run `node check_two_tangent_square_apexes.js e d` with its two integers, no external dependencies. The full cut-code vectors (in the same order as the program) are:
+For the first five rows all 32 roots were directly replayed, their runs exited successfully, and all DFS stacks were empty with no depth-limit leaf. For (3,1) the two-sector record and exact symmetry below suffice. To replay a row, run `node check_two_tangent_square_apexes.js e d` with its two integers, no external dependencies. The full cut-code vectors (in the same order as the program) are:
 ```
 0 0  [48672,6530,12824,17300,478,6252,219,1571,1309,2221]
 0 1  [643992,50650,229036,100262,3007,61167,17864,27885,34434,119719]
 1 1  [1229430,224315,115430,296316,2044,205898,14620,41976,159289,169574]
 2 1  [660826,106775,138734,121405,2110,6987,5128,35819,70807,173093]
+1 0  [3126274,477951,208414,755760,4363,168861,161955,97572,399450,851980]
 ```
 
-The seven possible *unordered* relations identify (1,0) with (3,0) by exchanging the two tangent tips and applying a square symmetry. Indeed these are the two orders of a head-to-tail pair on adjacent sides, whereas (1,1) and (3,1) are the inward- and outward-pointing pairs respectively. Exchanging the two distinguished source vertices is permitted by a triangle symmetry; the signs and third rotation are unrestricted. The remaining unordered relations at this checkpoint are (1,0)≃(3,0) and (2,0). No unfinished non-equivalent region is being declared covered.
+The seven possible *unordered* relations identify (1,0) with (3,0) by exchanging the two tangent tips and applying a square symmetry. Indeed these are the two orders of a head-to-tail pair on adjacent sides, whereas (1,1) and (3,1) are the inward- and outward-pointing pairs respectively. Exchanging the two distinguished source vertices is permitted by a triangle symmetry; the signs and third rotation are unrestricted. The only remaining unordered relation at this checkpoint is (2,0), opposite sides with opposite physical arrows. All same-side and all adjacent-side relations, and the other opposite-side relation, are excluded. No unfinished non-equivalent region is being declared covered.
 
 
 ## Exact reflection for the outward-adjacent row
