@@ -56,3 +56,14 @@ The complete cut vector (index zero counts bisections) was
     [690084,6544,362709,273669,0,0,2257,3161,2212,39564].
 
 Both first-sign processes exited 0. This is the actual complete continuous-order exclusion; it is not an interpolation from narrower sampled angles. Mode 0 of the same pinned source uses a **different** selected rim order where \(W\) instead owns the entire left bottom prefix and \(K\) lies on the top gap. A result for mode 1 is not a result for mode 0. The current paper does not claim a complete mathematical triangle–square result or a Lean formalization.
+
+
+## 4. Audit and the two open endpoints of **any** forward elbow
+
+The independent auditor read this proof and replayed the fixed mode 1 on all 32 covering charts: 1,380,200 visited boxes, depth 36, exact agreement of all ten counters, no unresolved leaf/stack and exit 0. The auditor verified the threshold on the top reach, the shared source-switch parameter, and that only the inaccessible closed-bad tail endpoints justify the two-corner test in a transverse crossing.
+
+There is a useful **strict geometric conclusion for every one of the three orders starting with a double** \((2,*,*)\), independently of this computer elimination. The complete physical elbow \(Y\to B\to C\) is part of the tangent material's actual frontier. The inverse of \(BC\) has \(f_I^{-1}B\) on the incident true source side containing the horizontal tangent. Its relative interior is in the open source triangle by §1. If its other endpoint \(f_I^{-1}C\) were also on the true source boundary, the **whole physical frontier bar** would be a proper source-rim-to-source-rim crosscut in the seam, excluded by [R16 §1](../round-16/slit_contact_dynamics.md). Therefore \(f_I^{-1}C\) is in the open source triangle. Equality at \(a_{\min}\) would put it on the opposite true side, and equality at \(a_{\max}\) on the other incident source side. We have the strict bounds
+\[
+                    a_{\min}<a<a_{\max}.
+\]
+In particular \(\max_{q\in Q}(q-Y)\cdot n_I<H\): the *whole* inverse square of the tangent elbow label is strictly clear of its opposite source supporting line. A remote ordinary-tangent material can consequently occur only in one of the two selected orders starting with a single assigned corner, not in any double-first order. If it owns both \(B,C\), then necessarily \(a=a_{\min}\) by maximizing the base height, and its actual east rim trace must omit some relatively open part of \(BC\); knowing just the marked endpoints would not supply the prohibited crosscut. If the remote owns \(B\) alone, \(0<a<a_{\min}\) and \(B\) is exclusive by [the sole-adjacent-corner theorem](single_adjacent_corner_no_second_foreign.md), since the other apices lie in the open square. None of these conclusions promotes a mere mask endpoint to an actual one.
