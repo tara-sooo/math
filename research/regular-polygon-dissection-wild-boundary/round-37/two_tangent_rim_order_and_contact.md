@@ -88,3 +88,37 @@ For either *head-to-tail* or *away-from-the-common-corner* adjacent ordinary tan
 For the head-to-tail case set $y_0=(a,0)$ pointing right, $y_1=(1,b)$ pointing up. Here $A$ is owned solely by 2: 0 lies strictly east and 1 strictly north of that corner. At $B$ only 0 and 2 are possible. If $B$ is not exclusively 0, label 2 owns both $A,B$ and hence neither $C,D$. Because 0 misses all the west side, $D$ is exclusively 1. If $C$ belonged to 0 then both rival labels of 2 would have marks outside its bottom domino, forcing its whole bottom side and contradicting the forward exclusive interval of 0. So $C$ also belongs exclusively to 1. In that case the entire top side $CD$ and the incoming true-rim arc from $y_1$ through $C$ are exclusive to 1. In the other case $B$ was already exclusively 0. Swapping the two distinguished tips handles the other presentation of the same unordered relation.
 
 For the outward-adjacent case use the coordinates of §3. The two forward corners are $B$ and $D$. The second tangent material cannot reach $B$ (its entire cone is above $y=c>0$); the first cannot reach $D$ (it lies to the right of $x=a>0$). The remaining material cannot own both $B,D$, which are opposite. Thus at least one indicated tangent material owns its forward corner exclusively. This is an analytic restriction independent of the exhaustive computation for this adjacent class.
+
+
+## 8. A fixed foreign rear corner for the third label in *every* winner chart
+
+For the opposite-arrow class of §§2,4, normalize 0 as the east-side winner. Then in **all four determinant pairs** the third material contains the true rear corner $A=(0,0)$ and the closed target chain
+$$
+                  (a,0)\ -\ (0,0)\ -\ (0,1/10).
+$$
+It has an exclusive point on the west side. Thus the two fixed labels cannot both hold the whole respective east and west sides, and every target core has an exclusive target rim point. The same is true on the source by the three exclusive original apexes, so the exact R14 pair/triple formula makes every full closed pair and the triple connected in *both* placements. This last conclusion is not a claim about closed-bad components.
+
+Section 5 proves the chain (and more) for the reciprocal signs $(+,-)$. For the other signs suppose temporarily that the second material holds the west side consecutively downwards from the top-left corner $D$ to height $1-t$. Set $u=1-a$, $v=1-b$. A source coordinate calculation gives the two straight physical bars: the east bar is $r_0+t_0 d_0$, with $t_0$ measured upwards on the east edge from $B$, and the hypothetical west bar is $r_1+t_1d_1$, with $t_1$ measured downwards on the west edge from $D$:
+$$
+\begin{array}{c|cc}
+ &r&d\\\hline
+0+ &(u,0)&(0,1)\\
+0- &(u/2,\sqrt3\,u/2)&(\sqrt3/2,-1/2)\\
+1- &(L-v,0)&(0,1)\\
+1+ &(L-v/2,\sqrt3\,v/2)&(-\sqrt3/2,-1/2).
+\end{array}
+$$
+These are just the inverses of the four anchored isometries in §6. The two roots are distinct ordinary source-rim points in each nonreciprocal case: their associated source sides are different, and both roots are strictly inside their own sides ($0<u,v\le1<L$).
+
+The supporting bars cross at interior parameters given by
+$$
+\begin{array}{c|cc}
+(s_0,s_1)&t_0&t_1\\\hline
+(+,+)&(\sqrt3\,v-t_1)/2&(2L-v-2u)/\sqrt3\\
+(-,-)&(2L-2v-u)/\sqrt3&(\sqrt3\,u-t_0)/2\\
+(-,+)&(L+u-2v)/\sqrt3&(L-2u+v)/\sqrt3.
+\end{array}
+$$
+All displayed $t_i$ lie strictly between 0 and $9/10$. For elementary rational bounds, $3/2<L<31/20$, $17/10<\sqrt3<7/4$, $a,b\ge0$, $a+b<1-1/\sqrt3<43/100$, and $u,v>57/100$. The fractions in the first two rows have numerators $2L-3+2a+b$ or $2L-3+a+2b$, strictly positive and less than $0.96$; dividing by $\sqrt3$ gives less than $0.57$. The complementary expression $(\sqrt3\,u-t)/2$ or $(\sqrt3\,v-t)/2$ is positive (even $1.7\cdot .57>.57$) and less than $7/8$. In the last row the numerators are $L-1-a+2b$ and $L-1+2a-b$, between $0.07$ and $1.41$, giving each parameter below $0.83$.
+
+At the crossing the east bar lies in the open source triangle (§6). If the west bar were actual all the way through this first crossing point, the joined initial portions from $r_0,r_1$ would form a proper source crosscut in the full physical seam: the line directions are different, and the open west initial part is in the source interior by convexity using its interior endpoint. This is impossible by the all-three-non-Jordan crosscut theorem. It follows that somewhere on the true target west side between $D$ and height $1-t_1>1/10$ label 1 is absent, possibly already at $D$. Label 0 is absent from the entire west side. Thus this is an exclusive point of 2. The directed exclusive arc of 1 starts at its apex on the top side and goes left, so cannot pass that point. At every remaining west-side point down to $A$, and then along the bottom arc from $A$ up to (but not including) $y_0$, label 0 is also absent. Such a point cannot be exclusively 1, and hence is actually owned by 2. Closure supplies $y_0$. This proves the result with no assumptions on the shape of the bad set.
