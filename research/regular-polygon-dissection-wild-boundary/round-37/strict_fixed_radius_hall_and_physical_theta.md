@@ -1,0 +1,57 @@
+# Strict local Hall cuts on physical sites: fixed balls, directional sectors and finite theta components
+
+**Scope.** This is a necessary physical condition and a shorter structural lemma. It does not solve triangle–square or the general lower bound. It applies to arbitrary compact regular-closed core dissections of polygonal disks, for all Euclidean isometries. The full graph uses actual closed material ownership. It is *not* the graph obtained by keeping only bad incidences or one side of a slit.
+
+## 1. A positive-radius cut, not a subsequential density
+
+Let \(S,T\) be the hosts, \(A_i=\overline{U_i}\) the actual closed cores on the first host and \(A'_i=f_i A_i\) their images. Use the [core-supported area allocation](../ROUND-08.md#21-core-supported-allocation):
+\[
+ \sum_i\mu_i=1_S\,dx,\qquad \sum_i(f_i)_*\mu_i=1_T\,dy,\qquad
+ \operatorname{supp}\mu_i\subset A_i .
+\]
+Every \(U_i\) carries full density one for \(\mu_i\), because no other closed core contains a point of \(U_i\). Thus the measure support is **exactly** \(A_i\). The construction for compact relations does not require globally disjoint transformation graphs: on overlaps distribute a limiting coupling to the first eligible *restricted* graph in a fixed order; each resulting measure is supported in its actual core, and the marginals are unchanged. Equivalently distinct plane isometries have only a null coincidence locus. The hypotheses do not include a null material boundary.
+
+Choose a finite nonempty collection of distinct sites \(X\subset S\) and for each \(x\) a list of labels containing every actual owner at \(x\). Retain only actual sites in \(T\) as candidate endpoints, with all the true edges retained. Extra hypothetical labels whose images are in the target may be included. Let \(Y\) be their distinct target images, retaining equal physical endpoints only once. An actual edge from outside \(X\) to a point of \(Y\) need not have been constructed.
+
+For a point \(z\) of a polygonal host \(H\), let \(d_H(z)\) be its local angle divided by \(2\pi\) (interior \(1\), ordinary side \(1/2\), at a corner \(\alpha/(2\pi)\)). Then
+\[
+                  \sum_{x\in X}d_S(x)\ \le\ \sum_{y\in Y}d_T(y).
+                  \tag{1}
+\]
+**Equality test.** If (1) is an equality, no true full edge can enter \(Y\) from outside \(X\). This asserts absence of the **closed** material at every outside preimage in question, not just zero limiting solid angle or the vanishing of a fractional variable at the marked point. In particular \(X\sqcup Y\) is then closed under true full incidence in both directions. Dually exchange the two hosts. If the entire actual component is connected, equality cannot hold on a proper one-sided subcollection using its actual neighborhood.
+
+**Proof.** Take a positive radius small enough for all sites at once. Balls at distinct sites of the same tag are disjoint, host areas there are exactly \(d_H(z)\pi r^2\), and each source ball misses every closed label not listed at its center. At target balls we can also avoid all labels absent at their centers. Every transported mass from these source balls enters the corresponding target balls. Indeed an entire Euclidean ball, not a support-masked wedge of unknown shape, is taken to the ball about its actual image. On each listed edge the normalized flow
+\[
+              w_{x,i}=\mu_i(B(x,r))/(\pi r^2)
+\]
+is zero when the label is absent, and **strictly positive** when present: the open ball then meets the open \(U_i\), and their intersection is nonempty open of positive area. There is no limiting process. At \(y\in Y\) the same weight occurs for the transported edge. Distinct source sites cannot have the same target under the *same label*. Every actual label at \(y\) whose preimage is not in \(X\) contributes a strictly positive additional \((f_i)_*\mu_i(B(y,r))\). Summing gives (1) and the equality assertion. This proof also gives the backward conclusion if a geometric upper neighbor was spurious: at equality every genuine owner there must lead back into \(X\). A label whose center is outside a closed host can instead simply be omitted after verifying that actual membership there is impossible. □
+
+This strengthens the [shrinking-ball matching](true_corner_mass_and_bidirectional_square_arms.md) in a particular direction. That construction treats a countably infinite orbit, where there need not be a common positive radius avoiding all absent incidences; the limiting edge weights there may vanish even for an actual label. For a finite patch the fixed positive radius recovers strict support, and equality can reveal closure of a component without assuming it in advance. Neither finite site counting alone nor an unrestricted isometry-group orbit has these strictness implications.
+
+## 2. Interior graphs, bridges, and the singleton-triple lane
+
+A finite full physical component lying entirely in the **open interiors of the two hosts** admits a doubly stochastic matching on its finite bipartite multigraph with strictly positive weight on **every** edge. At each actual site the row/column sum is exactly one by §1. In particular the two vertex classes have equal cardinality and each specified edge belongs to a perfect matching. For example, shrink its positive entry if necessary and use the usual finite bipartite decomposition into perfect matchings; a direct proof repeatedly finds a perfect matching in the positive support by counting rows versus neighboring columns, subtracts the minimum weight on it, and rescales the residual. At least one entry vanishes each time. This argument works with parallel labeled edges as well.
+
+No such connected component with minimum degree two has a bridge. If a bridge exists, a perfect matching uses it either always or never, according to the difference of the two bipartition sizes on either side of the cut. Since each edge can be used, it would have to be always used; another edge at one of its endpoints could never be used. Thus in a subcubic component with all degrees two except for a degree-three point in each tag the **physical graph itself** is a theta: suppress degree-two paths. The only alternative to three paths between the two degree-three vertices is a loop based at each joined by a bridge. Bipartiteness makes the three paths odd when the branch vertices are in opposite tags. If each tag has at most one full triple and a finite interior component of minimum degree two has one such triple, counting degrees and the equality of the two part sizes shows that it has the other. These conclusions require **no finiteness, discreteness, orientation condition or triviality of the return group** fixing an actual site. Full components in which every vertex is a seam site and the hypotheses hold are a direct application; a finite component made only of isolated positive/interior edges need not have the stated minimum degree.
+
+This separation of dependencies matters for singleton triple surgery: a requirement of *identity return* in a particular chartwise modification cannot be discarded just because its underlying physical graph is now a theta. Likewise this argument does not prove that an arbitrary bad-only graph has no bridge. If the graph is finite but includes actual rim sites, it is (1), with their correct nonconstant demands, not a unit doubly stochastic matching. For example in \(3\to4\) a full finite component with \(a\) source true tips and \(b\) target true corners must satisfy \(2a-3b\equiv0\bmod6\), obtained by multiplying the two total angle sums by 12. Hence \(a=0\) or \(3\), and \(b\) is even. This familiar angular budget does not say that any of the true tip components must be finite.
+
+## 3. Keeping body directions instead of averaging over a full ball
+
+The saturation support test can sometimes be run with only a small angular window. Fix the finite graph \(X\to Y\) from §1. Work in each connected component of the candidate graph separately (or transport an identical construction in all of them). For every site \(v\) select a rigid chart \(T_v\) taking the origin to \(v\). For each candidate edge \(e=(x,i,y)\), the map \(h_e=T_y^{-1}f_i T_x\) fixes the origin and is orthogonal. Choose chart orientations along a spanning tree, so that the tree transition matrices are identities. Let \(\Gamma\le O(2)\) be generated by the remaining matrices (the candidate cycle holonomy in this gauge). Choose an angular open set \(J\subset S^1\) invariant under \(\Gamma\). The whole circle always works; for a tree **any** angular interval works. With finite \(\Gamma\) the union of its translates of a small interval works, without requiring any determinant choice.
+
+Let \(C_v\) be the true host tangent sector in the chart \(T_v\), modulo angular boundary of length zero (full circle at an interior site). Then
+\[
+             \sum_{x\in X}|J\cap C_x|\ \le\ \sum_{y\in Y}|J\cap C_y|.       \tag{2}
+\]
+If equality holds in (2), each target \(y\) and each potential actual incoming label from outside \(X\) has **no point of its closed material in**
+\[
+       T_y\{z:0<|z|<r,\ z/|z|\in J\}
+\]
+for some common \(r>0\). The conclusion concerns the *open* developed wedge. Its tip and angular boundary are not automatically cleared. More generally it is impossible to have in it a point known to carry that outside closed label. Formula (2) on any subcollection is valid with its own enlarged neighborhood and gauges; (1) is the special case \(J=S^1\), when any nonempty core accumulating at the center has positive mass in the punctured ball and the center itself is excluded.
+
+Indeed the chartwise copies of this truncated open wedge are exactly mapped to one another along every listed edge. For \(r\) small, the source and target host masses there are exactly \(\frac12r^2|J\cap C_v|\). Repeat the finite mass argument. A point of a missing exterior label inside the target open wedge would have a positive-area open neighborhood *portion* of that label inside the same wedge, impossible at equality. The same proof allows a common invariant Borel set of directions for the non-strict inequality; the exclusion of closed material uses openness at the test point.
+
+If \(\Gamma\) is finite, define \(D_v(\theta)=\sum_{\gamma\in\Gamma}1_{C_v}(\gamma\theta)\). On each open cell of the finite set of transformed true side/corner directions, (2) gives the integer comparison \(\sum_XD_x\le\sum_YD_y\), with equality enforcing the open-wedge absence above. This follows by testing a sufficiently short arc and all its images; stabilizer duplicates have the same multiplicity on ordinary cells (test a generic interior angle, avoiding the finitely many fixed directions for nonidentity elements). Thus one may keep actual angle jumps in different directions instead of collapsing them to a single scalar. If the closure of the rotational subgroup is all rotations, open invariant \(J\) provides no nontrivial direction choice; the fixed full-ball test still applies. A computed equality on an isolated direction of zero angular length cannot be substituted for equality on an open cell.
+
+No converse to the physical conditions (1)–(2) is claimed. Their use in an exact search is to close a patch, delete an impossible actual owner, or find a contradiction from a compulsory closed arm entering an excluded *open* wedge. This is different from constructing a globally connected dissection out of a feasible capacity table.
