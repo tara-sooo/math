@@ -6,7 +6,7 @@ In conjunction with [at most one opposite-side contact](triangle_square_at_most_
 
 ## 1. Normalize the remaining ordinary tangent
 
-The [rim-tip theorem](triangle_square_at_most_one_rim_apex.md) excludes nontangency and puts both other tip images in the open square; the [true-corner result](corner_tip_material_misses_its_opposite_side.md) already deals with the apex landing at a true square corner. Suppose an opposite-side material, labelled 0, has an ordinary tangent landing. By target and source symmetries its motion is \(f_0(z)=z+(a,0)\), \(0<a<1\), and
+The [rim-tip theorem](triangle_square_at_most_one_rim_apex.md) excludes nontangency and puts both other tip images in the open square; the [true-corner result](corner_tip_material_misses_its_opposite_side.md) supplies a separate six-variable replay at the true corner. Its numerical exclusion is **not needed as an additional hypothesis**: if \(a=0\), the stationary cone at \(A\) has opening 60° and cannot cover a square quadrant, so there is also a foreign owner at \(A\); \(C,D\) are outside the stationary source. The caps, foreign marks and all 256 seven-variable tests in §2 apply unchanged, including at the closed endpoint zero. At this corner the axis-aligned tangency used in the normalization follows from the rim-tip tangency theorem; either of its two incident axis choices is taken to the positive horizontal one by square symmetry. Suppose an opposite-side material, labelled 0, has an ordinary tangent landing. By target and source symmetries its motion is \(f_0(z)=z+(a,0)\), \(0<a<1\), and
 \[
  Q=[0,1]^2,\quad A=(0,0),\ B=(1,0),\ C=(1,1),\ D=(0,1),\quad
  S=\operatorname{conv}\{O=(0,0),\,V=(L,0),\,W=(r,h)\},
@@ -43,7 +43,7 @@ One run of the checker takes arguments \(c,q_1,q_2\) with \(c=0,1,2,3\), \(q_1,q
 \text{maximum depth}&45 .
 \end{array}
 \]
-The four successful leaf counts sum to \((190\,983\,356+256)/2\). There are no missing sign or shift cases in this table. An earlier exploratory run also attempted the different hypothesis \(C\) need not have a foreign owner at equality; **four of those additional regions did not close computationally** and are not included in, or needed for, the claim above.
+The four successful leaf counts sum to \((190\,983\,356+256)/2\). There are no missing sign or shift cases in this table. A second, independent build of the fixed source has now replayed all 256 regions: every output row, all four classes of leaves, the maximum depth and zero unresolved regions agree. The normalized numeric rows (lexicographic ten-integer records separated by single spaces and terminated by LF) have SHA256 `b6223e5e10783b1af7575a4cb998ef387b43e0e514bb4f48a321c3869ad342ab`. An earlier exploratory run also attempted the different hypothesis \(C\) need not have a foreign owner at equality; **four of those additional regions did not close computationally** and are not included in, or needed for, the claim above.
 
 ## 3. The equality endpoint without any foreign hypothesis at C
 
