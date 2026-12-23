@@ -106,11 +106,11 @@ Indeed for any rotated hull K the two dilates (1-|t_m|/a)K and
 (1+|t_m|/a)K sandwich K+t_m for |t_m|<a. This also shows the two
 radial shells over J lie at distance at least c/2 from the variable
 line for large m. Hence polar integration and the separator sign give
-[
- rac{c}{4}int_J |r_m(phi)^2-r(phi)^2|,dphi
-  le int |ell_m(x)|,|1_{C'}-1_C|,dx
- = A n_mcdot t_m le A|t_m|.
-]
+
+    (c/4) integral_J |r_m(phi)^2-r(phi)^2| dphi
+      <= integral |ell_m(x)| |1_(C prime)(x)-1_C(x)| dx
+       = A (n_m dot t_m) <= A |t_m|.
+
 Divide by |theta_m|. Replacing r_m by r(phi-theta_m) costs o(1)
 after this division. Difference quotients of the Lipschitz r^2
 are uniformly bounded and converge in absolute value almost
