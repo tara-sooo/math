@@ -1,0 +1,52 @@
+# Sharp actual corners, local convex hulls, and how many tips can be true triples
+
+**Scope.** Consider an actual three-core realization in a plane host, with interiors \(U_i\), regular closures \(A_i=\overline{U_i}\), disjoint interiors, complete coverage, and true triple \(K=A_0\cap A_1\cap A_2\). The local test below is unrestricted as to convexity, topology, lengths and areas of the frontiers. It concerns the convex hull of a *single local material*, not the union of two foreign masks. For the equilateral triangle and square it supplies markings at all interior triangle-tip images, with at most a single, sharply specified exceptional position. It also gives a separate dichotomy: two of the triangle tips landing at actual square triples force a nondegenerate continuum of genuine simultaneous badness **in the square** and infinite one-dimensional Hausdorff measure of its actual triple. Neither assertion excludes the entire pair.
+
+## 1. The two supporting half-planes alternative
+
+Say material \(b\) *surrounds \(p\) in local convex hull* if
+\[
+                 p\in\operatorname{int}\operatorname{conv}(U_b\cap B(p,r))
+                      \quad\hbox{for every }r>0 .
+\]
+The points in the hull need not belong to \(A_b\). This is strictly stronger than membership in a closed outer mask and is preserved by that material's true rigid move.
+
+Let \(p\) be an **interior host point** at which one material \(i\) occupies exactly a genuine closed sector of opening \(0<\alpha<\pi\) on some disk. In particular that entire open sector is owned by \(i\), and neither other closed material enters its open part. If \(p\) is not an isolated point of the threefold contact, then **one fixed** foreign material surrounds \(p\) in local convex hull. Here "not an isolated point of the threefold contact" allows \(p\notin K\) as well. More explicitly:
+
+* If \(p\notin K\), exactly one foreign material occurs there, and it surrounds \(p\).
+* If \(p\in K\) is accumulated by other points of \(K\), at least one of the other two materials surrounds \(p\).
+* If neither foreign material surrounds \(p\), it follows that \(p\) is an isolated actual triple. This is a necessary condition only, not an assertion that this germ can be realized.
+
+For the first case, one owner alone cannot cover the full disk with this sector. The absent foreign label has positive clearance, so the remaining one fills the open complement of the sector on a smaller disk. Its local open points cannot be in a half-plane through \(p\), since that complementary opening exceeds \(\pi\).
+
+For the second case, suppose neither label surrounds \(p\). For each take a failing radius and then **the same smaller** radius, also within the exact sector and open host. An owner at \(p\) has \(p\) in the closure of its open points even at this reduced radius. A plane open set whose convex hull has \(p\) on its boundary (or in its closure but not interior) is in a closed supporting half-plane through \(p\); its local regular closure is in the same half-plane on a slightly smaller disk. Let these two half-planes be \(H_j,H_k\). Translate the origin to \(p\), and call the narrow \(i\)-sector \(C\).
+
+If their boundary lines are different, put \(V=\operatorname{int}H_j\cap\operatorname{int}H_k\), an open wedge, nonempty with closure \(H_j\cap H_k\). Points in \(-V\) are excluded from both foreign half-planes and inside the small disk can only be covered by \(C\). By homogeneity and closure \(-(H_j\cap H_k)\subset C\). But \(C\cap(-C)=\{0\}\), so \(C\cap H_j\cap H_k=\{0\}\). There is no other nearby triple. Coincident same-side half-planes leave an entire open half-plane to \(C\), impossible.
+
+If the half-planes are opposite, all nearby triples are on their common boundary line. On a ray of this line outside \(C\), material \(i\) is absent. A ray inside the open sector belongs exclusively to \(i\) off the root. On any ray which is a bounding ray of \(C\), at each sufficiently close point other than the root the \(i\)-material fills the entire local open bank on one side. One foreign owner is confined to precisely that closed half-plane, so its open interior cannot approach this point; use \(A_b=\overline{U_b}\), not just the boundary equations for outer masks. Again no nearby nonzero triple. This exhausts the support possibilities and proves the claim. The common failing radius in the contradiction is why the conclusion selects one label for all radii, rather than a new label at each scale.
+
+The opposite observation for a genuine **reflex** sector \(\pi<\alpha<2\pi\) is immediate: both foreign open materials are locally confined to its closed complementary wedge of opening \(2\pi-\alpha<\pi\). A flat angle \(\alpha=\pi\) is intentionally excluded from the sharp-corner statement.
+
+## 2. A quantitative disk when one competing mask is absent
+
+Let \(M_k\) be any closed outer mask containing a foreign material, and \(M_i\) a mask for \(i\) confined to the true apex cone \(C\) of opening \(\alpha<\pi\). This is automatic for a transported finite convex polygon at its true convex tip. If
+\[
+ 0<r<\min\{\operatorname{dist}(p,M_k),\,\operatorname{dist}(p,\partial H)\},
+\]
+the remaining material \(j\) owns every point of \(B(p,r)\) strictly outside \(C\), including its local open neighborhoods. Hence
+\[
+           B(p,r\cos(\alpha/2))\ \subset\
+                    \operatorname{conv}(U_j\cap B(p,r)).
+\]
+Indeed the closed convex hull of the radius-\(r'\) directions outside the open wedge, for \(r'<r\), is the round disk with the open minor cap on the cone bisector side removed. The cut chord is at distance \(r'\cos(\alpha/2)\); choosing \(r'\) between the requisite radius and \(r\) proves the displayed open-disk inclusion. For the outer convex mask of \(j\) itself this uses even less: **one-point solid coverage** suffices to put this disk in that mask. It does not alone imply that the disk is actually filled in material \(j\). In the equilateral case the factor is \(\sqrt3/2\). This explicit complement-disk observation is due to the research lead. Without clearance from a third *closed* mask we do not assert a common numerical depth for the interior conclusion of §1.
+
+## 3. Consequences for actual equilateral-triangle tips in the square
+
+Let \(y_i=f_i(v_i)\) be the image of the uniquely owned \(i\)-th source triangle tip. The true motion gives \(i\) an exact \(60^\circ\) sector there. Assume here that \(y_i\) is **in the open square**. Its two foreign finite triangle masks are \(f_jS,f_kS\). The connectedness of the true square triple is already known.
+
+1. If the square triple is nondegenerate, *every* such \(y_i\) belongs to the interior of the convex hull of arbitrarily near open points of at least one foreign actual material, hence to the interior of its finite triangle mask. If the square triple is a singleton, the same statement holds except possibly at that one point. There are no coincident actual tip images, so it is at most one exceptional label. This concerns the two other masks at **each** interior tip, not the distinct [uniform missing-mask assertion](three_site_hall_uniform_tip_omission.md), which selects some tip.
+2. If an interior \(y_i\) is on neither foreign finite mask's interior, both foreign labels are genuine owners at \(y_i\), both masks have it on their actual boundary, and \(K_Q=\{y_i\}\). The [no opposite contacts theorem](triangle_square_all_actual_opposite_contacts_excluded.md) ensures the respective preimages \(f_j^{-1}y_i,f_k^{-1}y_i\) are on true sides *from their own source tips*, not the opposite side. They are not true source vertices: the neighbor tips have distance greater than the square diameter and coincident tip images have been excluded. Thus the supporting lines through \(y_i\) in this exceptional case are precisely \(y_iy_j\) and \(y_iy_k\). At fixed independent orthogonal parts this gives two exact ray-incidence equations in the six translations (with the two corresponding source-side choices retained). The two equations involve different foreign slots and are linearly independent as equations in all six translations. The case itself is not declared impossible. When a tip is on the square rim, the available host angle differs and §1 must not be applied.
+3. Let \(p,q\) be good-owner points in the same actual triple at a single tag whose respective good labels differ. Suppose the triple is nondegenerate and connected. The [one-good-colour slit theorem](triple_arc_good_colour_and_inaccessible_pair_impression.md) shows that \(p,q\) cannot lie in one arcwise component. In particular the triple is not path connected. A connected compact set of finite \({\cal H}^1\) in the plane is a finite-length Peano continuum and is arcwise connected, so the true triple in this case has **infinite** \({\cal H}^1\). Moreover the [genuine triple-bad dichotomy](../round-34/genuine_triple_bad_dichotomy.md) says that if the simultaneous closed-bad set had no nondegenerate continuum, every nondegenerate triple component would be a finite tree. Consequently this very tag contains a **nondegenerate continuum of simultaneous closed badness**. No hypothesis is needed on the opposite tag.
+4. Applying (3) to two *different* source-tip images which are actually in \(K_Q\) works because each is good in its own true source-tip label and the images are distinct. Thus for any arcwise-connected square triple (in particular for a finite-length one, or under the finite/continuum dichotomy's negative branch in that tag), at most **one** triangle tip image is an actual square triple. The other tip images are genuinely two-owner: their own \(60^\circ\) cap is too narrow to fill the host even at a square corner, and a third owner is absent near each such point. The other material fills its exact sector complement inside the host; for an interior tip the angles are exactly \(60^\circ\) and \(300^\circ\). For arbitrary distinct first-hit tip paths the same conclusion (3) applies whenever the two incoming good labels in the same nondegenerate triple are distinct; after several steps this difference must be checked, not inferred from the original tip names.
+
+These are necessary conditions on the actual compact pieces and their particular motions. They do not impose rectifiability, finite length, or a manifold boundary on any material. The conditional infinite-length conclusion does not assert positive planar area.
