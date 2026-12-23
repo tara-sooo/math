@@ -1,0 +1,65 @@
+# Both genuine triple-bad sets contain exactly the same indecomposable continuum shapes
+
+**Classical Round 37 theorem, with arbitrary angles, reflected moves and wild or positive-area boundaries.** In any regularized three-core witness, the sets of congruence classes of nondegenerate indecomposable subcontinua of the two actual triples are identical:
+\[
+ \{[D]_{\rm E(2)}:D\subset K_S,\ D\text{ a nondegenerate indecomposable continuum}\}
+ =
+ \{[D]_{\rm E(2)}:D\subset K_T,\ D\text{ a nondegenerate indecomposable continuum}\}.
+\]
+On **either** side \(K_P=\bigcap_iA_i^P\) can equivalently be replaced by the genuine simultaneous closed-bad set \(Z_P=\bigcap_i B_i^P\). There is no assumption that either \(Z_P\) or the six individual bad loci have finitely many components.
+
+More precisely, if \(D\subset K_S\), its finite whole-frame case gives an **actual finite word transporting the entire same \(D\) into \(Z_T\)**. Its infinite whole-frame case gives in **each tag**, on one and the same chronological ray, a limiting rigid frame \(g_P\) with **the entire \(g_PD\) in \(Z_P\)**. Except for at most one common body parameter in \(D\), every point in both copies has a physically infinite bad-only component. Limit frames need not be actual finite words. In the infinite case the initial \(D\) need only lie in **one** material frontier, not in a triple.
+
+Consequences include:
+* \(K_S\) has no nondegenerate indecomposable subcontinuum (is hereditarily decomposable component by component) **if and only if** \(K_T\) has none. For example if one \(Z_P\) is finite, or is covered by countably many genuine seam arcs/points, both actual triples are hereditarily decomposable, with no angular qualification. This does **not** say they are locally connected or arcwise connected.
+* Every frame family placing one fixed indecomposable frontier body wholly within a tagged physical seam is compact and **totally disconnected even as rotations and translations vary together**. On its internal composants a point cannot be shared by two different congruent copies. These facts concern actual seam geometry, not discreteness of the ambient isometry group.
+* Under either tag's hereditary decomposability, the whole-packet graph for **any** indecomposable continuum in **any** material frontier in the two placements is finite and bivalent. This is not the same as a uniform bound on all pointwise components, since external parameters can have more owner incidences.
+
+The claim is about congruence types, not equality of multiplicities or a single isometry of the entire triple sets. This is an advance on [the earlier inaccessible-point and counting-angles consequences](bilateral_packet_size_and_inaccessible_genuine_triples.md): an individual return immediately promotes a *whole packet* at that frame, uniformly even at non-word limits.
+
+## 1. An internal point forces an entire plane packet
+
+In an indecomposable nondegenerate continuum \(D\), the composant of \(y\) is the union of its proper subcontinua containing \(y\). Its composants are disjoint and uncountably many; a proper subcontinuum is contained entirely in one of them. A composant \(I\) of a planar embedding \(D\) is **internal** if any plane continuum \(L\) that meets both \(I\) and the complement of \(D\) meets every composant of \(D\). The union of the internal composants is a dense \(G_\delta\) subset of \(D\). This is [J. Krasinkiewicz, *On internal composants of indecomposable plane continua*, Fund. Math. 84 (1974), 255–263, §3.2](https://www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/84/3/100240/on-internal-composants-of-indecomposable-plane-continua); see also the exact plane statement and its proof for general surfaces in [Z. Karno, *On indecomposable subcontinua of surfaces*, introduction and §4](https://bibliotekanauki.pl/articles/1363488.pdf). Internal status is preserved by a rigid motion, including a reflection. An internal point cannot be accessed by an arc in the complement of \(D\): that arc would meet just its own endpoint's composant.
+
+The following is the key improvement. Suppose \(gD\subset\Lambda_P=\bigcup_iF_i^P\) is any copy in a real seam and \(y\in D\) is in an internal composant. For every named owner,
+\[
+              gy\in A_i^P\quad\Longleftrightarrow\quad
+                    gD\subset F_i^P\quad\Longleftrightarrow\quad gD\subset B_i^P.       \tag{1}
+\]
+Indeed the continuum \(A_i^P\) contains a nonempty open interior, disjoint from \(gD\). If it includes \(gy\), internality makes it meet every composant of \(gD\). But \(gD\cap A_i^P\) has at most three continuum components: each open component of the complement of \(gD\cup A_i^P\) contains one of the other three connected open colors (the exterior is included among the four); use reduced Čech Mayer–Vietoris for the two continua and plane duality, as in [the finite contact ledger](../round-14/finite_contact_ledger.md). If the intersection did not contain \(gD\), each of its finitely many components would be a proper subcontinuum of \(gD\), contrary to meeting its uncountably many composants. Since \(gD\) is in the seam, it avoids \(U_i^P\), so the inclusion just proved is in \(F_i^P\). An indecomposable nondegenerate continuum in \(F_i^P\) lies wholly in \(B_i^P\) by [the good Jordan chart argument](indecomposable_packets_and_rim_localization.md#1-why-an-entire-indecomposable-continuum-can-cross-a-real-edge). The reverse implications are immediate. The same reasoning with the connected true rim in place of a material excludes \(gy\in\partial P\): the intersection then has at most four components, but \(gD\) cannot be contained in a polygonal circle.
+
+Crucially, (1) is true for **every** such \(g\), simultaneously for the same internal body point \(y\). It is not an intersection of countably many generic conditions over a possibly uncountable set of limiting frames.
+
+## 2. The bilateral whole-copy return
+
+Take nondegenerate indecomposable \(D\subset K_S\). It is contained in each \(B_i^S\) by the good-chart lemma. Use the actual graph of tagged whole frames from [the indecomposable-packet theorem](indecomposable_packets_and_rim_localization.md). A label moves a frame iff it contains that entire copy; by (1) all its full point-words at any internal parameter are precisely the legitimate whole-packet words, all bad-only, and all its reachable physical sites avoid the true rims.
+
+If this graph is finite, fix an internal parameter \(y\). Its full physical component \(O(y)\) is finite, all interior and with all edges bad. The small equal-radius saturated disks at its sites and the supported area assignment give \(\#O(y)_S=\#O(y)_T\); hence the 2/3 degree sum gives \(\#(O(y)_S\cap Z_S)=\#(O(y)_T\cap Z_T)\) [details](arc_saturated_good_sheaf_and_physical_bad_matching.md#2-finite-interior-components-and-the-pointwise-conclusion). There is a target triple since \(y\) is a source triple. A true word \(g\) reaching this target carries all of \(D\), by (1) at every step. At its endpoint (1) for the three labels puts \(gD\subset Z_T\). Such a target contains points inaccessible from **all** open colors: in particular \(gy\) is inaccessible from the complement of \(gD\), hence unreachable by an access arc from any of the four opens.
+
+If the tagged whole-frame graph is infinite, take a simple ray of actual whole frames. The carrier remains in both genuinely bad passing edges throughout the ray. At most one body parameter can have only finitely many tagged physical images along it, as two different points with this property would allow only finitely many full plane frames. Choose an internal \(y\) avoiding that exception. The carrier is noncollinear. By [the bilateral true-triple omega theorem](../round-34/bilateral_true_triple_omega.md), in each tag some cluster frame \(g_P\) has \(g_P y\in K_P\). A priori this is only a *pointwise closed-owner* result. Since all cluster frames take \(D\) into the tagged seam, apply (1) to each of the three owners at just this one parameter. It gives
+\[
+                              g_PD\ \subset\ Z_P
+\]
+in **both** tags. These two frames now work for all body parameters; no new choice of a return for each of them is needed. For every \(z\in D\) except the at-most-one finite-image parameter, the two points \(g_Sz,g_Tz\) are limits of the same infinite actual bad-only component of \(z\). Arbitrarily small equal-radius neighborhoods saturated about a finite bad-only component prevent a fixed different component from accumulating onto it [R34](../round-34/finite_orbit_accumulation_and_coherent_carriers.md). Thus the bad-only component at each limit site really is infinite. In fact the same chosen frames land **every internal point** at a true triple that is inaccessible from every open color. This argument in the infinite case only needed the initial \(D\) in a single frontier so that the whole-packet ray existed.
+
+Interchanging tags gives both inclusions of the claimed shape spectra. If a triple-bad set is countably covered by genuine seam arcs/points, it cannot contain a nondegenerate indecomposable \(D'\): the intersection of \(D'\) with each compact seam arc has at most four subcontinuum components [§2 here](bilateral_packet_size_and_inaccessible_genuine_triples.md); each is proper and nowhere dense in \(D'\). Apply Baire. The preceding paragraphs also give the stated finite bivalent graph for an indecomposable continuum in an arbitrary frontier when the two triples contain no such continuum: the infinite case would furnish one; a trivalent node in a finite whole-packet graph already puts the whole copy in a triple, whereas its minimum degree is two by the packet theorem.
+
+## 3. All-angle compact configuration space of an indecomposable seam body
+
+Fix an indecomposable nondegenerate physical body \(D\) lying in at least one true material frontier. If two congruent copies \(X,Y\subset\Lambda_P\) meet an internal composant of \(X\), they are equal. To see it, either \(Y\subset X\), or \(Y\) is a continuum meeting that internal composant and the complement of \(X\). In the latter case it meets every composant of \(X\); the at-most-four-component bound for the intersection of two compact connected subsets of \(\Lambda_P\) gives \(X\subset Y\). Congruent compact sets cannot be in a strict inclusion: an isometry carrying a compact set into itself restricts to an onto isometry of that compactum (e.g. iterating an omitted point would give infinitely many uniformly separated points). This proves equality in both cases.
+
+Let
+\[
+                 \mathcal P_P(D)=\{g\in{\rm E}(2):gD\subset\Lambda_P\}.
+\]
+It is compact by boundedness of the true seam, compactness of the orthogonal parts, and closedness. The full stabilizer of \(D\) is finite: it fixes its unique circumcenter, hence embeds as a closed subgroup of \(O(2)\); an infinite such subgroup contains every rotation. The circular orbit of a point other than its center would be a Jordan loop in the single material frontier originally containing \(D\), which is impossible in the three-wild-core reduction.
+
+Suppose a nondegenerate continuum \(H\) of placing frames existed. Inside it take a nondegenerate subcontinuum \(H'\) of sufficiently small diameter that \(g,h\in H'\) with \(g^{-1}h\in{\rm Stab}(D)\) must be equal. This follows from finiteness of the stabilizer and boundary bumping in a small closed neighborhood. Pick a nondegenerate compact proper subcontinuum \(C\) contained in one internal composant of \(D\): each composant is dense and continuum-wise connected by its defining proper subcontinua. The evaluation
+\[
+             H'\times C\ \longrightarrow\ \Lambda_P,\qquad(g,z)\longmapsto gz
+\]
+is injective. In fact a coincident pair \(gz=hw\) lies in an internal composant of \(gD\), so \(gD=hD\), whence \(g=h\) by choice of \(H'\); then \(z=w\).
+
+Here is a direct obstruction to this product, without any dimension theorem. Choose three distinct frames in \(H'\) and three distinct points in \(C\). The three row continua (their copies of \(C\)) are disjoint. The three column continua (the evaluations of \(H'\) at the three fixed points) are disjoint. Each row meets each column in exactly one point and all nine are distinct, by the injection. For the union \(L\) of these six continua, the reduced Mayer–Vietoris sequence gives \(\dim\check H^1(L)\ge (9-1)-(3-1)-(3-1)=4\). Yet \(L\subset\Lambda_P\): each of its open complementary components contains an entire one of the four connected open colors with dense union. There are at most four such components, so Alexander duality gives \(\dim\check H^1(L)\le3\). This rules out \(H\): \(\mathcal P_P(D)\) is totally disconnected as asserted, without any finiteness assumption on the rotations appearing in actual words or their limits.
+
+The compact configuration space may still be large, with uncountably many parameters, and total disconnectedness of the parameter space must not be confused with total disconnectedness of the body or its genuine triple-bad return.
