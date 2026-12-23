@@ -1,0 +1,271 @@
+// One true square-corner tip, normalized by dihedral symmetry. Compile this file.
+// The complete Round 37 closed-apex verifier is reused unchanged.
+#define main standard_square_verifier_main
+#include "check_square_closed_apices.cpp"
+#undef main
+
+// A candidate *closed frontier* edge. A foreign incidence at a true square
+// corner must continue on its opposite site even if that site is on the
+// triangle rim (the true angle there is at least pi, never another tip).
+bool seam_edge(int tag,int i,V z,I dz,int depth,bool require_next,const Motion m[]){
+ const Motion&a=m[i]; V w=tag?a.g(z):a.f(z); I ew=dz+a.e+pad;
+ I margin=tag?sm(w):hm(w); if(margin < -ew)return false;
+ if(!depth||(!require_next&&margin<=ew))return true;
+ for(int j=0;j<3;j++)if(j!=i&&seam_edge(1-tag,j,w,ew,depth-1,false,m))return true;
+ return false;
+}
+// If a positive conditional step is used, the site and its relevant image
+// are true host points. Upper/lower bounds use a nominal interior inverse
+// or forward evaluation, or assume a true legal image in a miss test.
+struct Wt{int lo,hi;};
+Wt weight(int tag,int i,V z,I dz,int depth,const Motion m[]){
+ auto&a=m[i]; V w=tag?a.g(z):a.f(z); I dw=dz+a.e+pad;
+ I mar=tag?sm(w):hm(w); if(mar < -dw)return {0,0};
+ if(!depth)return {0,12};
+ bool inside=mar>dw;
+ int l=inside?12:0,u=12;
+ for(int j=0;j<3;j++)if(j!=i){auto q=weight(1-tag,j,w,dw,depth-1,m); l-=q.hi;u-=q.lo;}
+ if(!inside)l=0;
+ return {max(0,l),max(0,u)};
+}
+I gateLeaves=0;
+bool gateFail(int mode,const Box &B,const Motion m[],I W){
+ int ds=W>D/9?1:W>D/16?2:W>D/25?3:W>D/38?4:5;
+ int a=-1,c=-1;
+ auto has=[](int i,int t){return ((t+4-fr[i])%4)<nz[i];};
+ for(int i=1;i<3;i++){if(has(i,0))a=i;if(has(i,2))c=i;}
+ if(a<0||c<0||a==c)abort();
+ int bits[4]={0,0,0,0};
+ for(int t=0;t<4;t++)for(int i=0;i<3;i++) {
+    if((i==0 && t!=1)||(i>0&&!has(i,t)))continue;
+    if(!seam_edge(1,i,Z4[t],0,ds,true,m))continue;
+    bits[t]|=1<<i;
+ }
+ for(int t=0;t<4;t++)if(!bits[t])return true;
+ if(W<D/6){
+   for(int t=0;t<4;t++){
+     int l=0,u=0;
+     for(int i=0;i<3;i++){
+       if(i==0&&t==0){l+=2;u+=2;continue;}
+       if(!(bits[t]&(1<<i)))continue;
+       auto q=weight(1,i,Z4[t],0,min(ds,4),m);
+       if(q.lo>q.hi)return true;
+       l+=q.lo;u+=q.hi;
+     }
+     if(l>3||u<3)return true;
+   }
+ }
+ // Protected complete true sides. The C-owner alone occupies C and the
+ // A-foreign owner occupies the AD-germ, whereas label 0 occupies the
+ // AB-germ. If 0 actually owns B it holds the whole AB: both other labels
+ // meet an off-AB rim point absent from 0 (the AD germ and true C).
+ // If the C-owner owns D it holds CD: the other two own A, absent from it.
+ // If the A-foreign owner owns D it holds AD: 0 meets the AB germ missing
+ // from it, the C-owner meets C missing from it.
+ auto seg=[&](int i,int k){
+   V end=Z4[(k+1)%4],start=Z4[k];
+   int div=W>D/12?4:W>D/26?8:16;
+   for(int t=1;t<div;t++){
+     V q=start+(end-start)*(t*D/div);
+     if(!seam_edge(1,i,q,4,ds,false,m))return false;
+     if(W<D/10){
+       V p=m[i].g(q);
+       if(forced(0,p,m[i].e+pad+4,i,m,ds>=3?2:1))return false;
+     }
+   }
+   return true;
+ };
+ // If these segments cannot exist, rule out the corresponding owner of
+ // their far endpoint; the resulting sets must still cover all corners.
+ if((bits[1]&1)&&!seg(0,0))bits[1]&=~1;
+ if((bits[3]&(1<<c))&&!seg(c,2))bits[3]&=~(1<<c);
+ if((bits[3]&(1<<a))&&!seg(a,3))bits[3]&=~(1<<a);
+ if(!bits[1]||!bits[3])return true;
+ // Every triangle side is covered by its two endpoint labels. The two
+ // complete image segments from its ends admit a single switch jointly.
+ if(W<D/5){
+   const int div=W>D/16?8:W>D/28?16:32;
+   for(int i=0;i<3;i++){
+    int j=(i+1)%3; bool lostI=false;
+    for(int t=1;t<div;t++) {
+     V q=m[i].v+(m[j].v-m[i].v)*(t*D/div);
+     if(!lostI&&!seam_edge(0,i,q,50,ds,false,m))lostI=true;
+     if(lostI&&!seam_edge(0,j,q,50,ds,false,m))return true;
+    }
+   }
+ }
+ return false;
+}
+
+constexpr int MESH=65536;
+struct Iv{int l,r;};
+bool linecut(I a,I b,I cap,Iv &J){
+ if(a<=cap&&b<=cap)return true;
+ if(a>cap&&b>cap)return false;
+ if(a<=cap){int u=int((__int128)(cap-a)*MESH/(b-a))+2;J.r=min(J.r,u);}
+ else {int u=int((__int128)(a-cap)*MESH/(a-b))-2;J.l=max(J.l,u);}
+ return J.l<=J.r;
+}
+// Strictly transverse rim hits at a nonterminal prefix occur only for
+// finitely many root parameters per fixed pose and finite word tree.
+// Retain a possible tangent return without imposing any next label.
+void intervalWords(int tag,int i,V x,V y,I err,I ang,I orig,Iv J,int left,const Motion m[],vector<Iv>& out){
+ if(J.l>J.r)return;
+ const Motion &mot=m[i];V u=tag?mot.g(x):mot.f(x),v=tag?mot.g(y):mot.f(y);
+ I dp=err+mot.e+pad,ag=ang+mot.delta+80;int nf=tag?3:4;I c=tag?R/2:H;
+ I va[4],vb[4];for(int j=0;j<nf;j++){
+   V n=tag?E[j]*(-D):N[j];va[j]=n.dot(u);vb[j]=n.dot(v);
+   if(!linecut(va[j],vb[j],c+dp,J))return;
+ }
+ if(left==1){out.push_back(J);return;}
+ for(int j=0;j<nf;j++)if(abs(vb[j]-va[j])<=orig*ag/D+800){
+   Iv B=J;if(linecut(-va[j],-vb[j],-c+dp,B))out.push_back(B);
+ }
+ for(int k=0;k<3;k++)if(k!=i)intervalWords(1-tag,k,u,v,dp,ag,orig,J,left-1,m,out);
+}
+vector<Iv> continuum(int tag,int i,V x,V y,I e,int depth,const Motion m[]){
+ vector<Iv> a,b;I len=rad(y-x)+180;
+ intervalWords(tag,i,x,y,e+180,0,len,{0,MESH},depth,m,a);
+ sort(a.begin(),a.end(),[](const Iv&u,const Iv&v){return u.l<v.l||(u.l==v.l&&u.r<v.r);});
+ for(auto v:a){if(b.empty()||v.l>b.back().r+1)b.push_back(v);else b.back().r=max(b.back().r,v.r);}return b;
+}
+int initial(const vector<Iv>& b){return (!b.empty()&&b.front().l<=0)?b.front().r:0;}
+int terminal(const vector<Iv>& b){return (!b.empty()&&b.back().r>=MESH)?b.back().l:MESH;}
+bool complete(const vector<Iv>& b){return initial(b)>=MESH;}
+bool packetFail(int mode,const Motion m[],I W){
+ auto has=[](int i,int k){return (k+4-fr[i])%4<nz[i];};int donor=has(1,0)?1:2,c=3-donor;
+ int dep=W>D/10?2:W>D/18?3:W>D/27?4:W>D/45?5:6;
+ for(int i=0;i<3;i++){int j=(i+1)%3;auto f=continuum(0,i,m[i].v,m[j].v,30,dep,m);
+   if(complete(f))continue;auto b=continuum(0,j,m[i].v,m[j].v,30,dep,m);
+   if(initial(f)+2<terminal(b))return true;
+ }
+ for(int q=0;q<2;q++){
+   int i=q?donor:0,k=q?3:1;
+   int L=initial(continuum(1,i,Z4[0],Z4[k],5,dep,m));
+   if(L==MESH)L+=initial(continuum(1,i,Z4[k],Z4[2],5,dep,m));
+   int R0=MESH+terminal(continuum(1,c,Z4[k],Z4[2],5,dep,m));
+   if(R0==MESH)R0=terminal(continuum(1,c,Z4[0],Z4[k],5,dep,m));
+   if(L+2<R0)return true;
+ }
+ if(!has(c,1)){
+   int j=m[0].s==1?1:2; V q=m[0].g(Z4[1]);
+   if(!complete(continuum(1,0,Z4[0],Z4[1],5,dep,m)))return true;
+   // The starting source point's displacement is at most mot[0].e+pad;
+   // a variation of it also affects the wing direction, so the angular
+   // test is disabled on this subsegment by leaving the original length
+   // test to exact fixed primary segments only.
+   vector<Iv> z;intervalWords(0,j,q,m[j].v,m[0].e+pad+230,D,rad(m[j].v-q)+3000,{0,MESH},dep,m,z);
+   sort(z.begin(),z.end(),[](auto a,auto b){return a.l<b.l;});
+   int u=0;for(auto a:z){if(a.l>u+1)break;u=max(u,a.r);}if(u<MESH)return true;
+ }
+ return false;
+}
+
+
+struct RBar {int i,facet;V u,v; bool accU,accV;};
+static V mixPoint(V a,V b,int k){return a+(b-a)*(I(k)*D/MESH);}
+bool inverseCross(const Motion m[],I W){
+ auto has=[](int i,int k){return (k+4-fr[i])%4<nz[i];};
+ int donor=has(1,0)?1:2,c=3-donor;
+ int depth=W>D/10?2:W>D/19?3:W>D/30?4:W>D/55?5:6;
+ auto knownAcc=[&](int i,int k){
+   if(k==0)return i==0||i==donor;
+   if(k==2)return i==c;
+   int bs=(k==1)?1:0;
+   for(int j=1;j<3;j++)if(has(j,k))bs|=1<<j;
+   return bs==(1<<i);
+ };
+ vector<RBar> bars;
+ auto walk=[&](int i,int u,int v,int w,int amount){
+  auto single=[&](int a,int b,int len){
+    if(len<=5)return;
+    int facet=(a+1)%4==b?a:b;
+    bool complete=(len>=MESH);V z=complete?Z4[b]:mixPoint(Z4[a],Z4[b],len-3);
+    bars.push_back({i,facet,Z4[a],z,knownAcc(i,a),complete&&knownAcc(i,b)});
+  };
+  single(u,v,min(MESH,amount));if(amount>MESH)single(v,w,amount-MESH);
+ };
+ for(int q=0;q<2;q++){
+   int i=q?donor:0,k=q?3:1;
+   int L=initial(continuum(1,i,Z4[0],Z4[k],5,depth,m));
+   if(L==MESH)L+=initial(continuum(1,i,Z4[k],Z4[2],5,depth,m));
+   int R0=MESH+terminal(continuum(1,c,Z4[k],Z4[2],5,depth,m));
+   if(R0==MESH)R0=terminal(continuum(1,c,Z4[0],Z4[k],5,depth,m));
+   if(L+2<R0)return true;
+   // At one exact switch i -> c; outer endpoint ranges give forced closed prefixes
+   // and suffixes. R0 <= actual switch <= L in MESH units along 0,k,2.
+   walk(i,0,k,2,R0);walk(c,2,k,0,2*MESH-L);
+ }
+ auto miss=[&](int tag,int j,V p,I e){
+     if(!seam_edge(tag,j,p,e,depth,false,m))return true;
+     return W<D/16&&forced(tag,p,e,j,m, W<D/30?2:1);
+ };
+ for(auto a:bars)for(auto b:bars)if(a.i<b.i){
+   const Motion &f=m[a.i],&g=m[b.i];
+   V au=f.g(a.u),av=f.g(a.v),bu=g.g(b.u),bv=g.g(b.v);
+   I T=f.e+g.e+4*max(f.delta,g.delta)+7*pad;
+   I a0=H-N[b.facet].dot(g.f(au)),a1=H-N[b.facet].dot(g.f(av));
+   I b0=H-N[a.facet].dot(f.f(bu)),b1=H-N[a.facet].dot(f.f(bv));
+   if(!((a0>T&&a1< -T)||(a1>T&&a0< -T)))continue;
+   if(!((b0>T&&b1< -T)||(b1>T&&b0< -T)))continue;
+   if((a0>0?a.accU:a.accV)||(b0>0?b.accU:b.accV))return true;
+   if(miss(0,b.i,a0>0?au:av,f.e+2*pad)||miss(0,a.i,b0>0?bu:bv,g.e+2*pad))return true;
+ }
+ return false;
+}
+bool triangleStarCell(int tag,V z,I h,int level,int depth,const Motion m[],bool mass){
+ I dz=(143*h)/100+300;
+ if((tag?hm(z):sm(z))< -dz)return false;
+ for(int i=0;i<3;i++)if(!seam_edge(tag,i,z,dz,depth,false,m))return false;
+ if(level<=1&&mass&&(forced(tag,z,dz,0,m,2)||forced(tag,z,dz,1,m,2)))return false;
+ if(level<=0)return true;
+ I p=(h+1)/2;
+ for(int u:{-1,1})for(int v:{-1,1})
+   if(triangleStarCell(tag,{z.x+u*p,z.y+v*p},p,level-1,depth,m,mass))return true;
+ return false;
+}
+bool genuineTriplesMissing(const Motion m[],I W){
+ int depth=W>D/13?2:W>D/26?3:W>D/45?4:5;
+ int level=W>D/20?4:W>D/42?5:6;
+ return !triangleStarCell(0,{0,0},R+200,level,depth,m,W<D/24)
+    || !triangleStarCell(1,{0,0},D+200,level,depth,m,W<D/24);
+}
+
+int runmode;
+void search_gate(Box B,Stats&st,int d,int stop){
+ if(d==7){if(visited++%parts!=part)return;owned++;}
+ st.depth=max(st.depth,d); st.nodes++;
+ if(d<30||d%3==0){if(!reduce_box(B)){st.h++;return;}}
+ if(d>=7){
+   Motion m[3];I W=0;for(int i=0;i<3;i++){build(i,B,m[i]);W=max(W,m[i].e);}
+   if(W<=D/3&&((W<D/8&&inverseCross(m,W))||packetFail(runmode,m,W)||gateFail(runmode,B,m,W)||(d%3==0&&W<D/9&&genuineTriplesMissing(m,W)))){++gateLeaves;st.two++;return;}
+   // valid() repeats some safe contractions; the two may simply be
+   // interleaved (all upper rows remain enclosures on every smaller box).
+   if(!valid(B,st,d))return;
+ }
+ if(d>=stop){st.print();for(auto k:B.p)printf("%lld ",(long long)k.mid()); puts("");exit(1);}
+ int k=0;I best=-1;for(int i=0;i<9;i++){I w=B.p[i].w()*(i%3==0?2:1);if(w>best){best=w;k=i;}}
+ Range old=B.p[k];if(best<=2){st.live++;return;}
+ B.p[k].hi=old.mid();search_gate(B,st,d+1,stop);
+ B.p[k]={old.mid(),old.hi};search_gate(B,st,d+1,stop);
+}
+
+int main(int argc,char**argv){
+ if(argc!=3&&argc!=5)return 2;
+ int mode=stoi(argv[1]),signs=stoi(argv[2]);
+ if(mode<0||mode>=5||signs<0||signs>=8)return 2;
+ static const int list[5][2]={{4,10},{6,11},{10,11},{8,10},{9,11}};
+ init(); Box B={}; part=argc==5?stoi(argv[3]):0;parts=argc==5?stoi(argv[4]):1;if(part<0||parts<1||part>=parts||parts>128)return 2;Stats st;
+ for(int i=0;i<3;i++){
+    const int code=i?list[mode][i-1]:9,n=code/4,k=code%4;
+    nz[i]=n; fr[i]=k; E5[i]=n==1?Z4[k]:N[k];
+    if(n==2){X[i]={H,H};Y[i]={-2*H,0};vm[i]=4641018;}
+    else {X[i]={D,0};Y[i]={-D,D};vm[i]=13290495;}
+    B.s[i]=signs>>i&1?-1:1;
+    B.p[3*i]={-vm[i],vm[i]};B.p[3*i+1]=B.p[3*i+2]={0,D};
+ }
+ B.p[0]={4641015,4641018};B.p[1]={4226496,4226499};B.p[2]={0,0};
+ runmode=mode;search_gate(B,st,0,86);
+ printf("%d %d %d %d %lld %lld %lld ",mode,signs,part,parts,visited,owned,(long long)gateLeaves);st.print();
+ return st.live==0?0:1;
+}
