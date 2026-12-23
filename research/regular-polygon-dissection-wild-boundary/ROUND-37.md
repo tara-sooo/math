@@ -4,6 +4,14 @@ Active branch: `research/regular-polygon-dissection-wild-native-round-37`. Paren
 
 The mathematical goal and the model are unchanged: distinct equal-area regular polygonal hosts, arbitrary compact pieces with disjoint interiors, rotations, translations and reflections allowed; bound the *total number of interior components*, not the number of motions or of closures. There is no regularity or measure assumption on boundaries.
 
+## Current verified state (23 December)
+
+* **[Every actual triangle material has positive separation from its opposite side](round-37/triangle_square_all_actual_opposite_contacts_excluded.md)** in any proposed three-core triangle–square realization, all poses, arbitrary boundaries and reflections. Final paper `af62ecd5`; 48 last subcases independently replayed. This is not a claim about the model's outer masks. All earlier nonzero-contact records below are historical.
+* **[In one of the two placements, the three actual materials must have a nondegenerate common continuum](round-37/full_orbits_recur_to_infinite_physical_triples.md)**, independent mathematical audit, fixed `fb9e3e94`. Proof: two singleton triples would isolate all branching in a finite bad component, while a finite component at one true triangle vertex must have all three true triangle vertices as leaves by 60°–90° conservation. The full-orbit recurrence needed in this proof applies to arbitrary pairs. Do not assume that the resulting continuum itself consists of triply bad points.
+* [A tip on the square rim has exactly two material germs](round-37/every_square_rim_tip_is_a_two_material_wedge.md), and [a missing finite mask at an interior landed tip](round-37/geometric_binary_tip_and_collision_limits.md) forces a 60°/300° two-color chart. The latter has not been established for every tip. [One true square corner: 306 completed shards](round-37/one_corner_partial_306_shards.txt) names all 14 still outstanding.
+* For arbitrary hosts, [equal bad supports under a genuine relative mirror](round-37/equal_majority_true_mirror_forces_opposite_bad_continuum.md) force a **nondegenerate genuine opposite triple-bad** continuum; both proof and finite-nonempty case independently checked. The hypotheses differ from the unconditional triangle–square result on **physical** common contact above. [Finite odd relative rotation](round-37/finite_odd_rotation_requires_six_minority_ends.md), [strict finite physical sector ledger](round-37/strict_fixed_radius_hall_and_physical_theta.md), and [three anchored compact walls](round-37/anchored_wall_components_and_baire_test.md) give additional independent reductions.
+* The whole unrestricted theorem is not yet proved. For triangle–square, three interior tip images or one tangential boundary image, with three actual opposite-side clearances and at least one nondegenerate ordinary common contact, remain. Two hosts with both counts at least four remain open. The snapshot below records the order of the work rather than superseding this status.
+
 ## What is proved at the parent
 
 * Equilateral triangle versus regular (m)-gon, (m\ge5), excluded even for three prescribed-isometry fractional allocations; the separate ranges and certificate dependencies are listed in Round 36. The square is not included.
@@ -13,7 +21,7 @@ The mathematical goal and the model are unchanged: distinct equal-area regular p
 
 1. Triangle–square: classify which true square vertices and ordinary rim points can belong to the three actual triangle masks, preserving the opposite-side cut. Source side (2/3^{1/4}), altitude (3^{1/4}<\sqrt2) in the unit square scale.
 2. Triangle–square: build honest pose exclusions for continuous families, especially unrestricted interior images of source tips. Distinguish fractional transport obstructions from conclusions using connected interiors.
-3. Triangle–square: use planar separation and actual connected material to recover rim/switch structure not implied by the comparison diameters. In particular the opposite tip's material cannot be assumed physically absent on a source side.
+3. Triangle–square: use planar separation and actual connected material to recover rim/switch structure not implied by the comparison diameters. This was the initial research question; physical absence has since been proved for all three opposite contacts (see above).
 4. Both counts at least four: separate the nonzero and zero (resonant) signed-defect paths. Work on actual physical bad-only orbits and realizable contact, not unfiltered group orbits.
 
 [Resume and checks](round-37/RESUME.md). New claims get dedicated proof files and independent review; an index entry is not a verification. The whole theorem and its Lean formalization are still open.
