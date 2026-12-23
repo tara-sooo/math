@@ -1,0 +1,42 @@
+# Counting the real corner leaves that cannot have finite orbit
+
+**General obstruction, all handedness choices.** Let \(P_n,P_m\) be distinct equal-area regular polygons in the three-regular-closed-core residual. Take \(P_n\) to be the one of strictly **larger diameter**; the [diameter theorem](../round-33/diameters_and_generic_rim.md) ensures the diameters differ. This choice is not by mere side-count parity. Put
+\[
+ d=\gcd(n,m),\qquad
+ c=\begin{cases}2&d=1,\ n\text{ even},\\ d&\text{otherwise},\end{cases}
+ \qquad e=2n-3\lfloor n/2\rfloor.
+\]
+Let \(L_\infty\) be the number of **distinct actual exclusive true \(n\)-vertices** in infinite full physical components. Count only physical sites in the prescribed, tagged three-motion graph, not words, frames, or potential incidences in geometric masks. We do not assert that those infinite vertices belong to different components.
+
+* If the two physical triple sets \(K_n,K_m\) are finite, then \(L_\infty\ge e-2c-5\) (a negative bound is vacuous). If \(t=|K_n|+|K_m|\) is known, 5 may be replaced by \(t\). In particular if \(e>2c+5\), every putative counterexample has a nondegenerate continuum of physical triple points in one tag **or** an exclusive true vertex on the larger host with infinite full component. Under the latter finite-triple alternative there are at least \(e-2c-5\) such vertices. By [physical recurrence](full_orbits_recur_to_infinite_physical_triples.md), a simple ray from each accumulates on a true triple of infinite full orbit; exact visitation of that limiting site is not inferred.
+* If all physical triples in both tags form a finite set and every one is simultaneously bad for all three materials, a necessary condition is \(e\le 2c\). Thus whenever \(e>2c\), this possibility, including the case of one singleton in each tag, is excluded **without classifying any relative angle/motion**. More sharply, whenever every physical triple in both tags is finite, the number of larger-host exclusive vertices in finite components is at most \(2c+t_f\), with \(t_f\) counting only physical degree-three sites in the distinct finite components containing such vertices. A finite component already saturated on bad edges and of minimum degree two contributes no usable leaf. The first bullet does not assume all full components are finite.
+
+For example \((n,m)=(19,21)\) has the larger diameter at 19 (odd-count monotonicity), \(d=1,c=1,e=11\). If its triple sets are finite there are at least **four** actual exclusive 19-vertices with infinite orbit. For \((n,m)=(20,26)\), even-count monotonicity gives larger diameter at 20; \(d=c=2,e=10\) forces at least one. For \((3,4)\) the stronger singleton obstruction of the [recurrence paper](full_orbits_recur_to_infinite_physical_triples.md) gives the same three-leaf contradiction with \(e=3,c=1\). None of these statements says that an infinite component or a nondegenerate triple continuum cannot exist.
+
+## 1. A two-budget corner count
+
+In any finite full physical component \(E\), let \(a(E),b(E)\) count its true vertices in the two tags. The total angle on one tag equals the total angle on the other: choose sufficiently small, disjoint same-radius disks enclosing its sites in each tag. A closed label absent at a center misses the entire small disk; each incident actual label maps its disk onto its mate's. Both area marginals of the material-supported splitting, restricted to these saturated unions of disks, give equal total tangent-sector area. See the [fixed-radius proof](strict_fixed_radius_hall_and_physical_theta.md). This works at true rim points as well as interior points, including nontrivial point stabilizers, for arbitrary compact piece boundaries.
+
+Subtract integer multiples of \(\pi\), using true corner angles \(\pi-2\pi/n,\pi-2\pi/m\). Then
+\[
+               A-B\in\tfrac12\mathbb Z,\qquad A=a(E)/n,\ B=b(E)/m.
+\]
+In particular \(2dA\) is integral: the class of \(2A=2B\) in \(\mathbb R/\mathbb Z\) is annihilated by both \(n\) and \(m\), hence by \(d\). Also a number that is simultaneously a possible \(A\) and \(B\) belongs to \(d^{-1}\mathbb Z\).
+
+Consider any collection of pairwise distinct **finite** components with \(a(E)>0\), even if some other corners have infinite orbit. Their nonnegative \(A\)'s and \(B\)'s each sum to at most one. If \(d>1\) and there were \(d+1\) or more such components, at least two would have \(2dA=1\); with at most one unit among \(d+1\) positive integers their sum would be at least \(2d+1\). For these two, \(A=1/(2d)<1/2\). The other fraction cannot equal \(A\), since \(A\notin d^{-1}\mathbb Z\). The only permitted \(B\in[0,1]\) is \(1/2+A\), and two of them exhaust *more* than the whole target corner budget. Contradiction. For \(d=1\) the only positive fractions on the \(n\)-tag are \(1/2\) and \(1\). An odd \(n\) cannot use \(1/2\), and for an even \(n\) there are at most two components. This proves the bound \(c\), without replacing a necessary congruence by a sufficient realization rule.
+
+## 2. Physical leaves and triple sites
+
+The [larger-diameter incidence count](../round-33/diameters_and_generic_rim.md#2-the-larger-mouth-of-the-vertex-diameter-graph-forces-exclusive-rim-arcs) yields at least \(e\) actual exclusive vertices on the \(n\)-tag: none of the three owners can carry two endpoints of a diameter into the smaller host. Its independent set on the diameter graph has at most \(\lfloor n/2\rfloor\) vertices (matching when \(n\) even, odd cycle when \(n\) odd). Nonexclusive vertices require at least two incidences; subtract from the total. Each exclusive vertex is a genuine degree-one site, even if some unoccupied geometric mask contains it.
+
+For a finite connected multigraph with positive degrees at most three,
+\[
+                  \#\{v:\deg v=1\}\ \le\ 2+\#\{v:\deg v=3\}.
+\]
+This is the degree sum and \(|E|\ge|V|-1\); parallel labeled edges cause no exception. Apply it to just those finite components which contain exclusive \(n\)-vertices. There are at most \(c\). The sum of their physical degree-three sites is \(t_f\) as above, since one edge is present for each actual owning label, including if two labels have the same neighbor. It follows that \(e-L_\infty\le 2c+t_f\) (there may in fact be more than \(e\) exclusive vertices).
+
+The geometric two-isometry obstruction guarantees each named material has genuine exclusive rim on at least one tag. In the established nonempty-pair residual the [R14 ledger combined with that obstruction](https://github.com/tara-sooo/math/blob/8b3fc73844ec69dc242a97f0d94cdcbb8691a987/research/regular-polygon-dissection-wild-boundary/round-37/no_two_isometry_mutual_solid_covers.md) gives \(c(K_n)+c(K_m)\le5\). If both triple sets are finite, all their components are singleton sites, so \(t_f\le t\le5\). Conversely if either triple set is infinite, that finite bound on its component count already gives a nondegenerate continuum in it.
+
+If every physical triple is among finitely many simultaneous triple-bad sites, each such site's bad-only component is finite [R35](../round-35/finite_triple_cycles.md); it has no absent full edge at a bivalent site, because an additional owner would make a full triple with a nonbad owner. The component is therefore a saturated full component of minimum degree two. It cannot contain an exclusive vertex. Every physical triple is now in a finite full component, so [full recurrence](full_orbits_recur_to_infinite_physical_triples.md) makes *all* full components finite. For the chosen leaf components \(L_\infty=t_f=0\), proving the second bullet. For two singleton full triples the existence of one three-bad site [R34](../round-34/no_triple_bad_normalization.md) and the odd-degree handshake in its finite bad component give both three-bad sites in the same component, as in the recurrence proof. No such conclusion was assumed for a general finite set of triples with a good owner.
+
+**Strategy boundary.** Absolute angular finiteness, a true-rim line genericity hypothesis, signed outer-rim defect, and a finite polygonal reallocation are not used. No genus, rectifiable frontier length, or zero area of any material seam is used. When \(e\le2c\) the counting argument need not rule anything out; it gives no example of a dissection.
