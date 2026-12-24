@@ -1,0 +1,15 @@
+# Final seven missing d10 root cells: one entire true-square-corner landing, all chart/mirror parameters.
+# Source check_corner_correlated_frontier_gates.cpp at 8ad3b0e56a74cb4a3783aedf7cc32b6244c211e8, immutable base check_square_closed_apices.cpp at 077966d721500b96a007e735a8cf4e0d8cefdcfc. This is the correct checker filename for the four earlier overlapping e8dc91fc rows as well.
+# The local working program was compared with that source modulo its first comment/trailing newline, and the entire base header matched. Each of these ten runs returned exit status 0, live=0 before recording. These are unconditioned physical true-corner tests; three distinct owners of three complete target edges is NOT assumed.
+# Layout: mode signs j 128 d b visited owned extra_gates nodes linear one other live max_depth.
+# Prefix d=10, b=235 for j=97 alone was split into four d=12 children 235+1024*k; an individual wall-clock timeout on the parent is NOT a proof and was not counted. Last ten rows: 582052 visits incl repeated prefixes, max depth 42. Use WITH c7aa5fa6, dad7898f, 9d1bb3fc, NOT with the overlapping e8dc91fc supplement.
+2 0 105 128 10 235 128 1 23825 110122 128 0 54865 0 40
+2 0 97 128 10 1007 128 1 2544 8454 0 0 4159 0 39
+2 0 97 128 10 239 128 1 17582 87210 0 0 43537 0 41
+2 0 97 128 10 491 128 1 21302 104300 0 0 52082 0 41
+2 0 97 128 10 495 128 1 25356 126616 0 0 63240 0 41
+2 0 97 128 10 747 128 1 2447 7094 0 0 3479 0 39
+2 0 97 128 12 1259 128 1 8 170 0 0 16 0 24
+2 0 97 128 12 2283 128 1 17868 74520 0 0 37191 0 42
+2 0 97 128 12 235 128 1 10 174 0 0 18 0 24
+2 0 97 128 12 3307 128 1 16782 63392 0 0 31627 0 42
