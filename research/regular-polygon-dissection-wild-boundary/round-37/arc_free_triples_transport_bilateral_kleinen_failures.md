@@ -12,7 +12,7 @@ No finite bad-component, finite-angle, singleton-triple, or other tameness assum
 
 ## 1. Locality at a true cofrontier
 
-The wild cores have a regular closed material with its connected open interior and connected exterior; their common frontier \(F\) is a cofrontier. Every proper compact subset of \(F\) is nonseparating. Indeed a point of \(F\) left out provides a neighborhood joining the open material to the exterior, and every remaining frontier point outside the compact subset lies in that same complementary component. These are the [R16 planar frontier facts](../round-16/planar_subcontinua_and_slit_catalog.md); the direct argument also establishes the fact for the compacta used here. A good material point has a neighborhood in which its frontier is a Jordan arc.
+The wild cores have a regular closed material with its connected open interior and connected exterior; their common frontier \(F\) is a cofrontier. Every proper compact subset of \(F\) is nonseparating. Indeed a point of \(F\) left out provides a neighborhood joining the open material to the exterior, and every remaining frontier point outside the compact subset lies in that same complementary component. These are the [R16 planar frontier facts](../round-16/slit_contact_dynamics.md); the direct argument also establishes the fact for the compacta used here. A good material point has a neighborhood in which its frontier is a Jordan arc.
 
 If \(P\subset E\subset F\) are compacta, \(P\) is connected, and \(q\in P\), then
 \[
