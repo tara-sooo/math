@@ -1,0 +1,60 @@
+# Two true adjacent bars: a second hinge forces a Jordan curve, without enumeration
+
+**Results.** Consider an area-one triangle–square witness in the usual three connected, non-Jordan, regular-closed core reduction. Write the square corners A,B,C,D in cyclic order. Suppose AB is wholly owned by 0, DA wholly by 1, B,D,C exclusive to 0,1,2, respectively, and A shared by 0 and 1. This is the remaining two-sided chain of [the square rim alternative](actual_square_rim_dominoes.md); [three different whole edges in different materials have already been excluded](three_distinct_full_square_edge_owners_impossible.md).
+
+1. For **every** placement, if the two inverse full edges meet transversely in their relative interiors, their two source directions *from the inverse shared corner A toward their outer endpoints* have **strictly negative dot product**. This applies to all movements including independent reflections. In particular in ordinary placements this proper crossing requires the sum of the absolute values of their two tilts from the corresponding source opposite sides to exceed 30 degrees.
+2. If both inverse full edges have absolute sine of that tilt at most 1/16, the two-edge chain is **impossible for all translations, all signs and the entire third angular range**. This band of roughly +/-3.58 degrees about *each* source opposite-side-parallel position has an elementary proof without an LP, area, density, or angle enumeration. It is different from the near-extreme band in [the two-domino packet certificate](two_adjacent_square_dominoes_third_heading_unrestricted.md).
+3. More generally, at any convex target corner of angle gamma between 90 and 180 degrees, under the two-color and accessibility hypotheses precisely stated below, a proper inverse crossing forces **beta+gamma>180 degrees**. Here beta is the angle between the two source directions just specified. In particular at a corner of a regular m-gon, m>=4, beta must be strictly larger than 360/m degrees. This is a crossing obstruction, **not** a claim that those hypotheses or that crossing hold for all regular polygon pairs.
+
+## 1. From a source crossing to two genuine shared target arms
+
+We give the argument for a convex target polygon T and source polygon S in the three-non-Jordan core setting. Material motions are f_i, with inverses g_i. The two adjacent target edges at A are [A,B] of 0 and [A,D] of 1. It suffices to assume the outer endpoints B,D are accessible from their named open material, the third material is absent on both open target edges, both colors own A and have connected true rim traces there that run without a gap from A to any doubly owned point on these edges. The last condition holds for the two-domino square: 1's connected rim contains A and misses B, 0's contains A and misses D, and 2 cannot reach either open edge from C without meeting one of its necessarily absent endpoints. Exclusive outer vertices imply the required accessibility. Alternatively the local proof takes the resulting two genuinely shared initial intervals as a hypothesis.
+
+Suppose the two **finite physical** inverse bars cross at x in both relative interiors. Write a=g_0(A), b=g_1(A), p=|x-a|, q=|x-b|. Let d_0=(x-a)/p, d_1=(x-b)/q. Each bar supports its named material in the pulled-back closed inward half-plane of its genuine target side. By the [physical crossing-support theorem](https://github.com/tara-sooo/math/blob/2548806ce4f2277ee269f8ccca0e45162949dfeb/research/regular-polygon-dissection-wild-boundary/round-37/crossing_support_arms_inaccessible_tails.md), the inward tail of either bar in the **other** support half-plane is in both materials and inaccessible from its own open material, including its positive-length terminal endpoint. It cannot go to its own accessible outer endpoint. Thus the inward tails are [x,a] and [x,b], with a strictly in the second inward half-plane and b strictly in the first. The crossing x belongs to the ordinary interior of S, since a small two-direction diamond from the four physical arms contains a neighborhood of x.
+
+Put q_0=f_0(x) and q_1=f_1(x). These are ordinary target-side points, at distances p,q from A. Neither is exclusive to its named material: exclusivity would give a relative neighborhood, including a small adjacent interval, each point accessible by the ordinary local half-disk of that open material; this is impossible arbitrarily close on the inward tail. By the two-color condition the other label holds it. Therefore **both true target materials contain both [A,q_0] and [A,q_1]**. This last step uses the named continuous rim trace; it is not a conclusion from the two convex masks.
+
+Let e_0,e_1 be the two target directions from A, and n_0,n_1 the inward pulled-back unit normals of the corresponding sides in S. Each material must now contain not only its selected first arm but the **inverse of the other target arm**, rooted at its own preimage of A. All these segments are in the full physical seam: a material inside a supporting half-plane has its true edge on its boundary, and by regular closure no other material's interior can meet it. The shared target arms themselves are on both frontiers. We do not presume that arbitrary transported curves are seams.
+
+## 2. The square: the whole nonobtuse branch makes a literal cycle
+
+Choose orthonormal source coordinates with x=(0,0), d_0=(1,0), n_0=(0,1); no orientation convention is imposed on either motion. Since b is inward for the first half-plane and a inward for the second,
+```
+d_1=(c,-s), n_1=(-s,-c), s=sqrt(1-c*c)>0,
+a=(-p,0), b=(-q*c,q*s).
+```
+The source contains four compulsory seam segments: [a,x], [b,x], the segment a+t(0,1), 0<=t<=q, and b+w(-s,-c), 0<=w<=p. The latter two are the two inverse images just proved compulsory: the square corner is 90 degrees, so the other side points along the inward normal.
+
+If c=0 these four segments form a rectangle. For c>0:
+
+* If q/p<=c, the last segment hits [a,x] at (-q/c,0), at its own parameter q*s/c<=p. Together with the two base portions there is a nondegenerate triangular seam circuit; equality lands at a and still produces the triangle. If q/p>=1/c, interchange the two bars.
+* If c<q/p<1/c, the two new segments meet at parameters t=(q-p*c)/s and w=(p-q*c)/s. They are strictly positive and at most q and p, respectively. For example q*c<p implies the needed p*c/q >= c*c >= 1-s for t<=q (equivalently use 1-s=c*c/(1+s)); the other bound is symmetric. Neither new segment hits the opposite base before this point, by the preceding intersection calculation. Hence these segments and the two bases form a simple quadrilateral in the true seam.
+
+Every resulting cycle is a Jordan curve **through the crossing x in the interior of S**, so is not the entire true rim of S. This contradicts [the only-rim-Jordan theorem for the whole seam](full_physical_seam_has_only_the_true_rim_cycle.md), which applies without a length or local connectivity hypothesis. This proves c<0. In a placement not yet reduced to three non-Jordan materials the same construction would instead force the presence of a Jordan material (under the usual connected-complement and filling conditions).
+
+## 3. Triangle orientation and a whole two-heading region
+
+A full-square-edge owner whose tip does not coincide with an endpoint has its tip projection on the edge, and the projected ray lies in its actual triangle cone. With O_i the orthogonal part, W_i the inward source-tip bisector, and N_i the outward target side normal, write O_i W_i=Rot(delta_i)N_i; then |delta_i|<=30 degrees. The unsigned tilt of the inverse side from the base opposite its own source tip is |delta_i|. This includes ordinary target tangencies. In a corner-apex special chart the signed heading above may be +/-120 degrees; the basic crossing obstruction of section 2 does not use this angular parametrization.
+
+For ordinary headings, let d_i^0 be the unit vector parallel to its source opposite side, **from the other whole-edge owner's triangle tip toward the third triangle tip**. Let n_j^0 be the source normal pointing from the base opposite tip j toward tip j. Equilateral geometry gives d_i^0 dot n_j^0 = -sqrt(3)/2 for i≠j. The source direction on the inverse bar closest to d_i^0 differs by at most |delta_i|; its angle with n_j differs from 150 degrees by at most |delta_i|+|delta_j|<=60 degrees (using the directed representative modulo a full turn). Its dot product with n_j is therefore nonpositive, and the opposite choice is nonnegative. At a proper crossing with a,b the inward ends, d_i dot n_j is strictly negative, so d_i is the **former** direction. The two d_i^0 meet at exactly 60 degrees. Thus beta<=60 degrees+|delta_0|+|delta_1|. Since section 2 requires beta>90 degrees, a proper crossing requires |delta_0|+|delta_1|>30 degrees.
+
+Now assume both absolute sines of the tilts are <=1/16. The earlier purely geometric [barycentric unit-bar lemma](https://github.com/tara-sooo/math/blob/00a682c23275cec2519b0ceb03e7b4f54b90fe37/research/regular-polygon-dissection-wild-boundary/round-37/barycentric_unit_bars_force_true_crossings.md) applies to **each pair of finite full bars**, all signs and all translations. Briefly on each such bar its own barycentric coordinate stays between .19 and .37 while the other two coordinates sweep from below .18 to above .63, in opposite directions. The two chords in the corresponding coordinate rectangle must meet properly. Hence there is no disjoint or merely touching alternative *in this band*. The sum of the two tilts is less than 30 degrees, contradicting the preceding necessary condition. This proves the advertised all-position exclusion with third material and its direction unrestricted.
+
+Outside the band a *noncrossing* pair of inverse full edges is not excluded by this argument. Even in the ordinary sum-at-most-30-degree region only the **properly crossing** branch is uniformly impossible unless a separate condition forces a crossing. No inference that the entire adjacent-domino case or triangle–square case is closed is intended.
+
+## 4. Two transported hinges at an arbitrary nonacute target corner
+
+Let pi/2<=gamma<pi be the true target angle from e_0 to e_1 inside T. In the coordinates of section 2 put beta=angle(d_0,d_1) in (0,pi), S0=sin(beta), E=sin(gamma), K=sin(beta+gamma), J=sin(beta+2 gamma). The same true-seam argument instead gives the new arms
+```
+a+t(cos(gamma),sin(gamma)),         0<=t<=q,
+b+w(cos(beta+gamma),-sin(beta+gamma)), 0<=w<=p.
+```
+Indeed the other target direction is cos(gamma) times the named direction plus sin(gamma) times its inward normal, separately for each of the two named sides. This removes all determinant signs, even if the original maps reverse orientation independently.
+
+If beta+gamma=pi, the two new arms end at a+b and give a nondegenerate parallelogram. Suppose beta+gamma<pi. Then 0<S0<=E, 0<K<E and J<0 (since pi<beta+2 gamma<2 pi). The ray from a hits the line through [b,x] at direction distance p*S0/K and at distance p*E/K from x toward b. Thus if q/p>=E/K it lies on both finite segments, making a triangular Jordan circuit. The symmetric case p/q>=E/K is identical. In the remaining range K/E<q/p<E/K the two new segments intersect at
+```
+t=(q*E-p*K)/(-J),    w=(p*E-q*K)/(-J).
+```
+These are positive. To see t<=q and w<=p, use K^2-E^2=S0*J and hence K^2-E^2-E*J=(S0-E)*J>=0. For example p/q>K/E implies (p/q)*K>=K^2/E>=E+J, exactly t<=q. The previous line-intersection test shows that neither new arm hits the opposite base before this intersection. Their two bases and the new arms yield a simple seam quadrilateral through x. Equality in an extreme-ratio test is already a nondegenerate triangle. Therefore beta+gamma must exceed pi. This argument concerns actual supported segments of the same pair of material motions; a generic crossing of two unrelated traces, or the mere intersection of their solid masks, has no such implication.
+
+The only external geometry used is elementary plane separation; the role and scope of prior external results are recorded in [the transfer audit](global_external_scope_and_proof_transfer.md).
