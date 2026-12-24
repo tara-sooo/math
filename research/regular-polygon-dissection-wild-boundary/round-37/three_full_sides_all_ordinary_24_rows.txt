@@ -1,0 +1,29 @@
+# All 24 ordinary-angle roots for three distinct actual full square side holders.
+# Source: check_three_full_sides_all_angle_interval_dag.mjs fixed a013861aef9b3102c7df0efed72ac8f6e66efa75.
+# node check_three_full_sides_all_angle_interval_dag.mjs all all all ordinary
+# Sign, potentially crossing pair, chart, angular nodes, leaves, LP nodes, maximal bisection depth, cheap contractions, unresolved.
+# The input covers all rotations/reflections/placements when, for each held side, the physical owner's source tip is not one of that side's endpoints. Exceptional endpoint poses are considered separately. This is not the whole compact-piece lower bound.
+0 0 000 6481 3241 95166 17 0 0
+0 1 000 6507 3254 95708 17 0 0
+0 2 000 5847 2924 76563 17 0 0
+1 0 000 8643 4322 106647 20 0 0
+1 1 000 9249 4625 112114 20 0 0
+1 2 000 6895 3448 77923 18 0 0
+2 0 000 8821 4411 108650 16 177 0
+2 1 000 9637 4819 128164 16 181 0
+2 2 000 8821 4411 104782 16 177 0
+3 0 000 9265 4633 110676 17 102 0
+3 1 000 10429 5215 127816 19 104 0
+3 2 000 9265 4633 107896 17 102 0
+4 0 000 8961 4481 118146 17 144 0
+4 1 000 8249 4125 100881 17 141 0
+4 2 000 8247 4124 97114 17 141 0
+5 0 000 9059 4530 119413 18 187 0
+5 1 000 8329 4165 104982 17 185 0
+5 2 000 8329 4165 103125 17 185 0
+6 0 000 9123 4562 117064 18 3 0
+6 1 000 9123 4562 116472 18 3 0
+6 2 000 9933 4967 125640 18 3 0
+7 0 000 7975 3988 111875 17 2 0
+7 1 000 7975 3988 111135 17 2 0
+7 2 000 8751 4376 123496 17 2 0
