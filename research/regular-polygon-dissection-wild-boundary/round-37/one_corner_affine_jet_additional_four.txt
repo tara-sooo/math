@@ -1,0 +1,9 @@
+# Four additional fully completed true square-corner d10 regions (24 December, UTC).
+# d7/macro scheme and earlier disjoint 17: 9d1bb3fc39528ac6541757fe6f0c48b7a31a3358.
+# check_one_corner_affine_jet_frontier.cpp at 8ad3b0e56a74cb4a3783aedf7cc32b6244c211e8; header 077966d721500b96a007e735a8cf4e0d8cefdcfc.
+# Same fields/order as the earlier disjoint 17: mode signs part 128 extraDepth extraBits visited owned gateLeaves nodes h one two live maxDepth. All exits zero.
+# 21/24 with the earlier 17. This is not an all-corner result. The three-distinct-owner conditional result db2db578 is separate.
+2 0 97 128 10 491 128 1 21302 104300 0 0 52082 0 41
+2 0 97 128 10 495 128 1 25356 126616 0 0 63240 0 41
+2 0 97 128 10 239 128 1 17582 87210 0 0 43537 0 41
+2 0 97 128 10 1007 128 1 2544 8454 0 0 4159 0 39
