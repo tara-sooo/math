@@ -1,0 +1,20 @@
+# Strictly finer disjoint supplement to one_corner_expanded_319_macroshards.txt at dad7898f72ba11fc26004b657975841e19a77243.
+# Fixed code check_corner_private_convex_chords.cpp 36c7e5da3ec9b36a72104589d0946a18a9218966; fixed unmodified header 077966d721500b96a007e735a8cf4e0d8cefdcfc. Each line is mode sign j 128 extraDepth extraBits followed by printed enumeration counts, cut/visit counts, zero unresolved and maximum depth. Rebuilt and rerun from the public fixed sources in this new session. Each is a completed proof only on its selected box.
+# The three outstanding post-d7 bit keys (97,107),(97,111),(105,107) each split into 8 at d10: bits=b7+128*w. 17 of those 24 subboxes are in this file. Remaining (j,d10 bits): (97,491),(97,495),(97,235),(97,239),(97,1007),(105,235),(97,747). They all belong to macro (2,0,1); overall complete macrocells still 319/320. Do NOT assert all true-corner poses excluded.
+2 0 97 128 10 107 128 1 23521 68106 0 0 33985 0 39
+2 0 97 128 10 111 128 1 23555 67328 0 0 33596 0 39
+2 0 97 128 10 363 128 1 23376 67224 0 0 33544 0 39
+2 0 97 128 10 367 128 1 23627 67712 1 0 33787 0 39
+2 0 97 128 10 619 128 1 2756 10502 0 1163 4020 0 41
+2 0 97 128 10 623 128 1 2620 11066 0 1238 4227 0 41
+2 0 97 128 10 751 128 1 6307 38770 0 2947 16370 0 42
+2 0 97 128 10 875 128 1 2744 10280 0 1110 3962 0 41
+2 0 97 128 10 879 128 1 2898 11638 0 1271 4480 0 41
+2 0 97 128 10 1003 128 1 8167 44240 0 2715 19337 0 42
+2 0 105 128 10 107 128 1 11970 32444 74 0 16080 0 39
+2 0 105 128 10 363 128 1 173 502 10 0 173 0 27
+2 0 105 128 10 491 128 1 2449 13398 1116 0 5515 0 40
+2 0 105 128 10 619 128 1 2893 9594 0 800 3929 0 41
+2 0 105 128 10 747 128 1 8112 41278 37 2252 18282 0 41
+2 0 105 128 10 875 128 1 77 308 4 0 82 0 27
+2 0 105 128 10 1003 128 1 296 1006 32 80 323 0 35
