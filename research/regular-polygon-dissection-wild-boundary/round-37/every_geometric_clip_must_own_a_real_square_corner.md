@@ -1,0 +1,26 @@
+# Every geometrically clipped triangle slot must own a true square corner
+
+Consider the three-connected-core regular triangle–square problem with arbitrary compact pieces, unmodified boundary hypotheses, and independent direct or reverse placements. In circumradius-one square units, write \(Q=\operatorname{conv}\{1,\mathrm i,-1,-\mathrm i\}\), \(h=\sqrt{2\sqrt3}\) for the triangle altitude, and let \(Y,b\) be the image of a triangle tip and its own forward unit bisector. Define \(\Delta=\max_{q\in Q}b\cdot(q-Y)-h\). A **geometric hit** means \(\Delta\ge0\), *including* mere tangency to the infinite supporting line. This is not an actual opposite-side contact, already impossible.
+
+**Theorem.** In a hypothetical actual three-core placement, each slot with a geometric hit physically owns a true square corner. Therefore, in the all-open or single ordinary-tangency residual, it owns exactly one, adjacent to its clipped maximizer. If any slot has a hit, all three physically own at least one square corner and at least three of the four square corners are exclusive. Moreover, every slot satisfies the sharp-incidence upper bound
+\[
+                  \Delta<2\cos(15^\circ)-\sqrt{2\sqrt3}.
+\]
+“Sharp-incidence” refers to the geometric angle bound, not an optimal cutoff for the full problem. This theorem does not prohibit all singly clipped poses, prove a fractional-only obstruction for those poses, or settle the full \(3,4\) case.
+
+## The previously open zero-depth run
+
+Suppose a geometric hit had no physical square corner. The two other materials cover the four corners in distinct complementary adjacent pairs, and in fact have actual entire opposite square sides. The proof, symmetry normalization, integer enclosure, all three Cartesian charts, quantitative forcing tests and reverse physical frontier recursion are given in [the preceding deep-clip proof](a_deep_geometric_clip_forces_two_bars_and_is_impossible.md), fixed at 1498f5dcf977f59035ff354e383e01d95e27f90e. That note justified the reduction and each test for a zero-corner hit **without** needing any positive depth, but its completed computation imposed a positive depth. Here the new enumeration sets that cutoff to **exactly zero**, so the full chart \(|\sqrt3\tan(\theta/2)|\le .34,\ 0\le p\le .1445,\ |q|\le p\) is used. We do not impose that either other slot be nonclipped, a geometric-only assignment on any connecting side, or even that the hit have any positive-area exterior cap. The strict real-parameter infeasibility is certified for the enclosing continuous boxes, not for samples.
+
+Compile [the unchanged fixed integer verifier](check_one_geometric_clip_without_owned_square_corners.cpp) at bcc19d37e4154e97ef09355b48e50c6164ae92e3:
+```sh
+g++ -O3 -std=c++17 check_one_geometric_clip_without_owned_square_corners.cpp -o check
+for s in 0 1 2 3 4 5 6 7; do ./check "$s" 0 0 1 || exit 1; done
+```
+The [eight complete output rows](one_clip_without_owned_corners_all_8_runs.txt) are fixed at 4aa6bd75d8997746bbf55eeaf5a69f800e10b740: **28,319,232** node visits, **2,368,368** geometric and **11,791,252** other contradictory leaves, maximum depth **46**, all signs returned zero unresolved. Each row satisfies \(\#\text{visits}+1=2\#\text{leaves}\). The eight runs at cutoffs .12 and .072 in the earlier note are superseded for the **zero-corner hypothesis**; their rows are not counted here.
+
+## Consequences that actually follow from this result
+
+For a hit, the maximizing corner \(B=z\) is unavailable even at equality by [zero physical opposite contacts](triangle_square_all_actual_opposite_contacts_excluded.md). Its antipode \(D=-z\) is outside the forward cone except at a coincident apex. Use the true-corner nonlanding conclusion (fixed f9b5a590; see the branch index) when needed; alternatively the assertions about exactly one corner and its angular chart can be read under the expressly stated all-open or ordinary-rim condition, with no closure argument. Its two neighboring corners are mutually antipodal, so the slot cannot take both. Thus the new theorem supplies the existence assumption in [the physical-corner reduction](single_geometric_clip_with_a_corner_has_five_remaining_types.md), fixed at 9460e0da7da53ea9325fcb42edcbb254d150b5af: the three owners, the exclusive-corner count and the two actual one-switch rim orders follow.
+
+Write \(z=1,\ Y=-1+p+\mathrm iq,\ |q|\le p\) after rotation. The directions from \(Y\) to the neighbors have angles of magnitude at least \(45^\circ\) with \(z\); a neighboring corner inside the \(60^\circ\) cone therefore forces \(|\theta|\ge15^\circ\). Since \(|\theta|<22^\circ\), \(p\cos\theta+q\sin\theta\ge p(\cos22^\circ-\sin22^\circ)\), strictly positive unless \(Y=-z\). Hence \(h+\Delta\le2\cos\theta\le2\cos15^\circ\), with strict inequality whenever \(Y\ne-z\). Even without invoking the true-corner enumeration, equality would require \(Y=-z,\ |\theta|=15^\circ\); one leg then lies along precisely one true square side at this apex. Our statement here uses the actual nonlanding theorem and makes **no assertion** that all Hausdorff limits are uniformly separated from the equality locus. Slots with \(\Delta<0\) already satisfy the positive displayed bound. The remaining singly hit physical-corner charts and the global zero-hit case require their own arguments.
