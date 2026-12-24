@@ -1,0 +1,33 @@
+# Even when all three opposite bases are strictly redundant, two-site Hall does not suffice
+
+**Strategy control on the remaining triangle–square problem.** There is a relatively open seven-dimensional family on a single ordinary tangency sheet with **zero geometric opposite hits**: the entire true square stays strictly below each transported opposite triangle support line, so not even the largest infinite-cone geometry differs there from its finite triangle. On this family all closed Hall tests of one and two sites in both directions pass, including coincident images at exceptional physical sites. Nevertheless three disjoint true square disks have only two triangle disks available. Even fractional area transport is impossible. This is not a witness with three compact pieces and does not establish what happens on the all-interior-tip stratum.
+
+This differs from the earlier [rank-two control](triangle_square_all_two_point_hall_is_insufficient.md), whose first transported triangle **does** clip part of a true square corner: its maximum axial height \(\tfrac12+\tfrac{39}{80}\sqrt3\) exceeds the true height \(3^{1/4}\). It also differs from the earlier [all-interior zero-hit control](seven_step_interior_rim_control_and_connected_switch_limit.md), which survived successive rim tests but failed **two**-point Hall in both directions. Thus geometric removal of all three opposite bases by itself does not remove the previously identified higher-rank area obstruction.
+
+## A small reference pose
+
+Use \(a=3^{1/4}\), \(S=\operatorname{conv}\{(0,a),(-1/a,0),(1/a,0)\}\) with these three true vertices named \(V_0,V_1,V_2\), respectively. Let \(Q=[0,1]^2\) with corners \(A,B,C,D\) counterclockwise from the origin. Write \(f_i(x)=Y_i+U_i(x-V_i)\), \(U_i=R_{\phi_i}\operatorname{diag}(1,e_i)\).
+\[
+\begin{array}{c|c|r|l}
+i&Y_i&e_i&\phi_i\\\hline
+0&(1,47/50)&-1&5\pi/6\\
+1&(2/25,1/36)&+1&2\arctan(1/3)\\
+2&(19/20,1/75)&-1&2\arctan(-13/23).
+\end{array}
+\]
+All the data have exact arithmetic in \(\mathbb Q(a)\). For the three forward unit source bisectors \(u_0=(0,-1)\), \(u_1=(\sqrt3/2,1/2)\), \(u_2=(-\sqrt3/2,1/2)\) the [exact checker](check_all_zero_geometric_hits_rank_two_control.py) verifies
+\[
+        \max_{q\in Q} U_i u_i\cdot(q-Y_i)<a-1/1000
+                \quad \text{for each }i.
+\]
+Only the four true square vertices need be tested. In particular *every* inverse square misses its corresponding whole source base line by more than \(1/1000\). The standard 1,648 exact closed-point checks (including the two coincident-map alternatives for each pair) find zero rejection patterns. Three geometric rim arcs can be selected simultaneously on each true host: use the fractions \(3/5,1/2,3/10\) along the cyclic source sides in the displayed order; on the square the common switches are \(3/4\) of \(DA\), the named \(Y_0\) on \(BC\), and \(4/5\) of \(CD\). From the point on \(DA\), the successive owners are \(0,1,2\). They have geometrically exclusive patches at \(B,C,(0,1/2)\), respectively, and all three finite masks intersect in an open set in both hosts. These are not asserted to be actual physical rim assignments.
+
+The reverse three-to-two failure can be reproduced without a search: take \(q=(47/100,24/100)\), \(s_i=f_i^{-1}q\) for \(i=2,0\), and \(q_i=f_1s_i\). All three radius-\(1/40\) disks about \(q,q_2,q_0\) are mutually disjoint and strictly inside \(Q\); the two triangle disks about \(s_2,s_0\) are disjoint and strictly inside \(S\). The root disk at \(q\) cannot use 1; the other two cannot use 0 or 2, including with the full disk radius. Their only two possible triangle neighbors have total area less by \(\pi/1600\). The displayed reference group has plane-dense translations: \(f_0^{-1}f_2\) is an infinite-order rotation (otherwise \(2\cos\phi_2=360/349\) would be an integer, since \(\phi_0\) is rational in turns), and the square of the relative reverser \(f_0^{-1}f_1\) is a nonzero translation, tested in that same field. We do not assert every angle perturbation preserves this group property.
+
+## Why this is not a numerical-isolation phenomenon
+
+Hold \(U_0,U_1,U_2,(Y_0)_x\) fixed, change the other five position coordinates independently in \([-10^{-5},10^{-5}]\) about the displayed center. The [exact sheet verifier](check_all_zero_geometric_hits_rank_two_sheet.py) uses the affine-row routines and determinant-weighted positive circuits of the [original relative-open comparison](rank_two_incidence_sheet_and_bilateral_pinning.md). Of the 1,648 systems, **1,642 fully weak relaxations** have a strictly negative positive-normal-cancellation certificate everywhere on this box. The remaining six each contain a host weak row and the *identically opposite* strict row for label 0, on the one fixed matched support. These equalities continue when \(U_1,U_2\) vary. The finite list of strict infeasibilities persists in some relative neighborhood of the whole translation box upon allowing changes in those two angles: a contrary sequence would yield a weak solution at a point of the box by compactness of the host and of the box. Thus all closed one- and two-site tests pass there. The inequalities at \((1,1/2)\) and \(f_0^{-1}(1,1/2)\) have strict foreign slack \(>1/500\), so by the earlier bilateral pinning lemma the two solid covers near the reference already enforce that incidence sheet.
+
+The strict zero-base and disk-failure properties persist too. On the translation box each map or inverse shifts any point by at most \(\sqrt2\,10^{-5}\), so the true base has plenty of slack and the same construction works with radius \(1/50\) (at most three one-step errors, and twice that for pair separation). By continuity they persist on a relatively open seven-dimensional neighborhood, shrinking it if needed. The two-point limit here cannot be avoided by insisting on real positive clearance at **every** opposite source side. Genuine connected-wall obstructions or at least higher-order area competition are still necessary as alternative proof tools; universal sufficiency of rank three is not claimed.
+
+**Exact reproduction.** Use the original base module at commit 501cc2a3d14c056237ca672003fce3faa868e835 and its incidence helper at 8a2c15bc6d1fe8a90e557bdadeb90b29831f89d6 in the same directory as the two new scripts. Fixed new sources: 100d869441b01d01023a2a4c910dc2d3b4d09525 and 6e75763082ee452d4d5abbff70c851a8628a241c. Run the two new Python files with the standard library. Both completed with exit 0; the nominal result was zero in every violation category, and the uniform counts were \(1648=1642+6\). No interval optimizer or sampled evidence is needed to recover these assertions.
