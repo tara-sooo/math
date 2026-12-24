@@ -1,0 +1,30 @@
+# At most one of the three infinite triangle base supports can hit the square
+
+**Theorem (all actual placements).** In a hypothetical dissection of a regular triangle \(S\) and equal-area square \(Q\) by three regularized cores with connected interiors, move each material by its own arbitrary plane isometry. Let \(Y_i,b_i\) be the moved \(i\)-th triangle apex and its forward unit bisector, and \(h\) the triangle height. Then **at most one** of the three values
+\[
+                  \Delta_i=\max_{q\in Q}b_i\cdot(q-Y_i)-h
+\]
+is nonnegative. Thus in at least two slots the entire **closed square** lies strictly below the opposite infinite supporting line: for all of \(Q\) the footprint of that finite triangle is exactly the footprint of its infinite \(60^\circ\) cone. Both strict penetration and equality count as hits. Independent rotations and reflections, all translations and wild compact piece boundaries are included. This is stronger than the exclusion of actual material on its opposite true triangle side, and weaker than an exclusion of even one geometric hit. Three-core triangle–square impossibility and the full regular-polygon theorem are **not** claimed here.
+
+## Mathematical exhaustion, not just three studied examples
+
+Normalize the square to \(z_r=\mathrm i^r\) of circumradius one. The [two-hit incidence proof](two_geometric_hits_force_adjacent_clips_and_physical_bar.md) shows that two hit slots 1,2 clip distinct adjacent corners, normalized to \(z_0,z_1\). They cannot own their clipped corner even at equality, by [zero actual opposite contact](triangle_square_all_actual_opposite_contacts_excluded.md). Each hit holds a selected nonapex true corner adjacent to its own clipped one; the remaining uncut label 0 holds the complementary true adjacent pair, including their complete physical bar. The classification and its one-switch assignments take account of rim incidences and do not assume that a corner's mere geometric eligibility is its physical colour. A third hit is already impossible. Up to simultaneous relabeling of the source and a square dihedral symmetry, the starts of the three pairs of counted corners are exactly
+\[
+       (2,0,0),\qquad (3,0,1),\qquad (0,3,1).
+\]
+There are eight independent determinant signs in each case.
+
+1. **Exchange, \((2,0,0)\).** The two hit labels take each other's clipped corner. This is contained in the older [shared-double result](square_shared_double_cone_residual_excluded.md). Its separate all-sign 56,308,760-node replay and the exact relation to that pre-existing coverage are documented in [the exchange ledger](two_geometric_clips_cannot_exchange_their_material_corners.md), fixed b97f1f5241532a1468dd112e95b5924c582f388a. The already excluded geometric scope is not counted twice.
+2. **Common recipient, \((0,3,1)\).** The uncut third label takes both clipped corners. The [common-recipient theorem](two_geometric_clips_cannot_share_the_uncut_corner_recipient.md), fixed 30abb7427e3123538ca30094cf86b57406226cc8, excluded all eight signs (5,373,496 visits, zero unresolved).
+3. **Asymmetric, \((3,0,1)\).** The remaining case, where 0 holds \(z_3,z_0\), 1 holds \(z_1\) and 2 holds \(z_2\), is now **completely excluded**. All permitted positions of the two thin apices near the antipodes of \(z_0,z_1\), the third apex behind its assigned bar, their independent tilts, and their reflections are retained. The full Cartesian slot parameters, exact source reaches, true bar propagation, open-area conflicts, extra cover samples with strict integer rechecks and signed directional enclosures at repeated labels are justified in [the directional word proof](directional_full_word_enclosures_for_three_mover_hall.md), fixed d7669ba9b21b653439c4b8b27cb124b32867b053, and the linked precursor proofs.
+
+For the asymmetric case the [same fixed verifier](check_two_clips_with_directional_word_enclosures.cpp), commit e776549ae0b759a5e224b7bd155fa979873bb2dd, was compiled with ordinary C++17. Run
+```sh
+g++ -O3 -std=c++17 check_two_clips_with_directional_word_enclosures.cpp -o verify
+for s in 0 1 2 3 4 5 6 7; do ./verify "$s" 1 0 1 || exit 1; done
+```
+The [complete single-verifier ledger](two_geometric_hits_asymmetric_all_eight_directional_runs.txt) fixed f5d59c6ff02d296e31dfee8cc348bf0dc4073e5d gives **869,828 node visits**, **40,197 geometric** and **394,721 other** contradictory leaves, maximum depth **38**, zero unresolved in every root. In each row \(\#\text{nodes}+1=2\#\text{leaves}\). The [first complete mixed-source record](two_geometric_hits_asymmetric_first_complete_runs.txt), fixed b60f9caa4dbe2efbcf61cd6f9372a71825ee665a, also retains checks by the previous Cartesian verifier for seven signs. It is an alternate proof record of the same eight cases, not extra coverage.
+
+## What remains and what follows
+
+The residual splits into (i) **zero geometric hits**, so all three infinite angular footprints are exact finite footprints throughout the square; and (ii) exactly **one** hit. For that one slot the [zero-corner exclusion](every_geometric_clip_must_own_a_real_square_corner.md) forces it to own one true corner adjacent to the clipped maximizer, all three materials then own a square true corner, and [five angular patterns or two broader actual-corner assignments](single_geometric_clip_with_a_corner_has_five_remaining_types.md) suffice. Its [cap colours and areas](exact_physical_colour_areas_of_every_geometric_clip.md) are exact even with arbitrary boundaries. Conversely, if a material owns no true square corner then **none** of the three slots geometrically hits. The nonsimultaneous statement is pointwise in actual configurations: no uniform negative distance to the second-worst supporting line across arbitrary limits is assumed. The completion of the two-hit stratum alone gives no Lean formalization or full three-core exclusion.
