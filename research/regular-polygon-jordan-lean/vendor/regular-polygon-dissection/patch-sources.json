@@ -1,0 +1,14 @@
+{
+  "PolygonDissection/FiniteCycleOrder.lean": {
+    "upstream": "05495facb9fdb709943be35c4a4066475ce36940e823438f2a2db8eef4fd579f",
+    "patched": "36dcd3c8028dd6b2e1a1fc4b98caa4b92a6f0e7b6ff8b3f8f0d568e19e004fa1"
+  },
+  "PolygonDissection/GeometricSubdivision.lean": {
+    "upstream": "65c99004e4fbb4c05fcfb509594cb085f9f159cd4bf902c0d1383b142f3c63e6",
+    "patched": "804c8d52edf625ca84fe49e361a98c703aafff2208eec6f65d02f27cdaed59d3"
+  },
+  "PolygonDissection/LeafPairTransport.lean": {
+    "upstream": "742823af47b3354a3ff9af07aa233d1a6de886c99aa5913b2021a3825585d51e",
+    "patched": "49b6fcef48751a8ca7d6891138d948ed572adc99cbda66bbede61f8773018ce4"
+  }
+}
