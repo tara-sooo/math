@@ -48,3 +48,15 @@
  
  noncomputable def partner {X : Type*} (C I : X → X)
      (h : UniqueOther C I) (a : Leaf I) : Leaf I :=
+--- a/PolygonDissection/ProblemStatement.lean
++++ b/PolygonDissection/ProblemStatement.lean
+@@ -1,4 +1,8 @@
+-import Mathlib
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
++import Mathlib.Analysis.Convex.Hull
++import Mathlib.Analysis.Real.Sqrt
++import Mathlib.Topology.Connected.Basic
++import Mathlib.Topology.Constructions.SumProd
+ 
+ /-!
+ # Problem statements (current target: generalSimpleGoal)
