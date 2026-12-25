@@ -1,0 +1,2 @@
+'JordanDissection.PolygonalCoordinates.volume_coords_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanDissection.PolygonalCoordinates.weak_piece_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
