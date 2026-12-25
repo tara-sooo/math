@@ -1,0 +1,24 @@
+name = "regular-jordan"
+version = "0.1.0"
+defaultTargets = ["RegularJordanCheckpoint"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "curved-dudeney"
+git = "https://github.com/tara-sooo/math.git"
+rev = "1861add9da902819bf2627365038e113ca14a251"
+subDir = "research/dudeney-curved/formalization"
+
+[[lean_lib]]
+name = "CurvedJ3"
+globs = ["CurvedJ3.+"]
+
+[[lean_lib]]
+name = "RegularJordan"
+globs = ["RegularJordan.+"]
+
+[[lean_lib]]
+name = "RegularJordanCheckpoint"
