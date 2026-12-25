@@ -3,7 +3,6 @@ version = "0.1.0"
 defaultTargets = ["RegularJordanCheckpoint"]
 
 [leanOptions]
-autoImplicit = false
 warningAsError = true
 
 [[require]]
@@ -22,3 +21,15 @@ globs = ["RegularJordan.+"]
 
 [[lean_lib]]
 name = "RegularJordanCheckpoint"
+
+[[lean_lib]]
+name = "audit"
+globs = ["audit.+"]
+
+[[lean_lib]]
+name = "PolygonDissection"
+globs = ["PolygonDissection.+"]
+
+[[lean_lib]]
+name = "JordanDissection"
+globs = ["JordanDissection.+"]

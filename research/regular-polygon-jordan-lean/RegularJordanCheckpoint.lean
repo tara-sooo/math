@@ -1,3 +1,8 @@
+import RegularJordan.PolyAssembly
+import CurvedJ3.LedgerToPort
+import CurvedJ3.LedgerToPort36
+import CurvedJ3.CyclicPorts
+import JordanDissection.PolygonalCoordinates
 import CurvedJ3.Physical
 import CurvedJ3.CellLedger
 import CurvedJ3.DenseCover
