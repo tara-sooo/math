@@ -1,0 +1,4 @@
+'JordanDissection.PolygonalCoordinates.area_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanDissection.PolygonalCoordinates.placed_triangle_square_area' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

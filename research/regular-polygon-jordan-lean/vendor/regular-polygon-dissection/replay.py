@@ -34,7 +34,7 @@ def module(m):
  p=P(*m.split('.')).with_suffix('.lean');code=(src/p).read_text()
  for n in re.findall(r'(?m)^\s*(?:public\s+)?import\s+(PolygonDissection\S*)\s*$',code):module(n)
  o=(obj/p).with_suffix('.olean');o.parent.mkdir(exist_ok=True,parents=True)
- with open(logs/(m+'.log'),'w') as log:proc=subprocess.run([lean,'-j1','-s','65536','-R',str(src),'-o',str(o),str(src/p)],cwd=src,env=env,stdout=log,stderr=subprocess.STDOUT)
+ with open(logs/(m+'.log'),'w') as log:proc=subprocess.run([lean,'-E','hasSorry','-j1','-s','65536','-R',str(src),'-o',str(o),str(src/p)],cwd=src,env=env,stdout=log,stderr=subprocess.STDOUT)
  if proc.returncode:sys.exit('failed: '+m+' (see '+str(logs/(m+'.log'))+')')
  done.add(m);print('ok',m,flush=True)
 for m in args.root or LEAVES:module(m)
@@ -50,7 +50,7 @@ selected={m:v for m,v in checks_by_module.items() if m in done}
 if selected:
  audit=out/'PortAxiomAudit.lean';names=sum(selected.values(),[])
  audit.write_text(''.join('import '+m+'\n' for m in sorted(selected))+''.join('#print axioms '+n+'\n' for n in names))
- run=subprocess.run([lean,'-j1','-R',str(out),str(audit)],cwd=out,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+ run=subprocess.run([lean,'-E','hasSorry','-j1','-R',str(out),str(audit)],cwd=out,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
  (logs/'axioms.txt').write_text(run.stdout);print(run.stdout,end='')
  if run.returncode:sys.exit('axiom audit failed to compile')
  allowed={'propext','Classical.choice','Quot.sound'}

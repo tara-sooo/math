@@ -18,11 +18,17 @@
       "module": "PortedPolygonal.Chunk000",
       "sha256": "9e8d22832aa96c8bb542e9a70f7ece873418d87ad7244fd8b5e0277723d2100c",
       "original_modules": 31
+    },
+    {
+      "module": "PortedPolygonal.Chunk001",
+      "sha256": "dc56c2c3e62df20d0fa739b3428bf16a9487566686616715291be4449d9a5a0f",
+      "original_modules": 35
     }
   ],
   "audit_imports": [
     "PolygonDissection.Research.RowGraph.OrbitSign",
-    "PortedPolygonal.Chunk000"
+    "PortedPolygonal.Chunk000",
+    "PortedPolygonal.Chunk001"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -30,6 +36,12 @@
     "PolygonDissection.Research.RowGraph.return_sign",
     "PolygonDissection.ReducedIncidence.surjective_boundary",
     "PolygonDissection.ScalarDescent.kernel_witness",
-    "PolygonDissection.Research.RowGraph.Aligned.rot_add"
+    "PolygonDissection.Research.RowGraph.Aligned.rot_add",
+    "PolygonDissection.ProblemArea.triangle_volume",
+    "PolygonDissection.ProblemArea.square_volume",
+    "PolygonDissection.ProblemArea.placed_equal_area",
+    "PolygonDissection.Research.LeafTransport.CornerTree.walk_unique_at_rank_zero",
+    "PolygonDissection.AffineSectorTransport.box_eq_ball",
+    "PolygonDissection.TargetSimpleSquare.simple_unit_square"
   ]
 }
