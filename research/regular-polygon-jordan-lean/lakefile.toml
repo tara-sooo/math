@@ -40,3 +40,6 @@ name = "Physical"
 [[lean_lib]]
 name = "PortedPolygonal"
 globs = ["PortedPolygonal.+"]
+
+[[lean_lib]]
+name = "PhysicalEdges"
