@@ -1,4 +1,3 @@
-See [PROGRESS-02.md](PROGRESS-02.md) for the all-pair classification,
-the counted 4,6 cap obstruction and the residual incidence-graph simplification.
-See [RESTART.md](RESTART.md) for pins and [STATUS.md](STATUS.md) for the
-earlier checkpoint. The unconditional principal theorem is not yet complete.
+# Latest restart checkpoint
+
+Read [PROGRESS-03.md](PROGRESS-03.md) first; [PROGRESS-02.md](PROGRESS-02.md) and [RESTART.md](RESTART.md) give the preceding checkpoints and scope. The unconditional CORE-J3 declaration is not yet proved.
