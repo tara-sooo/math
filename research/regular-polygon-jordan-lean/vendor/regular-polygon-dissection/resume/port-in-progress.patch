@@ -37,6 +37,15 @@
  import PolygonDissection.CellAngularFiber
  import PolygonDissection.CellEdgeGraph
  
+@@ -120,7 +121,7 @@
+       rw [e.property]
+       linarith only [hy]
+   have harg := congrArg (fun z : ℂ => (Complex.arg z : Real.Angle)) hcomplex
+-  dsimp only at harg
++  try dsimp only at harg
+   rw [Complex.arg_real_mul _ hap] at harg
+   have harg' := Complex.arg_mul_cos_add_sin_mul_I_coe_angle hr
+     ((Complex.arg (ray D d.val)+t : ℝ) : Real.Angle)
 @@ -147,7 +148,7 @@
    have he : signedLine p (D.finish d.val) (circlePoint p (ray D d.val) r t) =
        r*‖ray D d.val‖*Real.sin t := by
@@ -62,6 +71,22 @@
      rw [hx,hy]
      ring
    refine ⟨z,(hi z hz.1).mpr hpos,(hj z hz.2).mpr ?_⟩
+--- a/PolygonDissection/CellEdgeGraph.lean
++++ b/PolygonDissection/CellEdgeGraph.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.CellIncidence
+ import PolygonDissection.RayParityPlane
+ import PolygonDissection.ReducedIncidence
+@@ -32,7 +33,7 @@
+       linarith [ht.2]
+     · rw [edgePoint_interpolate]
+       congr 1
+-      field_simp [ne_of_gt hpos]
++      field_simp [ne_of_gt hpos] <;> try ring
+   · rintro ⟨t,ht,rfl⟩
+     rw [edgePoint_interpolate]
+     refine ⟨lower d + (upper d-lower d)*t,⟨?_,?_⟩,rfl⟩
 --- a/PolygonDissection/FiniteCycleOrder.lean
 +++ b/PolygonDissection/FiniteCycleOrder.lean
 @@ -1,3 +1,4 @@
@@ -94,6 +119,25 @@
  
  /-- Pull a finite collection of geometric vertices back to one edge.
  The left inverse is constructed by `affine_parameter` on a nonzero coordinate. -/
+--- a/PolygonDissection/LeafAngleSupply.lean
++++ b/PolygonDissection/LeafAngleSupply.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.CellAngularCircle
+ import PolygonDissection.RigidRayGerm
+ import PolygonDissection.CellAngleAccounting
+@@ -249,9 +250,9 @@
+   rw [hp] at hx hy
+   refine ⟨c,hc,k⁻¹,inv_pos.mpr hk,?_,?_⟩
+   · rw [hx]
+-    field_simp [hk.ne']
++    field_simp [hk.ne'] <;> try ring
+   · rw [hy]
+-    field_simp [hk.ne']
++    field_simp [hk.ne'] <;> try ring
+ 
+ end
+ end PolygonDissection.LeafAngleSupply
 --- a/PolygonDissection/LeafBoundaryRawReadout.lean
 +++ b/PolygonDissection/LeafBoundaryRawReadout.lean
 @@ -1,3 +1,4 @@
@@ -192,6 +236,22 @@
    ring
  
  theorem true_stop_sum_zero
+--- a/PolygonDissection/LeafRawKernelProfile.lean
++++ b/PolygonDissection/LeafRawKernelProfile.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.LeafRawVertexProfile
+ 
+ /-! The same-witness Euler budget fixes the old points for the local
+@@ -70,7 +71,7 @@
+   simp only [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_erase_of_mem hp, hcard] at hn
+   have he := Finset.sum_erase_add (f := fun x : ↥w.vertices => ports w.data x.val) w.exteriorBranches hp
+   rw [hs] at he
+-  dsimp only at he
++  try dsimp only at he
+   omega
+ 
+ /-- The three classes of old vertices are disjoint when corners
 --- a/PolygonDissection/LeafRigidOrientation.lean
 +++ b/PolygonDissection/LeafRigidOrientation.lean
 @@ -1,3 +1,4 @@
@@ -372,6 +432,22 @@
  
  /-!
  # Problem statements (current target: generalSimpleGoal)
+--- a/PolygonDissection/RayParityGeometry.lean
++++ b/PolygonDissection/RayParityGeometry.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.RayParityAlgebra
+ import PolygonDissection.LocalRotationCover
+ import Mathlib.Tactic.FunProp
+@@ -26,7 +27,7 @@
+     height a b c d b = d := by
+   have hn : b-a ≠ 0 := sub_ne_zero.mpr (ne_of_gt h)
+   unfold height
+-  field_simp [hn]
++  field_simp [hn] <;> try ring
+ 
+ theorem continuous_height (a b c d : ℝ) : Continuous (height a b c d) := by
+   unfold height
 --- a/PolygonDissection/RayParityPlane.lean
 +++ b/PolygonDissection/RayParityPlane.lean
 @@ -1,3 +1,4 @@
@@ -423,6 +499,38 @@
      simp [xp,yq,le]
  
  /-- Overlap of the two corner distributions on the set of components.
+--- a/PolygonDissection/Research/CornerDeletion/CutAngle.lean
++++ b/PolygonDissection/Research/CornerDeletion/CutAngle.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.CornerDeletion.Deletion
+ import Mathlib.Tactic.Linarith
+ 
+@@ -42,11 +43,19 @@
+   rw [Finset.sum_comm,Finset.sum_filter,← Finset.sum_neg_distrib]
+   apply Finset.sum_congr rfl
+   intro e _
+-  rw [Finset.sum_sub_distrib,sum_at_vertex,sum_at_vertex]
+-  by_cases he : u e ∈ D
+-  · have out : u e ∉ C := fun hx => Finset.mem_compl.mp (remaining_subset u v D away hC hx) he
+-    simp [he,out]
+-  · simp only [kept_iff u v D hC e he,he,false_and,if_false,sub_self,neg_zero]
++  rw [Finset.sum_sub_distrib]
++  calc
++    _ = (if u e ∈ C then w e else 0) - (if v e ∈ C then w e else 0) := by
++      apply congrArg₂ (· - ·)
++      all_goals
++        apply sum_supported
++        · exact if_pos rfl
++        · intro y ne; exact if_neg ne
++    _ = _ := by
++      by_cases he : u e ∈ D
++      · have out : u e ∉ C := fun hx => Finset.mem_compl.mp (remaining_subset u v D away hC hx) he
++        simp [he,out]
++      · simp only [kept_iff u v D hC e he,he,false_and,if_false,sub_self,neg_zero]
+ 
+ /-- Integrality can be summed without fixing a single global choice
+ of the integer lifts. -/
 --- a/PolygonDissection/Research/CornerDeletion/Deletion.lean
 +++ b/PolygonDissection/Research/CornerDeletion/Deletion.lean
 @@ -1,3 +1,4 @@
@@ -430,17 +538,42 @@
  import PolygonDissection.Research.CornerDeletion.Components
  
  /-! # Deleting a set of sources
-@@ -58,8 +59,8 @@
+@@ -67,6 +68,19 @@
+   · rw [if_neg h]
+     exact Finset.sum_eq_zero (fun y hy => if_neg (fun eq : x = y => h (eq.symm ▸ hy)))
  
- omit [Fintype V] [Fintype E] in
- theorem sum_at_vertex {M : Type*} [AddCommMonoid M] (x : V)
--    (m : M) :
--    (∑ y ∈ D, @ite M (x = y) (Classical.typeDecidableEq V x y) m 0) = if x ∈ D then m else 0 := by
-+    (m : M) {δ : ∀ y : V, Decidable (x = y)} :
-+    (∑ y ∈ D, @ite M (x = y) (δ y) m 0) = if x ∈ D then m else 0 := by
-   by_cases h : x ∈ D
-   · rw [if_pos h,Finset.sum_eq_single_of_mem x h]
-     · simp
++omit [Fintype V] [Fintype E] in
++/-- Decider-neutral finite support summation; inlining `if` has changed across Lean releases. -/
++theorem sum_supported {M : Type*} [AddCommMonoid M] {x : V} {m : M} {f : V → M}
++    (hit : f x = m) (miss : ∀ y, x ≠ y → f y = 0) :
++    ∑ y ∈ D, f y = if x ∈ D then m else 0 := by
++  by_cases h : x ∈ D
++  · rw [if_pos h, Finset.sum_eq_single_of_mem x h]
++    · exact hit
++    · intro y _ hy
++      exact miss y (Ne.symm hy)
++  · rw [if_neg h]
++    exact Finset.sum_eq_zero fun y hy => miss y fun e => h (e.symm ▸ hy)
++
+ include away in
+ omit [Fintype V] in
+ theorem sum_degree_deleted :
+@@ -77,7 +91,14 @@
+   apply Finset.sum_congr rfl
+   intro e _
+   rw [Finset.sum_add_distrib]
+-  rw [sum_at_vertex,sum_at_vertex,if_neg (away e),add_zero]
++  calc
++    _ = (if u e ∈ D then 1 else 0) + (if v e ∈ D then 1 else 0) := by
++      apply congrArg₂ (· + ·)
++      all_goals
++        apply sum_supported
++        · exact if_pos rfl
++        · intro y ne; exact if_neg ne
++    _ = _ := by rw [if_neg (away e), add_zero]
+ 
+ include away in
+ theorem euler_after :
 --- a/PolygonDissection/Research/EndpointGeometry/BoundaryMarks.lean
 +++ b/PolygonDissection/Research/EndpointGeometry/BoundaryMarks.lean
 @@ -1,3 +1,4 @@
@@ -457,6 +590,22 @@
    rw [R,mul_smul]
  
  variable {A : Type*} [Fintype A] {X : Set Plane} {P : A → Set Plane}
+--- a/PolygonDissection/Research/EndpointGeometry/Fan.lean
++++ b/PolygonDissection/Research/EndpointGeometry/Fan.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.LeafRawPlacement
+ import PolygonDissection.CellAngleAccounting
+ 
+@@ -49,7 +50,7 @@
+     refine ⟨k⁻¹,inv_pos.mpr hk,?_⟩
+     rw [prev,hy,Complex.ofReal_inv]
+     have nz : (k : ℂ) ≠ 0 := by exact_mod_cast hk.ne'
+-    field_simp
++    field_simp <;> try ring
+   refine ⟨?_,diff⟩
+   by_contra hz
+   obtain ⟨l,hl,he⟩ := (flat_ray w z).mp hz
 --- a/PolygonDissection/Research/LeafTransport/Actual.lean
 +++ b/PolygonDissection/Research/LeafTransport/Actual.lean
 @@ -1,3 +1,4 @@
@@ -529,6 +678,70 @@
 +  exact (forget p).symm.trans ((congrArg (fun w => w.map inc) el).trans (forget q))
  
  end PolygonDissection.Research.LeafTransport.CornerTree
+--- a/PolygonDissection/Research/RowGraph/Angle.lean
++++ b/PolygonDissection/Research/RowGraph/Angle.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.CornerDeletion.LowerBound
+ 
+ /-! # The two shore surpluses of a union of vertex components -/
+@@ -31,8 +32,17 @@
+     ∑ x ∈ C, degree s t x = 2 * (univ.filter (fun i => s i ∈ C)).card := by
+   unfold degree
+   rw [sum_comm]
+-  simp_rw [sum_add_distrib,sum_at_vertex]
+-  simp [← hc,sum_boole,two_mul]
++  calc
++    _ = ∑ i : E, ((if s i ∈ C then 1 else 0) + (if t i ∈ C then 1 else 0) : ℕ) := by
++      apply sum_congr rfl
++      intro i _
++      rw [sum_add_distrib]
++      apply congrArg₂ (· + ·)
++      all_goals
++        apply sum_supported
++        · exact if_pos rfl
++        · intro y ne; exact if_neg ne
++    _ = _ := by simp [← hc,sum_boole,two_mul,sum_add_distrib]
+ 
+ /-- Count one incidence at a host corner or a straight mark, two
+ elsewhere. With genuine piece angles the remaining degree is nonnegative. -/
+@@ -82,8 +92,16 @@
+   rw [sum_comm,card_eq_sum_ones,sum_filter]
+   apply sum_congr rfl
+   intro e _
+-  rw [sum_add_distrib,sum_at_vertex,sum_at_vertex]
+-  cases k <;> simp [h.srcSide,h.dstSide,closed]
++  rw [sum_add_distrib]
++  calc
++    _ = (if u e ∈ S.filter (fun x => side x = k) then 1 else 0) +
++        (if v e ∈ S.filter (fun x => side x = k) then 1 else 0) := by
++      apply congrArg₂ (· + ·)
++      all_goals
++        apply sum_supported
++        · exact if_pos rfl
++        · intro y ne; exact if_neg ne
++    _ = _ := by cases k <;> simp [h.srcSide,h.dstSide,closed]
+ 
+ /-- An exact Euler identity on *either* shore. The two sums differ by
+ the imbalance of exterior angles (in half-turns). It applies to arbitrary
+@@ -114,8 +132,15 @@
+     rw [sum_comm]
+     apply sum_eq_zero
+     intro i _
+-    rw [sum_sub_distrib,sum_at_vertex,sum_at_vertex]
+-    simp only [closed,sub_self]
++    rw [sum_sub_distrib]
++    calc
++      _ = (if u i ∈ S then w i else 0) - (if v i ∈ S then w i else 0) := by
++        apply congrArg₂ (· - ·)
++        all_goals
++          apply sum_supported
++          · exact if_pos rfl
++          · intro y ne; exact if_neg ne
++      _ = _ := by simp only [closed,sub_self]
+   have eq := sum_congr (s₁ := S) rfl (fun x _ => point x)
+   simp only [sum_add_distrib,sum_sub_distrib,← mul_sum,← Nat.cast_sum,← Int.cast_sum,
+     h.shore_degree k S closed,sum_boole,← sum_filter,filter_mem_eq_inter,zero,
 --- a/PolygonDissection/Research/RowGraph/Axis.lean
 +++ b/PolygonDissection/Research/RowGraph/Axis.lean
 @@ -1,3 +1,4 @@
@@ -584,6 +797,22 @@
        rw [D.view_reverse l o x h,pairs x h]; ring)
    rw [sum_sub_distrib,sum_sub_distrib,eq,sub_left_inj] at total
    have a : edgeFace D.t (shifted l (o false)) none + ∑ x, D.view l o (.inl x) = 0 :=
+--- a/PolygonDissection/Research/RowGraph/CircleGap.lean
++++ b/PolygonDissection/Research/RowGraph/CircleGap.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Acute
+ 
+ /-! # The long chord test inside a regular hexagon
+@@ -78,7 +79,7 @@
+   have n : ‖Aligned.coord (V i)‖ = 1 := by
+     rw [V,vertex,coord_pt,zero_add,radial_norm,norm_one]
+   have h := congrArg (· ^ 2) n
+-  dsimp only at h
++  try dsimp only at h
+   rw [Complex.sq_norm,Complex.normSq_apply,one_pow] at h
+   exact h
+ 
 --- a/PolygonDissection/Research/RowGraph/CircuitProduct.lean
 +++ b/PolygonDissection/Research/RowGraph/CircuitProduct.lean
 @@ -1,3 +1,4 @@
@@ -650,6 +879,22 @@
    split <;> omega
  
  def due (C : D.Cluster) := D.crossing p C / 2 + D.returns p C
+--- a/PolygonDissection/Research/RowGraph/InscribedPiece.lean
++++ b/PolygonDissection/Research/RowGraph/InscribedPiece.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.ChordAngles
+ import PolygonDissection.Research.RowGraph.Exceptional
+ import PolygonDissection.Research.RowGraph.SideChain
+@@ -78,7 +79,7 @@
+   apply bad
+   convert (allowed A).zsmul_mem step z using 1
+   rw [zsmul_eq_mul,← eq]
+-  field_simp
++  field_simp <;> try ring
+ 
+ include D in
+ /-- At n = 6 the half-step requires only a quarter-turn and
 --- a/PolygonDissection/Research/RowGraph/Matching.lean
 +++ b/PolygonDissection/Research/RowGraph/Matching.lean
 @@ -1,5 +1,6 @@
@@ -729,6 +974,31 @@
      have r := congrArg (fun n : ℤ => (n : Bit)) b
      have one (x : Bit) : (sign x : Bit) = 1 := by
        unfold sign
+--- a/PolygonDissection/Research/RowGraph/PortDirections.lean
++++ b/PolygonDissection/Research/RowGraph/PortDirections.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.PairInvariant
+ import PolygonDissection.Research.RowGraph.WireActual
+ import PolygonDissection.Research.RowGraph.BoundaryTransfer
+@@ -46,7 +47,7 @@
+   have ends := D.match_oriented x
+   let g := f (D.T.owner x)
+   change decide (g.toEquiv (D.T.p x) = D.S.q (D.matchEdge x)) = _
+-  dsimp only at ends
++  try dsimp only at ends
+   by_cases h : orientation (f (D.T.owner x)) = 1
+   · rw [if_pos h,Prod.mk.injEq] at ends
+     rw [ends.2]
+@@ -62,7 +63,7 @@
+ theorem image_ray (x : Piece D.t) (b : Bool) :
+     D.away (D.congruent (.inl x,b)) = linear (f (D.T.owner x)) (D.away (.inl x,b)) := by
+   have ends := D.match_oriented x
+-  dsimp only at ends
++  try dsimp only at ends
+   rw [D.forward]
+   let g := f (D.T.owner x)
+   change (if xor b (mirror g) then -dir (vector (D.S.p _) (D.S.q _)) else dir (vector (D.S.p _) (D.S.q _))) =
 --- a/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 +++ b/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 @@ -1,3 +1,4 @@
@@ -769,6 +1039,22 @@
  
  theorem no_ends {k} (n : ¬W.Meets k) : W.oddEnds k = 0 :=
    (W.odd_ends_zero k).mpr (fun c t => (n ⟨c,t⟩).elim)
+--- a/PolygonDissection/Research/RowGraph/Standard.lean
++++ b/PolygonDissection/Research/RowGraph/Standard.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Circumcircle
+ 
+ /-! # Reading the intrinsic data in a Euclidean frame
+@@ -87,7 +88,7 @@
+     have k := forward_step r.size
+     have l : (L:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr r.pos.ne'
+     unfold u radius
+-    field_simp
++    field_simp <;> try ring
+   have g := place (d+b) u h (-(radius n L)) (radius n L) n
+   rwa [mul_neg,t,add_neg_cancel_right] at g
+ 
 --- a/PolygonDissection/Research/RowGraph/Subtrack.lean
 +++ b/PolygonDissection/Research/RowGraph/Subtrack.lean
 @@ -1,3 +1,4 @@
@@ -801,6 +1087,38 @@
      (show ({s,t} : Finset X).card < univ.card by simp [n,size])
    simp only [mem_insert,mem_singleton,not_or] at h
    exact ⟨u,(Ne.symm h.1),(Ne.symm h.2),three_exhaust size n (Ne.symm h.1) (Ne.symm h.2)⟩
+--- a/PolygonDissection/Research/RowGraph/TotalEstimate.lean
++++ b/PolygonDissection/Research/RowGraph/TotalEstimate.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.RimBlocks
+ 
+ /-! # Additivity and equality for the two shore estimates -/
+@@ -92,7 +93,7 @@
+   have even (k) : 2 ∣ (W.part b).sides k := by
+     have l := sum_erase_add _ (fun j => (W.part j).sides k) (mem_univ b)
+     rw [W.sum_sides h] at l
+-    dsimp only at l
++    try dsimp only at l
+     have e : 2 ∣ ∑ j ∈ univ.erase b, (W.part j).sides k := by
+       apply dvd_sum
+       intro j hj
+--- a/PolygonDissection/Research/RowGraph/TriangleRim.lean
++++ b/PolygonDissection/Research/RowGraph/TriangleRim.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.TriangleTurn
+ import PolygonDissection.Research.RowGraph.TriangleEquality
+ 
+@@ -77,7 +78,7 @@
+     rw [mem_erase,and_iff_left (mem_univ _)]
+     exact ⟨fun z q => (N).in_right.mp m ((N).in_left.mp (q ▸ z)),rest j⟩
+   have q := sum_erase_add _ (fun j => ((N).part j).sides true) (mem_univ B)
+-  dsimp only at q
++  try dsimp only at q
+   rw [← erase,t,(N).sum_sides bounds,size] at q
+   obtain ⟨x,closed⟩ := D.triangle_crossings p b tri
+   have u' := (D.triangle_cluster a b).2 U
 --- a/PolygonDissection/Research/RowGraph/VisualAngle.lean
 +++ b/PolygonDissection/Research/RowGraph/VisualAngle.lean
 @@ -1,6 +1,8 @@
@@ -916,6 +1234,15 @@
    let k : Fin (faceSet D (keep D corners) none).card :=
      ⟨(j.val+1)%(faceSet D (keep D corners) none).card,
        Nat.mod_lt _ (Finset.card_pos.mpr ⟨a,(mem_faceSet D (keep D corners) none a).mpr ha⟩)⟩
+@@ -399,7 +400,7 @@
+     exact hmem _ (ho i)
+   · intro i hi
+     have h := square_word_clockwise_reverse D corners hcorner hhit hraw a ha i
+-    dsimp only at h
++    try dsimp only at h
+     have he : (⟨(i.val+1)%(faceSet D (keep D corners) none).card,Nat.mod_lt _ hm⟩ :
+       Fin (faceSet D (keep D corners) none).card)=⟨i.val+1,hi⟩ :=
+       Fin.ext (Nat.mod_eq_of_lt hi)
 --- a/PolygonDissection/TargetSimpleSquare.lean
 +++ b/PolygonDissection/TargetSimpleSquare.lean
 @@ -1,3 +1,4 @@

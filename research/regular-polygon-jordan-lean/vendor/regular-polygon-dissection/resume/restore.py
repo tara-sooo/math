@@ -5,6 +5,7 @@ Writes only a fresh directory outside the checkout. No compiler is run, nothing 
 """
 from pathlib import Path as P
 import argparse,hashlib,json,os,shutil,subprocess,sys
+if not __debug__:sys.exit('use Python without -O for fingerprint checks')
 here=P(__file__).resolve().parent
 ap=argparse.ArgumentParser();ap.add_argument('upstream',type=P);ap.add_argument('fresh_output',type=P);a=ap.parse_args();up=a.upstream.resolve();out=a.fresh_output.resolve();s=json.loads((here/'snapshot.json').read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 if up==out or out.is_relative_to(up) or (out.exists() and any(out.iterdir())):sys.exit('choose a fresh output directory outside the pinned checkout')
