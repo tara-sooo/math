@@ -1,3 +1,23 @@
+import RegularJordan.JordanReduction
+import RegularJordan.NoSingleRim
+import RegularJordan.PhysicalEuler
+import RegularJordan.PhysicalTrace
+import RegularJordan.Wings
+import RegularJordan.ClosedIncidence
+import RegularJordan.EmbeddedLevel
+import RegularJordan.EndpointAngles
+import RegularJordan.HexArea
+import RegularJordan.PolyWeakOutput
+import RegularJordan.PolyMarkedComponents
+import RegularJordan.PolyOwnerCycle
+import RegularJordan.PolySoftMatch
+import RegularJordan.PolyCollarSides
+import CurvedJ3.PhysicalSkeleton
+import CurvedJ3.ExteriorReturn
+import CurvedJ3.GapTerminal
+import JordanDissection.PolygonalVolume
+import PortedPolygonal.Chunk000
+import audit.GapReading
 import RegularJordan.Refinement
 import RegularJordan.ModuloAngles
 import RegularJordan.SideLengths
@@ -19,3 +39,7 @@ import audit.GapBridge
 #print axioms CurvedJ3.PolyReplace.synchronous_round_connector
 #print axioms RegularJordan.ModuloAngles.weakInput
 #print axioms RegularJordan.splitJordan
+
+#print axioms RegularJordan.Incidence.finite_or_even_fibers
+#print axioms RegularJordan.EndpointAngles.weak_from_cut_ends
+#print axioms CurvedJ3.GapTerminal.impossible_on_sheet
