@@ -33,3 +33,6 @@ globs = ["PolygonDissection.+"]
 [[lean_lib]]
 name = "JordanDissection"
 globs = ["JordanDissection.+"]
+
+[[lean_lib]]
+name = "Physical"
