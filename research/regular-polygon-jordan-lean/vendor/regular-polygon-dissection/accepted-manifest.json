@@ -1,0 +1,35 @@
+{
+  "lean": "4.32.2",
+  "mathlib": "905b95818eb32af7874a58b427f50c1711a5e96c",
+  "upstream": "757b4a18eea87584707afe09edc34cd3d36325cd",
+  "actual_terminal_checked": false,
+  "accepted_modules": [
+    {
+      "module": "PolygonDissection.ProblemStatement",
+      "sha256": "974be95d628510ed7af84ea28580ace9e6fc831f0d2c0aa22fb2310925608af0",
+      "original_modules": 1
+    },
+    {
+      "module": "PolygonDissection.Research.RowGraph.OrbitSign",
+      "sha256": "57454c2cacd1465d2fc1e84b0f483f0b4cfb6b6a332fb39117e5741ed651ea65",
+      "original_modules": 1
+    },
+    {
+      "module": "PortedPolygonal.Chunk000",
+      "sha256": "9e8d22832aa96c8bb542e9a70f7ece873418d87ad7244fd8b5e0277723d2100c",
+      "original_modules": 31
+    }
+  ],
+  "audit_imports": [
+    "PolygonDissection.Research.RowGraph.OrbitSign",
+    "PortedPolygonal.Chunk000"
+  ],
+  "verified_declarations": [
+    "PolygonDissection.Research.RowGraph.sign_pairing",
+    "PolygonDissection.Research.RowGraph.sign_by_colour",
+    "PolygonDissection.Research.RowGraph.return_sign",
+    "PolygonDissection.ReducedIncidence.surjective_boundary",
+    "PolygonDissection.ScalarDescent.kernel_witness",
+    "PolygonDissection.Research.RowGraph.Aligned.rot_add"
+  ]
+}

@@ -1,0 +1,6 @@
+'PolygonDissection.Research.RowGraph.sign_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.Research.RowGraph.sign_by_colour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.Research.RowGraph.return_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.ReducedIncidence.surjective_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.ScalarDescent.kernel_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.Research.RowGraph.Aligned.rot_add' depends on axioms: [propext, Classical.choice, Quot.sound]

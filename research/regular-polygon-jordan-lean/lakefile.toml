@@ -36,3 +36,7 @@ globs = ["JordanDissection.+"]
 
 [[lean_lib]]
 name = "Physical"
+
+[[lean_lib]]
+name = "PortedPolygonal"
+globs = ["PortedPolygonal.+"]
