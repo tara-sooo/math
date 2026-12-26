@@ -1,0 +1,90 @@
+RegularJordan.CORE_J3
+Proof revision d421f168518111df6f6c8a682bb48e49b2d569f1
+https://github.com/tara-sooo/math/actions/runs/51965607142/job/160668540319
+Completed 2026-12-26T15:09:46Z
+Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)
+
+Local sources in package: 451; reachable from selected targets: 174
+Build completed successfully (9015 jobs).
+Local sources in package: 451; reachable from selected targets: 421
+Build completed successfully (9262 jobs).
+Lake build passed RegularJordan.CoreJordanFour
+Local sources in package: 451; reachable from selected targets: 424
+Build completed successfully (9266 jobs).
+JORDAN_RETURN_AXIOMS_OK 71
+
+Fresh imports via lake env lean -DwarningAsError=true -E hasSorry
+CoreCheck.lean, ReturnCheck.lean, RegularJordanCheckpoint.lean
+Distinct #print axioms reports, duplicate names and wrapped lines consolidated
+
+'RegularJordan.ActualSlots.Collar.weak_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.HLevel.one_boundary_of_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.actual_three_forces_exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.four_outside_exceptional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.physical_finite_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.core_jordan_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.core_iff_ordered_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.local_charge_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Route.motion_on_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Route.on_closed_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.endpoint_is_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.record_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.exactly_one_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Visit.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Visit.straight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Visit.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.RealStar.two_at_jordan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.from_dissection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.MiddleSlots.CutOwner.live_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.MiddleSlots.CutOwner.count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.parts_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.unique_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.point_in_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.SlotMotion.finite_saturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Band.at_seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Band.unique_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.survives_seam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.singular_path_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.charge_in_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Flags.occurrences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Flags.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Flags.location' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Dynamics.Flags.level_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.exact_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.exact_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.local_injection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.component_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.twice_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.local_charge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.regular_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.tip_location' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Rect.inside_host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Cap.Circuit.complete_census' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.MaterialRoute.actual_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.Incidence.finite_or_even_on_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.HLevel.incidence_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.OutsideContact.finite_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.OutsideContact.nonnegative_to_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Accounting.component_branches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Cap.regular_caps_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Cap.RegularCaps.starts_at_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.AuditActualTable.nonnegative_of_matching_table' depends on axioms: [propext, Quot.sound]
+'JordanDissection.PolygonalCoordinates.no_three_on_coords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.must_have_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.negative_of_actual_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.HLevel.local_ledger_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.HLevel.twice_chi_le_tips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ActualSlots.Accounting.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.actual_table_of_weak_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularPolygonJordan.Physical.both_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.CellLedger.sideSum_le_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.PolyReplace.exact_cover_of_dense_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.PolyReplace.synchronous_round_connector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.ModuloAngles.weakInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.splitJordan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.Incidence.finite_or_even_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RegularJordan.EndpointAngles.weak_from_cut_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CurvedJ3.GapTerminal.impossible_on_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]

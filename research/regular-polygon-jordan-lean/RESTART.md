@@ -1,6 +1,9 @@
 # Curved Jordan four-piece lower bound: restart here
 
-Dedicated branch: `research/regular-polygon-jordan-lean-20261225`. Base: `7c81e7f8259201c8be2b99eb5747b91df483d434`. Do not change production, the previous compact-piece branches, or the older Dudeney checkouts. This is an in-progress formalization, **not a kernel proof of CORE-J3**.
+> Historical checkpoint from 25 December. The [completed theorem and replay](README.md)
+> and [final verification record](PROGRESS-06.md) supersede the status below.
+
+Dedicated branch: `research/regular-polygon-jordan-lean-20261225`. Base: `7c81e7f8259201c8be2b99eb5747b91df483d434`. Do not change production, the previous compact-piece branches, or the older Dudeney checkouts. The archived notes below describe the starting point.
 
 ## Exact target
 CORE-J3 of [the fixed proof](../regular-polygon-dissection-core/ROUND-02-AUDITED-PROOF.md): for every pair of distinct side counts, positive equal-area regular polygons cannot be partitioned compatibly into fewer than four nonempty closed Jordan disks. Exact closed covers, disjoint ambient interiors on both sides, separately chosen plane isometries (including independent reflections). Curve boundaries need not have zero area, finite length, or tangents. CORE-FILL and unrestricted compact pieces are not prerequisites or current tasks.

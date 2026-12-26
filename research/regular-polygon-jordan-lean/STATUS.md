@@ -1,6 +1,9 @@
 # Restart checkpoint | 2026-12-25, first session
 
-**Not a proof of CORE-J3 yet.** Work only on `research/regular-polygon-jordan-lean-20261225`, forked from the exact audited proof commit. No changes to production, compact-piece research, or the old local formalization. [Specification and proof boundary](RESTART.md).
+> Historical checkpoint from 25 December. The [completed theorem and replay](README.md)
+> and [final verification record](PROGRESS-06.md) supersede the status below.
+
+Work only on `research/regular-polygon-jordan-lean-20261225`, forked from the exact audited proof commit. No changes to production, compact-piece research, or the old local formalization. [Specification and proof boundary](RESTART.md).
 
 ## Kernel-checked partial developments
 - `CurvedJ3/Physical.lean`: from a genuine three-piece dissection of any two convex planar hosts (not a certificate assumption), each placement has exactly four units of contact resource: one per internal triple site, plus number of owners minus one at each multiple rim junction. General ordinary contacts have locally identical frontiers. Imports the old fixed project's two-crosscut extraction.

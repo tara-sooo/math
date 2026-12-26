@@ -1,5 +1,11 @@
-# Current status: curved Jordan-piece lower bound
+# Curved Jordan lower bound for regular polygons
 
-[PROGRESS-05.md](PROGRESS-05.md) records the December 26 resumption and later checked milestones. The three finite negative-Euler terminals for 3×4, 3×6 and 4×6 have all been kernel-checked against their explicit inputs. The full CORE-J3 theorem is **open**: the physical-to-ledger connection and the nonnegative-Euler/finite-orbit case are not yet complete.
+**Proved in Lean 4.32.2** on the dedicated research branch.
+[RegularJordan.core_jordan_four](RegularJordan/CoreJordanFour.lean)
+has type [RegularJordan.CORE_J3](RegularJordan/JordanReduction.lean).
+The [proof revision](https://github.com/tara-sooo/math/commit/d421f168518111df6f6c8a682bb48e49b2d569f1) passed the
+[Lake build and 71-declaration axiom audit](https://github.com/tara-sooo/math/actions/runs/51965607142/job/160668540319).
 
-The accepted upstream polygonal prefix is machine-recorded in [accepted-manifest.json](vendor/regular-polygon-dissection/accepted-manifest.json). Files under `wip/` are recovery sources, not additional positive claims.
+See [README.md](README.md) for the exact scope and replay commands,
+and [PROGRESS-06.md](PROGRESS-06.md) for the proof and verification record.
+Earlier progress notes describe their own historical checkpoints.
