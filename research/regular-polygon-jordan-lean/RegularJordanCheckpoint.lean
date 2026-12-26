@@ -1,3 +1,4 @@
+import RegularJordan.CoreJordanFour
 import RegularJordan.JordanReduction
 import RegularJordan.ActualIncidence
 import RegularJordan.NoSingleRim
@@ -33,7 +34,9 @@ import CurvedJ3.LedgerToPort36
 import JordanDissection.PolygonalCoordinates
 import audit.GapBridge
 
-/-! Partial check target. The principal lower bound is not asserted here. -/
+/-! The full regular polygon lower bound and the historical checkpoint declarations. -/
+example : RegularJordan.CORE_J3 := RegularJordan.core_jordan_four
+#print axioms RegularJordan.core_jordan_four
 #print axioms RegularPolygonJordan.Physical.both_resources
 #print axioms CurvedJ3.CellLedger.sideSum_le_22
 #print axioms CurvedJ3.PolyReplace.exact_cover_of_dense_test

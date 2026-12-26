@@ -81,8 +81,11 @@ theorem words_for_original (R : RegularCaps c u e v m n d) (hu : u≠0) (hv : v�
   intro marks raw
   have sides:=RegularJordan.ActualRegularSides.marked_sides c u e v hu hv hm hn d
   have sort : ((namedComponents d).map (originalShape marks)).Perm (printedTable T) := by
-    simpa [printedTable,Accounting.rows,Accounting.labels,namedComponents,List.map_map,
-      Function.comp_def,originalShape,marks] using perm.map printed
+    have lifted := perm.map printed
+    simp only [Accounting.rows, List.map_map] at lifted
+    unfold printedTable auditShapes
+    rw [List.map_map]
+    exact lifted
   apply names_from_physical_counts _ _ _ _ sort (Finset.nodup_toList _)
     (fun _ _=>Finset.mem_toList.mpr (Finset.mem_univ _)) (fun _ _=>Finset.mem_toList.mpr (Finset.mem_univ _))
   · exact fun x _=>true_row_count R.cover R.layout marks x false

@@ -1,19 +1,20 @@
-name: Jordan exterior return
+name: Jordan lower bound
 on:
   push:
     branches: [research/regular-polygon-jordan-lean-20261225]
     paths:
       - '.github/workflows/jordan-return.yml'
-      - 'research/regular-polygon-jordan-lean/CurvedJ3/*.lean'
-      - 'research/regular-polygon-jordan-lean/RegularJordan/*.lean'
-      - 'research/regular-polygon-jordan-lean/audit/PhysicalTableSigns.lean'
-      - 'research/regular-polygon-jordan-lean/audit/PhysicalGapBundle.lean'
-      - 'research/regular-polygon-jordan-lean/audit/PhysicalFinalBundle.lean'
-      - 'research/regular-polygon-jordan-lean/tools/diagnose_imports.py'
-      - 'research/regular-polygon-jordan-lean/tools/check_endpoint.py'
-      - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
-      - 'research/regular-polygon-jordan-lean/CoreCheck.lean'
-      - 'research/regular-polygon-jordan-lean/RegularJordanCheckpoint.lean'
+      - 'research/regular-polygon-jordan-lean/*.lean'
+      - 'research/regular-polygon-jordan-lean/CurvedJ3/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/RegularJordan/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/JordanDissection/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/PolygonDissection/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/PortedPolygonal/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/audit/**/*.lean'
+      - 'research/regular-polygon-jordan-lean/tools/*.py'
+      - 'research/regular-polygon-jordan-lean/lean-toolchain'
+      - 'research/regular-polygon-jordan-lean/lakefile.toml'
+      - 'research/regular-polygon-jordan-lean/lake-manifest.json'
 permissions:
   contents: read
   actions: read
@@ -38,7 +39,6 @@ jobs:
         with:
           sparse-checkout: research/regular-polygon-jordan-lean
           persist-credentials: false
-          fetch-depth: 2
       - name: Check import graph and sources
         run: |
           set -euo pipefail
@@ -66,14 +66,14 @@ jobs:
             tar -I zstd --no-same-owner -xf "$archive" -C .lake/packages/curved-dudeney/research/dudeney-curved/formalization .lake/build
           fi
       - name: Restore the audited finite cases for a full check
-        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
+        if: matrix.scope == 'physical'
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
           path: research/regular-polygon-jordan-lean/.lake/build
           key: jordan-actual-v2-tables-${{ github.sha }}
           restore-keys: jordan-actual-v2-tables-
       - name: Restore the collar geometry for a full check
-        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
+        if: matrix.scope == 'physical'
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
           path: research/regular-polygon-jordan-lean/.lake/build
@@ -129,30 +129,24 @@ jobs:
           tail -n 18 "$log"
           test -s .lake/build/lib/lean/RegularJordan/ActualObstruction.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$log"; then exit 1; fi
-      - name: Probe the staged physical geometry when explicitly requested
+      - name: Build the physical geometry alone when requested
         if: matrix.scope == 'geometry'
         run: python3 tools/check_endpoint.py
-      - name: Probe the staged endpoint when explicitly requested
-        if: "success() && matrix.scope == 'physical' && contains(github.event.head_commit.message, '[endpoint]')"
+      - name: Build the full CORE_J3 theorem
+        if: matrix.scope == 'physical'
         id: endpoint
         run: |
           set -euo pipefail
           python3 tools/check_endpoint.py --full
           test -s .lake/build/lib/lean/RegularJordan/CoreJordanFour.olean
           echo "checked=true" >> "$GITHUB_OUTPUT"
-      - name: Save only Lake-managed outputs for the next branch build
-        if: always() && !cancelled()
-        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
-        with:
-          path: research/regular-polygon-jordan-lean/.lake/build
-          key: jordan-actual-v2-${{ matrix.scope }}-${{ github.sha }}
-      - name: Check the default target when its entry point changes
+      - name: Build the default target
         if: matrix.scope == 'physical'
         id: default_target
         run: |
           set -euo pipefail
-          if git diff --quiet HEAD^ HEAD -- RegularJordanCheckpoint.lean; then exit 0; fi
-          python3 tools/replay_checkpoint.py --list-only RegularJordanCheckpoint
+          python3 tools/replay_checkpoint.py --list-only RegularJordanCheckpoint > "$RUNNER_TEMP/checkpoint-sources"
+          head -n 1 "$RUNNER_TEMP/checkpoint-sources"
           log="$RUNNER_TEMP/default.log"
           if ! lake build RegularJordanCheckpoint > "$log" 2>&1; then
             grep -A 16 -E '^error:|sorryAx' "$log" | head -c 45000 || tail -c 2000 "$log"
@@ -161,6 +155,12 @@ jobs:
           tail -n 22 "$log"
           test -s .lake/build/lib/lean/RegularJordanCheckpoint.olean
           echo "checked=true" >> "$GITHUB_OUTPUT"
+      - name: Save only Lake-managed outputs for the next branch build
+        if: always() && !cancelled()
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: research/regular-polygon-jordan-lean/.lake/build
+          key: jordan-actual-v2-${{ matrix.scope }}-${{ github.sha }}
       - name: Audit the exported roots
         if: "!cancelled() && steps.physical.outcome == 'success'"
         env:

@@ -1,7 +1,7 @@
-"""Check the integration drafts on their intended import paths in a disposable checkout.
+"""Build the physical geometry or the full CORE-J3 import path.
 
-Use only in a disposable checkout. Existing modules take precedence. No
-proof body or import list is edited. A list-only run never invokes Lean.
+All imports must resolve in the checked-in project. Never stage, substitute
+or modify a Lean source. The list-only mode scans dependencies without Lean.
 """
 from pathlib import Path
 import argparse
@@ -17,31 +17,9 @@ parser.add_argument("--full", action="store_true")
 parser.add_argument("--list-only", action="store_true")
 args = parser.parse_args()
 roots = ["RegularJordan.CoreJordanFour"] if args.full else geometry
-staged = {}
-seen = set()
 
-def visit(module):
-    if module in seen:
-        return
-    seen.add(module)
-    path = Path(*module.split(".")).with_suffix(".lean")
-    if not path.exists():
-        if path.parts[0] not in {"RegularJordan", "audit"}:
-            return
-        candidates = sorted(Path("wip").glob("*/" + path.name))
-        if len(candidates) != 1:
-            sys.exit(f"{path} needs a unique source, found {candidates}")
-        with path.open("xb") as out:
-            staged[path] = candidates[0]
-            out.write(candidates[0].read_bytes())
-    for name in re.findall(r"^import +([\w.]+)", path.read_text(), re.M):
-        visit(name)
 
 def check():
-    for name in roots:
-        visit(name)
-    for path, source in staged.items():
-        print(f"{path} from {source}", flush=True)
     with tempfile.TemporaryDirectory() as temp:
         order = Path(temp) / "sources"
         with order.open("w") as f:
@@ -65,13 +43,10 @@ def check():
             subprocess.run(["lake", "env", "python3", "tools/diagnose_imports.py", str(order)])
             sys.exit(result.returncode)
         if re.search(r"sorryAx|ofReduceBool|implementedBy", report):
-            sys.exit("Nonstandard dependency in staged check")
+            sys.exit("Nonstandard dependency in project build")
         print("\n".join(report.splitlines()[-22:]))
-        print("Staged Lake build passed", *roots)
+        print("Lake build passed", *roots)
 
-try:
+
+if __name__ == "__main__":
     check()
-finally:
-    for path, source in staged.items():
-        if path.exists() and path.read_bytes() == source.read_bytes():
-            path.unlink()

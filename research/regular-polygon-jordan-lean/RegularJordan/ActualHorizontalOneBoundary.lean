@@ -219,9 +219,11 @@ theorem closed_walls (v : Vert p b extra) :
     contribution z false + contribution z true)
   have zero := split.trans addzero
   refine Eq.trans ?_ zero
-  apply Fintype.sum_equiv (Equiv.refl (Cell p b))
-  intro z
-  simp only [Equiv.refl_apply,contribution,x,eq_comm]
+  refine Finset.sum_congr ?_ ?_
+  · ext z
+    simp
+  · intro z _
+    simp only [contribution,x,eq_comm]
 
 include stable tree in
 theorem zero_on_seam (forest : ∀ c : HComp p b extra, localRank c=0) (e : Edge p b extra) :
