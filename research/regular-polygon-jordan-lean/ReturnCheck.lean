@@ -1,5 +1,4 @@
-import RegularJordan.ActualRectangles
-import RegularJordan.ActualComponent
+import RegularJordan.ActualIncidence
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
 #print axioms RegularJordan.core_iff_ordered_three
@@ -35,3 +34,7 @@ import RegularJordan.ActualComponent
 #print axioms RegularJordan.ActualSlots.Rect.exact_pos
 #print axioms RegularJordan.ActualSlots.local_injection
 #print axioms RegularJordan.ActualSlots.local_bound
+#print axioms RegularJordan.ActualSlots.Rect.component_ends
+#print axioms RegularJordan.ActualSlots.Rect.twice_rectangles
+#print axioms RegularJordan.ActualSlots.local_charge_bound
+#print axioms RegularJordan.ActualSlots.regular_counts

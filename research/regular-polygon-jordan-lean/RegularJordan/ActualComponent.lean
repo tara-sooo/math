@@ -27,9 +27,9 @@ theorem walk_stays {p : Pieces d} {a c : State d}
     (h : linked p a.slot) (path : ReflTransGen (Move d) a c) : linked p c.slot := by
   induction path with
   | refl => exact h
-  | tail _ step ih =>
+  | @tail u v _ step ih =>
     cases step with
-    | @contact a c ht hx => exact extend (a := a) (c := c) ih (Prod.ext ht hx)
+    | contact ht hx => exact extend (a := u) (c := v) ih (Prod.ext ht hx)
     | forward => exact ih
     | back => exact ih
 
