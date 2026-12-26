@@ -1,0 +1,62 @@
+name: Jordan polygonal port
+on:
+  push:
+    branches: [research/regular-polygon-jordan-lean-20261225]
+    paths:
+      - '.github/workflows/jordan-polygonal.yml'
+      - 'research/regular-polygon-jordan-lean/vendor/regular-polygon-dissection/resume/**'
+      - 'research/regular-polygon-jordan-lean/PortedPolygonal/*.lean'
+permissions:
+  contents: read
+concurrency:
+  group: jordan-port-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: research/regular-polygon-jordan-lean
+    env:
+      KIT: vendor/regular-polygon-dissection/resume
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: research/regular-polygon-jordan-lean
+          persist-credentials: false
+      - name: Reconstruct the port at the recorded commit and compare existing sources
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/polygon"
+          pin=757b4a18eea87584707afe09edc34cd3d36325cd
+          git init -q "$src"
+          git -C "$src" fetch --depth=1 https://github.com/kanicoro0/regular-polygon-dissection.git "$pin"
+          git -C "$src" checkout -q --detach FETCH_HEAD
+          python3 "$KIT/restore.py" "$src" "$RUNNER_TEMP/restored"
+          for f in PolygonDissection/ProblemStatement.lean PolygonDissection/Research/RowGraph/OrbitSign.lean; do
+            cmp "$f" "$RUNNER_TEMP/restored/overlay/$f"
+          done
+          for f in PortedPolygonal/Chunk*.lean; do
+            cmp "$f" "$RUNNER_TEMP/restored/generated/$f"
+          done
+      - name: Prepare the same pinned toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version | grep -F 'version 4.32.2'
+          lake exe cache get > "$RUNNER_TEMP/cache.log" 2>&1 || { tail -c 2500 "$RUNNER_TEMP/cache.log"; exit 1; }
+          git diff --exit-code -- lake-manifest.json lakefile.toml lean-toolchain
+      - name: Replay in dependency order and show the first rejected proof
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/replay"
+          if ! lake env python3 "$KIT/continue-port.py" . "$RUNNER_TEMP/restored" "$out"; then
+            if [ -d "$out/logs" ]; then
+              log=$(ls -t "$out"/logs/* | head -n 1)
+              grep -A 18 -E 'error|sorryAx' "$log" | head -c 36000 || tail -c 2000 "$log"
+            fi
+            exit 1
+          fi
