@@ -106,6 +106,20 @@ theorem old_arc_ends {H : Set EPlane} {p q : EPlane}
   · rw [ha,hb]; exact arc.image_of_injOn sub w.continuous w.monoMap
   · exact (image_mono sub).trans w.whole.le
 
+theorem old_arc_nested {H K : Set EPlane} {p q r : EPlane}
+    (ah : Schoenflies.IsArcBetween H p q) (ak : Schoenflies.IsArcBetween K p r)
+    (sk : K⊆frontier P) (inc : H⊆K) (hp : p∈marks) (hq : q∈marks) (hr : r∈marks) :
+    w.Leaves p H ↔ w.Leaves p K := by
+  obtain ⟨a,ha⟩ := w.index p hp
+  obtain ⟨b,hb⟩ := w.index q hq
+  obtain ⟨c,hc⟩ := w.index r hr
+  rw [w.leaves_index ha,w.leaves_index ha]
+  apply RawDirection.nested_xor w.raw a b c
+  · rw [ha,hb]; exact ah.image_of_injOn (inc.trans sk) w.continuous w.monoMap
+  · rw [ha,hc]; exact ak.image_of_injOn sk w.continuous w.monoMap
+  · exact image_mono inc
+  · exact (image_mono sk).trans w.whole.le
+
 theorem old_arc_join {H K : Set EPlane} {p q r : EPlane}
     (ah : Schoenflies.IsArcBetween H p q) (ak : Schoenflies.IsArcBetween K p r)
     (sh : H⊆frontier P) (sk : K⊆frontier P)

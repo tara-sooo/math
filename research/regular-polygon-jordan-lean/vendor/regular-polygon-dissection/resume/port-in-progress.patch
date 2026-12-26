@@ -1512,6 +1512,22 @@
    obtain ⟨r,s,hr,hs,t,rfl⟩ := xy
    have inn := strictConvex_closedBall ℝ (0:ℂ) 1 (disk hx) (disk hy) e hr hs t
    rw [interior_closedBall _ one_ne_zero,Metric.mem_ball,dist_zero_right,← frame_affine c a i x y t] at inn
+--- a/PolygonDissection/Research/RowGraph/SingleGap.lean
++++ b/PolygonDissection/Research/RowGraph/SingleGap.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Separated
+ 
+ /-! # The unique two-unit deficit at equality
+@@ -62,7 +63,7 @@
+   have e := D.euler_marks
+   rw [D.left_size a,D.right_size b] at e
+   have eq := congrArg (fun z : ℤ => (z:ℝ)) e
+-  dsimp at eq
++  try dsimp at eq
+   simp only [gap,eCount,sum_add_distrib,sum_sub_distrib,total,← mul_sum,← Int.cast_sum,
+     D.sum_chi,← Nat.cast_sum,D.sum_card]
+   push_cast at eq ⊢
 --- a/PolygonDissection/Research/RowGraph/Standard.lean
 +++ b/PolygonDissection/Research/RowGraph/Standard.lean
 @@ -1,3 +1,4 @@

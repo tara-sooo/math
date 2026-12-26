@@ -63,6 +63,11 @@
       "module": "PortedPolygonal.Chunk009",
       "sha256": "50ea77a1d95763315fe675b3bd16ced0df288d056685867b94d59b9e78757843",
       "original_modules": 31
+    },
+    {
+      "module": "PortedPolygonal.Chunk010",
+      "sha256": "4ddeeb3d442d3ad6820d9b1be9af73b2ced9dd517e27a903c73d09afeb27c608",
+      "original_modules": 34
     }
   ],
   "audit_imports": [

@@ -93,6 +93,19 @@ theorem outgoing_xor {A : Set Plane} (a b : I m)
   · exact ⟨fun _ => h.2.2.1,fun _ => h.1⟩
   · exact ⟨fun q => (h.2.2.1 q).elim,fun q => (q h.1).elim⟩
 
+/-- Nested genuine arcs with a common endpoint have the same raw direction there. -/
+theorem nested_xor {A B : Set Plane} (a b c : I m)
+    (ha : IsArcBetween A (P.vertex a) (P.vertex b))
+    (hb : IsArcBetween B (P.vertex a) (P.vertex c))
+    (inc : A⊆B) (sub : B⊆P.carrier) : (P.edge a⊆A) ↔ P.edge a⊆B := by
+  refine ⟨fun t => t.trans inc,?_⟩
+  intro t
+  rcases one_in_one_out P a b ha (inc.trans sub) with h|h
+  · exact h.1
+  · rcases one_in_one_out P a c hb sub with hh|hh
+    · exact (hh.2.2.2 (h.2.1.trans inc)).elim
+    · exact (hh.2.2.1 t).elim
+
 /-- At the shared tip of two physically different subarcs, exactly one
 of their two owners contains the directed raw edge leaving that tip. -/
 theorem neighboring_xor {A B : Set Plane} (a b c : I m)
