@@ -1,3 +1,4 @@
+import RegularJordan.PolySideTransfer
 import RegularJordan.PolyCycleRaw
 import RegularJordan.PolyOneOwnerCollars
 
@@ -31,21 +32,6 @@ theorem point_on_open_edge {m : ℕ} (R : Schoenflies.ClosedPolygon m) (x : EPla
   change coords x=GeometricSubdivision.edgePoint (coords (R.vertex (zi k))) (coords (R.vertex (zi (next k)))) t
   rw [zi_next,←plane_edge_coord]
   exact congrArg coords htx.symm
-
-theorem sideAt_of_same_interior_near {A B : Set EPlane} {a b : ℝ×ℝ} {x : EPlane}
-    {bit : Bool} {r : ℝ} (hr : 0<r)
-    (same : ∀ y∈ball x r,y∈interior A ↔ y∈interior B)
-    (sb : CellOrientation.SideAt (coords '' B) a b (coords x) bit) :
-    CellOrientation.SideAt (coords '' A) a b (coords x) bit := by
-  obtain ⟨U,ho,hx,hside⟩ := sb
-  refine ⟨U ∩ coords '' ball x r,ho.inter (coords.isOpenMap _ isOpen_ball),
-    ⟨hx,mem_image_of_mem coords (mem_ball_self hr)⟩,?_⟩
-  rintro z ⟨hz,⟨y,hy,rfl⟩⟩
-  have he : coords y∈interior (coords '' A) ↔ coords y∈interior (coords '' B) := by
-    rw [←coords.image_interior,←coords.image_interior,
-      coords.injective.mem_set_image,coords.injective.mem_set_image]
-    exact same y hy
-  exact he.trans (hside _ hz)
 
 theorem original_owner_common_bit {E I : Type*} [Finite E] [Finite I]
     (P : Set EPlane) (hp : IsJordanPiece P) (A : E→Arc)

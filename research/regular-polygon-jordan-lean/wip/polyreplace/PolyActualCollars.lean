@@ -1,3 +1,4 @@
+import RegularJordan.PolySideTransfer
 import RegularJordan.PolyTrueCollarBit
 import RegularJordan.ActualSlots
 import RegularJordan.PolyPhysicalRows
@@ -69,25 +70,6 @@ theorem common_original_orientation {I : Type*} [Finite I] (d : System D) (i : F
     obtain ⟨m,R,b,h,_,_⟩ := original_owner_common_bit _ (D.jordan i) (rows.arc i) cv sep
       (fun q : I => (no q).elim) x (fun q => (no q).elim) (fun q => (no q).elim)
     exact ⟨m,R,b,h,fun q => (no q).elim,fun q => (no q).elim⟩
-
-/-- Transport the *same* old oriented traversal; the bit change is
-determined once by the determinant of the real material motion. -/
-def pushedBit (f : EPlane ≃ᵢ EPlane) (bit : Bool) : Bool := by
-  classical
-  exact if bit then decide (LeafRigidOrientation.orientation (rigid f) = 1)
-    else !(decide (LeafRigidOrientation.orientation (rigid f) = 1))
-
-theorem push_original_side (P : Set EPlane) (f : EPlane ≃ᵢ EPlane) (a b z : ℝ×ℝ)
-    (bit : Bool) (h : CellOrientation.SideAt (coords '' P) a b z bit) :
-    CellOrientation.SideAt (coords '' (f '' P)) ((rigid f).toEquiv a) ((rigid f).toEquiv b)
-      ((rigid f).toEquiv z) (pushedBit f bit) := by
-  classical
-  rw [←rigid_image]
-  cases bit
-  · have g := CellOrientation.sideAt_reverse _ _ _ _ false h
-    have q := LeafRigidOrientation.sideAt_image (rigid f) _ b a z g
-    exact CellOrientation.sideAt_reverse _ _ _ _ _ q
-  · exact LeafRigidOrientation.sideAt_image (rigid f) _ _ _ _ h
 
 theorem both_original_sides {I : Type*} [Finite I] (d : System D) (i : Fin 3)
     (pick : I→Index d i) (x : I→CurvedDudeney.Plane)
