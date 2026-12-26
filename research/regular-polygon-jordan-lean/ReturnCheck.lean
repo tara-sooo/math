@@ -38,3 +38,5 @@ import RegularJordan.ActualIncidence
 #print axioms RegularJordan.ActualSlots.Rect.twice_rectangles
 #print axioms RegularJordan.ActualSlots.local_charge_bound
 #print axioms RegularJordan.ActualSlots.regular_counts
+#print axioms RegularJordan.ActualSlots.Rect.tip_location
+#print axioms RegularJordan.ActualSlots.Rect.inside_host

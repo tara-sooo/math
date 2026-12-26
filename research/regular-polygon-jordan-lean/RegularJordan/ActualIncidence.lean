@@ -24,7 +24,7 @@ def read (p : Pieces d) (b : Bool) (a : Ends p) := occurrences d b (full p a)
 theorem read_injective (p : Pieces d) (b : Bool) : Injective (read p b) := by
   intro a c h
   have e : full p a = full p c := (occurrences d b).injective h
-  exact Prod.ext (Subtype.ext (congrArg Prod.fst e)) (congrArg Prod.snd e)
+  exact Prod.ext (Subtype.ext (congrArg Prod.fst e)) (congrArg (fun z : R d × Bool => z.2) e)
 
 theorem read_pos (p : Pieces d) (b : Bool) (a : Ends p) :
     Flags.pos (read p b a) = coord p b a := exact_pos b (full p a)
@@ -50,6 +50,27 @@ abbrev Interior (p : Pieces d) (b : Bool) :=
 abbrev Rim (p : Pieces d) (b : Bool) :=
   Flags.Outer (coord p b) (frontier (Dynamics.host X Y b))
 
+/-- No trim tip lies at an original meeting site. In particular the
+non-rim tips counted as Interior really lie in the host interior. -/
+theorem tip_location (p : Pieces d) (b : Bool) {x : Plane} (hx : x ∈ range (coord p b)) :
+    x ∈ Dynamics.host X Y b ∧ x ∉ Physical.sites (d.cuts b) := by
+  obtain ⟨a,rfl⟩ := hx
+  rw [← read_pos]
+  let u := read p b a
+  let H := partition D u.1.1.1
+  have hi := (H.closed u.1.1.2.1).closure_eq.le (frontier_subset_closure (state_frontier d u.1))
+  have hy : Flags.pos u ∈ Dynamics.host X Y u.1.1.1 := H.subset_host _ hi
+  have hn : Flags.pos u ∉ Physical.sites (d.cuts u.1.1.1) := (Flags.seam_step u).2
+  rw [u.2.1] at hy hn
+  exact ⟨hy,hn⟩
+
+theorem inside_host (p : Pieces d) (b : Bool) (x : Interior p b) :
+    Dynamics.ordinary d b x.1.1 := by
+  obtain ⟨h,hx⟩ := tip_location p b x.1.2
+  refine ⟨?_,hx⟩
+  by_contra bad
+  exact x.2 ⟨subset_closure h,bad⟩
+
 theorem component_ends (p : Pieces d) (b : Bool) :
     ∃ e : Ends p ≃ ((Interior p b × Bool) ⊕ Rim p b),
       ∀ a, Flags.base (coord p b) (frontier (Dynamics.host X Y b)) (e a) = coord p b a := by
@@ -73,6 +94,8 @@ theorem twice_rectangles (p : Pieces d) (b : Bool) :
   rw [Nat.card_eq_fintype_card,Nat.card_eq_fintype_card,Nat.card_eq_fintype_card]
   omega
 
+#print axioms tip_location
+#print axioms inside_host
 #print axioms component_ends
 #print axioms twice_rectangles
 end RegularJordan.ActualSlots.Rect
