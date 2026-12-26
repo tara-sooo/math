@@ -34,7 +34,7 @@ private theorem split_counts {α : Type*} [DecidableEq α] (i : α) (g : List (G
   | cons p l ih =>
     obtain ⟨a,t⟩ := p
     cases t <;> by_cases e:a=i <;>
-      simp [colors,tips,flats,gapCount,List.countP_cons,Function.comp_def,e] at * <;> omega
+      simp [colors,tips,flats,gapCount,Function.comp_def,e] at * <;> omega
 
 private theorem tip_mem {α : Type*} {i : α} {g : List (Gap α)} (h : i∈tips g) :
     i∈colors g := by
