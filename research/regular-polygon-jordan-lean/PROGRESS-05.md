@@ -39,3 +39,28 @@ left after the source-length and port tests. (3,4) certificates and the
 connection of negative and nonnegative branches to the unrestricted theorem
 are not yet complete. See `PROGRESS-04.md` for the earlier foundations and
 `vendor/regular-polygon-dissection/resume/` for upstream source reconstruction.
+
+## New checked extensions after the resume
+
+* `RegularJordan/HostCorners.lean`: in the actual Euclidean plane, the
+  extreme points of the explicit regular host are **exactly** its prescribed
+  vertices; at nonzero radius these labels are pairwise distinct. The proof
+  uses strict convexity of the circumdisk. It rules out a straight-through
+  segment at a prescribed corner without a piece-frontier assumption.
+* `RegularJordan/ActualHorizontalGrid.lean`: a closed arc with retained
+  endpoints, or an embedded Jordan circle with two retained points, in the
+  actual mesh can be recovered as a union of those same numbered edges.
+  This is the mesh lemma, not yet the local Euler formula for every
+  component. `recovers`, `tiles_arc`, and `tiles_circle`, as well as the
+  two exported HostCorners results, have Lean 4.32.2 strict-mode checks
+  with only `propext`, `Classical.choice`, and `Quot.sound`.
+* The recovered polygonalization integration sources are safely isolated
+  under `wip/polyreplace/`; appearance there never asserts a passing build.
+* `audit/HexDecision.lean` / `audit/Sheets36/`: all seven negative
+  triangle–hexagon ledger signatures now have a complete finite
+  rejection given the physical port/length/word inputs listed in
+  `AuditHexTerminal.negative36`. In particular the two residual
+  allocations (one and four canonical word pairs respectively) have
+  kernel certificates, not just zero counts from JavaScript. Deriving
+  these inputs unconditionally from the original Jordan partition is
+  a separate task.
