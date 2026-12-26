@@ -1,0 +1,5 @@
+December 26, 05:44 UTC. HEAD cdf333d052650badca08195380e003a1f2313933.
+The new stage here contains reconstructed WIP only. Previous state and
+stored files were inspected; /tmp and the previous draft folder reset.
+PolyPhysicalRows reconstructs the actual marked-owner source geometry.
+It must pass the kernel in this session before being promoted.
