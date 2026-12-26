@@ -62,7 +62,7 @@ theorem two_at_jordan (curve : IsJordanCurve C) (e : E → Arc)
     obtain ⟨t,ht⟩ := initial (a := a) (b := e j) (hjK.trans hca.ge) (hpa ▸ hj)
     rcases le_total s t with h | h
     · obtain ⟨x,hx⟩ := (Alpha.arc_upstream (e i.1)).isConnected_diff.nonempty
-      exact disjoint_left.mp (sep _ _ hn.symm) hx
+      exact disjoint_left.mp (sep _ _ (Ne.symm hn)) hx
         (ht.ge (image_mono (Icc_subset_Icc le_rfl h) (hs.le hx.1)))
     · obtain ⟨x,hx⟩ := (Alpha.arc_upstream (e j)).isConnected_diff.nonempty
       exact disjoint_left.mp (sep _ _ hn) hx

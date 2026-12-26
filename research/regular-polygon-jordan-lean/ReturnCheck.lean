@@ -1,0 +1,22 @@
+import RegularJordan.ActualMotion
+
+/-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
+#print axioms RegularJordan.core_iff_ordered_three
+#print axioms RegularPolygonJordan.Dynamics.local_charge_record
+#print axioms RegularPolygonJordan.Dynamics.Route.motion_on_closure
+#print axioms RegularPolygonJordan.Dynamics.Route.on_closed_carrier
+#print axioms RegularPolygonJordan.Dynamics.endpoint_is_original
+#print axioms RegularPolygonJordan.Dynamics.record_ends
+#print axioms RegularPolygonJordan.Dynamics.exactly_one_band
+#print axioms RegularPolygonJordan.Dynamics.Visit.identify
+#print axioms RegularPolygonJordan.Dynamics.Visit.straight
+#print axioms RegularPolygonJordan.Dynamics.Visit.family
+#print axioms CurvedJ3.RealStar.two_at_jordan
+#print axioms RegularJordan.ActualSlots.from_dissection
+#print axioms RegularJordan.MiddleSlots.CutOwner.live_union
+#print axioms RegularJordan.MiddleSlots.CutOwner.count_eq
+#print axioms RegularJordan.ActualSlots.parts_exist
+#print axioms RegularJordan.ActualSlots.unique_piece
+#print axioms RegularJordan.ActualSlots.project
+#print axioms RegularJordan.ActualSlots.point_in_slot
+#print axioms RegularJordan.SlotMotion.finite_saturation

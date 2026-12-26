@@ -10,6 +10,7 @@ on:
       - 'research/regular-polygon-jordan-lean/RegularJordan/PolyAnchoredCuts.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordan/CutOwner.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordan/Actual*.lean'
+      - research/regular-polygon-jordan-lean/RegularJordan/SlotMotion.lean
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
           sparse-checkout: research/regular-polygon-jordan-lean
           persist-credentials: false
       - name: Check import graph and sources
-        run: python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualSlots
+        run: python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualMotion
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -58,6 +59,28 @@ jobs:
       - name: Compile the canonical physical modules
         run: |
           set -euo pipefail
-          lake build +RegularJordan.ActualSlots 2>&1 | tee "$RUNNER_TEMP/physical.log"
-          test -s .lake/build/lib/lean/RegularJordan/ActualSlots.olean
+          lake build +RegularJordan.ActualMotion 2>&1 | tee "$RUNNER_TEMP/physical.log"
+          test -s .lake/build/lib/lean/RegularJordan/ActualMotion.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$RUNNER_TEMP/physical.log"; then exit 1; fi
+      - name: Audit the exported roots
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true -E hasSorry ReturnCheck.lean | tee "$RUNNER_TEMP/roots.log"
+          python3 - "$RUNNER_TEMP/roots.log" <<'PY'
+          import pathlib, re, sys
+          wanted = re.findall(r"^#print axioms (\S+)", pathlib.Path("ReturnCheck.lean").read_text(), re.M)
+          result = pathlib.Path(sys.argv[1]).read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for name in wanted:
+              match = re.search("'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", result)
+              if not match:
+                  if "'" + name + "' does not depend on any axioms" in result:
+                      continue
+                  raise SystemExit("Missing axiom report for " + name)
+              extra = {a.strip() for a in match[1].split(",") if a.strip()} - allowed
+              if extra:
+                  raise SystemExit(f"{name}: unexpected axioms {extra}")
+          if not wanted:
+              raise SystemExit("Empty audit")
+          print("JORDAN_RETURN_AXIOMS_OK", len(wanted))
+          PY

@@ -22,8 +22,8 @@ theorem one_removed {x : Plane} (hx : x∈marks l r)
   obtain ⟨i,hi,ui⟩ := found j
   refine ⟨i,⟨hi.symm ▸ hj,⟨j,hi⟩⟩,?_⟩
   rintro k ⟨hk,m,hm⟩
-  have e := uj m (hm ▸ hk)
-  exact ui k (e ▸ hm)
+  have e := uj m (hm.le hk)
+  exact ui k (hm.trans (congrArg mid e))
 
 theorem one_slot {x : Plane} (two : ∃ i j,i≠j ∧ ∀ k,x∈ed k ↔ k=i ∨ k=j)
     (one : ∃! e,x∈ed e ∧ removed mid ed e) : ∃! a : Slot mid ed,x∈ed a.val := by

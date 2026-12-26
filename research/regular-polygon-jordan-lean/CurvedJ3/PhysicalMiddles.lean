@@ -190,7 +190,7 @@ theorem family (d : System D) (i : Fin 3) :
     (∀ v w : onPiece d i, v ≠ w → Disjoint v.1.middle w.1.middle) := by
   refine ⟨fun v => v.1.arc,fun v => v.1.proper,?_,?_⟩
   · intro v
-    exact v.2 ▸ v.1.subset_owner
+    exact v.1.subset_owner.trans (congrArg (fun j => frontier (D.pieces j)) v.2).le
   · intro v w h
     exact v.1.apart w.1 (v.2.trans w.2.symm) (fun e => h (Subtype.ext e))
 

@@ -3,7 +3,7 @@ import RegularJordan.PolyAnchoredCuts
 import CurvedJ3.RealStarArms
 
 /-! The finite physical trim of one cut owner, constructed from the
-disjoint selected moderate closed subarcs of its genuine Jordan circle.
+disjoint selected closed subarcs of its genuine Jordan circle.
 An uncut owner is intentionally handled separately as a whole cylinder. -/
 set_option autoImplicit false
 noncomputable section
