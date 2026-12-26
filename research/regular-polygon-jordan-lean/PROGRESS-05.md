@@ -64,3 +64,11 @@ are not yet complete. See `PROGRESS-04.md` for the earlier foundations and
   kernel certificates, not just zero counts from JavaScript. Deriving
   these inputs unconditionally from the original Jordan partition is
   a separate task.
+* Polygonal E port: the earlier 118-input prefix was replayed from empty
+  local outputs on this cloud. Newly accepted Chunk004 adds 23 original
+  sources, with standard-axiom checks of `real_eq_exterior` and
+  `correction_at_flat`. The port now stands at **141/374**, five of 13 chunks.
+* `RegularJordan.PolyPhysicalRows` was reverified and moved from isolated
+  work-in-progress to a canonical module. With an actual three-piece
+  arrangement and its actual two cuts, any two retained physical arc
+  carriers either coincide or meet only at common marked endpoints.

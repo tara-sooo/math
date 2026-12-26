@@ -36,3 +36,15 @@ To independently replay these exact source files, from the checked repository pr
 `PortedPolygonal.Chunk002` added 29 source bodies in one successful Lean 4.32.2 build with `-E hasSorry` (94.525 s compiler time; peak 3,138,848 KiB). The 40 original declaration-site `#print axioms` results all used only subsets of `propext`, `Classical.choice`, and `Quot.sound`; some use only two of these. They include `SimplePolygonLocal.simple_polygon_regular_closed`, `SimplePolygonLocal.simple_polygon_no_intrusion`, `Noncrossing.simple_polygon_boundary_non_crossing` and `DissectionEdgeOwners.raw_edge_cells_two_owners`. The accepted evidence now comprises 12 prior independent re-import checks plus these 40 source-site checks, 52 in all. The portable accepted replay additionally requests all 52 again after building the prefix. The actual full-prefix portable rerun is not claimed merely because actual bundle builds and source checks succeeded.
 
 The separate `resume/` directory contains an **in-progress** source snapshot, not additional accepted theorems. `python3 resume/restore.py PINNED_UPSTREAM_CHECKOUT FRESH_RESTORED` regenerates all 13 prospective bundles from the 374 original inputs, verifies original/ported source hashes and the full line map, and does not invoke Lean. The supplied snapshot includes 65 modified original source files. Its output was rechecked from a fresh directory. To continue the actual source port, run in the pinned project environment: `lake env python3 resume/continue-port.py PROJECT RESTORED WORK --through N` with `0 ≤ N ≤ 12`. The binary/version, Mathlib pin, source hashes, prerequisite output fingerprints, compiler exit, `hasSorry`, and the final two axiom sets are checked at their respective stages. Running with `--sources-only` was tested; it checks no proofs. Results beyond the accepted prefix may still fail. A success at N=12 would certify the *polygonal* strong and weak theorems only, not the separate curved-piece reduction.
+
+### 2026-12-26 checked continuation (after the 97-input note)
+
+The intervening work on the dedicated branch added accepted Chunk003 and a
+standard-axiom check of `CornerOrientation.raw_face_side`. The 118-input prefix
+was replayed on the shared cloud. Chunk004 (23 further original sources) was
+then kernel-compiled on Lean 4.32.2 with `-E hasSorry`, with standard-only
+axiom checks of `real_eq_exterior` and `correction_at_flat`. Total authenticated
+prefix: **141/374 original inputs, 5/13 chunks**. See `accepted-manifest.json`,
+`accepted-sources.json` and `accepted-axioms.txt` for exact identities. The
+terminal polygonal lower bound and the unrestricted Jordan lower bound have not
+been built. This source port preserves the upstream licenses and notices.

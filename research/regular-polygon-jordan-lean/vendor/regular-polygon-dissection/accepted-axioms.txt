@@ -103,3 +103,5 @@
  Classical.choice,
  Quot.sound]
 'PolygonDissection.CornerOrientation.raw_face_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.CellBoundaryChain.real_eq_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.CellBoundaryChain.correction_at_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
