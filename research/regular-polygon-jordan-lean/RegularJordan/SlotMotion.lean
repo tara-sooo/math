@@ -99,11 +99,10 @@ theorem project [Finite D] (closed : ∀ d, IsClosed (A d)) (connected : ∀ d,I
       exact ⟨w.append (stay eq),(append_place _ _ _ _ _).trans ((stay_place eq _ _ _).trans (hw.trans coords))⟩
     | forward d x hx =>
       refine ⟨.forward d w,?_⟩
-      rw [Walk.place,hw]
+      exact congrArg (motion (owner d)) hw
     | back d x hx =>
       refine ⟨.back d w,?_⟩
-      rw [Walk.place,hw]
-      exact (motion (owner d)).symm_apply_apply x
+      exact (congrArg (motion (owner d)).symm hw).trans ((motion (owner d)).symm_apply_apply x)
 
 def saturation (seeds : Set (Point A)) : Set (Point A) :=
   {b | ∃ a∈seeds, ReflTransGen (Move owner motion A) a b}

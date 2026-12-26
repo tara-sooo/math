@@ -17,7 +17,7 @@ namespace Band
 
 def crosses (b : Band d) (t : ℝ) (u : State d) : Prop :=
   ∃ j : Fin b.route.time,
-    intrinsic d u = ((⟨b,j⟩ : Visit d).owner, (⟨b,j⟩ : Visit d).coord t)
+    intrinsic d u = (Visit.owner (d := d) ⟨b,j⟩, Visit.coord (d := d) ⟨b,j⟩ t)
 
 theorem crosses_congr (b : Band d) (t : ℝ) (u : State d) :
     b.crosses t (congruence d u) ↔ b.crosses t u := by
