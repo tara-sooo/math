@@ -7,6 +7,8 @@ on:
       - 'research/regular-polygon-jordan-lean/CurvedJ3/*.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordan/*.lean'
       - 'research/regular-polygon-jordan-lean/audit/PhysicalTableSigns.lean'
+      - 'research/regular-polygon-jordan-lean/audit/PhysicalGapBundle.lean'
+      - 'research/regular-polygon-jordan-lean/audit/PhysicalFinalBundle.lean'
       - 'research/regular-polygon-jordan-lean/tools/diagnose_imports.py'
       - 'research/regular-polygon-jordan-lean/tools/check_endpoint.py'
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
@@ -19,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: ${{ fromJSON(contains(github.event.head_commit.message, '[tables]') && '["tables"]' || contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
+        scope: ${{ fromJSON(contains(github.event.head_commit.message, '[tables]') && '["tables"]' || contains(github.event.head_commit.message, '[geometry-only]') && '["geometry"]' || contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
     concurrency:
       group: jordan-replay-${{ matrix.scope }}-${{ github.ref }}
       cancel-in-progress: false

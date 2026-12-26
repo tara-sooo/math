@@ -44,7 +44,7 @@ print("DIAGNOSTICS ONLY; original module checks required:", len(names), flush=Tr
 with tempfile.TemporaryDirectory() as tmp:
     probe = Path(tmp) / "Inspect.lean"
     probe.write_text("\n".join(lines)+"\n")
-    result = subprocess.run(["lean", "-j1", "--json", "-R", tmp, str(probe)],
+    result = subprocess.run(["lean", "-j1", "--json", "-DmaxErrors=400", "-R", tmp, str(probe)],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 for line in result.stdout.splitlines():
     try:

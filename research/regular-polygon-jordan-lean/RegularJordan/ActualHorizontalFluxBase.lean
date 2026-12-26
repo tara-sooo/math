@@ -135,15 +135,15 @@ theorem local_vanish {s t : E → V} (c : Comp s t) (rank : localRank c=0)
   intro x
   simp only [sub_eq_add_neg,ZMod.neg_eq_self_mod_two]
   let f (e : E) := (if s e=x.1 then w e else 0)+(if t e=x.1 then w e else 0)
-  have same (z : CE c) :
-      (if localS c z=x then w z.1 else 0)+(if localT c z=x then w z.1 else 0)=f z.1 := by
-    simp only [f,Subtype.ext_iff,localS,localT]
   have sub (z : E) (out : cls s t (s z)≠c) : f z=0 := by
     have a : s z≠x.1 := fun eq => out (eq ▸ x.2)
     have b : t z≠x.1 := fun eq => out ((@cls_end V E s t z).trans (eq ▸ x.2))
     simp [f,a,b]
   calc
-    _ = ∑ z : CE c,f z.1 := Finset.sum_congr rfl (fun z _ => same z)
+    _ = ∑ z : CE c,f z.1 := by
+      apply Finset.sum_congr rfl
+      intro z _
+      simp only [f, Subtype.ext_iff, localS, localT]
     _ = ∑ z∈Finset.univ.filter (fun z => cls s t (s z)=c),f z :=
       (Finset.sum_subtype _ (fun _ => by simp) _).symm
     _ = ∑ z : E,f z := by

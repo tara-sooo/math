@@ -62,7 +62,8 @@ theorem edge_interpolate (a b : ℝ×ℝ) (s t v : ℝ) :
 theorem open_near_start (a b : EPlane) {r : ℝ} (hr : 0<r) :
     ∃ v : ℝ,0<v ∧ v<1 ∧ AffineMap.lineMap a b v∈Metric.ball a r := by
   have hc : Continuous (AffineMap.lineMap a b : ℝ→EPlane) := AffineMap.lineMap_continuous
-  have hU := Metric.isOpen_ball.preimage hc
+  have hU : IsOpen ((AffineMap.lineMap a b : ℝ → EPlane) ⁻¹' Metric.ball a r) :=
+    Metric.isOpen_ball.preimage hc
   have h0 : (0:ℝ)∈(AffineMap.lineMap a b) ⁻¹' Metric.ball a r := by
     simpa only [mem_preimage,AffineMap.lineMap_apply_zero] using Metric.mem_ball_self hr
   obtain ⟨s,hs,inc⟩ := Metric.isOpen_iff.mp hU _ h0
