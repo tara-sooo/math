@@ -72,3 +72,32 @@ are not yet complete. See `PROGRESS-04.md` for the earlier foundations and
   work-in-progress to a canonical module. With an actual three-piece
   arrangement and its actual two cuts, any two retained physical arc
   carriers either coincide or meet only at common marked endpoints.
+
+## ReturnCheck and actual geometry
+
+The fixed-parent physical root `RegularJordan.ActualIncidence` was replayed on
+the shared cloud. The separate `ReturnCheck.lean` target passed locally; its
+39 printed dependencies contain only the standard Lean axioms. This closes
+the specific evidence gap left by the skipped final step in the historical
+CI job. It is not a proof of the principal theorem.
+
+`CurvedJ3.ActualCapPorts` now constructs the two real cap ends of each returned
+band and matches them bijectively to the complete return records. Closed
+middle strips within a single cap are disjoint, including their endpoints.
+`RegularJordan.Horizontal.actual_mesh` computes vertex degree as two plus
+the actual local material resource at every retained point of the real
+placement. No distinctness of the two cuts' attachment points is postulated.
+`PolyRetainedRows`, `PolyStableSplit`, and `PolyUnoriented` give checked
+steps toward the synchronized redraw; the full arbitrary-curve redraw
+is not implied by any one of them.
+
+`BoundaryCensus` / `CyclicOrbit`: choose one direction per physical-incidence
+component, enumerate the least period, and count every band side and every
+gap precisely once. This is a finite-incidence theorem. Its actual cap-data
+instantiation is being connected separately. `audit.NamedCaps` and
+`audit.NamedReading` keep physical component names consistent across both
+cap words even when projected ledger rows coincide.
+
+**Further strict replay, 26 December.** The seven additional linter-only edits in the GapTerminal dependency basin have now replayed through the original terminal. In audit/HexPhysical.lean, actual_hex_negative derives the hexagon three-piece *negative ledger* contradiction from genuine triangle side masses, the mate/paths/port data and the geometric comparison A>2B. Finite reduction was checked for all seven signatures. This does not derive the weak ledger and the full physical charts from arbitrary Jordan disks. The named cap quota/dihedral reading, actual two horizontal levels and numbering the seen material components, port census, and the four polygonal synchronization modules listed here are kernel-checked building blocks, not CORE-J3.
+
+Accepted upstream through Chunk005, 167/374 originals, 6/13 chunks; 65 extractions of actual axiom closures. The ported SegmentCover structure is now available. Upstream E itself has not been established on this version yet.

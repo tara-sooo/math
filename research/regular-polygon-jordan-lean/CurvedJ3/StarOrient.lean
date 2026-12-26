@@ -49,8 +49,8 @@ theorem opposite (a b : Perm I) (ia : Function.Involutive a) (ib : Function.Invo
 
 /-- The unordered pair of orientations is preserved by both elementary
 switches. Along a connected link these are the only two possibilities. -/
-theorem orientable (a b : Perm I) (ia : Function.Involutive a) (ib : Function.Involutive b)
-    (conn : ∀ x y : I, Relation.EqvGen (fun i j => j=a i ∨ j=b i) x y) (x y : I) :
+theorem orient_from_path (a b : Perm I) (ia : Function.Involutive a) (ib : Function.Involutive b)
+    (x y : I) (reach : Relation.EqvGen (fun i j => j=a i ∨ j=b i) x y) :
     (a*b).SameCycle x y ∨ (a*b).SameCycle x (a y) := by
   let t := a*b
   let Q (z : I) := t.SameCycle x z ∨ t.SameCycle x (a z)
@@ -69,6 +69,12 @@ theorem orientable (a b : Perm I) (ia : Function.Involutive a) (ib : Function.In
     | refl => rfl
     | symm _ _ _ ih => exact ih.symm
     | trans _ _ _ _ _ ih jh => exact ih.trans jh
-  exact (all (conn x y)).mp (Or.inl (Perm.SameCycle.refl t x))
+  exact (all reach).mp (Or.inl (Perm.SameCycle.refl t x))
+
+/-- Connected-link version, kept for existing callers. -/
+theorem orientable (a b : Perm I) (ia : Function.Involutive a) (ib : Function.Involutive b)
+    (conn : ∀ x y : I, Relation.EqvGen (fun i j => j=a i ∨ j=b i) x y) (x y : I) :
+    (a*b).SameCycle x y ∨ (a*b).SameCycle x (a y) :=
+  orient_from_path a b ia ib x y (conn x y)
 
 end CurvedJ3.StarOrient

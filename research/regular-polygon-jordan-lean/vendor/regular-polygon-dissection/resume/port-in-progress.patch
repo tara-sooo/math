@@ -123,6 +123,57 @@
  
  include hnv in
  /-- Lift the checked whole-plane connectivity to the actual finite vertices. -/
+--- a/PolygonDissection/CellKernelOrders.lean
++++ b/PolygonDissection/CellKernelOrders.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.CellKernelFaces
+ import PolygonDissection.CellKernelNumbering
+ import PolygonDissection.FiniteCycleOrder
+@@ -66,7 +67,7 @@
+   have h := numbering_step (facePerm D R hhit hdeg)⁻¹ _
+     (faceCycle D R hhit hdeg i).inv a ((mem_faceSet D R i a).mpr ha) j
+   have he := congrArg (facePerm D R hhit hdeg) h
+-  simpa only [Equiv.Perm.apply_inv_self,reverseFaceOrder,facePerm] using he.symm
++  simpa only [Equiv.Perm.inv_def,Equiv.apply_symm_apply,reverseFaceOrder,facePerm,Equiv.coe_ofBijective] using he.symm
+ 
+ /-- Local order can be obtained directly on the raw vertex fiber, since
+ retention keeps every outgoing dart of any retained vertex. -/
+--- a/PolygonDissection/CellProjectedAreaReadout.lean
++++ b/PolygonDissection/CellProjectedAreaReadout.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.AreaSuccessorPrune
+ import PolygonDissection.LeafTrueRuns
+ 
+@@ -39,14 +40,16 @@
+ 
+ theorem finish_of_stop (a : Occurrence n s) (h : R (D.phi a).1 (D.start (D.phi a))) :
+     firstFinish D R hit a = D.start (D.phi a) := by
+-  have hf : R a.1 (D.finish a) := by simpa only [D.phi_endpoint] using h
++  have own : (D.phi a).1 = a.1 := by cases a <;> rfl
++  have hf : R a.1 (D.finish a) := by simpa only [own,D.phi_endpoint] using h
+   obtain ⟨k,hr,hs⟩ := first_spec D R hit a
+   have eq := (interval_unique D (R a.1) hr hs (Run.single a) hf).1
+   rw [firstFinish, eq, D.phi_endpoint]
+ 
+ theorem finish_of_skip (a : Occurrence n s) (h : ¬ R (D.phi a).1 (D.start (D.phi a))) :
+     firstFinish D R hit a = firstFinish D R hit (D.phi a) := by
+-  have hf : ¬ R a.1 (D.finish a) := by simpa only [D.phi_endpoint] using h
++  have own : (D.phi a).1 = a.1 := by cases a <;> rfl
++  have hf : ¬ R a.1 (D.finish a) := by simpa only [own,D.phi_endpoint] using h
+   obtain ⟨k,hr,hs⟩ := first_spec D R hit a
+   obtain ⟨j,ht,hu⟩ := first_spec D R hit (D.phi a)
+   have eq := (interval_unique D (R a.1) hr hs (Run.step hf ht) hu).1
+@@ -77,7 +80,7 @@
+   have he : (∑ a, A a) = -(∑ a, A a) := calc
+     _ = ∑ a, A (e a) := (Equiv.sum_comp e A).symm
+     _ = ∑ a, - A a := Finset.sum_congr rfl (fun a _ => h a)
+-    _ = _ := Finset.sum_neg_distrib
++    _ = _ := Finset.sum_neg_distrib A
+   have hz : 2 * (∑ a, A a) = 0 := by rw [two_mul, eq_neg_iff_add_eq_zero.mp he]
+   exact (mul_eq_zero.mp hz).resolve_left (by norm_num)
+ 
 --- a/PolygonDissection/FiniteCycleOrder.lean
 +++ b/PolygonDissection/FiniteCycleOrder.lean
 @@ -1,3 +1,4 @@
@@ -155,6 +206,24 @@
  
  /-- Pull a finite collection of geometric vertices back to one edge.
  The left inverse is constructed by `affine_parameter` on a nonzero coordinate. -/
+--- a/PolygonDissection/InteriorScopeBands.lean
++++ b/PolygonDissection/InteriorScopeBands.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.InteriorScopeArrangement
+ import PolygonDissection.RayParityPlane
+ 
+@@ -57,8 +58,8 @@
+   refine ⟨l,r,⟨hl.1,hr.1,lx.trans xr,?_⟩,lx,xr⟩
+   intro t ht between
+   rcases le_total t x with h | h
+-  · exact between.1.not_le (Finset.le_max' left t (Finset.mem_filter.mpr ⟨ht,h⟩))
+-  · exact between.2.not_le (Finset.min'_le right t (Finset.mem_filter.mpr ⟨ht,h⟩))
++  · exact (not_le_of_gt between.1) (Finset.le_max' left t (Finset.mem_filter.mpr ⟨ht,h⟩))
++  · exact (not_le_of_gt between.2) (Finset.min'_le right t (Finset.mem_filter.mpr ⟨ht,h⟩))
+ 
+ /-- This graph is independent of dissection data. Vertices may include
+ isolated points; different unordered edges meet only at their ends. -/
 --- a/PolygonDissection/LeafAngleSupply.lean
 +++ b/PolygonDissection/LeafAngleSupply.lean
 @@ -1,3 +1,4 @@
@@ -272,6 +341,31 @@
    ring
  
  theorem true_stop_sum_zero
+--- a/PolygonDissection/LeafRawBridge.lean
++++ b/PolygonDissection/LeafRawBridge.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.LeafTrueEdges
+ import PolygonDissection.CellKernelCornerBridge
+ 
+@@ -33,7 +34,7 @@
+     intro i j hij x hx
+     simpa only [mem_inter_iff,mem_insert_iff,mem_singleton_iff,e,
+       SimplePolygonLocal.rotate_eq_next] using
+-      hs i j hij x (by simpa [ProblemStatement.edge,
++      hs i j hij x (by simpa only [ProblemStatement.edge,
+         e,SimplePolygonLocal.edgeSet_eq_segment,SimplePolygonLocal.rotate_eq_next] using hx)
+   obtain ⟨k,r,hr,hloc⟩ := local_boundary_off_vertices v e hs' p
+     (hb' ▸ hp) hnot
+@@ -49,7 +50,7 @@
+     v k,v (e k),?_,⟨t,ht0,ht1,?_⟩,?_⟩
+   · intro h
+     exact SimplePolygonLocal.next_ne_self hn k (by
+-      simpa [e,SimplePolygonLocal.rotate_eq_next] using (hv h).symm)
++      simpa only [e,SimplePolygonLocal.rotate_eq_next] using (hv h).symm)
+   · rw [mix_eq_edgePoint]
+     exact he.symm
+   · ext x
 --- a/PolygonDissection/LeafRawKernelProfile.lean
 +++ b/PolygonDissection/LeafRawKernelProfile.lean
 @@ -1,3 +1,4 @@
@@ -1035,6 +1129,22 @@
    rw [D.forward]
    let g := f (D.T.owner x)
    change (if xor b (mirror g) then -dir (vector (D.S.p _) (D.S.q _)) else dir (vector (D.S.p _) (D.S.q _))) =
+--- a/PolygonDissection/Research/RowGraph/RadialSectors.lean
++++ b/PolygonDissection/Research/RowGraph/RadialSectors.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.SideSupport
+ 
+ /-! # Covering a regular convex hull by radial triangles
+@@ -17,7 +18,7 @@
+ theorem convex (c a : ℂ) (n : ℕ) : Convex ℝ (polygon c a n) := convex_convexHull _ _
+ 
+ theorem compact (c a : ℂ) (n : ℕ) : IsCompact (polygon c a n) :=
+-  (Set.finite_range _).isCompact_convexHull
++  (Set.finite_range _).isCompact_convexHull ℝ
+ 
+ theorem vertex_mem (c a : ℂ) (i : Fin n) : vertex c a n i ∈ polygon c a n :=
+   subset_convexHull ℝ _ ⟨i,rfl⟩
 --- a/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 +++ b/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 @@ -1,3 +1,4 @@
@@ -1051,6 +1161,22 @@
      finrank_range_of_inj hg,Module.finrank_fintype_fun_eq_card,
      Module.finrank_fintype_fun_eq_card,Fintype.card_coe] at rank
    have le := Submodule.finrank_mono sub
+--- a/PolygonDissection/Research/RowGraph/RimSign.lean
++++ b/PolygonDissection/Research/RowGraph/RimSign.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.TreeCaps
+ import PolygonDissection.Research.RowGraph.OrbitSign
+ 
+@@ -60,7 +61,7 @@
+       rintro ⟨r,m,e⟩
+       cases w : d.2
+       · exact ⟨_,m,(k r m).mpr (by rwa [w])⟩
+-      exact ⟨_,m.inv_apply_right,(k _ m.inv_apply_right).mpr (by rw [w,apply_inv_self];exact e)⟩
++      exact ⟨_,m.inv_apply_right,(k _ m.inv_apply_right).mpr (by rw [w,Equiv.Perm.inv_def,Equiv.apply_symm_apply];exact e)⟩
+     have disk : D.disk (D.rightColour u) := tr _ (card_pos.mpr ⟨_,mem_inter.mpr
+         ⟨(D.cluster_iff _ _).mp rfl,D.end₂_mem u false⟩⟩)
+     obtain ⟨w,m,e⟩ := (D.cap_constant p (.inr (D.end₂_mem u false)) (.inr (D.end₂_mem v false))
 --- a/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 +++ b/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 @@ -1,3 +1,4 @@
@@ -1254,6 +1380,28 @@
  
  theorem square_diameter (p q : Plane) (hp : p ∈ square 1) (hq : q ∈ square 1) :
      sqDist p q ≤ 2 := by
+--- a/PolygonDissection/TargetDiagonalEndpoint.lean
++++ b/PolygonDissection/TargetDiagonalEndpoint.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.TargetAcuteCone
+ import PolygonDissection.CellKernelCornerBridge
+ 
+@@ -37,9 +38,12 @@
+     nlinarith [sq_nonneg (x.2-(u*e.2+w*g.2))]
+   have h₂ : (x.2-(u*e.2+w*g.2))^2=0 := by
+     nlinarith [sq_nonneg (x.1-(u*e.1+w*g.1))]
++  change x = combo e g u w
+   apply Prod.ext
+-  · exact sub_eq_zero.mp (mul_self_eq_zero.mp (by simpa [pow_two] using h₁))
+-  · exact sub_eq_zero.mp (mul_self_eq_zero.mp (by simpa [pow_two] using h₂))
++  · change x.1 = u*e.1+w*g.1
++    exact sub_eq_zero.mp (mul_self_eq_zero.mp (by simpa only [pow_two] using h₁))
++  · change x.2 = u*e.2+w*g.2
++    exact sub_eq_zero.mp (mul_self_eq_zero.mp (by simpa only [pow_two] using h₂))
+ 
+ /-- The numerical comparison needed by the unnormalized obstruction.
+ It is weaker than the exact squared side identity and is rational. -/
 --- a/PolygonDissection/TargetSideSupport.lean
 +++ b/PolygonDissection/TargetSideSupport.lean
 @@ -1,3 +1,4 @@
@@ -1306,6 +1454,45 @@
        aesop
  
  end PolygonDissection.TargetSimpleSquare
+--- a/PolygonDissection/TargetSimpleTriangle.lean
++++ b/PolygonDissection/TargetSimpleTriangle.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.TargetCornerGeometry
+ import Mathlib.Analysis.Convex.Combination
+ import Mathlib.Analysis.Convex.Topology
+@@ -61,8 +62,8 @@
+ theorem coord_corner (a : ℝ) (ha : 0 < a) (i j : Fin 3) :
+     coord a (corner a i) j = if i = j then 1 else 0 := by
+   have hs := (Real.sqrt_pos.2 (by norm_num : 0 < (3 : ℝ))).ne'
+-  fin_cases i <;> fin_cases j <;> norm_num [coord, corner, height] <;>
+-    field_simp [ha.ne', hs] <;> ring
++  fin_cases i <;> fin_cases j <;> norm_num [coord, corner, height, ha.ne', hs] <;>
++    (try field_simp [ha.ne', hs]) <;> (try ring) <;> simp [ha.ne', hs]
+ 
+ theorem coord_segment (a : ℝ) (p q : Plane) (t : ℝ) (i : Fin 3) :
+     coord a ((1-t) • p + t • q) i = (1-t) * coord a p i + t * coord a q i := by
+@@ -134,7 +135,7 @@
+ 
+ private theorem compact_triangle (a : ℝ) : IsCompact (triangle a) := by
+   unfold triangle
+-  exact ((finite_singleton _).insert _ |>.insert _).isCompact_convexHull
++  exact ((finite_singleton _).insert _ |>.insert _).isCompact_convexHull ℝ
+ 
+ theorem frontier_iff_coord (a : ℝ) (ha : 0 < a) (p : Plane) :
+     p ∈ frontier (triangle a) ↔ p ∈ triangle a ∧ ∃ i, coord a p i = 0 := by
+@@ -223,7 +224,10 @@
+       fin_cases k <;> fin_cases r <;>
+         norm_num [Fin.ext_iff, fin_zero, fin_one, fin_two] at hk ⊢ <;> linarith
+     fin_cases i <;> fin_cases j <;>
+-      norm_num [next, fin_zero, fin_one, fin_two] at hne hi hj ⊢
++      (try norm_num [next, fin_zero, fin_one, fin_two] at hne) <;>
++      (try norm_num [next, fin_zero, fin_one, fin_two] at hi) <;>
++      (try norm_num [next, fin_zero, fin_one, fin_two] at hj) <;>
++      norm_num [next, fin_zero, fin_one, fin_two]
+     · exact ⟨Or.inr (hvertex 1 (by linarith)), Or.inl (hvertex 1 (by linarith))⟩
+     · exact ⟨Or.inl (hvertex 0 (by linarith)), Or.inr (hvertex 0 (by linarith))⟩
+     · exact ⟨Or.inl (hvertex 1 (by linarith)), Or.inr (hvertex 1 (by linarith))⟩
 --- a/PolygonDissection/TargetTriangleSides.lean
 +++ b/PolygonDissection/TargetTriangleSides.lean
 @@ -1,3 +1,4 @@

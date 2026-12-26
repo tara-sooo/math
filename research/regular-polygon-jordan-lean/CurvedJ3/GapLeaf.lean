@@ -21,7 +21,7 @@ theorem leaf_true_of_geometry {L : Layout} {ps : List (Nat×Nat)}
   have hcross : (build L ps).1=true ∨ L.bothNeg=true := by
     by_cases h : ∃ p∈ps,(p.1<L.l)≠(p.2<L.l)
     · exact Or.inl (C.cross.2 h)
-    · push_neg at h
+    · push Not at h
       exact Or.inr (hcap fun p hp => Iff.of_eq (h p hp))
   exact pass_of_bounds hcross (GapLeafDisk.bounds C hwalk) (rows_pass hends C hlength)
 

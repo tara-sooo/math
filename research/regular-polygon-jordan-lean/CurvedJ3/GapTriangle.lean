@@ -20,7 +20,7 @@ private theorem all_occurrences {a b : List Nat} {s t u : Nat} (H : TipOrder a s
 private theorem tip_start {a : List Nat} {s t u : Nat} (H : TipOrder a s t u) : tipStart a=true := by
   have l : 0<a.length := by have := H.hs; have := H.len; omega
   have h := (H.positions 0 l).2 (Or.inl rfl)
-  cases a <;> simpa [tipStart,tip,digit] using h
+  cases a <;> exact h
 
 theorem actual_triangle {sh : List Shape} {ys : List Occupancy} {a b : List Nat} {s t u : Nat}
     (H : TipOrder a s t u) {P : List (Nat×Nat)} (cover : (pairEnds P).Perm (List.range (a.length+b.length)))

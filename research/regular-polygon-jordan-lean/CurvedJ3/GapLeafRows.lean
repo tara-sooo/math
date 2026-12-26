@@ -17,7 +17,7 @@ private theorem hits_iff (a v : Nat) : hits a v=true ↔ a.testBit v=true := by
   by_cases h : a.testBit v=true
   · simp only [hits,bne_iff_ne,h,iff_true]; intro hh
     have z := congrArg (fun n : Nat => n.testBit v) hh
-    simpa [Nat.testBit_and,mask_bit,h] using z
+    simp [Nat.testBit_and,mask_bit,h] at z
   · have z : a &&& mask v = 0 := by
       apply Nat.eq_of_testBit_eq; intro j
       by_cases e : j=v
@@ -36,13 +36,13 @@ private theorem scan_list (L : Layout) (rs : Array Nat) (u : Nat) (xs : List Nat
     by_cases hh : hits (atN rs u) v=true
     · by_cases hv : v≤L.m ∨ atN rs v≠mask u
       · have hb : (decide (v≤L.m) || atN rs v != mask u)=true := by simpa using hv
-        have hz : goodBack L rs u v=false := by rcases hv with h|h <;> simp [goodBack,h,Nat.not_lt_of_ge] <;> omega
-        simp [scanBack,hh,hb,hz,ih,List.filter_cons,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
+        have hz : goodBack L rs u v=false := by rcases hv with h|h <;> simp [goodBack,h,Nat.not_lt_of_ge]
+        simp [scanBack,hh,hb,hz,ih,Nat.add_assoc,Nat.add_comm]
       · have hv' : L.m<v ∧ atN rs v=mask u := by grind
         have hb : (decide (v≤L.m) || atN rs v != mask u)=false := by simp [hv'.2,Nat.not_le_of_lt hv'.1]
         have hz : goodBack L rs u v=true := by simp [goodBack,hv'.1,hv'.2]
-        simp [scanBack,hh,hb,hz,ih,List.filter_cons,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm]
-    · simp [scanBack,hh,ih,List.filter_cons]
+        simp [scanBack,hh,hb,hz,ih,Nat.add_assoc,Nat.add_comm]
+    · simp [scanBack,hh,ih]
 
 private theorem scan_all (L : Layout) (rs : Array Nat) (u : Nat) :
     forIn (m:=Id) [1:L.k+1] (0,true) (scanBack L rs u) =
@@ -95,7 +95,7 @@ theorem rows_pass {L : Layout} {ps : List (Nat×Nat)} {s : State} (V : ∀ p∈p
   by_cases hz : atN s.2.2 u=0
   · simp [rowBody,hz,pass]
   · unfold rowBody
-    simp only [bne_iff_ne,hz,not_false_eq_true,if_true]
+    simp only [bne_iff_ne]
     rw [scan_all]
     let N := neighbors L s.2.2 u
     have forb : ¬(N.all (goodBack L s.2.2 u)=true ∧ N.length≤2) := by

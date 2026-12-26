@@ -13,7 +13,7 @@ theorem mask_bit (i j : Nat) : (mask i).testBit j = decide (i=j) := by
 private theorem bit_single (g : Array Nat) (i j x y : Nat) (hi : i<g.size) :
     bit (addAdj g i j) x y ↔ bit g x y ∨ (x=i ∧ y=j) := by
   by_cases h : x=i
-  · subst x; simp [bit,atN,addAdj,Array.getElem?_modify,hi,mask_bit,Array.getElem_modify_self]; grind only
+  · subst x; simp [bit,atN,addAdj,hi,mask_bit,Array.getElem_modify_self]; grind only
   · simp [bit,atN,addAdj,Array.getElem?_modify,h,Ne.symm h]
 
 @[simp] theorem put_size (g : Array Nat) (i j : Nat) : (put g i j).size=g.size := by simp [put,addAdj]
@@ -70,7 +70,7 @@ private theorem tick_correct {L : Layout} {ps} {s : State} {p : Nat×Nat}
   constructor
   · simpa [tick] using h.cg
   · simpa [tick] using h.cr
-  · simp only [tick,List.mem_append,List.mem_singleton,exists_prop]
+  · simp only [tick,List.mem_append,List.mem_singleton]
     have hh:=h.cross
     by_cases h₁:p.1<L.l <;> by_cases h₂:p.2<L.l <;> simp [h₁,h₂] <;> grind
   · intro x y
@@ -95,7 +95,7 @@ private theorem tick_correct {L : Layout} {ps} {s : State} {p : Nat×Nat}
       bit_color _ _ _ _ _ _ h₁ h₂]
     unfold allowed; tauto
   · intro x y
-    simp only [tick,bit_put _ _ _ _ _ (by rw [h.cr]; exact Nat.lt_succ_of_le v.ra) (by rw [h.cr]; exact Nat.lt_succ_of_le v.rb),h.rows,meets,swapEdge,List.mem_append,List.mem_singleton,Prod.mk.injEq]
+    simp only [tick,bit_put _ _ _ _ _ (by rw [h.cr]; exact Nat.lt_succ_of_le v.ra) (by rw [h.cr]; exact Nat.lt_succ_of_le v.rb),h.rows,meets,swapEdge,List.mem_append,List.mem_singleton]
     grind
 
 theorem build_correct (L : Layout) (ps : List (Nat×Nat)) (v : ∀ p∈ps, ValidPair L p) :

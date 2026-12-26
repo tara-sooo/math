@@ -71,7 +71,7 @@ private theorem matching_stats {src full : Nat→Bool} (ps : List (Nat×Nat))
     change ((p.1::p.2::pairEnds ps).countP full)%2=0 ∧ _
     change _ ∧ (p::ps).countP (fun p => src p.1 != src p.2)+(p.1::p.2::pairEnds ps).countP full≤(p.1::p.2::pairEnds ps).countP src
     cases f : full p.1 <;> cases l : src p.1 <;> cases r : src p.2 <;>
-      simp [List.countP_cons,f,l,r,←eq] at * <;> omega
+      simp [f,l,r,←eq] at * <;> omega
 
 /-- Stronger than the audit accepts: the unsplit-side count is even, and
 all cross-cap bands together fit in the short source intervals. -/

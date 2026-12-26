@@ -26,7 +26,7 @@ private theorem range_single {s n i : Nat} : List.range' s n = [i] ↔ n=1 ∧ i
   · rintro ⟨rfl,rfl⟩; simp [List.range'_succ]
 
 private theorem consecutive {s t u i : Nat} (a : 0<s) (b : 0<t) (c : 0<u)
-    (hi:i<s+t+u) :
+    (_hi:i<s+t+u) :
     ((i=0 ∨ i=s ∨ i=s+t) ∧ (next (s+t+u) i=0 ∨ next (s+t+u) i=s ∨ next (s+t+u) i=s+t)) ↔
     ((s=1 ∧ i=0) ∨ (t=1 ∧ i=s) ∨ (u=1 ∧ i=s+t)) := by
   constructor
@@ -80,7 +80,7 @@ theorem capKey_at (src : Bool) {a : List Nat} {i : Nat} (hi : i<a.length) :
     · have hn : next (x::xs).length i=0 := by simp [next,last]
       rw [hn]
       simp only [capKeys,List.getElem?_zipWith,digit,val]
-      have hz : (xs++[x])[i]?=some x := by simp [last,List.getElem?_append_right]
+      have hz : (xs++[x])[i]?=some x := by simp [last]
       simp [hz]
     · have hle : i<xs.length := by simp at hi; omega
       have hn : next (x::xs).length i=i+1 := by simp [next,last]

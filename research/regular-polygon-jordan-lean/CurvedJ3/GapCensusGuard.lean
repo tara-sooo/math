@@ -16,7 +16,7 @@ private theorem ends_bound (left : Nat→Bool) (P : List (Nat×Nat)) :
   | nil => simp [pairEnds]
   | cons p ps ih =>
     change _ ≤ (p.1::p.2::pairEnds ps).countP left ∧ _ ≤ (p.1::p.2::pairEnds ps).countP (fun i => !left i)
-    cases h:left p.1 <;> cases j:left p.2 <;> simp [List.countP_cons,h,j] <;> omega
+    cases h:left p.1 <;> cases j:left p.2 <;> simp [h,j] <;> omega
 
 private theorem counts {s t : Nat} {P : List (Nat×Nat)} (cover : (pairEnds P).Perm (List.range (s+t))) :
     P.countP (cross s)≤min s t := by

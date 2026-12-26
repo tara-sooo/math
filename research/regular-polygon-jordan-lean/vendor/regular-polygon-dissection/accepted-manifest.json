@@ -38,6 +38,11 @@
       "module": "PortedPolygonal.Chunk004",
       "sha256": "07702cfaa68776ec59a227f7c4c1bddf6e40ef27d15410666f03e45f1b7dd43c",
       "original_modules": 23
+    },
+    {
+      "module": "PortedPolygonal.Chunk005",
+      "sha256": "7c4d441b630b41a72d816c185d3c4ae592381a8210f22de9b2d7adcedf5b51eb",
+      "original_modules": 26
     }
   ],
   "audit_imports": [
@@ -46,7 +51,8 @@
     "PortedPolygonal.Chunk001",
     "PortedPolygonal.Chunk002",
     "PortedPolygonal.Chunk003",
-    "PortedPolygonal.Chunk004"
+    "PortedPolygonal.Chunk004",
+    "PortedPolygonal.Chunk005"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -103,7 +109,17 @@
     "PolygonDissection.DissectionEdgeOwners.raw_edge_cells_two_owners",
     "PolygonDissection.CornerOrientation.raw_face_side",
     "PolygonDissection.CellBoundaryChain.real_eq_exterior",
-    "PolygonDissection.CellBoundaryChain.correction_at_flat"
+    "PolygonDissection.CellBoundaryChain.correction_at_flat",
+    "PolygonDissection.TargetSimpleTriangle.simple_triangle",
+    "PolygonDissection.InteriorScope.normalized_cores",
+    "PolygonDissection.InteriorScope.minimal_separator",
+    "PolygonDissection.InteriorScope.regular_shared_iff",
+    "PolygonDissection.InteriorScope.polygonal_core",
+    "PolygonDissection.InteriorScope.simpleBoundary_of_cycle",
+    "PolygonDissection.InteriorScope.general_of_normalized",
+    "PolygonDissection.InteriorScope.segment_graph",
+    "PolygonDissection.InteriorScope.finite_circuit",
+    "PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero"
   ],
   "compiled_source_axiom_checks": [
     {
@@ -162,6 +178,21 @@
       "declarations": [
         "PolygonDissection.CellBoundaryChain.real_eq_exterior",
         "PolygonDissection.CellBoundaryChain.correction_at_flat"
+      ]
+    },
+    {
+      "module": "PortedPolygonal.Chunk005",
+      "declarations": [
+        "PolygonDissection.TargetSimpleTriangle.simple_triangle",
+        "PolygonDissection.InteriorScope.normalized_cores",
+        "PolygonDissection.InteriorScope.minimal_separator",
+        "PolygonDissection.InteriorScope.regular_shared_iff",
+        "PolygonDissection.InteriorScope.polygonal_core",
+        "PolygonDissection.InteriorScope.simpleBoundary_of_cycle",
+        "PolygonDissection.InteriorScope.general_of_normalized",
+        "PolygonDissection.InteriorScope.segment_graph",
+        "PolygonDissection.InteriorScope.finite_circuit",
+        "PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero"
       ]
     }
   ]
