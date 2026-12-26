@@ -1,4 +1,6 @@
 import RegularJordan.ActualIncidence
+import RegularJordan.ActualNonnegative
+import RegularJordan.ActualInvariant
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
 #print axioms RegularJordan.core_iff_ordered_three
@@ -40,3 +42,10 @@ import RegularJordan.ActualIncidence
 #print axioms RegularJordan.ActualSlots.regular_counts
 #print axioms RegularJordan.ActualSlots.Rect.tip_location
 #print axioms RegularJordan.ActualSlots.Rect.inside_host
+#print axioms RegularJordan.ActualSlots.Cap.Circuit.complete_census
+#print axioms RegularJordan.ActualSlots.MaterialRoute.actual_fibers
+#print axioms RegularJordan.Incidence.finite_or_even_on_plane
+#print axioms RegularJordan.ActualSlots.HLevel.incidence_bound
+#print axioms RegularJordan.OutsideContact.finite_seed
+#print axioms RegularJordan.OutsideContact.nonnegative_to_E
+#print axioms RegularJordan.ActualSlots.Accounting.component_branches
