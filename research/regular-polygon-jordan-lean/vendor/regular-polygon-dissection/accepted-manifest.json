@@ -43,6 +43,11 @@
       "module": "PortedPolygonal.Chunk005",
       "sha256": "7c4d441b630b41a72d816c185d3c4ae592381a8210f22de9b2d7adcedf5b51eb",
       "original_modules": 26
+    },
+    {
+      "module": "PortedPolygonal.Chunk006",
+      "sha256": "08b5249408309a36b08d2060f739fdb31f9740127abf42fa52620892f42cce72",
+      "original_modules": 23
     }
   ],
   "audit_imports": [
@@ -52,7 +57,8 @@
     "PortedPolygonal.Chunk002",
     "PortedPolygonal.Chunk003",
     "PortedPolygonal.Chunk004",
-    "PortedPolygonal.Chunk005"
+    "PortedPolygonal.Chunk005",
+    "PortedPolygonal.Chunk006"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -119,7 +125,31 @@
     "PolygonDissection.InteriorScope.general_of_normalized",
     "PolygonDissection.InteriorScope.segment_graph",
     "PolygonDissection.InteriorScope.finite_circuit",
-    "PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero"
+    "PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero",
+    "PolygonDissection.LeafTrueRunSegments.trueRun_nonreturn",
+    "PolygonDissection.CellBoundaryTrueReadout.flat_neighbors_distinct",
+    "PolygonDissection.CellBoundaryTrueReadout.read_shortFinish",
+    "PolygonDissection.CellBoundaryTrueReadout.actual_flat_neighbors_distinct",
+    "PolygonDissection.CellBoundaryTrueReadout.interior_neighbors_have_ports",
+    "PolygonDissection.LeafAngleDemand.interior_triple_degree",
+    "PolygonDissection.LeafAngleDemand.retained_exterior_degree",
+    "PolygonDissection.LeafAngleDemand.ordinary_side_no_true",
+    "PolygonDissection.LeafAngleDemand.ordinary_true_all",
+    "PolygonDissection.LeafAngleDemand.keep_iff_nonzero",
+    "PolygonDissection.LeafAngleDemand.keep_of_exterior_true",
+    "PolygonDissection.LeafBoundaryRawReadout.true_eq_outer_add_flat",
+    "PolygonDissection.LeafBoundaryRawReadout.one_flat_weight",
+    "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_potential",
+    "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_pointwise",
+    "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_alternation",
+    "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_incidence",
+    "PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_corner_alternation",
+    "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_corner_incidence",
+    "PolygonDissection.LeafBoundaryRawReadout.exterior_intervalLast_eq",
+    "PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_old_corner_alternation",
+    "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_old_corner_incidence",
+    "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_exterior",
+    "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop"
   ],
   "compiled_source_axiom_checks": [
     {
@@ -193,6 +223,35 @@
         "PolygonDissection.InteriorScope.segment_graph",
         "PolygonDissection.InteriorScope.finite_circuit",
         "PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero"
+      ]
+    },
+    {
+      "module": "PortedPolygonal.Chunk006",
+      "declarations": [
+        "PolygonDissection.LeafTrueRunSegments.trueRun_nonreturn",
+        "PolygonDissection.CellBoundaryTrueReadout.flat_neighbors_distinct",
+        "PolygonDissection.CellBoundaryTrueReadout.read_shortFinish",
+        "PolygonDissection.CellBoundaryTrueReadout.actual_flat_neighbors_distinct",
+        "PolygonDissection.CellBoundaryTrueReadout.interior_neighbors_have_ports",
+        "PolygonDissection.LeafAngleDemand.interior_triple_degree",
+        "PolygonDissection.LeafAngleDemand.retained_exterior_degree",
+        "PolygonDissection.LeafAngleDemand.ordinary_side_no_true",
+        "PolygonDissection.LeafAngleDemand.ordinary_true_all",
+        "PolygonDissection.LeafAngleDemand.keep_iff_nonzero",
+        "PolygonDissection.LeafAngleDemand.keep_of_exterior_true",
+        "PolygonDissection.LeafBoundaryRawReadout.true_eq_outer_add_flat",
+        "PolygonDissection.LeafBoundaryRawReadout.one_flat_weight",
+        "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_potential",
+        "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_pointwise",
+        "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_alternation",
+        "PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_incidence",
+        "PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_corner_alternation",
+        "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_corner_incidence",
+        "PolygonDissection.LeafBoundaryRawReadout.exterior_intervalLast_eq",
+        "PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_old_corner_alternation",
+        "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_old_corner_incidence",
+        "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_exterior",
+        "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop"
       ]
     }
   ]

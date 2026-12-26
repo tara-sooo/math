@@ -4,7 +4,7 @@
   "inputs": {
     "compose.py": "bb52b04d9e169f886b4076eeacbfa62fc8ccb027061cbf70b710635fa93ce8f9",
     "partition.json": "1f4da66e6f24803315f2692de8a2b0efb7c530036205d1949947ecd33dfe7204",
-    "port-in-progress.patch": "ef2ff6ec88841ae7936803ba4f60be5fea4c819229e61a83e858faf29d6a6a22",
+    "port-in-progress.patch": "94bb6b3de28779fc89e4fc2f42d24ce5e6c445a7ba9ddf359a30e7db23169489",
     "restore.py": "cb8a7cce38207c7068f7d00b3c401b77e10f97eebc35d996244534b8b85ad007",
     "continue-port.py": "787b7cf0facc3c0be9594c2e79f945830e0202028785d35d2a120d772d42bda3",
     "lean432-fixes.patch": "0a5d2b7997e79e5c81fc063fbbee288b3af767a91bc70ab499ef7c8f83521c8a"
@@ -53,6 +53,10 @@
     "PolygonDissection/InteriorScopeBands.lean": {
       "original": "ec684c29e210baf3eceac850f9fcfd4fdb72ad5e6388d6375e097e89d9acf42d",
       "ported": "0c71aa0ef087ce4c0acb46d98803aa9827363537abffe6ee44665377314bcb9b"
+    },
+    "PolygonDissection/LeafActualVD.lean": {
+      "original": "f4274a86fa16a958990efbdc0d2d76f1cbf8253b0eba94870e1ef474b1873779",
+      "ported": "e4e010a2f18e2995d9f34e11824e18c4aa4fbc810cf4cff7526e77d412a26b23"
     },
     "PolygonDissection/LeafAngleSupply.lean": {
       "original": "f7eccc92a0550084005f3aa3e0b4f0da1852ac66d7f55dfb0fe7b19a44b5ae6c",
@@ -307,7 +311,7 @@
       "ported": "4337d07d84b5b1b57440dfddc475091335edef5c710e193bec1a7f373331fefb"
     }
   },
-  "full_line_and_hash_map": "29313349793bc296c6918665a7b2f806a2394497cf7403d098cc27d3379a4778",
+  "full_line_and_hash_map": "0a2eb1aed480d04c77eceb101a48ca45a42066e9b45c52e2e19b2142c1527fa1",
   "expected_bundles": {
     "PortedPolygonal.Chunk000": "9e8d22832aa96c8bb542e9a70f7ece873418d87ad7244fd8b5e0277723d2100c",
     "PortedPolygonal.Chunk001": "dc56c2c3e62df20d0fa739b3428bf16a9487566686616715291be4449d9a5a0f",
@@ -315,7 +319,7 @@
     "PortedPolygonal.Chunk003": "8ad769b83d6e542604bb01d26b4e25fb654406c44559ca0ffc2c837ab222c8c6",
     "PortedPolygonal.Chunk004": "07702cfaa68776ec59a227f7c4c1bddf6e40ef27d15410666f03e45f1b7dd43c",
     "PortedPolygonal.Chunk005": "7c4d441b630b41a72d816c185d3c4ae592381a8210f22de9b2d7adcedf5b51eb",
-    "PortedPolygonal.Chunk006": "83e14bf141ff49c85bdefbbe34e3cf823158737fabf6b85db36098a5de1b21d5",
+    "PortedPolygonal.Chunk006": "08b5249408309a36b08d2060f739fdb31f9740127abf42fa52620892f42cce72",
     "PortedPolygonal.Chunk007": "632a5f4979b7c3f72737fabcadd664f3a7b9832402e56e9f7db37a2c0bc01014",
     "PortedPolygonal.Chunk008": "574e91a1a3dd61d5551b040b6b6da9968574d851a074544654915320b5a9f357",
     "PortedPolygonal.Chunk009": "471867e0336468908f221d958a5949ec2c715352a846d8818dad729b58907452",

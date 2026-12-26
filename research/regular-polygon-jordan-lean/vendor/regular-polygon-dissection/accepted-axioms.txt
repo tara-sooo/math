@@ -117,3 +117,57 @@
 'PolygonDissection.CellProjectedAreaReadout.first_stop_sum_zero' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'PolygonDissection.LeafTrueRunSegments.trueRun_nonreturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.CellBoundaryTrueReadout.flat_neighbors_distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.CellBoundaryTrueReadout.read_shortFinish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.CellBoundaryTrueReadout.actual_flat_neighbors_distinct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.CellBoundaryTrueReadout.interior_neighbors_have_ports' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafAngleDemand.interior_triple_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafAngleDemand.retained_exterior_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafAngleDemand.ordinary_side_no_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafAngleDemand.ordinary_true_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafAngleDemand.keep_iff_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafAngleDemand.keep_of_exterior_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.true_eq_outer_add_flat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.one_flat_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_pointwise' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_alternation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.outer_zero_of_corner_incidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_corner_alternation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_corner_incidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.exterior_intervalLast_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_old_corner_alternation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_old_corner_incidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_exterior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
