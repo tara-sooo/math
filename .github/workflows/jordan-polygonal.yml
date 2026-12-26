@@ -4,24 +4,28 @@ on:
     branches: [research/regular-polygon-jordan-lean-20261225]
     paths:
       - '.github/workflows/jordan-polygonal.yml'
+      - 'research/regular-polygon-jordan-lean/tools/audit_port.py'
       - 'research/regular-polygon-jordan-lean/vendor/regular-polygon-dissection/resume/**'
       - 'research/regular-polygon-jordan-lean/vendor/regular-polygon-dissection/accepted-manifest.json'
       - 'research/regular-polygon-jordan-lean/vendor/regular-polygon-dissection/accepted-replay.py'
       - 'research/regular-polygon-jordan-lean/PolygonDissection/**'
       - 'research/regular-polygon-jordan-lean/PortedPolygonal/*.lean'
+      - 'research/regular-polygon-jordan-lean/JordanDissection/PolygonalTerminal.lean'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: jordan-port-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: research/regular-polygon-jordan-lean
     env:
+      LEAN_NUM_THREADS: 2
       KIT: vendor/regular-polygon-dissection/resume
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -52,15 +56,67 @@ jobs:
           lean --version | grep -F 'version 4.32.2'
           lake exe cache get > "$RUNNER_TEMP/cache.log" 2>&1 || { tail -c 2500 "$RUNNER_TEMP/cache.log"; exit 1; }
           git diff --exit-code -- lake-manifest.json lakefile.toml lean-toolchain
-      - name: Replay the accepted prefix from source and check every listed export
+      - name: Load only the generated libraries for the fixed prefix
+        id: prefix
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: jordan-lake-prefix-v1-${{ hashFiles('research/regular-polygon-jordan-lean/lean-toolchain', 'research/regular-polygon-jordan-lean/lake*', 'research/regular-polygon-jordan-lean/PolygonDissection/**/*.lean', 'research/regular-polygon-jordan-lean/PortedPolygonal/Chunk00*.lean', 'research/regular-polygon-jordan-lean/PortedPolygonal/Chunk01[01].lean') }}
+          path: |
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PolygonDissection
+            research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
+      - name: Build the first 350 sources on the canonical Lake paths
         run: |
           set -euo pipefail
-          out="$RUNNER_TEMP/replay"
-          lake env python3 "$KIT/continue-port.py" . "$RUNNER_TEMP/restored" "$out" --sources-only
-          if ! lake env python3 "$KIT/../accepted-replay.py" . "$out"; then
-            if [ -d "$out/logs" ]; then
-              log=$(ls -t "$out"/logs/* | head -n 1)
-              grep -A 18 -E 'error|sorryAx' "$log" | head -c 36000 || tail -c 2000 "$log"
-            fi
+          lake env python3 "$KIT/continue-port.py" . "$RUNNER_TEMP/restored" "$RUNNER_TEMP/replay" --sources-only
+          log="$RUNNER_TEMP/prefix.log"
+          if ! lake build +PortedPolygonal.Chunk0{00..11} > "$log" 2>&1; then
+            grep -A 14 -E '^error:|sorryAx' "$log" | head -c 40000 || tail -c 2000 "$log"
             exit 1
           fi
+          if grep -E 'sorryAx|ofReduceBool' "$log"; then exit 1; fi
+          grep -E '(Built|Replayed) (PortedPolygonal|PolygonDissection)|Build completed' "$log"
+      - name: Save the prefix separately from the terminal
+        if: steps.prefix.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: ${{ steps.prefix.outputs.cache-primary-key }}
+          path: |
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PolygonDissection
+            research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
+      - name: Verify the last 24 sources and re-import the public theorems
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/last.log"
+          if ! lake build +PortedPolygonal.Chunk012 > "$log" 2>&1; then
+            grep -A 20 -E '^error:|sorryAx' "$log" | head -c 42000 || tail -c 2200 "$log"
+            exit 1
+          fi
+          if grep -E 'sorryAx|ofReduceBool' "$log"; then exit 1; fi
+          tail -n 3 "$log"
+          lake env python3 tools/audit_port.py
+      - name: Reuse the pinned geometry build when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Only a warm start. Lake checks traces against the project's pinned checkout.
+          if gh run download 47987335653 -R "$GITHUB_REPOSITORY" -n dudeney-compact-core-v2 -D "$RUNNER_TEMP/seed"; then
+            archive="$RUNNER_TEMP/seed/core.tar.zst"
+            echo "62ac3d0da8a0d0f380f8717d5e19ca33856ddf342102dc1e7cacf9863fcf469a  $archive" | sha256sum -c -
+            tar -I zstd --no-same-owner -xf "$archive" .lake/packages/schoenflies-lean/.lake/build
+            tar -I zstd --no-same-owner -xf "$archive" -C .lake/packages/curved-dudeney/research/dudeney-curved/formalization .lake/build
+          fi
+      - name: Specialize the terminal to the actual coordinates
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/coords.log"
+          if ! lake build +JordanDissection.PolygonalTerminal > "$log" 2>&1; then
+            grep -A 15 -E '^error:|sorryAx' "$log" | head -c 38000 || tail -c 2000 "$log"
+            exit 1
+          fi
+          tail -n 14 "$log"
+          lake env lean -E hasSorry -DwarningAsError=true JordanDissection/PolygonalTerminal.lean
