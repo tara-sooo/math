@@ -23,7 +23,8 @@ theorem realize {u : Dynamics.State d} (h : survives u) :
   refine ⟨p,hb,?_,?_⟩
   · rw [hi,Dynamics.intrinsic_formula]
   · rw [hp,Dynamics.intrinsic_formula]
-    cases ht : u.1.1 <;> simp [Dynamics.pull] <;> rfl
+    cases ht : u.1.1 <;> simp [Dynamics.pull]
+    rfl
 
 def flip (a : State d) : State d := ⟨!a.level,a.slot,a.intrinsic,a.inside⟩
 

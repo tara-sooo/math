@@ -1,5 +1,5 @@
-import CurvedJ3.PhysicalFlagCount
-import RegularJordan.ActualCharge
+import RegularJordan.ActualRectangles
+import RegularJordan.ActualComponent
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
 #print axioms RegularJordan.core_iff_ordered_three
@@ -30,3 +30,8 @@ import RegularJordan.ActualCharge
 #print axioms RegularPolygonJordan.Dynamics.Flags.fixed
 #print axioms RegularPolygonJordan.Dynamics.Flags.location
 #print axioms RegularPolygonJordan.Dynamics.Flags.level_ends
+#print axioms RegularJordan.ActualSlots.Rect.matching
+#print axioms RegularJordan.ActualSlots.Rect.exact_key
+#print axioms RegularJordan.ActualSlots.Rect.exact_pos
+#print axioms RegularJordan.ActualSlots.local_injection
+#print axioms RegularJordan.ActualSlots.local_bound
