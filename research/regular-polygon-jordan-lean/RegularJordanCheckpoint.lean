@@ -1,4 +1,5 @@
 import RegularJordan.JordanReduction
+import RegularJordan.ActualIncidence
 import RegularJordan.NoSingleRim
 import RegularJordan.PhysicalEuler
 import RegularJordan.PhysicalTrace
@@ -43,3 +44,5 @@ import audit.GapBridge
 #print axioms RegularJordan.Incidence.finite_or_even_fibers
 #print axioms RegularJordan.EndpointAngles.weak_from_cut_ends
 #print axioms CurvedJ3.GapTerminal.impossible_on_sheet
+#print axioms RegularJordan.ActualSlots.regular_counts
+#print axioms RegularJordan.ActualSlots.Rect.component_ends
