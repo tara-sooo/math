@@ -61,7 +61,7 @@ theorem true_valid {s t : ℕ} (p : Pieces d) (extra : Bool→Finset Plane)
 
 /-- Of the data here, only the local straight-collar angle congruence
 is not produced inside the Jordan accounting lemmas. -/
-theorem classify {s t : ℕ} (hs : 3≤s) (hst : s<t)
+theorem classify {s t : ℕ} (hs : 3 ≤ s) (hst : s<t)
     (rim : ∀ b x,x∈m b→x∈Cap.rim d b) (cntS : (m false).card=s) (cntT : (m true).card=t)
     (extra : Bool→Finset Plane) (angle : ∀ p : Pieces d,WeakAngle s t (row m p))
     (neg : ∃ c : Component d,residualChi c.out extra<0) :

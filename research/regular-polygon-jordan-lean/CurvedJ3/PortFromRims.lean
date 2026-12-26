@@ -20,7 +20,7 @@ private theorem gap_pos {α : Type*} [DecidableEq α] (a : α) (l : List α) :
 
 private theorem gap_cons {α : Type*} [DecidableEq α] (a x : α) (xs : List α) :
     gapCount a (x::xs)=gapCount a xs+(if a=x then 1 else 0) := by
-  by_cases e:a=x <;> simp [gapCount,List.countP_cons,e,eq_comm]
+  by_cases e:a=x <;> simp [gapCount,e,eq_comm]
 
 private def onLabels {α : Type*} [DecidableEq α] (cs l : List α) :=
   (cs.map (fun a => gapCount a l)).sum
@@ -60,7 +60,7 @@ private theorem selected_mass {α : Type*} [DecidableEq α] {cs : List α} (nd :
     have ha := hc a (by simp)
     have hx := ih (fun x h => hc x (by simp [h]))
     rw [on_cons,hx,indicators _ _ (nd.filter _)]
-    by_cases e:p a=true <;> simp [List.countP_cons,ha,e]
+    by_cases e:p a=true <;> simp [ha,e]
 
 private theorem marked_val {α : Type*} [DecidableEq α] (S T : List α) (a : α) :
     marked S T a = decide (a∈S ∧ a∈T) := rfl

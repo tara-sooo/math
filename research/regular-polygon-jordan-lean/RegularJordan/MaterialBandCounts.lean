@@ -44,7 +44,7 @@ def byEnd (p : Pieces d) : Named p ≃ Rect.Ends p where
     apply Prod.ext
     · apply Subtype.ext
       exact congrArg Prod.fst ((Rect.matching d).symm_apply_apply (e.1.val,e.2))
-    · exact congrArg Prod.snd ((Rect.matching d).symm_apply_apply (e.1.val,e.2))
+    · exact congrArg (fun z : Rect.R d × Bool => z.2) ((Rect.matching d).symm_apply_apply (e.1.val,e.2))
 
 def endState (p : Pieces d) (e : Rect.Ends p) : ActualSlots.State d :=
   atVisit (occurrence e.1.val e.2).1 (occurrence e.1.val e.2).2
