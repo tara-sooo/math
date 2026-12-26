@@ -888,5 +888,199 @@
         "port_sha256": "b47c1bbea7cc31c36e5250f35ef36914a2680ef52684eee28d103fc46922c39f"
       }
     ]
+  },
+  {
+    "module": "PortedPolygonal.Chunk003",
+    "spans": [
+      {
+        "module": "PolygonDissection.CellOwnerWitness",
+        "path": "PolygonDissection/CellOwnerWitness.lean",
+        "first": 11,
+        "last": 361,
+        "unclosed": [],
+        "original_sha256": "4df3d1aac7768c3fbe6c93217fd9a506bde190d582f3beb9b4d26f9ad3633a77",
+        "port_sha256": "4df3d1aac7768c3fbe6c93217fd9a506bde190d582f3beb9b4d26f9ad3633a77"
+      },
+      {
+        "module": "PolygonDissection.Research.CornerDeletion.Shares",
+        "path": "PolygonDissection/Research/CornerDeletion/Shares.lean",
+        "first": 366,
+        "last": 462,
+        "unclosed": [],
+        "original_sha256": "f9c14f768ac6d763d1ea38984f370df8fb07d2e7ab49969325e3274f5e118b46",
+        "port_sha256": "1ff47da0d746483401f547b2f2402b2d7fa449afd724b4df88cb1c7e6721066e"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.RowCost",
+        "path": "PolygonDissection/Research/RowGraph/RowCost.lean",
+        "first": 467,
+        "last": 576,
+        "unclosed": [],
+        "original_sha256": "4994136dc37494458221c02bb79f583d67a61651b3e003a5353022483cc4498f",
+        "port_sha256": "4994136dc37494458221c02bb79f583d67a61651b3e003a5353022483cc4498f"
+      },
+      {
+        "module": "PolygonDissection.CellFaceOrder",
+        "path": "PolygonDissection/CellFaceOrder.lean",
+        "first": 581,
+        "last": 989,
+        "unclosed": [],
+        "original_sha256": "d2b6b6783010c2465404467aead8ed6e128455cc2dbb0be02eea53e85a94c9e3",
+        "port_sha256": "d2b6b6783010c2465404467aead8ed6e128455cc2dbb0be02eea53e85a94c9e3"
+      },
+      {
+        "module": "PolygonDissection.Research.CornerDeletion.CornerBudget",
+        "path": "PolygonDissection/Research/CornerDeletion/CornerBudget.lean",
+        "first": 994,
+        "last": 1247,
+        "unclosed": [],
+        "original_sha256": "cd73cb20bb666a996b360d48b07291fbc65f4f55f6a563def619bbf5e9adccaa",
+        "port_sha256": "5a196a4fb0b178892c9e40cfe68e798cff6a2378cbb44482874bf57f0835ec81"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.PathCosts",
+        "path": "PolygonDissection/Research/RowGraph/PathCosts.lean",
+        "first": 1252,
+        "last": 1387,
+        "unclosed": [],
+        "original_sha256": "3dd9f7f00001997832030ecd1202685c5af2f08e594cea8a60a9cad4f86156ff",
+        "port_sha256": "3dd9f7f00001997832030ecd1202685c5af2f08e594cea8a60a9cad4f86156ff"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.Weights",
+        "path": "PolygonDissection/Research/RowGraph/Weights.lean",
+        "first": 1392,
+        "last": 1511,
+        "unclosed": [],
+        "original_sha256": "34657d18ed06726335cc225e5e5c9bb9b96d9606a745d76433b1c240a762bfb3",
+        "port_sha256": "d4f14543cc81f6f9e4ac60ee750af48cb28c84296722067f0ee317978c74029e"
+      },
+      {
+        "module": "PolygonDissection.CellOrientation",
+        "path": "PolygonDissection/CellOrientation.lean",
+        "first": 1516,
+        "last": 2011,
+        "unclosed": [],
+        "original_sha256": "3aa9c25f9823e03b8c04e4f54ae7320c2696efba0cc53111fec600c79d3a7f1f",
+        "port_sha256": "3aa9c25f9823e03b8c04e4f54ae7320c2696efba0cc53111fec600c79d3a7f1f"
+      },
+      {
+        "module": "PolygonDissection.LocalRotationCover",
+        "path": "PolygonDissection/LocalRotationCover.lean",
+        "first": 2016,
+        "last": 2240,
+        "unclosed": [],
+        "original_sha256": "97ae2b57ed02968e5cf717b9631eb90e33009c19121cfd8ab1419ce0eec67838",
+        "port_sha256": "97ae2b57ed02968e5cf717b9631eb90e33009c19121cfd8ab1419ce0eec67838"
+      },
+      {
+        "module": "PolygonDissection.Research.CornerDeletion.LowerBound",
+        "path": "PolygonDissection/Research/CornerDeletion/LowerBound.lean",
+        "first": 2245,
+        "last": 2339,
+        "unclosed": [],
+        "original_sha256": "465b2a348aca96f0c2fb93adbefffead4f688825f98322c7a57ae71e7d474804",
+        "port_sha256": "465b2a348aca96f0c2fb93adbefffead4f688825f98322c7a57ae71e7d474804"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.Region",
+        "path": "PolygonDissection/Research/RowGraph/Region.lean",
+        "first": 2344,
+        "last": 2469,
+        "unclosed": [],
+        "original_sha256": "0d780f5f903008952eb80fc5ec5a707b679f8879ede6d564dab6d4e364c1dcd6",
+        "port_sha256": "0d780f5f903008952eb80fc5ec5a707b679f8879ede6d564dab6d4e364c1dcd6"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.RimBlocks",
+        "path": "PolygonDissection/Research/RowGraph/RimBlocks.lean",
+        "first": 2474,
+        "last": 2529,
+        "unclosed": [],
+        "original_sha256": "58c97308f4d35f24c3373d6fc993d23cae8d8da019321bfc1ab3800c5722aea0",
+        "port_sha256": "58c97308f4d35f24c3373d6fc993d23cae8d8da019321bfc1ab3800c5722aea0"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.SplitRows",
+        "path": "PolygonDissection/Research/RowGraph/SplitRows.lean",
+        "first": 2534,
+        "last": 2634,
+        "unclosed": [],
+        "original_sha256": "a0cfef525fbc56f7a899e6208866bf7441aa2c10d6efd338979a50d28f059f01",
+        "port_sha256": "a0cfef525fbc56f7a899e6208866bf7441aa2c10d6efd338979a50d28f059f01"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.TreeDifferences",
+        "path": "PolygonDissection/Research/RowGraph/TreeDifferences.lean",
+        "first": 2639,
+        "last": 2766,
+        "unclosed": [],
+        "original_sha256": "3386e80aafb54bfa4ab4fc8d72f30f1c27318ba4233932e0a3407d476b280e8d",
+        "port_sha256": "df30f4d2ff057df0e041418845ffc4baf03fd1b2e9b334fca3f177e077a653cf"
+      },
+      {
+        "module": "PolygonDissection.BoundaryParityTrace",
+        "path": "PolygonDissection/BoundaryParityTrace.lean",
+        "first": 2771,
+        "last": 2880,
+        "unclosed": [],
+        "original_sha256": "73457b5364448a0fa302f82d84e1cf84b3003183f058966f9facbcd66758f804",
+        "port_sha256": "73457b5364448a0fa302f82d84e1cf84b3003183f058966f9facbcd66758f804"
+      },
+      {
+        "module": "PolygonDissection.CornerOrientation",
+        "path": "PolygonDissection/CornerOrientation.lean",
+        "first": 2885,
+        "last": 3312,
+        "unclosed": [],
+        "original_sha256": "d5253b123570d0667c21c5731aa9679b2e9635f3cd5e7f794f504f192becc3f4",
+        "port_sha256": "d5253b123570d0667c21c5731aa9679b2e9635f3cd5e7f794f504f192becc3f4"
+      },
+      {
+        "module": "PolygonDissection.RayParityGeometry",
+        "path": "PolygonDissection/RayParityGeometry.lean",
+        "first": 3317,
+        "last": 3514,
+        "unclosed": [],
+        "original_sha256": "6b207cc5f186353727daff7dd88363dfb1ae3b4419f6f567bbcc1556c09b1ad4",
+        "port_sha256": "be118122e63adb29afe37e38b7c65286e16bf1bd1f26ba0437e2a0d7fc0fd3d9"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.Angle",
+        "path": "PolygonDissection/Research/RowGraph/Angle.lean",
+        "first": 3519,
+        "last": 3719,
+        "unclosed": [],
+        "original_sha256": "66bef62e4b68a71a0c6d0c37f79cc99259562653bd60c0a05da6ee792151000b",
+        "port_sha256": "2ff785fca0f5d513e4639764d3ea6dc4450e7999093863dcaf7d8d10985e2a27"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.FanTree",
+        "path": "PolygonDissection/Research/RowGraph/FanTree.lean",
+        "first": 3724,
+        "last": 3841,
+        "unclosed": [],
+        "original_sha256": "38300d4fb3ef3ff543d5d4d8054087e8f99cfd9ac77536116b735107eb283acc",
+        "port_sha256": "38300d4fb3ef3ff543d5d4d8054087e8f99cfd9ac77536116b735107eb283acc"
+      },
+      {
+        "module": "PolygonDissection.Research.RowGraph.TotalEstimate",
+        "path": "PolygonDissection/Research/RowGraph/TotalEstimate.lean",
+        "first": 3846,
+        "last": 3982,
+        "unclosed": [],
+        "original_sha256": "8fd930328fdbf3cc0c41777dd836a6fa09113bcb17fd08718d8deecfe79080d2",
+        "port_sha256": "5f38ff75d0558dd8b1b70047b516d97c0d0dd36af432f8b3058d8c4a08f39e6b"
+      },
+      {
+        "module": "PolygonDissection.DirectedCells",
+        "path": "PolygonDissection/DirectedCells.lean",
+        "first": 3987,
+        "last": 4292,
+        "unclosed": [],
+        "original_sha256": "bad241f37eee9192b7208b7622f8e789374ab176680b8e0f7d7ec1fe444acfd1",
+        "port_sha256": "bad241f37eee9192b7208b7622f8e789374ab176680b8e0f7d7ec1fe444acfd1"
+      }
+    ]
   }
 ]

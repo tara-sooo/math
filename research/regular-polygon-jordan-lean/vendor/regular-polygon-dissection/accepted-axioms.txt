@@ -102,3 +102,4 @@
 'PolygonDissection.DissectionEdgeOwners.raw_edge_cells_two_owners' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'PolygonDissection.CornerOrientation.raw_face_side' depends on axioms: [propext, Classical.choice, Quot.sound]

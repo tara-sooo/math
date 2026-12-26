@@ -28,13 +28,19 @@
       "module": "PortedPolygonal.Chunk002",
       "sha256": "6f2561186179d698666832ed22d77d03f8a7270ce23c795d0f41433fb6734a47",
       "original_modules": 29
+    },
+    {
+      "module": "PortedPolygonal.Chunk003",
+      "sha256": "0f1c7e856dff5722226be9c38d21b853bd1d2b664441f1d9a1189bc62bac10b4",
+      "original_modules": 21
     }
   ],
   "audit_imports": [
     "PolygonDissection.Research.RowGraph.OrbitSign",
     "PortedPolygonal.Chunk000",
     "PortedPolygonal.Chunk001",
-    "PortedPolygonal.Chunk002"
+    "PortedPolygonal.Chunk002",
+    "PortedPolygonal.Chunk003"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -88,7 +94,8 @@
     "PolygonDissection.DissectionEdgeOwners.dissection_boundary_two_owners",
     "PolygonDissection.DissectionEdgeOwners.cell_midpoint_not_vertex",
     "PolygonDissection.DissectionEdgeOwners.raw_vertex_union_avoidance",
-    "PolygonDissection.DissectionEdgeOwners.raw_edge_cells_two_owners"
+    "PolygonDissection.DissectionEdgeOwners.raw_edge_cells_two_owners",
+    "PolygonDissection.CornerOrientation.raw_face_side"
   ],
   "compiled_source_axiom_checks": [
     {
@@ -134,6 +141,12 @@
         "PolygonDissection.DissectionEdgeOwners.cell_midpoint_not_vertex",
         "PolygonDissection.DissectionEdgeOwners.raw_vertex_union_avoidance",
         "PolygonDissection.DissectionEdgeOwners.raw_edge_cells_two_owners"
+      ]
+    },
+    {
+      "module": "PortedPolygonal.Chunk003",
+      "declarations": [
+        "PolygonDissection.CornerOrientation.raw_face_side"
       ]
     }
   ]
