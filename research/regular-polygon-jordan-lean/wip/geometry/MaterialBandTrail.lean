@@ -50,8 +50,8 @@ theorem tally_visits (B : Band d) (e : Bool) (f : ActualSlots.State d→ℤ) :
     change B.route.time-1+1=B.route.time
     have := B.route.positive
     omega
-  rw [actualTrail,prefix_tally]
-  exact Equiv.sum_comp (finCongr h) (fun j => f (atVisit (⟨B,j⟩ : Visit d) e))
+  exact (prefix_tally B e (lastIndex B).val (lastIndex B).isLt f).trans
+    (Equiv.sum_comp (finCongr h) (fun j => f (atVisit (⟨B,j⟩ : Visit d) e)))
 
 theorem first_site (B : Band d) (e : Bool) : site (firstState B e)=
     ((B.route.chart 0).1.1,B.route.point 0 (wholeTime B e)) := start_site _ _

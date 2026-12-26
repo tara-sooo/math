@@ -37,9 +37,9 @@ theorem tip_budget {m : Bool → Finset Plane} (b : Bool) (keep : Retains d m) (
 theorem regular_marks_card (c u e v : ℂ) {m n : ℕ} (hu : u≠0) (hv : v≠0) (b : Bool) :
     (Cap.regularMarks c u e v m n b).card=if b then n else m := by
   cases b
-  · simpa only [Cap.regularMarks,Bool.false_eq_true,if_false,
+  · simp only [Cap.regularMarks,Bool.false_eq_true,if_false,
       Finset.card_image_of_injective _ (RegularJordan.vertex_injective c hu m),Finset.card_univ,Fintype.card_fin]
-  · simpa only [Cap.regularMarks,if_true,
+  · simp only [Cap.regularMarks,if_true,
       Finset.card_image_of_injective _ (RegularJordan.vertex_injective e hv n),Finset.card_univ,Fintype.card_fin]
 
 #print axioms tip_budget

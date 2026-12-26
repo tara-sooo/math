@@ -27,7 +27,7 @@ theorem rim_eq (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
   rw [coords.image_frontier,coords_host,PolygonDissection.Research.RowGraph.RegularHull.frontier_eq c hu hn,Set.image_iUnion]
   congr 1
   funext i
-  exact by simpa only [coords_vertex] using (coords_segment _ _).symm
+  simpa only [coords_vertex] using (coords_segment _ _).symm
 
 theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
     ∀ x∈frontier (host c u n), ∃ p∈marks c u n, ∃ q∈marks c u n,
@@ -40,9 +40,26 @@ theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
     (vertex_injective c hu n).ne (PolygonDissection.SimplePolygonLocal.next_ne_self hn i).symm,
     subset_iUnion _ i,hi⟩
 
-def bothMarks (c u e v : ℂ) (m n : ℕ) : Bool → Finset CurvedDudeney.Plane
-  | false => marks c u m
-  | true => marks e v n
+abbrev bothMarks := ActualSlots.Cap.regularMarks
+
+theorem corner_rim (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (i : Fin n) :
+    vertex c u n i∈frontier (host c u n) := by
+  refine ⟨subset_closure (vertex_mem_host _ _ _ _),?_⟩
+  intro h
+  have k := interior_mono (host_in_circumdisk c u n) h
+  rw [interior_closedBall _ (norm_ne_zero_iff.mpr hu)] at k
+  exact (not_lt_of_eq (Metric.mem_sphere.mp (vertex_on_sphere c u n i))) (Metric.mem_ball.mp k)
+
+theorem marks_rim (c u e v : ℂ) {m n : ℕ} (hu : u≠0) (hv : v≠0)
+    {D : Dissection (host c u m) (host e v n) 3} (d : Dynamics.System D) (b : Bool) :
+    ∀ x∈bothMarks c u e v m n b,x∈ActualSlots.Cap.rim d b := by
+  cases b
+  · rintro x hx
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
+    exact corner_rim _ hu i
+  · rintro x hx
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
+    exact corner_rim _ hv i
 
 theorem marked_sides (c u e v : ℂ) {m n : ℕ}
     (hu : u≠0) (hv : v≠0) (hm : 3≤m) (hn : 3≤n)

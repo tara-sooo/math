@@ -222,3 +222,5 @@
  Classical.choice,
  Quot.sound]
 'PolygonDissection.LeafProjectedArea.rigid_face_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafDirectionalBoundary.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafDirectionalBoundary.transport' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -56,7 +56,7 @@ theorem all_weights (p : A→T) (fiber : CurvedJ3.StarOrder.Fiber p b)
         apply Finset.sum_congr rfl
         intro j _
         exact one _
-    _ = ∑ t : BoundaryCensus.Read a b, how (e t) := (Fintype.sum_sigma _).symm
+    _ = ∑ t : BoundaryCensus.Read a b, how (e t) := (Fintype.sum_sigma (fun u : BoundaryCensus.Read a b => how (p (atFlag a b u)))).symm
     _ = ∑ t,how t := e.sum_comp _
 #print axioms circle_weight
 #print axioms all_weights

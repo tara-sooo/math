@@ -53,6 +53,11 @@
       "module": "PortedPolygonal.Chunk007",
       "sha256": "86a6e4c0be7dc81e15c9648531d85e9965faa4fb103bf055af9de476aebd33b9",
       "original_modules": 32
+    },
+    {
+      "module": "PortedPolygonal.Chunk008",
+      "sha256": "2ecfad6f74cc3059d7762f825b6f1b80d76b4117e346f96c8fc17989babe5ff1",
+      "original_modules": 29
     }
   ],
   "audit_imports": [
@@ -64,7 +69,8 @@
     "PortedPolygonal.Chunk004",
     "PortedPolygonal.Chunk005",
     "PortedPolygonal.Chunk006",
-    "PortedPolygonal.Chunk007"
+    "PortedPolygonal.Chunk007",
+    "PortedPolygonal.Chunk008"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -186,7 +192,9 @@
     "PolygonDissection.LeafProjectedArea.triangle_exterior_sum_ne_zero",
     "PolygonDissection.LeafProjectedArea.triangle_projected_exterior_ne_zero",
     "PolygonDissection.LeafProjectedArea.impossible_of_face_transport",
-    "PolygonDissection.LeafProjectedArea.rigid_face_value"
+    "PolygonDissection.LeafProjectedArea.rigid_face_value",
+    "PolygonDissection.LeafDirectionalBoundary.balance",
+    "PolygonDissection.LeafDirectionalBoundary.transport"
   ],
   "compiled_source_axiom_checks": [
     {
@@ -325,6 +333,13 @@
         "PolygonDissection.LeafProjectedArea.triangle_projected_exterior_ne_zero",
         "PolygonDissection.LeafProjectedArea.impossible_of_face_transport",
         "PolygonDissection.LeafProjectedArea.rigid_face_value"
+      ]
+    },
+    {
+      "module": "PortedPolygonal.Chunk008",
+      "declarations": [
+        "PolygonDissection.LeafDirectionalBoundary.balance",
+        "PolygonDissection.LeafDirectionalBoundary.transport"
       ]
     }
   ]

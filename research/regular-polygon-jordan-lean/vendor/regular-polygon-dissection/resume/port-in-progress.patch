@@ -799,6 +799,60 @@
  
  abbrev pieceOwner (d : Leaf (Is T S)) : A := Sum.elim (system w).owner (system v).owner d.val.1
  
+--- a/PolygonDissection/Research/Filling/Atomize.lean
++++ b/PolygonDissection/Research/Filling/Atomize.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.Filling.Components
+ import PolygonDissection.Research.Filling.Partition
+ 
+@@ -93,7 +94,8 @@
+       Disjoint (interior ((f i).toEquiv '' P i)) (interior ((f j).toEquiv '' P j)))) :
+     CommonDissection InteriorConnectedPolygon H G
+       (∑ i, Nat.card (ConnectedComponents (interior (P i)))) := by
+-  letI (i) := components_finite (isOpen_interior (s := P i)) ((b i).mono frontier_interior_subset)
++  letI : ∀ i : ι, Finite (ConnectedComponents (interior (P i))) := fun i =>
++    components_finite (isOpen_interior (s := P i)) ((b i).mono frontier_interior_subset)
+   rw [← Nat.card_sigma]
+   let e := (Finite.equivFin (Atoms P)).symm
+   let body (a : Atoms P) := closure (region a.2)
+--- a/PolygonDissection/Research/Filling/Components.lean
++++ b/PolygonDissection/Research/Filling/Components.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.Filling.Chambers
+ import PolygonDissection.Research.Filling.Domains
+ 
+@@ -114,9 +115,9 @@
+ 
+ theorem atoms_finite [Finite ι] (b : ∀ i, SegmentCover (frontier (P i))) :
+     Finite (Atoms P) := by
+-  letI (i) := components_finite (isOpen_interior (s := P i)) ((b i).mono frontier_interior_subset)
+-  unfold Atoms
+-  infer_instance
++  letI : ∀ i : ι, Finite (ConnectedComponents (interior (P i))) := fun i =>
++    components_finite (isOpen_interior (s := P i)) ((b i).mono frontier_interior_subset)
++  exact inferInstanceAs (Finite ((i : ι) × ConnectedComponents (interior (P i))))
+ 
+ theorem atom_disjoint (d : Pairwise (fun i j => Disjoint (interior (P i)) (interior (P j))))
+     {i j : Atoms P} (ne : i ≠ j) : Disjoint (region i.2) (region j.2) := by
+--- a/PolygonDissection/Research/Filling/Partition.lean
++++ b/PolygonDissection/Research/Filling/Partition.lean
+@@ -1,3 +1,5 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
++import Mathlib.Analysis.Convex.Measure
+ import PolygonDissection.Research.Filling.Frontier
+ import PolygonDissection.InteriorScopeNormalization
+ import PolygonDissection.ProblemArea
+@@ -53,6 +55,8 @@
+ open MeasureTheory ProblemArea
+ 
+ theorem SegmentCover.null (poly : SegmentCover A) : volume A = 0 := by
++  letI : Measure.IsAddHaarMeasure (volume : Measure Plane) :=
++    Measure.prod.instIsAddHaarMeasure (volume : Measure ℝ) (volume : Measure ℝ)
+   obtain ⟨n,a,b,eq⟩ := poly
+   apply measure_mono_null eq
+   apply measure_iUnion_null
 --- a/PolygonDissection/Research/LeafTransport/Actual.lean
 +++ b/PolygonDissection/Research/LeafTransport/Actual.lean
 @@ -1,3 +1,4 @@
@@ -1062,6 +1116,24 @@
  
  theorem step_pow (n q : ℕ) : step n ^ q = rot (2 * (q:ℝ) / n * π) := by
    rw [step,rot,← Complex.exp_nat_mul,rot]
+--- a/PolygonDissection/Research/RowGraph/CornerMotion.lean
++++ b/PolygonDissection/Research/RowGraph/CornerMotion.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Straight
+ import PolygonDissection.Research.RowGraph.Motion
+ import PolygonDissection.Research.RowGraph.SideTrace
+@@ -148,8 +149,8 @@
+     (z : g.toEquiv (w.edges.p a) = s.edges.p b) :
+     rawAngle D a.val = rawAngle s.data b.val := by
+   have t := neighbor_image w s g a b e z
+-  have u := vector_ne (w.edges.edge a).1
+-  have v := vector_ne (previous_ne w a)
++  have u := Aligned.vector_ne (w.edges.edge a).1
++  have v := Aligned.vector_ne (previous_ne w a)
+   have d : axis g ≠ 0 := norm_pos_iff.mp (by rw [axis_norm];norm_num)
+   rw [turn_at,turn_at]
+   by_cases h : orientation g = 1
 --- a/PolygonDissection/Research/RowGraph/CornerShift.lean
 +++ b/PolygonDissection/Research/RowGraph/CornerShift.lean
 @@ -1,3 +1,4 @@
@@ -1249,6 +1321,50 @@
  
  theorem vertex_mem (c a : ℂ) (i : Fin n) : vertex c a n i ∈ polygon c a n :=
    subset_convexHull ℝ _ ⟨i,rfl⟩
+@@ -50,7 +51,7 @@
+   apply le_of_mul_le_mul_left _ k
+   have f := mul_le_mul_of_nonneg_left h hs.le
+   have g := congrArg (fun x => x*z.im) (unit_sum hu)
+-  dsimp at g
++  try dsimp at g
+   nlinarith only [f,g,mul_nonneg k.le b]
+ 
+ theorem other_half {u z : ℂ} (hu : ‖u‖ = 1) (hs : 0 < u.im)
+--- a/PolygonDissection/Research/RowGraph/RationalTurns.lean
++++ b/PolygonDissection/Research/RowGraph/RationalTurns.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Scale
+ import Mathlib.Data.ZMod.Units
+ 
+@@ -22,8 +23,7 @@
+   have hm : 0 < m := Nat.pos_of_mul_pos_right h
+   convert (allowed A).nsmul_mem ok k using 1
+   rw [nsmul_eq_mul,Nat.cast_mul]
+-  field_simp
+-  ring
++  field_simp <;> ring
+ 
+ def turnField : Subfield ℝ where
+   carrier := {x | ∃ d : ℕ, 0 < d ∧ ∀ A : Subfield ℝ, 2/(d:ℝ) ∈ allowed A → x ∈ A}
+@@ -54,15 +54,14 @@
+   convert (allowed turnField).zsmul_mem h r.num using 1
+   rw [zsmul_eq_mul,Rat.cast_def]
+   push_cast
+-  field_simp
+-  ring
++  field_simp <;> ring
+ 
+ theorem unit_lift (p : 0 < d) (dv : n ∣ d) (u : s.Coprime n) :
+     ∃ l, Nat.Coprime l d ∧ l ≡ s [MOD n] := by
+   letI : NeZero d := ⟨p.ne'⟩
+   let h := (ZMod.isUnit_iff_coprime _ _).mpr u
+   obtain ⟨k,hk⟩ := ZMod.unitsMap_surjective dv h.unit
+-  rw [ZMod.unitsMap_def,← Units.eq_iff,Units.coe_map,IsUnit.unit_spec,MonoidHom.coe_coe] at hk
++  rw [ZMod.unitsMap_def,← Units.val_inj,Units.coe_map,IsUnit.unit_spec,MonoidHom.coe_coe] at hk
+   refine ⟨(k.val : ZMod d).val,(ZMod.isUnit_iff_coprime _ _).mp ?_,?_⟩
+   · rw [ZMod.natCast_zmod_val]
+     exact k.isUnit
 --- a/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 +++ b/PolygonDissection/Research/RowGraph/RelativeCuts.lean
 @@ -1,3 +1,4 @@
@@ -1265,6 +1381,22 @@
      finrank_range_of_inj hg,Module.finrank_fintype_fun_eq_card,
      Module.finrank_fintype_fun_eq_card,Fintype.card_coe] at rank
    have le := Submodule.finrank_mono sub
+--- a/PolygonDissection/Research/RowGraph/Rim.lean
++++ b/PolygonDissection/Research/RowGraph/Rim.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Sector
+ 
+ /-! # Classification before deleting the exterior edges
+@@ -147,7 +148,7 @@
+     apply B.sharp w
+     rcases e with e|e
+     · exact B.corner_out w _ e
+-    · rw [← follow_point]
++    · rw [← follow_point w h i]
+       exact B.corner_in w _ e
+ 
+ theorem rim_cycle {i : X} :
 --- a/PolygonDissection/Research/RowGraph/RimSign.lean
 +++ b/PolygonDissection/Research/RowGraph/RimSign.lean
 @@ -1,3 +1,4 @@
@@ -1281,6 +1413,22 @@
      have disk : D.disk (D.rightColour u) := tr _ (card_pos.mpr ⟨_,mem_inter.mpr
          ⟨(D.cluster_iff _ _).mp rfl,D.end₂_mem u false⟩⟩)
      obtain ⟨w,m,e⟩ := (D.cap_constant p (.inr (D.end₂_mem u false)) (.inr (D.end₂_mem v false))
+--- a/PolygonDissection/Research/RowGraph/Sector.lean
++++ b/PolygonDissection/Research/RowGraph/Sector.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.ConvexHost
+ import PolygonDissection.Research.EndpointGeometry.TwoShores
+ import PolygonDissection.LeafRawVertexProfile
+@@ -105,7 +106,7 @@
+   rw [Finset.sum_const,nsmul_eq_mul] at bound
+   apply le_of_mul_le_mul_right _ Real.pi_pos
+   rw [add_mul,← B.mass_sum w hp]
+-  exact add_le_add_left bound _
++  exact add_le_add (le_refl _) bound
+ 
+ theorem omitted_unique (hp : Active w p) : (omitted w p).card ≤ 1 := by
+   have le := B.omitted_bound w (active_vertex w hp)
 --- a/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 +++ b/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 @@ -1,3 +1,4 @@
@@ -1305,6 +1453,24 @@
  
  theorem no_ends {k} (n : ¬W.Meets k) : W.oddEnds k = 0 :=
    (W.odd_ends_zero k).mpr (fun c t => (n ⟨c,t⟩).elim)
+--- a/PolygonDissection/Research/RowGraph/SideSupport.lean
++++ b/PolygonDissection/Research/RowGraph/SideSupport.lean
+@@ -1,3 +1,6 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
++import Mathlib.Analysis.Convex.Extreme
++import Mathlib.Analysis.InnerProductSpace.Convex
+ import PolygonDissection.Research.RowGraph.RegularFrame
+ 
+ /-! # A supporting line through adjacent roots on the unit circle
+@@ -170,7 +173,7 @@
+       apply coord_injective
+       rw [frame_coord ha c i x,frame_coord ha c i y,e]
+     rw [r,openSegment_same,Set.mem_singleton_iff] at xy
+-    exact ⟨r.trans xy.symm,xy.symm⟩
++    exact r.trans xy.symm
+   obtain ⟨r,s,hr,hs,t,rfl⟩ := xy
+   have inn := strictConvex_closedBall ℝ (0:ℂ) 1 (disk hx) (disk hy) e hr hs t
+   rw [interior_closedBall _ one_ne_zero,Metric.mem_ball,dist_zero_right,← frame_affine c a i x y t] at inn
 --- a/PolygonDissection/Research/RowGraph/Standard.lean
 +++ b/PolygonDissection/Research/RowGraph/Standard.lean
 @@ -1,3 +1,4 @@
