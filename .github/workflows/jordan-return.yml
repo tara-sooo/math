@@ -28,7 +28,7 @@ jobs:
           sparse-checkout: research/regular-polygon-jordan-lean
           persist-credentials: false
       - name: Check import graph and sources
-        run: python3 tools/replay_checkpoint.py --list-only CurvedJ3.PhysicalBandRecords
+        run: python3 tools/replay_checkpoint.py --list-only CurvedJ3.PhysicalMiddles
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -54,6 +54,6 @@ jobs:
       - name: Compile the canonical physical modules
         run: |
           set -euo pipefail
-          lake build +CurvedJ3.PhysicalBandRecords 2>&1 | tee "$RUNNER_TEMP/physical.log"
-          test -s .lake/build/lib/lean/CurvedJ3/PhysicalBandRecords.olean
+          lake build +CurvedJ3.PhysicalMiddles 2>&1 | tee "$RUNNER_TEMP/physical.log"
+          test -s .lake/build/lib/lean/CurvedJ3/PhysicalMiddles.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$RUNNER_TEMP/physical.log"; then exit 1; fi

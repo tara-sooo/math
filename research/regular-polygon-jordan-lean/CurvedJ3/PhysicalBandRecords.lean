@@ -44,7 +44,10 @@ theorem prefix_isometry {F : ℝ → ℝ} {J : Type*} {S E B A : Set ℝ}
     intro hj
     obtain ⟨g,hg⟩ := ih (by omega)
     let Z := F^[j] '' A
-    have hZc : IsConnected Z := hg.image_eq.symm ▸ hc.image g g.continuous.continuousOn
+    have hZc : IsConnected Z := by
+      unfold Z
+      rw [hg.image_eq]
+      exact hc.image g g.continuous.continuousOn
     have hsub : Z ⊆ ⋃ i, atls.dom i := by
       rintro _ ⟨x,hx,rfl⟩
       apply mem_iUnion.mpr
@@ -76,6 +79,7 @@ theorem route_on_record (d : System D) (A : Record d) : Nonempty (Route d A.1) :
   obtain ⟨r,hr,hA⟩ := A.2
   obtain ⟨n,g,first,_,_⟩ := actual_component_pairing d hr
   let U := A.1
+  change connectedComponentIn (good d) r = U at hA
   have fr : ∀ x ∈ U, First (realF d) (rE d) (rB d) n x (g x) := hA ▸ first
   have rU : r ∈ U := hA ▸ mem_connectedComponentIn hr
   have hUS : U ⊆ (packing d).space := by
@@ -89,7 +93,7 @@ theorem route_on_record (d : System D) (A : Record d) : Nonempty (Route d A.1) :
     rw [realF_encode]
     exact (encode_range d).le ⟨_,rfl⟩
   have hc : IsConnected U := hA ▸ isConnected_connectedComponentIn_iff.mpr hr
-  have hB (i : ℕ) (h0 : 0<i) (hin : i≤n) (x : ℝ) (hx : x∈U) : (realF d)^[i] x ∉ rB d := by
+  have hB (i : ℕ) (h0 : 0 < i) (hin : i≤n) (x : ℝ) (hx : x∈U) : (realF d)^[i] x ∉ rB d := by
     rcases lt_or_eq_of_le hin with h | rfl
     · exact fun he => (fr x hx).2.2.2.2 i h0 h (Or.inr he)
     · rw [(fr x hx).2.2.2.1]
@@ -121,7 +125,7 @@ theorem Route.lifting {d : System D} {U : Set ℝ} (R : Route d U) (j : Fin (R.t
 
 theorem Route.on_closed_carrier {d : System D} {U : Set ℝ} (R : Route d U) (j : Fin (R.time+1)) :
     MapsTo (R.point j) (closure U) (R.chart j).1.2.2 := by
-  have hcl : IsClosed (R.chart j).1.2.2 := by rw [(R.chart j).ends.2]; exact isClosed_segment _ _
+  have hcl : IsClosed (R.chart j).1.2.2 := by rw [(R.chart j).ends.2]; exact (isCompact_segment _ _).isClosed
   apply closure_minimal _ (hcl.preimage (R.point_continuous j))
   intro t ht
   obtain ⟨u,_,hc,_,_,hp⟩ := R.lifting j ht
@@ -194,6 +198,7 @@ theorem record_ends (d : System D) (A : Record d) :
       (packing d).block c ⊆ rE d := by
   obtain ⟨x,hx,hA⟩ := A.2
   let U := A.1
+  change connectedComponentIn (good d) x = U at hA
   have hc : IsConnected U := hA ▸ isConnected_connectedComponentIn_iff.mpr hx
   have hUG : U ⊆ good d := hA ▸ connectedComponentIn_subset (good d) x
   have hUo : IsOpen U := hA ▸ (rE_open d |>.sdiff (rQ_finite d).isClosed).connectedComponentIn
@@ -330,7 +335,8 @@ theorem Paired.reverse {d : System D} {A B : Record d} (h : Paired d A B) : Pair
   refine ⟨n,g.symm,?_,?_⟩
   · intro y hy
     obtain ⟨x,hx,rfl⟩ := hg.ge hy
-    simpa only [g.symm_apply_apply] using (hh x hx).reverse hC hI hE hB
+    rw [g.symm_apply_apply]
+    exact (hh x hx).reverse hC hI hE hB
   · ext z
     constructor
     · rintro ⟨y,hy,rfl⟩
@@ -398,4 +404,3 @@ theorem exactly_one_band (d : System D) (A : Record d) :
 #print axioms partner_involutive
 #print axioms exactly_one_band
 end RegularPolygonJordan.Dynamics
-
