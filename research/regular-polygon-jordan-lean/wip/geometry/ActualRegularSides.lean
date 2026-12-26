@@ -1,6 +1,7 @@
 import RegularJordan.ActualCapFull
 import RegularJordan.HostCorners
 import JordanDissection.PolygonalVolume
+import JordanDissection.PolygonalRegularHosts
 import PortedPolygonal.Chunk008
 
 /-! The external input is solely the canonical adjacent-side description
@@ -20,20 +21,13 @@ local notation "PDnext" => PolygonDissection.ProblemStatement.next
 
 def marks (c u : ℂ) (n : ℕ) : Finset CurvedDudeney.Plane := Finset.univ.image (vertex c u n)
 
-theorem vertex_coords (c u : ℂ) (n : ℕ) (i : Fin n) :
-    coords (vertex c u n i)=RHvertex c u n i := rfl
-
-theorem model (c u : ℂ) (n : ℕ) : coords '' host c u n=RHpolygon c u n := by
-  rw [host,coords_convexHull,← Set.range_comp]
-  rfl
-
 theorem rim_eq (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
     frontier (host c u n) = ⋃ i : Fin n, segment ℝ (vertex c u n i) (vertex c u n (PDnext i)) := by
   apply Set.image_injective.mpr coords.injective
-  rw [coords.image_frontier,model,PolygonDissection.Research.RowGraph.RegularHull.frontier_eq c hu hn,Set.image_iUnion]
+  rw [coords.image_frontier,coords_host,PolygonDissection.Research.RowGraph.RegularHull.frontier_eq c hu hn,Set.image_iUnion]
   congr 1
   funext i
-  exact (coords_segment _ _).symm
+  exact by simpa only [coords_vertex] using (coords_segment _ _).symm
 
 theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
     ∀ x∈frontier (host c u n), ∃ p∈marks c u n, ∃ q∈marks c u n,

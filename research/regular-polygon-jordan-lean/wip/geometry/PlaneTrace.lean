@@ -17,11 +17,14 @@ theorem place_equiv (e : X ≃ᵢ ℂ) (label : E → I) (f : I → X ≃ᵢ X) 
     p.place label (fun i => conjugateBy e (f i)) (e x)=e (p.place label f x) := by
   induction p with
   | nil => rfl
-  | forward d p ih => simp only [Walk.place,ih,conjugateBy,IsometryEquiv.trans_apply,IsometryEquiv.symm_apply_apply]
+  | forward d p ih =>
+    change e ((f (label d)) (e.symm (p.place label (fun i => conjugateBy e (f i)) (e x)))) =
+      e ((f (label d)) (p.place label f x))
+    rw [ih,IsometryEquiv.symm_apply_apply]
   | back d p ih =>
-    simp only [Walk.place,ih]
-    change e ((f (label d)).symm (e.symm (e _)))=_
-    rw [IsometryEquiv.symm_apply_apply]
+    change e ((f (label d)).symm (e.symm (p.place label (fun i => conjugateBy e (f i)) (e x)))) =
+      e ((f (label d)).symm (p.place label f x))
+    rw [ih,IsometryEquiv.symm_apply_apply]
 
 theorem uses_equiv [DecidableEq I] [DecidableEq X] (e : X ≃ᵢ ℂ) (label : E → I)
     (f : I → X ≃ᵢ X) (i : I) (z x : X) {u v : V} (p : Walk s t u v) :
@@ -29,12 +32,12 @@ theorem uses_equiv [DecidableEq I] [DecidableEq X] (e : X ≃ᵢ ℂ) (label : E
   induction p with
   | nil => rfl
   | forward d p ih =>
-    simp only [Walk.uses,place_equiv,IsometryEquiv.apply_eq_iff_eq,ih]
+    simp only [Walk.uses,place_equiv,e.injective.eq_iff,ih]
   | back d p ih =>
     simp only [Walk.uses,place_equiv,ih]
     change (if label d=i ∧ e ((f (label d)).symm (e.symm (e _)))=e z then 1 else 0)+_ = _
     rw [IsometryEquiv.symm_apply_apply]
-    simp only [IsometryEquiv.apply_eq_iff_eq]
+    simp only [e.injective.eq_iff]
 
 theorem finite_or_even_on_plane [Fintype V] [Fintype E] [Fintype B]
     [DecidableEq E] [DecidableEq I] [DecidableEq X] (e : X ≃ᵢ ℂ)

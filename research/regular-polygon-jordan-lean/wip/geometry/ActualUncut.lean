@@ -24,7 +24,7 @@ theorem full_on_owner (z : Port d b) : fullClosed z ⊆ piece D b (owner z) := b
   have h := (R.chart a).2.1.2.1 (R.on_closed_carrier a hc)
   have g := ((partition D (CapPort.tag z.val)).closed (owner z)).closure_eq.le
     (frontier_subset_closure h)
-  exact z.property ▸ g
+  exact (Set.ext_iff.mp (congrArg (fun c => piece D c (owner z)) z.property) _).mp g
 
 theorem owner_visited (z : Port d b) : Nonempty (Index d (owner z)) := by
   let t := z.1.1.lo
@@ -68,7 +68,8 @@ theorem at_most_one_whole (p : Pieces d) {m : Bool → Finset Plane}
     exact q.property.false (eq ▸ owner_visited z).some⟩⟩
   have inj : Injective f := fun q r h => wholeOwner_injective p (congrArg Subtype.val h)
   have small := Nat.card_le_card_of_injective f inj
-  rw [Nat.card_eq_fintype_card,Fintype.card_coe] at small
+  have cardZ : Nat.card ↥Z=Z.card := by rw [Nat.card_eq_fintype_card,Fintype.card_coe]
+  rw [cardZ] at small
   exact small.trans (unused_port_labels hm hs)
 
 #print axioms full_on_owner
