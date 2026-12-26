@@ -1,4 +1,4 @@
-import RegularJordan.ActualMotion
+import RegularJordan.ActualCharge
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
 #print axioms RegularJordan.core_iff_ordered_three
@@ -20,3 +20,8 @@ import RegularJordan.ActualMotion
 #print axioms RegularJordan.ActualSlots.project
 #print axioms RegularJordan.ActualSlots.point_in_slot
 #print axioms RegularJordan.SlotMotion.finite_saturation
+#print axioms RegularPolygonJordan.Dynamics.Band.at_seam
+#print axioms RegularPolygonJordan.Dynamics.Band.unique_coordinate
+#print axioms RegularJordan.ActualSlots.survives_seam
+#print axioms RegularJordan.ActualSlots.singular_path_survives
+#print axioms RegularJordan.ActualSlots.charge_in_component

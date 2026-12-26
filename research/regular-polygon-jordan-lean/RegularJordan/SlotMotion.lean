@@ -50,7 +50,7 @@ theorem same_region [Finite D] (closed : ∀ d, IsClosed (A d))
 
 theorem contact_loc [Finite D] (closed : ∀ d, IsClosed (A d))
     (connected : ∀ d,IsPreconnected (A d)) {a c : Point A} (tag : a.level=c.level)
-    (coord : position owner motion a=position owner motion c) :
+    (coord : position owner motion A a=position owner motion A c) :
     loc owner motion A a=loc owner motion A c := by
   obtain ⟨b,d,x,hx⟩ := a
   obtain ⟨b',e,y,hy⟩ := c
@@ -64,7 +64,7 @@ theorem contact_loc [Finite D] (closed : ∀ d, IsClosed (A d))
 
 inductive Move : Point A → Point A → Prop where
   | contact {a b : Point A} (tag : a.level=b.level)
-      (coord : position owner motion a=position owner motion b) : Move a b
+      (coord : position owner motion A a=position owner motion A b) : Move a b
   | forward (d : D) (x : X) (hx : x∈A d) : Move ⟨false,d,x,hx⟩ ⟨true,d,x,hx⟩
   | back (d : D) (x : X) (hx : x∈A d) : Move ⟨true,d,x,hx⟩ ⟨false,d,x,hx⟩
 
@@ -88,7 +88,7 @@ abbrev W (a b : Point A) := Walk (left owner motion A) (right owner motion A)
 The proof never equates two equal owner *words* with different lifts. -/
 theorem project [Finite D] (closed : ∀ d, IsClosed (A d)) (connected : ∀ d,IsPreconnected (A d))
     {a b : Point A} (path : ReflTransGen (Move owner motion A) a b) :
-    ∃ w : W owner motion A a b,w.place owner motion (position owner motion a)=position owner motion b := by
+    ∃ w : W owner motion A a b,w.place owner motion (position owner motion A a)=position owner motion A b := by
   induction path with
   | refl => exact ⟨.nil _,rfl⟩
   | tail prev step ih =>
@@ -99,11 +99,10 @@ theorem project [Finite D] (closed : ∀ d, IsClosed (A d)) (connected : ∀ d,I
       exact ⟨w.append (stay eq),(append_place _ _ _ _ _).trans ((stay_place eq _ _ _).trans (hw.trans coords))⟩
     | forward d x hx =>
       refine ⟨.forward d w,?_⟩
-      simp only [Walk.place,hw]
-      rfl
+      rw [Walk.place,hw]
     | back d x hx =>
       refine ⟨.back d w,?_⟩
-      simp only [Walk.place,hw]
+      rw [Walk.place,hw]
       exact (motion (owner d)).symm_apply_apply x
 
 def saturation (seeds : Set (Point A)) : Set (Point A) :=
@@ -116,22 +115,24 @@ theorem finite_saturation [Finite D] (closed : ∀ d, IsClosed (A d))
     (connected : ∀ d,IsPreconnected (A d)) (S : Set (Point A)) (fs : S.Finite)
     (finite_paths : ∀ a∈S,∀ b d,
       (range (fun w : Walk (left owner motion A) (right owner motion A) (loc owner motion A a)
-        (atLevel owner motion A b d) => w.place owner motion (position owner motion a))).Finite) :
+        (atLevel owner motion A b d) => w.place owner motion (position owner motion A a))).Finite) :
     (saturation owner motion A S).Finite := by
   classical
   letI : Fintype S := fs.fintype
   let B := ⋃ a : S, ⋃ b : Bool, ⋃ d : D, range
     (fun w : Walk (left owner motion A) (right owner motion A) (loc owner motion A a.val)
-      (atLevel owner motion A b d) => w.place owner motion (position owner motion a.val))
+      (atLevel owner motion A b d) => w.place owner motion (position owner motion A a.val))
   have fb : B.Finite := finite_iUnion (fun a => finite_iUnion (fun b => finite_iUnion
     (fun d => finite_paths a.val a.property b d)))
-  let code (p : Point A) := ((p.level,p.slot),position owner motion p)
+  let code (p : Point A) := ((p.level,p.slot),position owner motion A p)
   have inj : Injective code := by
     rintro ⟨b,d,x,hx⟩ ⟨c,e,y,hy⟩ hh
     have pair := Prod.mk.inj hh
     obtain ⟨hbc,hde⟩ := Prod.mk.inj pair.1
+    change b = c at hbc
+    change d = e at hde
     subst c; subst e
-    have xy := (mapAt owner motion b d).injective pair.2
+    have xy : x = y := (mapAt owner motion b d).injective pair.2
     subst y; rfl
   apply ((finite_univ (α:=Bool×D)).prod fb).preimage inj.injOn |>.subset
   rintro p ⟨a,ha,path⟩

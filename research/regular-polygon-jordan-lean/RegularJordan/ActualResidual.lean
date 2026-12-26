@@ -130,7 +130,14 @@ theorem parts_exist (d : System D) (i : Fin 3) : Nonempty (Parts d i) := by
       (Alpha.jordanPieceTopology _ (D.jordan i)).2.2.2.2).isConnected
     refine ⟨⟨1,fun _ => frontier (D.pieces i),fun _ => isClosed_frontier,fun _ => hc,
       fun j k ne => (ne (Subsingleton.elim j k)).elim,?_,fun _ => ⟨rfl,fun _ => rfl⟩,?_⟩⟩
-    · simp [remaining,residue]
+    · ext x
+      rw [mem_iUnion]
+      constructor
+      · rintro ⟨_,hx⟩
+        exact ⟨hx,fun h => by
+          obtain ⟨j,_⟩ := mem_iUnion.mp h
+          exact he.false j⟩
+      · exact fun h => ⟨0,h.1⟩
     · rintro ⟨j⟩
       exact (he.false j).elim
   · obtain ⟨a⟩ := exists_subdivision d i

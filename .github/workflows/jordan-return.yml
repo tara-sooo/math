@@ -33,7 +33,7 @@ jobs:
           sparse-checkout: research/regular-polygon-jordan-lean
           persist-credentials: false
       - name: Check import graph and sources
-        run: python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualMotion
+        run: python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualCharge
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -59,8 +59,8 @@ jobs:
       - name: Compile the canonical physical modules
         run: |
           set -euo pipefail
-          lake build +RegularJordan.ActualMotion 2>&1 | tee "$RUNNER_TEMP/physical.log"
-          test -s .lake/build/lib/lean/RegularJordan/ActualMotion.olean
+          lake build +RegularJordan.ActualCharge 2>&1 | tee "$RUNNER_TEMP/physical.log"
+          test -s .lake/build/lib/lean/RegularJordan/ActualCharge.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$RUNNER_TEMP/physical.log"; then exit 1; fi
       - name: Audit the exported roots
         run: |
