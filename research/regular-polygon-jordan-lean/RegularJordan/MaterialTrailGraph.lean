@@ -47,7 +47,7 @@ theorem physical_census {p : Pieces d} {a c : State d} (ha : linked p a.slot) (w
       · intro e
         change (if k=e then 1 else 0) + l.hits e =
           w.tally (edgeWeight e) + (if q=e.val then 1 else 0)
-        rw [equal, hits, add_comm]
+        simp only [equal, hits, add_comm]
       · intro i z
         change l.place owner D.motion (position d a)=x at where_
         change (if q.1=i ∧ l.place owner D.motion (position d a)=z then 1 else 0) +
@@ -59,7 +59,7 @@ theorem physical_census {p : Pieces d} {a c : State d} (ha : linked p a.slot) (w
       · intro e
         change (if k=e then 1 else 0) + l.hits e =
           w.tally (edgeWeight e) + (if q=e.val then 1 else 0)
-        rw [equal, hits, add_comm]
+        simp only [equal, hits, add_comm]
       · intro i z
         change l.place owner D.motion (position d a)=D.motion q.1 x at where_
         change (if q.1=i ∧ (D.motion q.1).symm (l.place owner D.motion (position d a))=z

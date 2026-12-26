@@ -44,7 +44,7 @@ private theorem regular_chains {X Y : Set Plane} {F : Dissection X Y 3} {s : Sys
     (PolygonDissection.SimplePolygonLocal.next_ne_self hk i).symm) ?_ (tips i) (tips _)
   unfold rim
   rw [hostEq, ActualRegularSides.rim_eq x ha hk]
-  exact subset_iUnion _ i
+  exact fun _ hx => mem_iUnion.mpr ⟨i, hx⟩
 
 theorem regular_caps_exist (D : Dissection (RegularJordan.host c u m) (RegularJordan.host e v n) 3)
     (hu : u ≠ 0) (hv : v ≠ 0) (hm : 3 ≤ m) (hn : 3 ≤ n) :

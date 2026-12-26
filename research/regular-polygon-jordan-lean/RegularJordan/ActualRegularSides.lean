@@ -27,7 +27,7 @@ theorem rim_eq (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
   rw [coords.image_frontier,coords_host,PolygonDissection.Research.RowGraph.RegularHull.frontier_eq c hu hn,Set.image_iUnion]
   congr 1
   funext i
-  simpa only [coords_vertex] using (coords_segment _ _).symm
+  exact (coords_segment (vertex c u n i) (vertex c u n (PDnext i))).symm
 
 theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
     ∀ x∈frontier (host c u n), ∃ p∈marks c u n, ∃ q∈marks c u n,
@@ -38,7 +38,7 @@ theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
   refine ⟨_,Finset.mem_image_of_mem _ (Finset.mem_univ i),
     _,Finset.mem_image_of_mem _ (Finset.mem_univ (PDnext i)),
     (vertex_injective c hu n).ne (PolygonDissection.SimplePolygonLocal.next_ne_self hn i).symm,
-    subset_iUnion _ i,hi⟩
+    fun _ hx => mem_iUnion.mpr ⟨i,hx⟩,hi⟩
 
 abbrev bothMarks := ActualSlots.Cap.regularMarks
 
@@ -65,8 +65,8 @@ theorem side_inter_subsingleton (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn :
   have hsub : side i ∩ side j ⊆ {vertex c u n i,vertex c u n (PDnext i)} := by
     intro x hx
     exact common_endpoint c hu hn ne hx.1 hx.2
-  have finite : (side i ∩ side j).Finite := (Set.finite_insert _ (Set.finite_singleton _)).subset hsub
-  have convex : Convex ℝ (side i ∩ side j) := (convex_segment _ _ _).inter (convex_segment _ _ _)
+  have finite : (side i ∩ side j).Finite := ((Set.finite_singleton _).insert _).subset hsub
+  have convex : Convex ℝ (side i ∩ side j) := (convex_segment _ _).inter (convex_segment _ _)
   exact convex.isPreconnected.isDiscrete_iff_subsingleton.mp finite.isDiscrete
 
 theorem corner_rim (c u : ℂ) (n : ℕ) (i : Fin n) :
@@ -86,7 +86,7 @@ theorem marks_rim (c u e v : ℂ) {m n : ℕ}
     exact corner_rim _ _ _ i
 
 theorem marked_sides (c u e v : ℂ) {m n : ℕ}
-    (hu : u≠0) (hv : v≠0) (hm : 3≤m) (hn : 3≤n)
+    (hu : u≠0) (hv : v≠0) (hm : 3 ≤ m) (hn : 3≤n)
     {D : Dissection (host c u m) (host e v n) 3} (d : Dynamics.System D) :
     ∀ b, ActualSlots.Cap.Sides d (bothMarks c u e v m n) b := by
   intro b

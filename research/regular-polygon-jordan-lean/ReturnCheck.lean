@@ -1,7 +1,5 @@
 import RegularJordan.ActualIncidence
-import RegularJordan.ActualNonnegative
-import RegularJordan.ActualInvariant
-import RegularJordan.ActualCapRegular
+import RegularJordan.ActualObstruction
 import audit.PhysicalTableSigns
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
@@ -54,3 +52,6 @@ import audit.PhysicalTableSigns
 #print axioms RegularJordan.ActualSlots.Cap.regular_caps_exist
 #print axioms RegularJordan.ActualSlots.Cap.RegularCaps.starts_at_tip
 #print axioms CurvedJ3.AuditActualTable.nonnegative_of_matching_table
+#print axioms JordanDissection.PolygonalCoordinates.no_three_on_coords
+#print axioms RegularJordan.must_have_negative
+#print axioms RegularJordan.negative_of_actual_three

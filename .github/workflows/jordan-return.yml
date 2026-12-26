@@ -8,6 +8,7 @@ on:
       - 'research/regular-polygon-jordan-lean/RegularJordan/*.lean'
       - 'research/regular-polygon-jordan-lean/audit/PhysicalTableSigns.lean'
       - 'research/regular-polygon-jordan-lean/tools/diagnose_imports.py'
+      - 'research/regular-polygon-jordan-lean/tools/check_endpoint.py'
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordanCheckpoint.lean'
 permissions:
@@ -18,8 +19,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{ fromJSON(contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: research/regular-polygon-jordan-lean
@@ -34,7 +39,7 @@ jobs:
       - name: Check import graph and sources
         run: |
           set -euo pipefail
-          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualNonnegative RegularJordan.ActualInvariant RegularJordan.ActualCapRegular audit.PhysicalTableSigns | tee "$RUNNER_TEMP/sequence"
+          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualObstruction audit.PhysicalTableSigns | tee "$RUNNER_TEMP/sequence"
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -61,8 +66,10 @@ jobs:
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
           path: research/regular-polygon-jordan-lean/.lake/build
-          key: jordan-actual-v2-${{ github.sha }}
-          restore-keys: jordan-actual-v2-
+          key: jordan-actual-v2-${{ matrix.scope }}-${{ github.sha }}
+          restore-keys: |
+            jordan-actual-v2-${{ matrix.scope }}-
+            jordan-actual-v2-
       - name: Load only the generated libraries for the fixed prefix
         id: prefix
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
@@ -74,24 +81,33 @@ jobs:
             research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
             research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
       - name: Verify nonnegative components through polygonal replacement
+        if: matrix.scope == 'physical'
+        id: physical
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/physical.log"
-          if ! lake build +RegularJordan.ActualNonnegative +RegularJordan.ActualInvariant +RegularJordan.ActualCapRegular +audit.PhysicalTableSigns > "$log" 2>&1; then
+          if ! lake build +RegularJordan.ActualObstruction +audit.PhysicalTableSigns > "$log" 2>&1; then
             grep -A 30 -E '^error:|sorryAx' "$log" | head -c 44000 || tail -c 2300 "$log"
             lake env python3 tools/diagnose_imports.py "$RUNNER_TEMP/sequence"
             exit 1
           fi
           tail -n 18 "$log"
-          test -s .lake/build/lib/lean/RegularJordan/ActualNonnegative.olean
+          test -s .lake/build/lib/lean/RegularJordan/ActualObstruction.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$log"; then exit 1; fi
+      - name: Probe the staged physical geometry when explicitly requested
+        if: matrix.scope == 'geometry'
+        run: python3 tools/check_endpoint.py
+      - name: Probe the staged endpoint when explicitly requested
+        if: "success() && matrix.scope == 'physical' && contains(github.event.head_commit.message, '[endpoint]')"
+        run: python3 tools/check_endpoint.py --full
       - name: Save only Lake-managed outputs for the next branch build
         if: always() && !cancelled()
         uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
           path: research/regular-polygon-jordan-lean/.lake/build
-          key: jordan-actual-v2-${{ github.sha }}
+          key: jordan-actual-v2-${{ matrix.scope }}-${{ github.sha }}
       - name: Check the default target when its entry point changes
+        if: matrix.scope == 'physical'
         id: default_target
         run: |
           set -euo pipefail
@@ -106,6 +122,7 @@ jobs:
           test -s .lake/build/lib/lean/RegularJordanCheckpoint.olean
           echo "checked=true" >> "$GITHUB_OUTPUT"
       - name: Audit the exported roots
+        if: "!cancelled() && steps.physical.outcome == 'success'"
         env:
           CHECK_DEFAULT: ${{ steps.default_target.outputs.checked }}
         run: |

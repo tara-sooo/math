@@ -90,7 +90,7 @@ theorem travel_count (f : Flag d) (w : ActualSlots.State d→ℤ) (inv : ∀ x,w
   · exact tally_visits z e w
   · exact ((actualTrail z e).reverse_tally w inv).trans (tally_visits z e w)
 
-theorem complete_census (p : Pieces d) [Fintype (Loop full p)] [Fintype (Side p)]
+theorem complete_census (p : Pieces d) [inst : Fintype (Loop full p)] [Fintype (Side p)]
     (w : ActualSlots.State d→ℤ) (inv : ∀ x,w (flip x)=w x) :
     (∑ j : Loop full p,(closedTrail full p j).tally w)=
       ∑ s : Side p,∑ j : Fin s.1.1.route.time,w (atVisit (⟨s.1.1,j⟩ : Visit d) s.1.2) := by
@@ -99,9 +99,12 @@ theorem complete_census (p : Pieces d) [Fintype (Loop full p)] [Fintype (Side p)
     (gapTurnInv full p) (bandTurnInv p) (Afree full p) (Bfree p) (fun f=>node f.val)
     (nextHop full p) w (fun s : Side p=>∑ j : Fin s.1.1.route.time,
       w (atVisit (⟨s.1.1,j⟩ : Visit d) s.1.2))
+  rw [Subsingleton.elim inst (MaterialCircuit.compFT (A full p) (B p))]
   apply h
-  rintro ⟨⟨⟨z,b⟩,e⟩,h⟩
-  cases b <;> exact travel_count _ w inv
+  rintro ⟨⟨⟨z,b⟩,e⟩,_⟩
+  cases b
+  · exact travel_count ((z,false),e) w inv
+  · exact travel_count ((z,true),e) w inv
 
 #print axioms node_at
 #print axioms complete_census
