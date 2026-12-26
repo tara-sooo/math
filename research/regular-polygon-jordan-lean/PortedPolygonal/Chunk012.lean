@@ -171,7 +171,7 @@ theorem return_orbits (s t : R) :
       rintro ⟨r,m,e⟩
       cases w : d.2
       · exact ⟨_,m,(k r m).mpr (by rwa [w])⟩
-      exact ⟨_,(Equiv.Perm.sameCycle_inv_apply_right.mpr m),(k _ (Equiv.Perm.sameCycle_inv_apply_right.mpr m)).mpr (by rw [w,Equiv.Perm.inv_def,Equiv.apply_symm_apply];exact e)⟩
+      exact ⟨_,(Equiv.Perm.sameCycle_inv_apply_right.mpr m),(k _ (Equiv.Perm.sameCycle_inv_apply_right.mpr m)).mpr (by rw [w,Equiv.apply_symm_apply];exact e)⟩
     have disk : D.disk (D.rightColour u) := tr _ (card_pos.mpr ⟨_,mem_inter.mpr
         ⟨(D.cluster_iff _ _).mp rfl,D.end₂_mem u false⟩⟩)
     obtain ⟨w,m,e⟩ := (D.cap_constant p (.inr (D.end₂_mem u false)) (.inr (D.end₂_mem v false))

@@ -7,7 +7,7 @@
     "port-in-progress.patch": "a0e271247ac2c3c6276013faf1554e016b6d90f3e7d8bba7e415a499b4e0d41a",
     "restore.py": "cb8a7cce38207c7068f7d00b3c401b77e10f97eebc35d996244534b8b85ad007",
     "continue-port.py": "787b7cf0facc3c0be9594c2e79f945830e0202028785d35d2a120d772d42bda3",
-    "lean432-fixes.patch": "273d06dcc1c17b40f135f6ecc259e01f7daf7e93b4bb0b735ea1ed262393419f"
+    "lean432-fixes.patch": "2906b9bed33c3a33eb8439a89f168a1ed4ceea22fd8d6b14e498d24f3ec9834c"
   },
   "modified_inputs": {
     "PolygonDissection/AffineSectorTransport.lean": {
@@ -401,6 +401,6 @@
   },
   "corrected_bundles": {
     "PortedPolygonal.Chunk003": "0f1c7e856dff5722226be9c38d21b853bd1d2b664441f1d9a1189bc62bac10b4",
-    "PortedPolygonal.Chunk012": "70731c8a990cdf6fe3309d2042d4b32590ddd2b16fe9476107f87ba60ca4ee13"
+    "PortedPolygonal.Chunk012": "100a6fad2c61486d5bc37b1d240ddb814712b5b698f0e761368d73af4e92c31a"
   }
 }
