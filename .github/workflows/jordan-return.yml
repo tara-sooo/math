@@ -14,15 +14,15 @@ on:
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: jordan-return-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   check:
     strategy:
       fail-fast: false
       matrix:
         scope: ${{ fromJSON(contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
+    concurrency:
+      group: jordan-replay-${{ matrix.scope }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -39,7 +39,7 @@ jobs:
       - name: Check import graph and sources
         run: |
           set -euo pipefail
-          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualObstruction audit.PhysicalTableSigns | tee "$RUNNER_TEMP/sequence"
+          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualWeakCase | tee "$RUNNER_TEMP/sequence"
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -86,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/physical.log"
-          if ! lake build +RegularJordan.ActualObstruction +audit.PhysicalTableSigns > "$log" 2>&1; then
+          if ! lake build +RegularJordan.ActualWeakCase > "$log" 2>&1; then
             grep -A 30 -E '^error:|sorryAx' "$log" | head -c 44000 || tail -c 2300 "$log"
             lake env python3 tools/diagnose_imports.py "$RUNNER_TEMP/sequence"
             exit 1

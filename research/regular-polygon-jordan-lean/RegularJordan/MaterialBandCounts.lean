@@ -20,7 +20,9 @@ abbrev Named (p : Pieces d) := {r : Visit d × Bool // linked p (atVisit r.1 r.2
 theorem reached_iff (p : Pieces d) (B : Band d) (e : Bool) (j : Fin B.route.time) :
     linked p (firstState B e).slot ↔ linked p (atVisit (⟨B,j⟩ : Visit d) e).slot := by
   let walk := prefixTrail B e j j.isLt
-  exact ⟨fun h => walk_stays h walk.legal,fun h=>walk_stays h walk.reverse.legal⟩
+  let last := flip (atIndex B e j j.isLt)
+  exact ⟨fun h => walk_stays (c := last) h walk.legal,
+    fun h => walk_stays (a := last) h walk.reverse.legal⟩
 
 def toVisit (p : Pieces d) : Along p ≃ Named p where
   toFun u := ⟨(⟨u.1.1.1,u.2⟩,u.1.1.2),(reached_iff p _ _ _).mp u.1.2⟩
@@ -33,7 +35,10 @@ def byEnd (p : Pieces d) : Named p ≃ Rect.Ends p where
   invFun e := by
     let z := Rect.matching d (e.1.val,e.2)
     have eq : number z.1 z.2 = (e.1.val,e.2) := (Rect.matching d).symm_apply_apply _
-    exact ⟨z,(congrArg (fun q : Rect.R d × Bool => q.1.val) eq).symm ▸ e.1.2⟩
+    refine ⟨z, ?_⟩
+    change linked p (number z.1 z.2).1.val
+    rw [eq]
+    exact e.1.2
   left_inv w := Subtype.ext ((Rect.matching d).apply_symm_apply w.val)
   right_inv e := by
     apply Prod.ext

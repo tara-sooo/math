@@ -1,8 +1,7 @@
 import RegularJordan.ActualIncidence
-import RegularJordan.ActualObstruction
-import audit.PhysicalTableSigns
+import RegularJordan.ActualWeakCase
 
-/-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
+/-! Physical extraction and reduction to the weak angle condition. No assertion of CORE_J3 here. -/
 #print axioms RegularJordan.core_iff_ordered_three
 #print axioms RegularPolygonJordan.Dynamics.local_charge_record
 #print axioms RegularPolygonJordan.Dynamics.Route.motion_on_closure
@@ -55,3 +54,7 @@ import audit.PhysicalTableSigns
 #print axioms JordanDissection.PolygonalCoordinates.no_three_on_coords
 #print axioms RegularJordan.must_have_negative
 #print axioms RegularJordan.negative_of_actual_three
+#print axioms RegularJordan.ActualSlots.HLevel.local_ledger_euler
+#print axioms RegularJordan.ActualSlots.HLevel.twice_chi_le_tips
+#print axioms RegularJordan.ActualSlots.Accounting.classify
+#print axioms RegularJordan.actual_table_of_weak_angle
