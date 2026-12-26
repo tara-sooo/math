@@ -48,6 +48,11 @@
       "module": "PortedPolygonal.Chunk006",
       "sha256": "08b5249408309a36b08d2060f739fdb31f9740127abf42fa52620892f42cce72",
       "original_modules": 23
+    },
+    {
+      "module": "PortedPolygonal.Chunk007",
+      "sha256": "86a6e4c0be7dc81e15c9648531d85e9965faa4fb103bf055af9de476aebd33b9",
+      "original_modules": 32
     }
   ],
   "audit_imports": [
@@ -58,7 +63,8 @@
     "PortedPolygonal.Chunk003",
     "PortedPolygonal.Chunk004",
     "PortedPolygonal.Chunk005",
-    "PortedPolygonal.Chunk006"
+    "PortedPolygonal.Chunk006",
+    "PortedPolygonal.Chunk007"
   ],
   "verified_declarations": [
     "PolygonDissection.Research.RowGraph.sign_pairing",
@@ -149,7 +155,38 @@
     "PolygonDissection.LeafBoundaryRawReadout.true_sum_zero_of_old_corner_alternation",
     "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_old_corner_incidence",
     "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_exterior",
-    "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop"
+    "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop",
+    "PolygonDissection.LeafActualAngleBridge.actual_corner_angle_congr",
+    "PolygonDissection.LeafActualAngleBridge.demand_from_raw",
+    "PolygonDissection.LeafActualAngleBridge.degree_T",
+    "PolygonDissection.LeafActualAngleBridge.degree_S",
+    "PolygonDissection.LeafActualAngleBridge.tagged_mem_iff_true",
+    "PolygonDissection.LeafActualAngleBridge.trueSectors_nonempty_iff",
+    "PolygonDissection.LeafRawPlacement.exists_raw",
+    "PolygonDissection.LeafRawPlacement.Raw.piece_start",
+    "PolygonDissection.LeafRawPlacement.Raw.triangle_budget",
+    "PolygonDissection.LeafRawPlacement.Raw.square_budget",
+    "PolygonDissection.LeafRawPlacement.Raw.angles_congruent",
+    "PolygonDissection.LeafProjectedArea.true_owner_hits",
+    "PolygonDissection.LeafProjectedArea.true_stop_sum_zero",
+    "PolygonDissection.LeafProjectedArea.three_stop_sum_ne_zero",
+    "PolygonDissection.LeafRawPair.exists_of_normalized",
+    "PolygonDissection.LeafRawPlacement.Raw.old_profile",
+    "PolygonDissection.LeafRawPlacement.Raw.unique_owner_profile",
+    "PolygonDissection.LeafTrueEdgeSide.oriented_ends",
+    "PolygonDissection.LeafRawPlacement.Raw.one_interior_three_exterior",
+    "PolygonDissection.LeafRawPlacement.Raw.old_iff_classes",
+    "PolygonDissection.LeafRawPlacement.Raw.augmented_nonstop_is_interior",
+    "PolygonDissection.LeafRawTargetProfile.triangle_corner_profile",
+    "PolygonDissection.LeafRawTargetProfile.square_corner_raw",
+    "PolygonDissection.LeafRawTargetProfile.triangle_exterior_sector",
+    "PolygonDissection.LeafRawTargetProfile.square_exterior_sector",
+    "PolygonDissection.LeafProjectedArea.triangle_stop_iff",
+    "PolygonDissection.LeafProjectedArea.square_stop_wedge_zero",
+    "PolygonDissection.LeafProjectedArea.triangle_exterior_sum_ne_zero",
+    "PolygonDissection.LeafProjectedArea.triangle_projected_exterior_ne_zero",
+    "PolygonDissection.LeafProjectedArea.impossible_of_face_transport",
+    "PolygonDissection.LeafProjectedArea.rigid_face_value"
   ],
   "compiled_source_axiom_checks": [
     {
@@ -252,6 +289,42 @@
         "PolygonDissection.LeafBoundaryRawReadout.true_sum_eq_flat_of_old_corner_incidence",
         "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_exterior",
         "PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop"
+      ]
+    },
+    {
+      "module": "PortedPolygonal.Chunk007",
+      "declarations": [
+        "PolygonDissection.LeafActualAngleBridge.actual_corner_angle_congr",
+        "PolygonDissection.LeafActualAngleBridge.demand_from_raw",
+        "PolygonDissection.LeafActualAngleBridge.degree_T",
+        "PolygonDissection.LeafActualAngleBridge.degree_S",
+        "PolygonDissection.LeafActualAngleBridge.tagged_mem_iff_true",
+        "PolygonDissection.LeafActualAngleBridge.trueSectors_nonempty_iff",
+        "PolygonDissection.LeafRawPlacement.exists_raw",
+        "PolygonDissection.LeafRawPlacement.Raw.piece_start",
+        "PolygonDissection.LeafRawPlacement.Raw.triangle_budget",
+        "PolygonDissection.LeafRawPlacement.Raw.square_budget",
+        "PolygonDissection.LeafRawPlacement.Raw.angles_congruent",
+        "PolygonDissection.LeafProjectedArea.true_owner_hits",
+        "PolygonDissection.LeafProjectedArea.true_stop_sum_zero",
+        "PolygonDissection.LeafProjectedArea.three_stop_sum_ne_zero",
+        "PolygonDissection.LeafRawPair.exists_of_normalized",
+        "PolygonDissection.LeafRawPlacement.Raw.old_profile",
+        "PolygonDissection.LeafRawPlacement.Raw.unique_owner_profile",
+        "PolygonDissection.LeafTrueEdgeSide.oriented_ends",
+        "PolygonDissection.LeafRawPlacement.Raw.one_interior_three_exterior",
+        "PolygonDissection.LeafRawPlacement.Raw.old_iff_classes",
+        "PolygonDissection.LeafRawPlacement.Raw.augmented_nonstop_is_interior",
+        "PolygonDissection.LeafRawTargetProfile.triangle_corner_profile",
+        "PolygonDissection.LeafRawTargetProfile.square_corner_raw",
+        "PolygonDissection.LeafRawTargetProfile.triangle_exterior_sector",
+        "PolygonDissection.LeafRawTargetProfile.square_exterior_sector",
+        "PolygonDissection.LeafProjectedArea.triangle_stop_iff",
+        "PolygonDissection.LeafProjectedArea.square_stop_wedge_zero",
+        "PolygonDissection.LeafProjectedArea.triangle_exterior_sum_ne_zero",
+        "PolygonDissection.LeafProjectedArea.triangle_projected_exterior_ne_zero",
+        "PolygonDissection.LeafProjectedArea.impossible_of_face_transport",
+        "PolygonDissection.LeafProjectedArea.rigid_face_value"
       ]
     }
   ]

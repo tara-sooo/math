@@ -171,3 +171,54 @@
 'PolygonDissection.LeafBoundaryRawReadout.keep_of_augmented_nonstop' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.actual_corner_angle_congr' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.demand_from_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.degree_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.degree_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.tagged_mem_iff_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafActualAngleBridge.trueSectors_nonempty_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafRawPlacement.exists_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.piece_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.triangle_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.square_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.angles_congruent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafProjectedArea.true_owner_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafProjectedArea.true_stop_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafProjectedArea.three_stop_sum_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPair.exists_of_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.old_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.unique_owner_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafTrueEdgeSide.oriented_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.one_interior_three_exterior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.old_iff_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawPlacement.Raw.augmented_nonstop_is_interior' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafRawTargetProfile.triangle_corner_profile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafRawTargetProfile.square_corner_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafRawTargetProfile.triangle_exterior_sector' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafRawTargetProfile.square_exterior_sector' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafProjectedArea.triangle_stop_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafProjectedArea.square_stop_wedge_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolygonDissection.LeafProjectedArea.triangle_exterior_sum_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafProjectedArea.triangle_projected_exterior_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafProjectedArea.impossible_of_face_transport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PolygonDissection.LeafProjectedArea.rigid_face_value' depends on axioms: [propext, Classical.choice, Quot.sound]

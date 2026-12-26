@@ -404,6 +404,25 @@
    omega
  
  /-- The three classes of old vertices are disjoint when corners
+--- a/PolygonDissection/LeafRawTargetProfile.lean
++++ b/PolygonDissection/LeafRawTargetProfile.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.LeafRawKernelProfile
+ import PolygonDissection.LeafRawPair
+ import PolygonDissection.CellKernelCornerBridge
+@@ -60,7 +61,10 @@
+     intro i j he
+     have h₁ := congrArg Prod.fst he
+     have h₂ := congrArg Prod.snd he
+-    fin_cases i <;> fin_cases j <;> norm_num [TargetSimpleSquare.corners] at h₁ h₂ ⊢
++    fin_cases i <;> fin_cases j <;>
++      (try norm_num [TargetSimpleSquare.corners] at h₁) <;>
++      (try norm_num [TargetSimpleSquare.corners] at h₂) <;>
++      norm_num [TargetSimpleSquare.corners]
+   rw [squareCorners, Finset.card_image_of_injective _ h]
+   simp
+ 
 --- a/PolygonDissection/LeafRigidOrientation.lean
 +++ b/PolygonDissection/LeafRigidOrientation.lean
 @@ -1,3 +1,4 @@
@@ -758,6 +777,28 @@
    refine ⟨?_,diff⟩
    by_contra hz
    obtain ⟨l,hl,he⟩ := (flat_ray w z).mp hz
+--- a/PolygonDissection/Research/EndpointGeometry/TwoShores.lean
++++ b/PolygonDissection/Research/EndpointGeometry/TwoShores.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.EndpointGeometry.Join
+ import PolygonDissection.Research.LeafTransport.Actual
+ 
+@@ -99,8 +100,12 @@
+ theorem J_vertex (d : Leaf (Is T S)) :
+     slotVertex T S (J w v hw hv d).val = slotVertex T S d.val := by
+   obtain ⟨x|x,rfl⟩ := (unpackShores w v hw hv).symm.surjective d
+-  · simpa only [J,Equiv.apply_symm_apply] using congrArg (fun p : Plane => (false,p)) (join_point w hw x)
+-  · simpa only [J,Equiv.apply_symm_apply] using congrArg (fun p : Plane => (true,p)) (join_point v hv x)
++  · simp only [J,Equiv.apply_symm_apply,Sum.map_inl]
++    change (false, foot w (localJoin w hw x).val) = (false, foot w x.val)
++    exact congrArg (fun p : Plane => (false,p)) (join_point w hw x)
++  · simp only [J,Equiv.apply_symm_apply,Sum.map_inr]
++    change (true, foot v (localJoin v hv x).val) = (true, foot v x.val)
++    exact congrArg (fun p : Plane => (true,p)) (join_point v hv x)
+ 
+ abbrev pieceOwner (d : Leaf (Is T S)) : A := Sum.elim (system w).owner (system v).owner d.val.1
+ 
 --- a/PolygonDissection/Research/LeafTransport/Actual.lean
 +++ b/PolygonDissection/Research/LeafTransport/Actual.lean
 @@ -1,3 +1,4 @@
@@ -999,6 +1040,28 @@
    rw [← turn_det,turn_next c ha h,Real.sin_pi_sub]
    exact mul_ne_zero (mul_ne_zero (norm_ne_zero_iff.mpr (chord_ne c ha h _))
      (norm_ne_zero_iff.mpr (neg_ne_zero.mpr (chord_ne c ha h _))))
+--- a/PolygonDissection/Research/RowGraph/Conjugates.lean
++++ b/PolygonDissection/Research/RowGraph/Conjugates.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Cotangent
+ import Mathlib.RingTheory.RootsOfUnity.Complex
+ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+@@ -108,9 +109,11 @@
+     rw [show P = _ from h.minpoly_eq_cyclotomic_of_irreducible irr,minpoly.aeval]
+   have a := root _ (step_primitive hn)
+   have b := root _ ((step_primitive hn).pow_of_coprime _ hs)
+-  exact ⟨AdjoinRoot P,inferInstance,(AdjoinRoot.liftHom P _ a).toRingHom,
+-    (AdjoinRoot.liftHom P _ b).toRingHom,AdjoinRoot.root P,AdjoinRoot.liftHom_root P a,
+-    AdjoinRoot.liftHom_root P b⟩
++  have aa : P.eval₂ (algebraMap ℚ ℂ) (step n) = 0 := by simpa only [aeval_def] using a
++  have bb : P.eval₂ (algebraMap ℚ ℂ) (step n ^ s) = 0 := by simpa only [aeval_def] using b
++  exact ⟨AdjoinRoot P,inferInstance,AdjoinRoot.lift (algebraMap ℚ ℂ) _ aa,
++    AdjoinRoot.lift (algebraMap ℚ ℂ) _ bb,AdjoinRoot.root P,AdjoinRoot.lift_root aa,
++    AdjoinRoot.lift_root bb⟩
+ 
+ theorem step_pow (n q : ℕ) : step n ^ q = rot (2 * (q:ℝ) / n * π) := by
+   rw [step,rot,← Complex.exp_nat_mul,rot]
 --- a/PolygonDissection/Research/RowGraph/CornerShift.lean
 +++ b/PolygonDissection/Research/RowGraph/CornerShift.lean
 @@ -1,3 +1,4 @@
@@ -1126,6 +1189,25 @@
      have r := congrArg (fun n : ℤ => (n : Bit)) b
      have one (x : Bit) : (sign x : Bit) = 1 := by
        unfold sign
+--- a/PolygonDissection/Research/RowGraph/PolygonDomains.lean
++++ b/PolygonDissection/Research/RowGraph/PolygonDomains.lean
+@@ -1,4 +1,6 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import Mathlib.GroupTheory.Perm.Fin
++import Mathlib.Analysis.Normed.Module.Connected
+ import PolygonDissection.Research.RowGraph.Banks
+ import PolygonDissection.Research.RowGraph.Incidence
+ import PolygonDissection.Research.RowGraph.AngularGerm
+@@ -20,7 +22,8 @@
+ theorem frontier_escapes (o : IsOpen U) (u : U.Nonempty) (v : closure U ≠ univ)
+     {S : Set Plane} (count : S.Countable) : ∃ x ∈ frontier U, x ∉ S := by
+   by_contra! no
+-  have h := ((count.mono no).isConnected_compl_of_one_lt_rank plane_rank).2
++  have countFrontier : (frontier U).Countable := count.mono no
++  have h := (Set.Countable.isConnected_compl_of_one_lt_rank plane_rank countFrontier).2
+   have eq := o.frontier_eq
+   obtain ⟨x,m⟩ := u
+   have e := h.subset_of_closure_inter_subset o
 --- a/PolygonDissection/Research/RowGraph/PortDirections.lean
 +++ b/PolygonDissection/Research/RowGraph/PortDirections.lean
 @@ -1,3 +1,4 @@
