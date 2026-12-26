@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/jordan-return.yml'
       - 'research/regular-polygon-jordan-lean/CurvedJ3/Physical*.lean'
+      - 'research/regular-polygon-jordan-lean/CurvedJ3/RealStarArms.lean'
+      - 'research/regular-polygon-jordan-lean/RegularJordan/*Slots.lean'
+      - 'research/regular-polygon-jordan-lean/RegularJordan/PolyAnchoredCuts.lean'
+      - 'research/regular-polygon-jordan-lean/RegularJordan/CutOwner.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordan/Actual*.lean'
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
 permissions:
@@ -28,7 +32,7 @@ jobs:
           sparse-checkout: research/regular-polygon-jordan-lean
           persist-credentials: false
       - name: Check import graph and sources
-        run: python3 tools/replay_checkpoint.py --list-only CurvedJ3.PhysicalMiddles
+        run: python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualSlots
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -54,6 +58,6 @@ jobs:
       - name: Compile the canonical physical modules
         run: |
           set -euo pipefail
-          lake build +CurvedJ3.PhysicalMiddles 2>&1 | tee "$RUNNER_TEMP/physical.log"
-          test -s .lake/build/lib/lean/CurvedJ3/PhysicalMiddles.olean
+          lake build +RegularJordan.ActualSlots 2>&1 | tee "$RUNNER_TEMP/physical.log"
+          test -s .lake/build/lib/lean/RegularJordan/ActualSlots.olean
           if grep -E 'sorryAx|ofReduceBool|implementedBy' "$RUNNER_TEMP/physical.log"; then exit 1; fi

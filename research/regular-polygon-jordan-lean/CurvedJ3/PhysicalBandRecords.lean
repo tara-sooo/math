@@ -125,7 +125,9 @@ theorem Route.lifting {d : System D} {U : Set ℝ} (R : Route d U) (j : Fin (R.t
 
 theorem Route.on_closed_carrier {d : System D} {U : Set ℝ} (R : Route d U) (j : Fin (R.time+1)) :
     MapsTo (R.point j) (closure U) (R.chart j).1.2.2 := by
-  have hcl : IsClosed (R.chart j).1.2.2 := by rw [(R.chart j).ends.2]; exact (isCompact_segment _ _).isClosed
+  have hcl : IsClosed (R.chart j).1.2.2 := by
+    rw [(R.chart j).ends.2,← Coordinates.line_image (R.chart j).ends.1]
+    exact (isCompact_Icc.image (R.chart j).unitSpeed.continuous).isClosed
   apply closure_minimal _ (hcl.preimage (R.point_continuous j))
   intro t ht
   obtain ⟨u,_,hc,_,_,hp⟩ := R.lifting j ht
