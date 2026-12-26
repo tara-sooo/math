@@ -15,7 +15,10 @@ jobs=[]
 for n in cg['standalone_modules']:
  p=rel(n);base=over if (over/p).is_file() else src;assert sha(base/p)==frozen['modified_inputs'][str(p)]['ported'];jobs.append((n,base,base/p))
 for c in cg['chunks']:
- p=gen/rel(c['name']);assert sha(p)==frozen['expected_bundles'][c['name']]==c['sha256'];jobs.append((c['name'],gen,p))
+ n=c['name'];p=gen/rel(n)
+ assert frozen['expected_bundles'][n]==c['sha256']
+ assert sha(p)==frozen['corrected_bundles'].get(n,c['sha256'])
+ jobs.append((n,gen,p))
 if a.sources_only:print('Verified pinned source fingerprints only; NO theorem checked.');sys.exit(0)
 if any(work==p or work.is_relative_to(p) for p in [proj,rst]):sys.exit('Choose a working output outside the project and the restored snapshot')
 obj=work/'olean';log=work/'logs';cache=work/'receipts';obj.mkdir(exist_ok=True,parents=True);log.mkdir(exist_ok=True);cache.mkdir(exist_ok=True);paths=[str(P(p or '.').resolve()) for p in os.environ.get('LEAN_PATH','').split(os.pathsep)];env={**os.environ,'LEAN_PATH':os.pathsep.join([str(obj)]+paths),'LEAN_NUM_THREADS':'1'};seen={};allowed={'propext','Classical.choice','Quot.sound'}

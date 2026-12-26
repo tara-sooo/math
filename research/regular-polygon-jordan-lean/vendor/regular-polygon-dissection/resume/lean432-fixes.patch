@@ -1,0 +1,55 @@
+--- a/PortedPolygonal/Chunk003.lean
++++ b/PortedPolygonal/Chunk003.lean
+@@ -1,4 +1,4 @@
+--- MODIFIED source layout / imports for Lean 4.32.2 by the RegularJordan port.
++-- MODIFIED source layout, imports and proofs for Lean 4.32.2 by the RegularJordan port.
+ -- Based on Kaito Ariga, kanicoro0/regular-polygon-dissection, 757b4a18eea87584707afe09edc34cd3d36325cd.
+ -- Apache-2.0. See the vendor license and attribution.
+ import Mathlib.Algebra.BigOperators.Field
+@@ -406,7 +406,7 @@
+   obtain ⟨i,hi⟩ := mx
+   obtain ⟨j,hj⟩ := nx
+   have bez := congrArg (fun t : ℤ => (t : ℝ)) (Nat.gcd_eq_gcd_ab m n)
+-  dsimp at bez
++  -- The coercion under congrArg is already reduced in Lean 4.32.2.
+   push_cast at bez
+   have eq : (m.gcd n : ℝ) * x = ((i * m.gcdA n + j * m.gcdB n : ℤ) : ℝ) := by
+     rw [bez]
+@@ -1092,7 +1092,7 @@
+     have le : (chi u C : ℝ) ≤ 1 := by
+       unfold C
+       rw [chi_component]; push_cast; simp
+-    exact (add_le_add_right le _).trans cost
++    exact (add_le_add_left le _).trans cost
+   · have xp : x = 0 := by linarith
+     have yq : y = 0 := by linarith
+     rw [xp,mul_zero] at mx
+@@ -1483,8 +1483,8 @@
+       have ar : 2 ≤ A m + t := by omega
+       rw [show (r : ℝ) / m = 1 by linarith,mul_one]
+       exact_mod_cast ar
+-  exact ⟨base.trans (add_le_add_right (mul_le_mul_of_nonneg_right ha hpos.le) _),
+-    fun gt => base.trans_lt (add_lt_add_right (mul_lt_mul_of_pos_right gt hpos) _)⟩
++  exact ⟨base.trans (add_le_add_left (mul_le_mul_of_nonneg_right ha hpos.le) _),
++    fun gt => base.trans_lt (add_lt_add_left (mul_lt_mul_of_pos_right gt hpos) _)⟩
+ 
+ theorem mixed_cost (hm : 3 ≤ m) (hn : 3 ≤ n) (hr : 0 < r) (hs : 0 < s)
+     {z : ℤ} (eq : 2 * (r / (m : ℝ)) - 2 * (s / (n : ℝ)) = z)
+@@ -2705,7 +2705,7 @@
+   intro w
+   obtain ⟨p,hp⟩ := (tree_iff_potential u v r Bit).mp tree (Function.extend g w 0)
+   refine ⟨p,fun e he => (hp (g e) ?_).trans (inj.extend_apply _ _ e)⟩
+-  apply Relation.ReflTransGen.mono _ he
++  refine Relation.ReflTransGen.mono ?_ _ _ he
+   rintro a b ⟨j,d⟩
+   exact ⟨g j,d⟩
+ 
+@@ -2742,7 +2742,7 @@
+   have one : degree a b x = 1 := by omega
+   refine ⟨x,e.val,?_,e.property,he,fun i hi inc => congrArg Subtype.val
+     (degree_one_unique a b one (e := ⟨i,hi⟩) inc he)⟩
+-  exact Relation.ReflTransGen.mono (fun _ _ ⟨i,t⟩ => ⟨i.val,t⟩) hx
++  exact Relation.ReflTransGen.mono (fun _ _ ⟨i,t⟩ => ⟨i.val,t⟩) _ _ hx
+ 
+ /-- The unit prescription at one edge gives a cut with exactly that
+ edge across it. It stays inside the chosen tree. -/

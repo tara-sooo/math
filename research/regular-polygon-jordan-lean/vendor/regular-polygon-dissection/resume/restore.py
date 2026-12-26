@@ -28,4 +28,10 @@ manifest=json.loads((dest/'chunks.json').read_text())
 if sha(dest/'chunks.json')!=s['full_line_and_hash_map']:sys.exit('source/bundle manifest mismatch')
 for m,h in s['expected_bundles'].items():
  if sha((dest/P(*m.split('.'))).with_suffix('.lean'))!=h:sys.exit('bad reconstructed bundle '+m)
-print('Reconstructed',len(s['expected_bundles']),'candidate bundles; accepted proofs remain separate. NO theorem was checked.')
+# This patch preserves all source spans in the frozen line map.
+subprocess.run(['git','apply',str(here/'lean432-fixes.patch')],cwd=dest,
+               env={**os.environ,'GIT_CEILING_DIRECTORIES':str(out)},check=True)
+for name,expected in s['corrected_bundles'].items():
+ f=(dest/P(*name.split('.'))).with_suffix('.lean')
+ if sha(f)!=expected:sys.exit('bad corrected bundle '+name)
+print('Reconstructed',len(s['expected_bundles']),'candidate bundles with',len(s['corrected_bundles']),'corrections. NO theorem was checked.')

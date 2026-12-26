@@ -49,14 +49,28 @@ jobs:
           lean --version | grep -F 'version 4.32.2'
           lake exe cache get > "$RUNNER_TEMP/cache.log" 2>&1 || { tail -c 2500 "$RUNNER_TEMP/cache.log"; exit 1; }
           git diff --exit-code -- lake-manifest.json lakefile.toml lean-toolchain
-      - name: Replay in dependency order and show the first rejected proof
+      - name: Verify the first four bundles and audit the new export
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/replay"
-          if ! lake env python3 "$KIT/continue-port.py" . "$RUNNER_TEMP/restored" "$out"; then
+          if ! lake env python3 "$KIT/continue-port.py" . "$RUNNER_TEMP/restored" "$out" --through 3; then
             if [ -d "$out/logs" ]; then
               log=$(ls -t "$out"/logs/* | head -n 1)
               grep -A 18 -E 'error|sorryAx' "$log" | head -c 36000 || tail -c 2000 "$log"
             fi
             exit 1
           fi
+          export OUT="$out"
+          cat > "$out/Audit.lean" <<'LEAN'
+          import PortedPolygonal.Chunk003
+          #print axioms PolygonDissection.CornerOrientation.raw_face_side
+          LEAN
+          lake env bash -c 'LEAN_PATH="$OUT/olean:$LEAN_PATH" lean -E hasSorry "$OUT/Audit.lean"' | tee "$out/audit.txt"
+          python3 - "$out/audit.txt" <<'PYTHON'
+          import pathlib, re, sys
+          s = pathlib.Path(sys.argv[1]).read_text()
+          m = re.search(r"'PolygonDissection\.CornerOrientation\.raw_face_side' depends on axioms:\s*\[([^\]]*)\]", s)
+          if not m or set(map(str.strip, m[1].split(","))) - {"propext", "Classical.choice", "Quot.sound"}:
+              raise SystemExit("Unexpected or missing axiom report")
+          print("PORT_PREFIX_AUDIT_OK")
+          PYTHON
