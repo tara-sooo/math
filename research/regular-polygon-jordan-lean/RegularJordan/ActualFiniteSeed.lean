@@ -21,7 +21,7 @@ variable {X Y : Set Plane} {D : Dissection X Y 3} {d : System D}
 theorem kept_closed (d : System D) (i : Fin 3) : IsClosed (kept d i) := by
   obtain ⟨n,a,b,_,_,eq⟩ := enumerate d i
   rw [eq]
-  exact isClosed_iUnion_of_finite (fun k => isClosed_segment (a k) (b k))
+  exact isClosed_iUnion_of_finite (fun k => (isCompact_segment (a k) (b k)).isClosed)
 
 theorem actual_wing_kept (v : Visit d) (e : Bool) : MaterialWing.wing v e⊆kept d v.owner := by
   rintro _ ⟨t,ht,rfl⟩
@@ -81,7 +81,7 @@ theorem finite_cut_seed (a : ActualSlots.State d) (notKept : a.intrinsic∉kept 
       exact h
     let q : Rect.Selected p := ⟨⟨a.slot,cut⟩,.refl⟩
     have h := (even_covers p fibers q).le a.inside
-    exact (notKept (h.elim (end_wing_kept q.val false) (end_wing_kept q.val true))).elim
+    exact (notKept (h.elim (fun x => end_wing_kept q.val false x) (fun x => end_wing_kept q.val true x))).elim
 
 theorem finite_seed (a : ActualSlots.State d) (notKept : a.intrinsic∉kept d a.slot.1)
     (full : ∀ b,(⋃ z : Cap.Port d b,Cap.fullClosed z)=Cap.rim d b)
