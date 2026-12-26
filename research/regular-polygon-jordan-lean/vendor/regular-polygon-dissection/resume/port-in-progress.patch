@@ -1044,6 +1044,22 @@
      rw [D.bearing_next,if_pos (Or.inl g)]
      exact s
    exact s
+--- a/PolygonDissection/Research/RowGraph/Bends.lean
++++ b/PolygonDissection/Research/RowGraph/Bends.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.ApexEdges
+ 
+ /-! # Coordinates of the first two vertices of a displaced hexagonal side pair
+@@ -56,7 +57,7 @@
+     (d : (2*a⁻¹*r + a⁻¹*s)*a^2 = 3) :
+     r = a⁻¹ ∧ s = a⁻¹ := by
+   have t : 2*(r*a) + s*a = 3 := by
+-    rw [← d]; field_simp;ring
++    rw [← d]; field_simp <;> ring
+   have u : (s*a)^2 = 1 := by
+     linear_combination 4/3*norm - (2*(r*a)+s*a+3)/3*t
+   have ss : s*a = 1 := by nlinarith [mul_nonneg ps p.le]
 --- a/PolygonDissection/Research/RowGraph/BoundaryTransfer.lean
 +++ b/PolygonDissection/Research/RowGraph/BoundaryTransfer.lean
 @@ -1,3 +1,4 @@
@@ -1076,6 +1092,17 @@
    rw [Complex.sq_norm,Complex.normSq_apply,one_pow] at h
    exact h
  
+@@ -105,8 +106,9 @@
+ theorem radial_add1 (i : Fin 6) : radial 1 (i+1) = radial 1 i * Aligned.step 6 := by
+   rw [← next_six,radial_next]
+ 
++open Fin.NatCast in
+ theorem chord_square (i : Fin 6) (t : ℕ) :
+-    sqDist (V (i+t)) (V i) = 2 * (1 - (Aligned.step 6 ^ t).re) := by
++    sqDist (V (i + (t : Fin 6))) (V i) = 2 * (1 - (Aligned.step 6 ^ t).re) := by
+   have e : radial 1 (i+(t : Fin 6)) = radial 1 i * Aligned.step 6 ^ t := by
+     induction t with
+     | zero => simp
 --- a/PolygonDissection/Research/RowGraph/CircuitProduct.lean
 +++ b/PolygonDissection/Research/RowGraph/CircuitProduct.lean
 @@ -1,3 +1,4 @@
@@ -1132,6 +1159,21 @@
  
  theorem step_pow (n q : ℕ) : step n ^ q = rot (2 * (q:ℝ) / n * π) := by
    rw [step,rot,← Complex.exp_nat_mul,rot]
+--- a/PolygonDissection/Research/RowGraph/CornerCuts.lean
++++ b/PolygonDissection/Research/RowGraph/CornerCuts.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.RimMeasures
+ import PolygonDissection.Research.RowGraph.SingleOwner
+ 
+@@ -126,6 +127,7 @@
+   rw [show (∑ i, cut S i) = S.card by simp [cut,sum_boole]] at e
+   exact e
+ 
++open Fin.NatCast in
+ /-- Count each open cut in all d+1 arcs containing its side, and
+ each corner cut only in the d arcs containing that corner internally. -/
+ theorem arc_count (S C : Finset (Fin m)) (d : ℕ)
 --- a/PolygonDissection/Research/RowGraph/CornerMotion.lean
 +++ b/PolygonDissection/Research/RowGraph/CornerMotion.lean
 @@ -1,3 +1,4 @@
@@ -1191,6 +1233,29 @@
      rw [eq]
      refine ⟨s.1,fun e => ⟨fun _ => (s.2 e).1,fun u v => ?_⟩⟩
      have h := (s.2 e).2 u v
+--- a/PolygonDissection/Research/RowGraph/HalfArcs.lean
++++ b/PolygonDissection/Research/RowGraph/HalfArcs.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.JointCount
+ import PolygonDissection.Research.RowGraph.Triad
+ import PolygonDissection.Research.RowGraph.CornerCuts
+@@ -87,6 +88,7 @@
+   rw [add_assoc,show (2:Fin 6)+1 = 3 by decide] at s
+   exact four D eq p q r s
+ 
++open Fin.NatCast in
+ theorem two_square (E : RimIndex D.t (U a)) (two : (D.joints false).card = 2) :
+     (openCuts D.t D.ht E).card = 2 ∧ ∀ i, i ∉ vertexCuts (U a) (square a) P := by
+   refine D.left.only_open _ _ E ((D.contact_count false).trans two) 1 rfl (arc_count _ _ _ ?_)
+@@ -94,6 +96,7 @@
+   simp only [sum_range_succ,sum_range_zero,Nat.cast_zero,add_zero,zero_add]
+   rcases square_meets D eq E i with h|h|h <;> have g := cut_pos h <;> omega
+ 
++open Fin.NatCast in
+ theorem two_hex (E : RimIndex D.s V) (two : (D.joints true).card = 2) :
+     (openCuts D.s D.hs E).card = 2 ∧ ∀ i, i ∉ vertexCuts V hexagon Q := by
+   refine D.right.only_open _ _ E ((D.contact_count true).trans two) 2 rfl (arc_count _ _ _ ?_)
 --- a/PolygonDissection/Research/RowGraph/InscribedPiece.lean
 +++ b/PolygonDissection/Research/RowGraph/InscribedPiece.lean
 @@ -1,3 +1,4 @@
@@ -1544,6 +1609,16 @@
    have g := place (d+b) u h (-(radius n L)) (radius n L) n
    rwa [mul_neg,t,add_neg_cancel_right] at g
  
+@@ -101,8 +102,7 @@
+     radius n L * (step n ^ i.val - 1) by ring,← e]
+   have ne := forward_step h
+   unfold radius
+-  field_simp
+-  ring
++  field_simp <;> ring
+ 
+ theorem step_three : step 3 = ⟨-1/2,Real.sqrt 3 / 2⟩ := by
+   apply Complex.ext <;> rw [step,show 2/(↑(3:ℕ):ℝ)*π = π-π/3 by push_cast;ring]
 --- a/PolygonDissection/Research/RowGraph/Subtrack.lean
 +++ b/PolygonDissection/Research/RowGraph/Subtrack.lean
 @@ -1,3 +1,4 @@

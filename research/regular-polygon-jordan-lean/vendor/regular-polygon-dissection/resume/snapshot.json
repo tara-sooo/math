@@ -4,7 +4,7 @@
   "inputs": {
     "compose.py": "bb52b04d9e169f886b4076eeacbfa62fc8ccb027061cbf70b710635fa93ce8f9",
     "partition.json": "1f4da66e6f24803315f2692de8a2b0efb7c530036205d1949947ecd33dfe7204",
-    "port-in-progress.patch": "9e1942e0749cdbdafcb965bfd8f1799dc3651d030c754c46dfaab14014fe0b6b",
+    "port-in-progress.patch": "a0e271247ac2c3c6276013faf1554e016b6d90f3e7d8bba7e415a499b4e0d41a",
     "restore.py": "cb8a7cce38207c7068f7d00b3c401b77e10f97eebc35d996244534b8b85ad007",
     "continue-port.py": "787b7cf0facc3c0be9594c2e79f945830e0202028785d35d2a120d772d42bda3",
     "lean432-fixes.patch": "0a5d2b7997e79e5c81fc063fbbee288b3af767a91bc70ab499ef7c8f83521c8a"
@@ -214,13 +214,17 @@
       "original": "f8a58a1b0a2857528f973486318b36dd0db815da929d991f04a1c2d8030cc60c",
       "ported": "3dcb1b834ad68d4d017acf3a5ab99830e9b8baedc63ca34a5bfd872c7a9d060c"
     },
+    "PolygonDissection/Research/RowGraph/Bends.lean": {
+      "original": "ac52921d448e370f45c0ce8cd734dd47885179f88ec50bb311a402898348b961",
+      "ported": "a05352542b3fafc67d077cdd607a09c6d2dd108b1c57727452d0f6930bea653e"
+    },
     "PolygonDissection/Research/RowGraph/BoundaryTransfer.lean": {
       "original": "e19fc7a6d521cd9d80b07247237d5c730cee42c5adce7127eb334107863c7300",
       "ported": "cf59c59f5a71fb77ab80a06fc71e922d9cc0a74a1e25c2f0dc48d5d91ddf20c6"
     },
     "PolygonDissection/Research/RowGraph/CircleGap.lean": {
       "original": "8a98d3067176aad5bf4a562287de78ff9f07a3d31cd42b19af84b13e4793faa1",
-      "ported": "c9549f6d23bbab559e6cdbba77bab0d5494f55b9fd6052085afdb2d406ec3672"
+      "ported": "1dddb05ed6fc8686f757992774ff1cd542a357e54a443c791983baa2ee9a795a"
     },
     "PolygonDissection/Research/RowGraph/CircuitProduct.lean": {
       "original": "4af3a46a5b6553ae8f4d82196433e8f872963a3b0340a83e5d4027468c8b696d",
@@ -234,6 +238,10 @@
       "original": "d78b3033cc7a4e867d74728aaae2b0fb859cbdd23a0cad567268f82aa34de653",
       "ported": "7967adf8fcfeb0d0aded09147d62bc1387aa2f23c91708a90125606e3654fb98"
     },
+    "PolygonDissection/Research/RowGraph/CornerCuts.lean": {
+      "original": "062095304a493f9ac9c1fc96464ab7b0cc3255cf4968d29341fe7a991b0e7a77",
+      "ported": "ccb417fda387e3593b0dc418e9d4c713a10fdff9db34c23f2b3f13856430e5ed"
+    },
     "PolygonDissection/Research/RowGraph/CornerMotion.lean": {
       "original": "8cd5a67d2f62c53383463803f6ac3b3790b7c3a82ef46148c0167082a7524ff4",
       "ported": "71f0eed493a7f454b89e826cf89438cbd00ed040897d30b87ccb2a48a7b9e44f"
@@ -245,6 +253,10 @@
     "PolygonDissection/Research/RowGraph/Due.lean": {
       "original": "f51b005b2c02b88eedefede504e50885ac7d9b398965a05e5814d49223b2c449",
       "ported": "272dbfb809a5ab50c965bced06d352d7616676d3dfcbdae37b007b9fa9cfd375"
+    },
+    "PolygonDissection/Research/RowGraph/HalfArcs.lean": {
+      "original": "7cbb744816ee80bcf1b66ea6080cfb8ebdec649e80fae6be05a72c38001164e2",
+      "ported": "3489d7dcca2c61f3527c5995cdc0a3231179a2fc5426fe962b14f0b4d47f8393"
     },
     "PolygonDissection/Research/RowGraph/InscribedPiece.lean": {
       "original": "8d545f53ea3056179537c033e8a369941ee9574f504610e16f6ea6ff0d3ab969",
@@ -312,7 +324,7 @@
     },
     "PolygonDissection/Research/RowGraph/Standard.lean": {
       "original": "c483ce52ba5a52b69f1fee59d4a054a1de5eaad1532579661265f59df67f9947",
-      "ported": "c6a107b7005bc5db0afd8c429cd6c84a14b6b54b6e090758433a4909e4de27d3"
+      "ported": "b1df767b1d832fc4b02478cec5d36402590293975b9e0643265f14c6b5e93527"
     },
     "PolygonDissection/Research/RowGraph/Subtrack.lean": {
       "original": "3bda509304062535418a11f792de9fefb708c8d623e2f2f31a808fd3b644d822",
@@ -371,7 +383,7 @@
       "ported": "4337d07d84b5b1b57440dfddc475091335edef5c710e193bec1a7f373331fefb"
     }
   },
-  "full_line_and_hash_map": "8019bf3a58a2defc2d488eb5c4ced99900ff62c5b22a0154486713d7cd0d527b",
+  "full_line_and_hash_map": "ae698a41a51f6b39e1ee5f0e9dfa3c50d4c1e39489e1c316e85fcd14595b5345",
   "expected_bundles": {
     "PortedPolygonal.Chunk000": "9e8d22832aa96c8bb542e9a70f7ece873418d87ad7244fd8b5e0277723d2100c",
     "PortedPolygonal.Chunk001": "dc56c2c3e62df20d0fa739b3428bf16a9487566686616715291be4449d9a5a0f",
@@ -384,7 +396,7 @@
     "PortedPolygonal.Chunk008": "2ecfad6f74cc3059d7762f825b6f1b80d76b4117e346f96c8fc17989babe5ff1",
     "PortedPolygonal.Chunk009": "50ea77a1d95763315fe675b3bd16ced0df288d056685867b94d59b9e78757843",
     "PortedPolygonal.Chunk010": "4ddeeb3d442d3ad6820d9b1be9af73b2ced9dd517e27a903c73d09afeb27c608",
-    "PortedPolygonal.Chunk011": "226a94c4875063ae9ff077419554564c5e88749b688fce7777307ca3d5601f3d",
+    "PortedPolygonal.Chunk011": "8230c303734247236e987da3f4c14bf9232ceb4dfef8b11c6b292fce0f397f35",
     "PortedPolygonal.Chunk012": "114adc49bb9071fdaee45724ad91ef5d9ebda1448ee13ebc84d7685708e75a9d"
   },
   "corrected_bundles": {
