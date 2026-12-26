@@ -53,3 +53,50 @@
  
  /-- The unit prescription at one edge gives a cut with exactly that
  edge across it. It stays inside the chosen tree. -/
+--- a/PortedPolygonal/Chunk012.lean
++++ b/PortedPolygonal/Chunk012.lean
+@@ -1,4 +1,4 @@
+--- MODIFIED source layout / imports for Lean 4.32.2 by the RegularJordan port.
++-- MODIFIED source layout, imports and proofs for Lean 4.32.2 by the RegularJordan port.
+ -- Based on Kaito Ariga, kanicoro0/regular-polygon-dissection, 757b4a18eea87584707afe09edc34cd3d36325cd.
+ -- Apache-2.0. See the vendor license and attribution.
+ import PolygonDissection.Research.RowGraph.OrbitSign
+@@ -8,7 +8,7 @@
+ import PortedPolygonal.Chunk008
+ import PortedPolygonal.Chunk010
+ import PortedPolygonal.Chunk011
+-
++import Mathlib.Analysis.Convex.Between
+ section
+ -- Source: PolygonDissection/Research/RowGraph/Arrow.lean
+ -- import hoisted: import PolygonDissection.Research.RowGraph.DoubleSide
+@@ -171,7 +171,7 @@
+       rintro ⟨r,m,e⟩
+       cases w : d.2
+       · exact ⟨_,m,(k r m).mpr (by rwa [w])⟩
+-      exact ⟨_,m.inv_apply_right,(k _ m.inv_apply_right).mpr (by rw [w,Equiv.Perm.inv_def,Equiv.apply_symm_apply];exact e)⟩
++      exact ⟨_,(Equiv.Perm.sameCycle_inv_apply_right.mpr m),(k _ (Equiv.Perm.sameCycle_inv_apply_right.mpr m)).mpr (by rw [w,Equiv.Perm.inv_def,Equiv.apply_symm_apply];exact e)⟩
+     have disk : D.disk (D.rightColour u) := tr _ (card_pos.mpr ⟨_,mem_inter.mpr
+         ⟨(D.cluster_iff _ _).mp rfl,D.end₂_mem u false⟩⟩)
+     obtain ⟨w,m,e⟩ := (D.cap_constant p (.inr (D.end₂_mem u false)) (.inr (D.end₂_mem v false))
+@@ -1474,7 +1474,7 @@
+     · exact mem_union_left _ (mem_image.mpr ⟨f i,m,f.symm_apply_apply i⟩)
+     obtain ⟨k,_,e,_⟩ := B.complete_side w (B.rays w) (s := f i) m
+     unfold f at e
+-    rw [B.side_p w one_ne_zero (by decide),B.side_q w one_ne_zero (by decide),next_six] at e
++    erw [B.side_p w one_ne_zero (by decide) i,B.side_q w one_ne_zero (by decide) i,next_six] at e
+     exact mem_union_right _ (mem_biUnion.mpr ⟨k,mem_univ _,holds.mpr e⟩)
+   have n := (card_le_card sub).trans ((card_union_le _ _).trans
+     (Nat.add_le_add card_image_le card_biUnion_le))
+@@ -2201,9 +2201,9 @@
+   have lt := face_incidence_lt D.s none (t := B) (fun i => D.end₂ i true)
+     (fun _ _ h => D.end₂_inj h) (insert_nonempty s {t,u}) (by
+       change _ < Fintype.card R
+-      rw [e,six]; decide)
++      exact lt_of_eq_of_lt e (by rw [six]; decide))
+     (fun i h => ⟨mem i h true,by simpa only [D.end₂_step] using mem i h false⟩)
+-  omega
++  exact (Nat.not_lt_of_ge (small.trans e.ge)) lt
+ 
+ theorem triangle_impossible : False := by
+   obtain ⟨v,hv,h,only⟩ := unique_tree_seam D pos eq three
