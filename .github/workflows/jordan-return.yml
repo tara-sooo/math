@@ -1,0 +1,59 @@
+name: Jordan exterior return
+on:
+  push:
+    branches: [research/regular-polygon-jordan-lean-20261225]
+    paths:
+      - '.github/workflows/jordan-return.yml'
+      - 'research/regular-polygon-jordan-lean/CurvedJ3/Physical*.lean'
+      - 'research/regular-polygon-jordan-lean/RegularJordan/Actual*.lean'
+      - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: jordan-return-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: research/regular-polygon-jordan-lean
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: research/regular-polygon-jordan-lean
+          persist-credentials: false
+      - name: Check import graph and sources
+        run: python3 tools/replay_checkpoint.py --list-only CurvedJ3.PhysicalBandRecords
+      - name: Prepare Lean and the locked packages
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version | grep -F 'version 4.32.2'
+          lake exe cache get > "$RUNNER_TEMP/cache.log" 2>&1 || { tail -c 2500 "$RUNNER_TEMP/cache.log"; exit 1; }
+          git diff --exit-code -- lake-manifest.json lakefile.toml lean-toolchain
+          test "$(git -C .lake/packages/curved-dudeney rev-parse HEAD)" = 1861add9da902819bf2627365038e113ca14a251
+      - name: Reuse the pinned geometry build when available
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Only a warm start. Lake checks traces against the project's pinned checkout.
+          if gh run download 47987335653 -R "$GITHUB_REPOSITORY" -n dudeney-compact-core-v2 -D "$RUNNER_TEMP/seed"; then
+            archive="$RUNNER_TEMP/seed/core.tar.zst"
+            echo "62ac3d0da8a0d0f380f8717d5e19ca33856ddf342102dc1e7cacf9863fcf469a  $archive" | sha256sum -c -
+            tar -I zstd --no-same-owner -xf "$archive" .lake/packages/schoenflies-lean/.lake/build
+            tar -I zstd --no-same-owner -xf "$archive" -C .lake/packages/curved-dudeney/research/dudeney-curved/formalization .lake/build
+          fi
+      - name: Compile the canonical physical modules
+        run: |
+          set -euo pipefail
+          lake build +CurvedJ3.PhysicalBandRecords 2>&1 | tee "$RUNNER_TEMP/physical.log"
+          test -s .lake/build/lib/lean/CurvedJ3/PhysicalBandRecords.olean
+          if grep -E 'sorryAx|ofReduceBool|implementedBy' "$RUNNER_TEMP/physical.log"; then exit 1; fi
