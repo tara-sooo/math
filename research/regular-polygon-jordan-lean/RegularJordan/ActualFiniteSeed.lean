@@ -21,7 +21,10 @@ variable {X Y : Set Plane} {D : Dissection X Y 3} {d : System D}
 theorem kept_closed (d : System D) (i : Fin 3) : IsClosed (kept d i) := by
   obtain ⟨n,a,b,_,_,eq⟩ := enumerate d i
   rw [eq]
-  exact isClosed_iUnion_of_finite (fun k => (isCompact_segment (a k) (b k)).isClosed)
+  apply isClosed_iUnion_of_finite
+  intro k
+  rw [segment_eq_image_lineMap]
+  exact (isCompact_Icc.image AffineMap.lineMap_continuous).isClosed
 
 theorem actual_wing_kept (v : Visit d) (e : Bool) : MaterialWing.wing v e⊆kept d v.owner := by
   rintro _ ⟨t,ht,rfl⟩
