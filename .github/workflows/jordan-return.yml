@@ -6,6 +6,7 @@ on:
       - '.github/workflows/jordan-return.yml'
       - 'research/regular-polygon-jordan-lean/CurvedJ3/*.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordan/*.lean'
+      - 'research/regular-polygon-jordan-lean/audit/PhysicalTableSigns.lean'
       - 'research/regular-polygon-jordan-lean/tools/diagnose_imports.py'
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordanCheckpoint.lean'
@@ -33,7 +34,7 @@ jobs:
       - name: Check import graph and sources
         run: |
           set -euo pipefail
-          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualNonnegative RegularJordan.ActualInvariant | tee "$RUNNER_TEMP/sequence"
+          python3 tools/replay_checkpoint.py --list-only RegularJordan.ActualNonnegative RegularJordan.ActualInvariant RegularJordan.ActualCapRegular audit.PhysicalTableSigns | tee "$RUNNER_TEMP/sequence"
       - name: Prepare Lean and the locked packages
         run: |
           set -euo pipefail
@@ -62,12 +63,22 @@ jobs:
           path: research/regular-polygon-jordan-lean/.lake/build
           key: jordan-actual-v2-${{ github.sha }}
           restore-keys: jordan-actual-v2-
+      - name: Load only the generated libraries for the fixed prefix
+        id: prefix
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          key: jordan-lake-prefix-v1-${{ hashFiles('research/regular-polygon-jordan-lean/lean-toolchain', 'research/regular-polygon-jordan-lean/lake*', 'research/regular-polygon-jordan-lean/PolygonDissection/**/*.lean', 'research/regular-polygon-jordan-lean/PortedPolygonal/Chunk00*.lean', 'research/regular-polygon-jordan-lean/PortedPolygonal/Chunk01[01].lean') }}
+          path: |
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/lib/lean/PolygonDissection
+            research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
+            research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
       - name: Verify nonnegative components through polygonal replacement
         run: |
           set -euo pipefail
           log="$RUNNER_TEMP/physical.log"
-          if ! lake build +RegularJordan.ActualNonnegative +RegularJordan.ActualInvariant > "$log" 2>&1; then
-            grep -A 10 -E '^error:|sorryAx' "$log" | head -c 44000 || tail -c 2300 "$log"
+          if ! lake build +RegularJordan.ActualNonnegative +RegularJordan.ActualInvariant +RegularJordan.ActualCapRegular +audit.PhysicalTableSigns > "$log" 2>&1; then
+            grep -A 30 -E '^error:|sorryAx' "$log" | head -c 44000 || tail -c 2300 "$log"
             lake env python3 tools/diagnose_imports.py "$RUNNER_TEMP/sequence"
             exit 1
           fi

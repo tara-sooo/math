@@ -45,19 +45,27 @@ theorem physical_census {p : Pieces d} {a c : State d} (ha : linked p a.slot) (w
     · refine ⟨@Walk.forward (Vertex p) (Edge p) (src p) (dst p) _ k l,
         congrArg (D.motion q.1) where_,?_,?_⟩
       · intro e
-        simp only [Walk.hits,Trail.tally,hits,equal,edgeWeight,add_comm]
+        change (if k=e then 1 else 0) + l.hits e =
+          w.tally (edgeWeight e) + (if q=e.val then 1 else 0)
+        rw [equal, hits, add_comm]
       · intro i z
         change l.place owner D.motion (position d a)=x at where_
-        simp only [Walk.uses,where_,uses,Trail.tally,fiberWeight,owner,add_comm]
+        change (if q.1=i ∧ l.place owner D.motion (position d a)=z then 1 else 0) +
+          l.uses owner D.motion i z (position d a) =
+          w.tally (fiberWeight i z) + (if q.1=i ∧ x=z then 1 else 0)
+        rw [where_, uses, add_comm]
     · refine ⟨@Walk.back (Vertex p) (Edge p) (src p) (dst p) _ k l,
         (congrArg (D.motion q.1).symm where_).trans ((D.motion q.1).symm_apply_apply x),?_,?_⟩
       · intro e
-        simp only [Walk.hits,Trail.tally,hits,equal,edgeWeight,add_comm]
+        change (if k=e then 1 else 0) + l.hits e =
+          w.tally (edgeWeight e) + (if q=e.val then 1 else 0)
+        rw [equal, hits, add_comm]
       · intro i z
         change l.place owner D.motion (position d a)=D.motion q.1 x at where_
-        simp only [Walk.uses,where_,uses,Trail.tally,fiberWeight,owner]
-        change (if q.1=i ∧ (D.motion q.1).symm (D.motion q.1 x)=z then 1 else 0)+_=_+_
-        rw [IsometryEquiv.symm_apply_apply,add_comm]
+        change (if q.1=i ∧ (D.motion q.1).symm (l.place owner D.motion (position d a))=z
+          then 1 else 0) + l.uses owner D.motion i z (position d a) =
+          w.tally (fiberWeight i z) + (if q.1=i ∧ x=z then 1 else 0)
+        rw [where_, IsometryEquiv.symm_apply_apply, uses, add_comm]
 
 #print axioms physical_census
 end RegularJordan.ActualSlots.Graph

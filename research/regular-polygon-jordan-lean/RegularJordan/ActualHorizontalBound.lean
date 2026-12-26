@@ -172,7 +172,7 @@ theorem chi_rank :
     chi p b extra=(Nat.card (Graph.Level p b):ℤ)-rankSum p b extra := by
   have hu := horizontal_euler (s:=start p b extra) (t:=stop p b extra)
   change (Nat.card (Vert p b extra):ℤ)-Nat.card (Edge p b extra)=_ 
-  rw [hu,Nat.card_congr (regionEquiv p b extra)] <;> rfl
+  rw [hu,Nat.card_congr (regionEquiv p b extra)]; rfl
 
 theorem rank_nonneg : 0≤rankSum p b extra := Finset.sum_nonneg (fun _ _ => Nat.cast_nonneg _)
 
@@ -228,8 +228,12 @@ theorem rank_from_whole (w : Graph.Whole p) : 1≤rankSum p b extra := by
   have wholeInside : C⊆⋃ i,EmbeddedLevel.patch loc edge i := by
     intro y hy
     obtain ⟨f,yf,fc⟩ := tiledC y hy
-    have eIn : pos (S e)∈C := (start_pos p b extra e) ▸ ec (Alpha.arc_start_mem _)
-    have fIn : pos (S f)∈C := (start_pos p b extra f) ▸ fc (Alpha.arc_start_mem _)
+    have eIn : pos (S e)∈C := by
+      rw [show pos (S e)=(g.edge e).start from start_pos p b extra e]
+      exact ec (Alpha.arc_start_mem _)
+    have fIn : pos (S f)∈C := by
+      rw [show pos (S f)=(g.edge f).start from start_pos p b extra f]
+      exact fc (Alpha.arc_start_mem _)
     have cf : vcls p b extra (S f)=c := region_class p b extra w.1.2 (in_region b q fIn) (in_region b q eIn)
     exact mem_iUnion.mpr ⟨Sum.inr (⟨f,cf⟩ : CE c),yf⟩
   have positive : 0<localRank c := by

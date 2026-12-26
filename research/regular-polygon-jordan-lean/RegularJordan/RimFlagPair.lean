@@ -57,6 +57,7 @@ theorem unique_endpoint {b : Bool} {x : Plane} (refinedX : x ∈ refined d b)
 
 variable (full : ∀ b,(⋃ z : Port d b,fullClosed z)=rim d b)
 
+include full in
 theorem exactly_two (f : Flag d) : ∃ i j : Flag d, i≠j ∧ ∀ k : Flag d,
     location k=location f ↔ k=i ∨ k=j := by
   let b := tag f
@@ -73,10 +74,10 @@ theorem exactly_two (f : Flag d) : ∃ i j : Flag d, i≠j ∧ ∀ k : Flag d,
   intro k
   constructor
   · intro h
-    have tk : CapPort.tag k.1=b := congrArg Prod.fst h
+    have tk : CapPort.tag k.1=b := congrArg (fun z : Bool × Plane => z.1) h
     let w : Port d b := ⟨k.1,tk⟩
     have gl : global (w,k.2)=k := rfl
-    have same : center (w,k.2)=x := congrArg Prod.snd (((location_local (w,k.2)).symm.trans
+    have same : center (w,k.2)=x := congrArg (fun z : Bool × Plane => z.2) (((location_local (w,k.2)).symm.trans
       ((congrArg location gl).trans h)))
     have mem : x∈fullClosed w := same ▸ wing_sub_full (w,k.2) (center_mem _)
     rcases (both w).mp mem with eq|eq
@@ -88,6 +89,7 @@ theorem exactly_two (f : Flag d) : ∃ i j : Flag d, i≠j ∧ ∀ k : Flag d,
     · exact hi
     · exact hj
 
+include full in
 private theorem other (f : Flag d) : ∃! g : Flag d, location g=location f ∧ g≠f := by
   obtain ⟨i,j,ne,both⟩ := exactly_two full f
   rcases (both f).mp rfl with he|he
