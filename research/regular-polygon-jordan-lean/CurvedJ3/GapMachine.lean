@@ -50,13 +50,13 @@ private theorem base_eq (L : Layout) (s : State) :
   · funext i t
     dsimp only [smallBody,col,atN,pass,fail]
     split_ifs <;> try rfl
-    all_goals congr 3 <;> try rfl
+    all_goals (congr 3; try rfl)
     all_goals (funext q; obtain ⟨o,z⟩:=q; cases o <;> rfl)
   · funext t
     obtain ⟨o,z⟩:=t
     cases o <;> try rfl
     dsimp only
-    congr 8 <;> try rfl
+    congr 8; try rfl
     all_goals (funext q; obtain ⟨o,z⟩:=q; cases o <;> rfl)
 
 private theorem cons_eq (L : Layout) (p : Nat×Nat) (ps : List (Nat×Nat)) (s : State) :
@@ -70,7 +70,7 @@ private theorem cons_eq (L : Layout) (p : Nat×Nat) (ps : List (Nat×Nat)) (s : 
     cases h₁ : (col L i == col L j) <;> cases h₂ : (col L i == col L (nx L j)) <;>
     cases h₃ : (col L (nx L i) == col L j) <;> cases h₄ : (col L (nx L i) == col L (nx L j)) <;>
     simp only [tick,col,nx,row,putColor,put] at h₁ h₂ h₃ h₄ ⊢ <;>
-    simp only [h,h₁,h₂,h₃,h₄,Bool.false_eq_true,if_true,if_false,Id.run,List.forIn_cons,List.forIn_nil] <;> rfl
+    simp only [h,h₁,h₂,h₃,h₄,Bool.false_eq_true,if_true,if_false,Id.run] <;> rfl
 
 theorem leaf_eq (L : Layout) (ps : List (Nat × Nat)) : leaf L ps = leafState L (build L ps) := by
   change leafFrom L ps (start L) = _
@@ -96,7 +96,8 @@ private theorem range_pass (a b : Nat) (f : Nat → Probe → Id (ForInStep Prob
   apply list_pass
   intro x hx
   obtain ⟨t,ht,rfl⟩ := List.mem_range'.mp hx
-  apply h <;> simp [Std.Legacy.Range.size] at ht ⊢ <;> omega
+  apply h <;> simp [Std.Legacy.Range.size] at ht ⊢
+  omega
 
 private theorem small_pass {L : Layout} {g : Array Nat} (H : Bounds L g) {i : Nat} (hi : i<L.k) :
     smallBody L g i (none,()) = pass := by
@@ -113,18 +114,17 @@ private theorem small_pass {L : Layout} {g : Array Nat} (H : Bounds L g) {i : Na
           by_cases h : col L j=col L i
           · simp [h,H.two i j (by omega) hj hn h.symm h2]
           · simp [h]
-      · simp [h2,pass ] <;> rfl
+      · simp [h2,pass]; rfl
     · have hn2 : ¬(2<L.sizes[col L i]?.getD 0) := by omega
-      simp [hc,hn2,pass ] <;> rfl
+      simp [hc,hn2,pass]; rfl
   · have hneg : L.neg[col L i]?.getD false = true := by cases e : L.neg[col L i]?.getD false <;> simp_all
-    simp [hneg,pass ] <;> rfl
+    simp [hneg,pass]; rfl
 
 /-- The only remaining machine guard is the local one/two full-target test. -/
 theorem pass_of_bounds {L : Layout} {ps : List (Nat×Nat)}
     (hc : (build L ps).1=true ∨ L.bothNeg=true) (hs : Bounds L (build L ps).2.1)
     (hr : ∀ u, 1≤u → u≤L.m → rowBody L (build L ps).2.2 u (none,())=pass) : leaf L ps = true := by
   rw [leaf_eq]
-  change leafState L (build L ps) = true
   unfold leafState
   have h₀ : (!(build L ps).1 && !L.bothNeg) = false := by rcases hc with h|h <;> simp [h]
   simp only [h₀,Bool.false_eq_true,if_false]

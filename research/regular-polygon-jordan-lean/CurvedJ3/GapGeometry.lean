@@ -86,7 +86,7 @@ theorem cannot_close_one {rw : Nat → Nat} {len : Nat → ℝ} {ps : List (Nat 
     (hf : ∀ z, meets rw ps u z → z=v) (hb : ∀ z, meets rw ps v z → z=u) : False := by
   have h := side_mass_transfer (T:=fun z => z=v) ps hp hf
     (fun z hz => hz ▸ hb)
-  simpa [← mass_eq_filter,hu,hv,hn] using h
+  simp [← mass_eq_filter,hu,hv,hn] at h
 
 theorem cannot_close_two {rw : Nat → Nat} {len : Nat → ℝ} {ps : List (Nat × Nat)}
     {u v w : Nat} {A B : ℝ} (hne : v≠w) (hn : A≠B+B) (hu : sideMass rw len u ps=A)
