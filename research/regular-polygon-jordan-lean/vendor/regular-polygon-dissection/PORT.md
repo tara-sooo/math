@@ -48,3 +48,39 @@ prefix: **141/374 original inputs, 5/13 chunks**. See `accepted-manifest.json`,
 `accepted-sources.json` and `accepted-axioms.txt` for exact identities. The
 terminal polygonal lower bound and the unrestricted Jordan lower bound have not
 been built. This source port preserves the upstream licenses and notices.
+
+### Completion on 26 December 2026
+
+The [Lean 4.32.2 replay](https://github.com/tara-sooo/math/actions/runs/51932195430)
+at `720f25333c36550e43ae0f1c7241f50a8100d7b8` passed for all **374/374**
+inputs (two standalone modules and thirteen bundles). The reconstruction
+from the upstream Git revision matched each source byte for byte after the
+documented transformations. In Chunk012 the additional overlay adapts
+permutation inverses, imports convex betweenness, and makes the side
+numbering and three-element cardinality calculations explicit. The line
+ranges in `accepted-sources.json` are unchanged by this overlay. The
+per-input port hashes refer to the inputs before the final bundle overlay.
+The final accepted file hashes are in `accepted-manifest.json`.
+
+The import audit ran 126 distinct queries, including
+`RegularHull.no_three`, `RegularHull.no_three_interior`,
+`RegularHull.no_three_of_preconnected` and
+`regular_polygon_four_of_preconnected`. The full report in
+`accepted-axioms.txt` contains only standard Lean axioms. The additional
+strict bridge `JordanDissection.PolygonalCoordinates.no_three_on_coords`
+was checked separately in that job. It agrees with the preconnected
+interior and finite frontier segment cover from the curved redraw.
+
+From the project directory run the following commands to repeat the checks
+using the pinned Lake project and its normal trace validation.
+
+```sh
+lake build +PortedPolygonal.Chunk0{00..12}
+lake env python3 tools/audit_port.py
+lake build +JordanDissection.PolygonalTerminal
+lake env lean -DwarningAsError=true -E hasSorry JordanDissection/PolygonalTerminal.lean
+```
+
+For a separate replay into fresh outputs use `accepted-replay.py` as
+described above. The imported code retains the original licensing and
+attribution. The geometric Jordan reduction is a separate local argument.
