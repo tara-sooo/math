@@ -27,17 +27,17 @@ theorem physical_census {p : Pieces d} {a c : State d} (ha : linked p a.slot) (w
       (∀ k,l.hits k=w.tally (edgeWeight k)) ∧
       ∀ i z,l.uses owner D.motion i z (position d a)=w.tally (fiberWeight i z) := by
   induction w with
-  | nil a => exact ⟨Walk.nil _,rfl,fun _ => rfl,fun _ _ => rfl⟩
-  | @contact a u v w eq ih =>
-    obtain ⟨l,where_,hits,uses⟩ := ih ha
+  | nil => exact ⟨Walk.nil _,rfl,fun _ => rfl,fun _ _ => rfl⟩
+  | @contact u v w eq ih =>
+    obtain ⟨l,where_,hits,uses⟩ := ih
     let cu := walk_stays ha w.legal
     let cv := extend (a:=u) (c:=v) cu eq
     obtain ⟨m,mpos,mhits,muses⟩ :=
       change_vertex (contact cu cv (congrArg Prod.fst eq) (congrArg Prod.snd eq)) l (position d a)
     exact ⟨m,mpos.trans (where_.trans (congrArg Prod.snd eq)),fun k => (mhits k).trans (hits k),
       fun i z => (muses i z).trans (uses i z)⟩
-  | @vert a c w ih =>
-    obtain ⟨l,where_,hits,uses⟩ := ih ha
+  | @vert c w ih =>
+    obtain ⟨l,where_,hits,uses⟩ := ih
     obtain ⟨b,q,x,hx⟩ := c
     let k : Edge p := ⟨q,walk_stays ha w.legal⟩
     have equal (e : Edge p) : (k=e) ↔ q=e.val := Subtype.ext_iff

@@ -925,6 +925,22 @@
 +  exact (forget p).symm.trans ((congrArg (fun w => w.map inc) el).trans (forget q))
  
  end PolygonDissection.Research.LeafTransport.CornerTree
+--- a/PolygonDissection/Research/RowGraph/Account.lean
++++ b/PolygonDissection/Research/RowGraph/Account.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.Due
+ 
+ /-! # A single budget for actual rows and actual angles -/
+@@ -43,7 +44,7 @@
+   have e := D.euler_marks
+   rw [D.left_size a,D.right_size b] at e
+   have h := congrArg (fun z : ℤ => (z : ℝ)) e
+-  dsimp at h
++  try dsimp at h
+   simp only [Region.defect,D.cost_eq,sum_add_distrib,sum_sub_distrib,D.weight_sum p a b sum]
+   have C : ∑ i, ((D.summary p i).χ : ℝ) = (euler D.V D.E : ℝ) := by
+     rw [← Int.cast_sum]
 --- a/PolygonDissection/Research/RowGraph/Angle.lean
 +++ b/PolygonDissection/Research/RowGraph/Angle.lean
 @@ -1,3 +1,4 @@
@@ -1166,6 +1182,15 @@
    split <;> omega
  
  def due (C : D.Cluster) := D.crossing p C / 2 + D.returns p C
+@@ -156,7 +157,7 @@
+     have hs : D.sCount C ≤ n := (Finset.card_le_card Finset.inter_subset_right).trans_eq (D.right_size b)
+     have s := (D.summary p C).local_bound (D.valid p a b hc) a.size b.size hr hs hx hy total
+     have eq : D.floor C = (D.summary p C).base := by
+-      simp only [floor,hc,true_and,disk,Region.base,summary,ite_not]
++      simp only [floor,hc,true_and,disk,Region.base,summary,ite_not] <;> split_ifs <;> rfl
+     rw [eq]
+     refine ⟨s.1,fun e => ⟨fun _ => (s.2 e).1,fun u v => ?_⟩⟩
+     have h := (s.2 e).2 u v
 --- a/PolygonDissection/Research/RowGraph/InscribedPiece.lean
 +++ b/PolygonDissection/Research/RowGraph/InscribedPiece.lean
 @@ -1,3 +1,4 @@
@@ -1429,6 +1454,22 @@
  
  theorem omitted_unique (hp : Active w p) : (omitted w p).card ≤ 1 := by
    have le := B.omitted_bound w (active_vertex w hp)
+--- a/PolygonDissection/Research/RowGraph/SectorCycle.lean
++++ b/PolygonDissection/Research/RowGraph/SectorCycle.lean
+@@ -1,3 +1,4 @@
++-- Modified for Lean 4.32.2 by the RegularJordan port; upstream 757b4a18, Apache-2.0.
+ import PolygonDissection.Research.RowGraph.FanTree
+ import PolygonDissection.Research.RowGraph.Site
+ 
+@@ -155,7 +156,7 @@
+   refine fan_constant w h (fun d => g (cap w h d)) (cap_stable w h g pairs link)
+     (k := k) ?_ ha hb
+   intro i hi change'
+-  dsimp only at change'
++  try dsimp only at change'
+   have hf (b : Bool) := (arm_foot w i b).trans hi
+   by_cases ext : i.val.1 = none
+   · have outside (b : Bool) : Exterior w (fromCorner w i b) := (arm_owner w i b).trans ext
 --- a/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 +++ b/PolygonDissection/Research/RowGraph/ShoreCounts.lean
 @@ -1,3 +1,4 @@

@@ -42,24 +42,48 @@ theorem sides (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n) :
 
 abbrev bothMarks := ActualSlots.Cap.regularMarks
 
-theorem corner_rim (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (i : Fin n) :
-    vertex c u n i∈frontier (host c u n) := by
-  refine ⟨subset_closure (vertex_mem_host _ _ _ _),?_⟩
-  intro h
-  have k := interior_mono (host_in_circumdisk c u n) h
-  rw [interior_closedBall _ (norm_ne_zero_iff.mpr hu)] at k
-  exact (not_lt_of_eq (Metric.mem_sphere.mp (vertex_on_sphere c u n i))) (Metric.mem_ball.mp k)
+theorem common_endpoint (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n)
+    {i j : Fin n} (ne : i≠j) {x : CurvedDudeney.Plane}
+    (hi : x∈segment ℝ (vertex c u n i) (vertex c u n (PDnext i)))
+    (hj : x∈segment ℝ (vertex c u n j) (vertex c u n (PDnext j))) :
+    x=vertex c u n i ∨ x=vertex c u n (PDnext i) := by
+  let side (k : Fin n) := segment ℝ (vertex c u n k) (vertex c u n (PDnext k))
+  have xy (k : Fin n) {x : CurvedDudeney.Plane} (hx : x∈side k) :
+      coords x∈PolygonDissection.ProblemStatement.edge (RHvertex c u n) k := by
+    change coords x∈segment ℝ _ _
+    rw [← coords_vertex,← coords_vertex,←coords_segment]
+    exact Set.mem_image_of_mem _ hx
+  obtain h|h := PolygonDissection.Research.RowGraph.RegularHull.common_endpoint hu hn ne (xy i hi) (xy j hj)
+  · exact Or.inl (coords.injective (h.trans (coords_vertex _ _ _ _).symm))
+  · exact Or.inr (coords.injective (h.trans (coords_vertex _ _ _ _).symm))
 
-theorem marks_rim (c u e v : ℂ) {m n : ℕ} (hu : u≠0) (hv : v≠0)
+theorem side_inter_subsingleton (c : ℂ) {u : ℂ} {n : ℕ} (hu : u≠0) (hn : 3≤n)
+    {i j : Fin n} (ne : i≠j) :
+    (segment ℝ (vertex c u n i) (vertex c u n (PDnext i)) ∩
+      segment ℝ (vertex c u n j) (vertex c u n (PDnext j))).Subsingleton := by
+  let side (k : Fin n) := segment ℝ (vertex c u n k) (vertex c u n (PDnext k))
+  have hsub : side i ∩ side j ⊆ {vertex c u n i,vertex c u n (PDnext i)} := by
+    intro x hx
+    exact common_endpoint c hu hn ne hx.1 hx.2
+  have finite : (side i ∩ side j).Finite := (Set.finite_insert _ (Set.finite_singleton _)).subset hsub
+  have convex : Convex ℝ (side i ∩ side j) := (convex_segment _ _ _).inter (convex_segment _ _ _)
+  exact convex.isPreconnected.isDiscrete_iff_subsingleton.mp finite.isDiscrete
+
+theorem corner_rim (c u : ℂ) (n : ℕ) (i : Fin n) :
+    vertex c u n i∈frontier (host c u n) := by
+  have h := vertex_extreme c u n i
+  exact ⟨subset_closure h.1,fun hi => Set.disjoint_left.mp (disjoint_interior_extremePoints _) hi h⟩
+
+theorem marks_rim (c u e v : ℂ) {m n : ℕ}
     {D : Dissection (host c u m) (host e v n) 3} (d : Dynamics.System D) (b : Bool) :
     ∀ x∈bothMarks c u e v m n b,x∈ActualSlots.Cap.rim d b := by
   cases b
   · rintro x hx
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
-    exact corner_rim _ hu i
+    exact corner_rim _ _ _ i
   · rintro x hx
     obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hx
-    exact corner_rim _ hv i
+    exact corner_rim _ _ _ i
 
 theorem marked_sides (c u e v : ℂ) {m n : ℕ}
     (hu : u≠0) (hv : v≠0) (hm : 3≤m) (hn : 3≤n)
@@ -71,5 +95,6 @@ theorem marked_sides (c u e v : ℂ) {m n : ℕ}
   · exact sides e hv hn
 
 #print axioms rim_eq
+#print axioms side_inter_subsingleton
 #print axioms marked_sides
 end RegularJordan.ActualRegularSides

@@ -22,9 +22,7 @@ def rows (d : System D) (m : Bool → Finset Plane) : List Cell :=
   (labels d).map (fun c=>row m c.out)
 theorem total_apply (m : Bool → Finset Plane) (f : Cell→ℕ) :
     total f (rows d m)= ∑ c : Component d,f (row m c.out) := by
-  unfold rows labels total
-  rw [List.map_map,Finset.sum_map_toList]
-  rfl
+  simp only [rows,labels,total,List.map_map,Finset.sum_map_toList,Function.comp_apply]
 
 variable {m : Bool → Finset Plane}
 variable (keep : Retains d m) (sides : ∀ b,Cap.Sides d m b)
@@ -71,13 +69,13 @@ theorem classify {s t : ℕ} (hs : 3≤s) (hst : s<t)
     (total_apply m Cell.v).trans ((tip_budget true keep (sides true) (rim true) (ext true)).trans cntT)
   have bp : total Cell.p (rows d m)=4 := (total_apply m Cell.p).trans (by_component d false)
   have bq : total Cell.q (rows d m)=4 := (total_apply m Cell.q).trans (by_component d true)
-  apply weak_negative_classification hs hst (Or.inr rfl) _ _ rs rt (by omega)
-  · obtain ⟨c,hc⟩ := neg
-    exact ⟨row m c.out,List.mem_map.mpr ⟨c,by simp [labels],rfl⟩,
-      (negative_iff keep sides ext c.out extra).mpr hc⟩
+  refine weak_negative_classification hs hst (Or.inr rfl) (rows d m) ?_ rs rt (by omega) ?_
   · rintro a ha
     obtain ⟨c,_,rfl⟩ := List.mem_map.mp ha
     exact true_valid keep sides ext c.out extra (angle c.out)
+  · obtain ⟨c,hc⟩ := neg
+    exact ⟨row m c.out,List.mem_map.mpr ⟨c,by simp [labels],rfl⟩,
+      (negative_iff keep sides ext c.out extra).mpr hc⟩
 
 #print axioms true_valid
 #print axioms classify

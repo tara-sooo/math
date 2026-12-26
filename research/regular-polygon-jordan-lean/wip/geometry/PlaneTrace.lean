@@ -38,6 +38,7 @@ theorem uses_equiv [DecidableEq I] [DecidableEq X] (e : X ≃ᵢ ℂ) (label : E
     change (if label d=i ∧ e ((f (label d)).symm (e.symm (e _)))=e z then 1 else 0)+_ = _
     rw [IsometryEquiv.symm_apply_apply]
     simp only [e.injective.eq_iff]
+    rfl
 
 theorem finite_or_even_on_plane [Fintype V] [Fintype E] [Fintype B]
     [DecidableEq E] [DecidableEq I] [DecidableEq X] (e : X ≃ᵢ ℂ)
