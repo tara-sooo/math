@@ -40,7 +40,7 @@ private def mass {α : Type*} (f : α→ℕ) (l : List α) := (l.map f).sum
 @[simp] private theorem mass_nil {α : Type*} (f : α→ℕ) : mass f [] = 0 := rfl
 
 private theorem mass_append {α : Type*} (f : α→ℕ) (l r : List α) :
-    mass f (l++r)=mass f l+mass f r := by simp [mass,List.sum_append_nat]
+    mass f (l++r)=mass f l+mass f r := by simp [mass]
 
 private def tagCount {α : Type*} (t : Bool) (o : Occ α) : ℕ := if o.cap=t then 1 else 0
 private def goodCount {α : Type*} (t : Bool) (f : α→Bool) (o : Occ α) : ℕ :=
@@ -125,7 +125,7 @@ private theorem both_ends {α : Type*} [DecidableEq α] {S T : List α} {u v : O
     (hb : agrees u v) (hc : u.cap≠v.cap) :
     both S T u.fst=true ∧ both S T u.snd=true ∧ both S T v.fst=true ∧ both S T v.snd=true := by
   cases hU : u.cap <;> cases hV : v.cap <;>
-    rcases hb with ⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> simp_all [both,hU,hV,h₁,h₂]
+    rcases hb with ⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> simp_all [both]
 
 private theorem charge_le {α : Type*} [DecidableEq α] {S T : List α} {P : List (Occ α × Occ α)}
     (hm : Matches S T P) (s : Bool) (p : Occ α × Occ α) (hp : p ∈ P) :
@@ -206,7 +206,9 @@ private theorem cycle_endpoint_mass {α : Type*} [DecidableEq α] (s t : Bool) (
     mass (tagHits s A) (cycle t l) = if t=s then 2*mass (bit A) l else 0 := by
   cases l with
   | nil => simp [cycle]
-  | cons x xs => by_cases h:t=s <;> simp [cycle,walk_endpoint_mass,h] <;> omega
+  | cons x xs =>
+    by_cases h:t=s <;> simp [cycle,walk_endpoint_mass,h]
+    omega
 
 private theorem pair_endpoint_parity {α : Type*} [DecidableEq α] (s : Bool) (A : α)
     (P : List (Occ α × Occ α)) (hc : ∀ p∈P, agrees p.1 p.2) :
@@ -258,7 +260,8 @@ private theorem no_double_hit {α : Type*} [DecidableEq α] {s : Bool} {A : α} 
   rw [mass_cycle_good,if_pos rfl] at hf
   have tag := (cycle_support s l o ho).1
   by_cases h1:o.fst=A <;> by_cases h2:o.snd=A <;>
-    simp [goodCount,tag,f,inside,h1,h2,hits,bit] at * <;> omega
+    simp [goodCount,tag,f,inside,h1,h2,hits,bit] at *
+  omega
 
 private theorem crossing_charge_bounded {α : Type*} [DecidableEq α]
     {S T : List α} {P : List (Occ α × Occ α)} (hm : Matches S T P)
@@ -322,7 +325,7 @@ theorem crossing_incidence_of_connected_color {α : Type*} [DecidableEq α] {S T
       by_contra hne
       rcases htags with ⟨hs,ht⟩|⟨hs,ht⟩ <;>
         cases cap <;> cases hU:p.1.cap <;> cases hV:p.2.cap <;>
-        simp_all [crossHits,tagHits] <;> omega
+        simp_all [crossHits,tagHits]
   have consv {s t : Bool} (h : Relation.ReflTransGen (ColorStep P A) s t) : s=t := by
     induction h with
     | refl => rfl
