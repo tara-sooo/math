@@ -1,4 +1,4 @@
-import CurvedJ3.PhysicalFlags
+import CurvedJ3.PhysicalFlagCount
 import RegularJordan.ActualCharge
 
 /-! Physical extraction and projection only. No assertion of CORE_J3 here. -/
@@ -29,3 +29,4 @@ import RegularJordan.ActualCharge
 #print axioms RegularPolygonJordan.Dynamics.Flags.occurrences
 #print axioms RegularPolygonJordan.Dynamics.Flags.fixed
 #print axioms RegularPolygonJordan.Dynamics.Flags.location
+#print axioms RegularPolygonJordan.Dynamics.Flags.level_ends
