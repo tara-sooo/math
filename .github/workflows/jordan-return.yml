@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: ${{ fromJSON(contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
+        scope: ${{ fromJSON(contains(github.event.head_commit.message, '[tables]') && '["tables"]' || contains(github.event.head_commit.message, '[geometry]') && '["physical","geometry"]' || '["physical"]') }}
     concurrency:
       group: jordan-replay-${{ matrix.scope }}-${{ github.ref }}
       cancel-in-progress: false
@@ -80,6 +80,31 @@ jobs:
             research/regular-polygon-jordan-lean/.lake/build/lib/lean/PolygonDissection
             research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
             research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
+      - name: Restore the audited finite cases for a full check
+        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: research/regular-polygon-jordan-lean/.lake/build
+          key: jordan-actual-v2-tables-${{ github.sha }}
+          restore-keys: jordan-actual-v2-tables-
+      - name: Check the full finite metric argument and original scale comparison
+        if: matrix.scope == 'tables'
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/metric.log"
+          if ! lake build +audit.PhysicalMetric +RegularJordan.HostScale > "$log" 2>&1; then
+            grep -A 12 -E '^error:|sorryAx' "$log" | head -c 36000 || tail -c 2400 "$log"
+            exit 1
+          fi
+          if grep -E 'sorryAx|ofReduceBool|implementedBy' "$log"; then exit 1; fi
+          tail -n 16 "$log"
+          lake env lean -E hasSorry -DwarningAsError=true --stdin <<'LEAN'
+          import audit.PhysicalMetric
+          import RegularJordan.HostScale
+          #print axioms CurvedJ3.AuditRim.measured_triangle
+          #print axioms RegularJordan.UnitFrames.from_actual_34
+          #print axioms RegularJordan.UnitFrames.from_actual_36
+          LEAN
       - name: Verify nonnegative components through polygonal replacement
         if: matrix.scope == 'physical'
         id: physical
