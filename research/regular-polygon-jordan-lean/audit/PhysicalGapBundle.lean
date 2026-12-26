@@ -150,7 +150,8 @@ private def asCircle {a : List Nat} {f : Vertex0 d b→Nat}
 private theorem quotient_code (ns : List (Color d)) (C : Complete d) (m : Bool→Finset Plane)
     (x : Vertex0 d b) : realCode ns C m b x/2=ns.idxOf (vertexColor (C b) x) := by
   change (2*ns.idxOf (vertexColor (C b) x)+(decide (x.1∈m b)).toNat)/2=_
-  cases h : decide (x.1∈m b) <;> simp [Bool.toNat] <;> omega
+  cases h : decide (x.1∈m b) <;> simp [Bool.toNat]
+  omega
 
 theorem diagram (C : Complete d) (m : Bool→Finset Plane) (ns : List (Color d))
     (f : Color d→Shape) (all : ∀ x,x∈ns)
@@ -220,9 +221,9 @@ theorem named_guard {m : Bool→Finset Plane} (keep : Retains d m) (sides : ∀ 
   intro c sourceSeen targetSeen nonnegative
   have out : component c.out=c := Quotient.out_eq c
   obtain ⟨s⟩:Nonempty (Gaps c.out false) :=
-    (shade_present C A c.out false).mp (out ▸ sourceSeen)
+    (shade_present C A c.out false).mp (by rw [out]; exact sourceSeen)
   obtain ⟨t⟩:Nonempty (Gaps c.out true) :=
-    (shade_present C A c.out true).mp (out ▸ targetSeen)
+    (shade_present C A c.out true).mp (by rw [out]; exact targetSeen)
   have atCap {b : Bool} (g : Gaps c.out b) : color (Sigma.mk b g.1)=c :=
     ((inComponent_color c.out g.1).mp g.2).symm.trans out
   have e:=bd ⟨false,s.1⟩ ⟨true,t.1⟩ ((atCap s).trans (atCap t).symm) (by rw [atCap s]; exact nonnegative)

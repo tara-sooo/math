@@ -133,6 +133,7 @@ theorem rect_same_end (tree : Nat.card (Graph.Edge p)+1=Nat.card (Graph.Vertex p
       have src : Graph.src p ((Graph.kind p).symm (.inl k))=Sum.inl r ↔ Graph.reg d false k.1.1=r.1 := by
         change Sum.inl (α:=Graph.Level p false) (β:=Graph.Level p true) ⟨_,_⟩=.inl r ↔ _
         simp [Subtype.ext_iff]
+        rfl
       simp [code,src,Graph.dst,delta]
     · have h := regional_flux p true color stable r
       convert h using 1
@@ -141,9 +142,15 @@ theorem rect_same_end (tree : Nat.card (Graph.Edge p)+1=Nat.card (Graph.Vertex p
       have dst : Graph.dst p ((Graph.kind p).symm (.inl k))=Sum.inr r ↔ Graph.reg d true k.1.1=r.1 := by
         change Sum.inr (α:=Graph.Level p false) (β:=Graph.Level p true) ⟨_,_⟩=.inr r ↔ _
         simp [Subtype.ext_iff]
+        rfl
       simp [code,dst,Graph.src,delta,ZMod.neg_eq_self_mod_two]
   have hh := TreeFlux.tree_zero (Graph.src p) (Graph.dst p) (Graph.root p) (Graph.connected p)
-    tree (delta p color) balance ((Graph.kind p).symm (.inl a))
+    tree (delta p color) (fun v => by
+      refine Eq.trans ?_ (balance v)
+      apply Finset.sum_congr rfl
+      intro e _
+      by_cases hs : Graph.src p e = v <;> by_cases ht : Graph.dst p e = v <;> simp [code,hs,ht])
+      ((Graph.kind p).symm (.inl a))
   simp only [delta,Equiv.apply_symm_apply,Sum.elim_inl,rectFlux] at hh
   have e := eq_neg_of_add_eq_zero_left hh
   rw [ZMod.neg_eq_self_mod_two] at e
@@ -198,19 +205,23 @@ theorem closed_walls (v : Vert p b extra) :
     rw [innerSide_eq p b _ a rfl,←rectangle_at p b color stable tree a]
     rfl
   have cap (g : Cap.Gaps p b) (e : Bool) : f (rimPoint p b g e)=contribution (.inr g) e := by
-    unfold f
+    unfold f rimPoint
     rw [mark_reads_gap color stable p b g e]
     rfl
-  have addzero : (∑ a : Rect.Selected p,contribution (.inl a) false+contribution (.inl a) true)+
-      (∑ g : Cap.Gaps p b,contribution (.inr g) false+contribution (.inr g) true)=0 := by
+  have addzero : (∑ a : Rect.Selected p,(contribution (.inl a) false+contribution (.inl a) true))+
+      (∑ g : Cap.Gaps p b,(contribution (.inr g) false+contribution (.inr g) true))=0 := by
     change (∑ a : Rect.Selected p × Bool, _)=_ at raw
     simp_rw [rect,cap] at raw
     simp only [Fintype.sum_prod_type,Fintype.sum_bool] at raw
     simp_rw [add_comm (contribution _ false) (contribution _ true)]
     rw [raw]; exact TreeFlux.two_occurrences
-  change (∑ z : Rect.Selected p ⊕ Cap.Gaps p b, _)=0
-  rw [Fintype.sum_sum_type]
-  simpa only [contribution,x,eq_comm] using addzero
+  have split := Fintype.sum_sum_type (fun z : Rect.Selected p ⊕ Cap.Gaps p b =>
+    contribution z false + contribution z true)
+  have zero := split.trans addzero
+  refine Eq.trans ?_ zero
+  apply Fintype.sum_equiv (Equiv.refl (Cell p b))
+  intro z
+  simp only [Equiv.refl_apply,contribution,x,eq_comm]
 
 include stable tree in
 theorem zero_on_seam (forest : ∀ c : HComp p b extra, localRank c=0) (e : Edge p b extra) :
@@ -241,8 +252,12 @@ theorem zero_on_seam (forest : ∀ c : HComp p b extra, localRank c=0) (e : Edge
       · have no : point p b extra v∉(h.edge z).carrier :=
           fun he => (vertex_edge p b extra v z he).elim (fun t=>sz t.symm) (fun t=>tz t.symm)
         simp [sz,tz,no,h]
-  simp_rw [step]
-  exact closed_walls p b extra color stable tree v
+  refine Eq.trans ?_ (closed_walls p b extra color stable tree v)
+  apply Finset.sum_congr rfl
+  intro z _
+  refine Eq.trans ?_ (step z)
+  by_cases sz : S z=v <;> by_cases tz : T z=v <;>
+    simp only [S,T] at sz tz ⊢ <;> simp [sz,tz]
 
 include stable tree in
 theorem seam_pair_agree (ports : Nonempty (Cap.Port d b)) (unused : IsEmpty (Graph.Whole p))
@@ -313,9 +328,10 @@ theorem color_spreads (ports : ∀ b,Nonempty (Cap.Port d b)) (unused : IsEmpty 
     induction link with
     | refl => rfl
     | @tail v w prev step ih =>
+      have linkW := prev.tail step
       obtain ⟨⟨b,x⟩,vx,wx⟩ := step
       have cp := atContact b (u:=.inl (cutOf p unused ⟨v,prev⟩))
-        (v:=.inl (cutOf p unused ⟨w,prev.tail step⟩)) (x:=x) (state_at vx) (state_at wx)
+        (v:=.inl (cutOf p unused ⟨w,linkW⟩)) (x:=x) (state_at vx) (state_at wx)
       exact ih.trans cp
   have every {c : Bool} (z : Cap.Gaps p c) : color ⟨c,z.1⟩=val (Graph.seed p) := by
     let x := (Cap.arc z.1).start
@@ -338,7 +354,7 @@ theorem one_boundary_of_euler {m : Bool → Finset Plane} (keep : Retains d m)
   obtain ⟨none,forests,tree⟩ := forest_of_euler_one p extra keep (sides false) he
   have unused : IsEmpty (Graph.Whole p) := by
     refine ⟨fun w => ?_⟩
-    have pos := Nat.card_pos_iff.mpr (α:=Graph.Whole p) ⟨⟨w⟩,inferInstance⟩
+    have pos : 0 < Nat.card (Graph.Whole p) := Nat.card_pos_iff.mpr ⟨⟨w⟩,inferInstance⟩
     omega
   let base : GlobalGap d := ⟨b,g.1⟩
   let col (v : GlobalGap d) : ZMod 2 := if EqvGen boundaryStep base v then 1 else 0

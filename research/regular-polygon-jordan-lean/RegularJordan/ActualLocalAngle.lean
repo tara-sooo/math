@@ -42,7 +42,7 @@ def actual_read (C : Cap.Complete d) (M : Bool→Finset Plane) (c : ℂ) {u : �
     | inl i => exact (inner_flags p b i).1
     | inr g =>
       obtain ⟨e,a,h,_⟩ := rim g
-      exact mark_pair a h
+      exact mark_pair (f:=fun i => enter (senseAt b) p (rimFlag p b g i)) (e:=e) a h
   refine ⟨senseAt b,vector p b,vector_ne p b,real_pair p b,both,?_,?_⟩
   · intro i
     let L:=fun e:Bool=>(chart p b).symm (Sum.inl i,e)
@@ -71,20 +71,20 @@ theorem weak_angle (R : Cap.RegularCaps c u y v m n d') (hu : u≠0) (hv : v≠0
   let M:=Cap.regularMarks c u y v m n
   let S:=actual_read p false R.cover M c hu hm rfl rfl R.source
   let T:=actual_read p true R.cover M y hv hn rfl rfl R.target
-  apply actual_fraction Complex.orientation p M R.cover (by omega : 0<m) (by omega : 0<n) S T 1 one_ne_zero
+  apply actual_fraction Complex.orientation p M R.cover (by omega : 0 < m) (by omega : 0 < n) S T 1 one_ne_zero
     (fun _=>∅)
   intro a
   have eq : (senseAt (d:=d') true)=movedAlong (senseAt false) := funext sense_motion
   have sPair : ∀ r,enter (senseAt false) p (r,false)≠enter (senseAt false) p (r,true) := real_pair p false
   have tPair : ∀ r,enter (movedAlong (senseAt false)) p (r,false)≠enter (movedAlong (senseAt false)) p (r,true) :=
-    eq ▸ real_pair p true
+    by rw [← eq]; exact real_pair p true
   refine ⟨CollarMotion.linear (D'.motion a.val.val.1),?_⟩
-  change (_ ∧ onRect p (enter (senseAt true) p) (vector p true) _ true a=_ ∧
-    onRect p (enter (senseAt true) p) (vector p true) _ false a=_) ∨
-    (_ ∧ onRect p (enter (senseAt true) p) (vector p true) _ true a=_ ∧
-    onRect p (enter (senseAt true) p) (vector p true) _ false a=_)
+  change (_ ∧ onRect p (enter (senseAt true) p) (vector p true) (real_pair p true) true a=_ ∧
+    onRect p (enter (senseAt true) p) (vector p true) (real_pair p true) false a=_) ∨
+    (_ ∧ onRect p (enter (senseAt true) p) (vector p true) (real_pair p true) true a=_ ∧
+    onRect p (enter (senseAt true) p) (vector p true) (real_pair p true) false a=_)
   simp_rw [eq]
-  exact physical_read_transport p _ _ _ sPair tPair (vector_motion p) a
+  exact physical_read_transport p (senseAt false) (vector p false) (vector p true) sPair tPair (vector_motion p) a
 
 #print axioms actual_read
 #print axioms weak_angle

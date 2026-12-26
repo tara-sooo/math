@@ -12,6 +12,7 @@ on:
       - 'research/regular-polygon-jordan-lean/tools/diagnose_imports.py'
       - 'research/regular-polygon-jordan-lean/tools/check_endpoint.py'
       - 'research/regular-polygon-jordan-lean/ReturnCheck.lean'
+      - 'research/regular-polygon-jordan-lean/CoreCheck.lean'
       - 'research/regular-polygon-jordan-lean/RegularJordanCheckpoint.lean'
 permissions:
   contents: read
@@ -64,6 +65,20 @@ jobs:
             tar -I zstd --no-same-owner -xf "$archive" .lake/packages/schoenflies-lean/.lake/build
             tar -I zstd --no-same-owner -xf "$archive" -C .lake/packages/curved-dudeney/research/dudeney-curved/formalization .lake/build
           fi
+      - name: Restore the audited finite cases for a full check
+        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: research/regular-polygon-jordan-lean/.lake/build
+          key: jordan-actual-v2-tables-${{ github.sha }}
+          restore-keys: jordan-actual-v2-tables-
+      - name: Restore the collar geometry for a full check
+        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
+        with:
+          path: research/regular-polygon-jordan-lean/.lake/build
+          key: jordan-actual-v2-geometry-${{ github.sha }}
+          restore-keys: jordan-actual-v2-geometry-
       - name: Restore prior local Lake traces
         uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
         with:
@@ -82,13 +97,6 @@ jobs:
             research/regular-polygon-jordan-lean/.lake/build/lib/lean/PolygonDissection
             research/regular-polygon-jordan-lean/.lake/build/ir/PortedPolygonal
             research/regular-polygon-jordan-lean/.lake/build/ir/PolygonDissection
-      - name: Restore the audited finite cases for a full check
-        if: matrix.scope != 'tables' && contains(github.event.head_commit.message, '[endpoint]')
-        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809
-        with:
-          path: research/regular-polygon-jordan-lean/.lake/build
-          key: jordan-actual-v2-tables-${{ github.sha }}
-          restore-keys: jordan-actual-v2-tables-
       - name: Check the full finite metric argument and original scale comparison
         if: matrix.scope == 'tables'
         run: |
@@ -126,7 +134,12 @@ jobs:
         run: python3 tools/check_endpoint.py
       - name: Probe the staged endpoint when explicitly requested
         if: "success() && matrix.scope == 'physical' && contains(github.event.head_commit.message, '[endpoint]')"
-        run: python3 tools/check_endpoint.py --full
+        id: endpoint
+        run: |
+          set -euo pipefail
+          python3 tools/check_endpoint.py --full
+          test -s .lake/build/lib/lean/RegularJordan/CoreJordanFour.olean
+          echo "checked=true" >> "$GITHUB_OUTPUT"
       - name: Save only Lake-managed outputs for the next branch build
         if: always() && !cancelled()
         uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809
@@ -151,10 +164,12 @@ jobs:
       - name: Audit the exported roots
         if: "!cancelled() && steps.physical.outcome == 'success'"
         env:
+          CHECK_ENDPOINT: ${{ steps.endpoint.outputs.checked }}
           CHECK_DEFAULT: ${{ steps.default_target.outputs.checked }}
         run: |
           set -euo pipefail
           targets=(ReturnCheck.lean)
+          if [[ "$CHECK_ENDPOINT" == true ]]; then targets+=(CoreCheck.lean); fi
           if [[ "$CHECK_DEFAULT" == true ]]; then targets+=(RegularJordanCheckpoint.lean); fi
           for target in "${targets[@]}"; do
             lake env lean -DwarningAsError=true -E hasSorry "$target" | tee -a "$RUNNER_TEMP/roots.log"
