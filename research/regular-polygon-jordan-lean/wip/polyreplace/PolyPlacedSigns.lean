@@ -69,9 +69,9 @@ theorem increasing_side (v : Index d i) :
   have q := M.true_along v
   cases h : M.sense v
   · simp only [h,Bool.false_eq_true,if_false] at q
-    exact flip_along q
+    simpa only [sign,h,Bool.false_eq_true,if_false] using flip_along q
   · simp only [h,if_true] at q
-    exact q
+    simpa only [sign,h,if_true] using q
 
 theorem source_end (v : Index d i) (e : Bool) :
     CellOrientation.SideAt (coords '' D.pieces i) (coords v.1.left) (coords v.1.right)

@@ -115,7 +115,7 @@ theorem ends_fixed (v : Visit d) (e b : Bool)
 
 theorem same_parameter {z q : Visit d × Bool} (b : Bool)
     (different : z≠q) (matched : Flags.mate (Flags.occurrences d b z)=Flags.occurrences d b q) :
-    z.2=q.2 ∧ ∀ s∈closure z.1.1.1.1, point b z.1 s=point b q.1 s := by
+    z.1.1=q.1.1 ∧ z.2=q.2 ∧ ∀ s∈closure z.1.1.1.1, point b z.1 s=point b q.1 s := by
   obtain ⟨⟨B,j⟩,e⟩ := z
   let v : Visit d := ⟨B,j⟩
   have diff : Flags.mate (Flags.occurrences d b (v,e))≠Flags.occurrences d b (v,e) := by
@@ -138,7 +138,7 @@ theorem same_parameter {z q : Visit d × Bool} (b : Bool)
       (congrArg Flags.mate m).symm.trans (Flags.mate_twice _)
     have eq : q=((⟨B,k⟩ : Visit d),e) := (Flags.occurrences d b).injective (matched.symm.trans rev)
     subst q
-    exact ⟨rfl,fun t ht=>(adj k j h hb t ht).symm⟩
+    exact ⟨rfl,rfl,fun t ht=>(adj k j h hb t ht).symm⟩
   · have tag : !v.tag=b := by cases h : v.tag <;> cases b <;> simp_all
     have nj : j.val+1≠B.route.time := fun h=>diff (ends_fixed v e b (Or.inr ⟨tag,h⟩))
     let k : Fin B.route.time := ⟨j.val+1,by have := j.isLt; omega⟩
@@ -146,7 +146,7 @@ theorem same_parameter {z q : Visit d × Bool} (b : Bool)
     have m := successive (B:=B) (j:=j) (k:=k) rfl e b hb'
     have eq : q=((⟨B,k⟩ : Visit d),e) := (Flags.occurrences d b).injective (matched.symm.trans m)
     subst q
-    exact ⟨rfl,adj j k rfl hb'⟩
+    exact ⟨rfl,rfl,adj j k rfl hb'⟩
 
 #print axioms same_parameter
 end RegularJordan.ActualSlots.Collar.RouteRead
