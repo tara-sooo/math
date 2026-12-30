@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 366">
+<title>Two precursor cuts with congruent parts</title>
+<rect width="740" height="366" fill="#f8fafc"/>
+<g font-family="DejaVu Sans,sans-serif" text-anchor="middle" fill="#183048">
+<text x="185" y="29" font-size="19" font-weight="bold">A   /   original</text>
+<polygon points="308.1577,157.0000 275.1577,99.8423 218.0000,66.8423 152.0000,66.8423" fill="#91b7f0" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="308.1577,157.0000 152.0000,66.8423 94.8423,99.8423 61.8423,157.0000 61.8423,223.0000 94.8423,280.1577" fill="#8bd5c0" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="308.1577,157.0000 251.0000,190.0000 308.1577,223.0000" fill="#ed7958" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="251.0000,190.0000 94.8423,280.1577 152.0000,313.1577 218.0000,313.1577 275.1577,280.1577 308.1577,223.0000" fill="#ffd590" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="323.676" y="157.842" font-size="14">0</text>
+<text x="286.518" y="93.482" font-size="14">1</text>
+<text x="222.158" y="56.324" font-size="14">2</text>
+<text x="147.842" y="56.324" font-size="14">3</text>
+<text x="83.482" y="93.482" font-size="14">4</text>
+<text x="46.324" y="157.842" font-size="14">5</text>
+<text x="46.324" y="232.158" font-size="14">6</text>
+<text x="83.482" y="296.518" font-size="14">7</text>
+<text x="147.842" y="333.676" font-size="14">8</text>
+<text x="222.158" y="333.676" font-size="14">9</text>
+<text x="286.518" y="296.518" font-size="14">10</text>
+<text x="323.676" y="232.158" font-size="14">11</text>
+<text x="555" y="29" font-size="19" font-weight="bold">B   /   reflected pair</text>
+<polygon points="678.1577,157.0000 645.1577,99.8423 588.0000,66.8423 522.0000,66.8423" fill="#91b7f0" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="678.1577,157.0000 522.0000,66.8423 464.8423,99.8423 431.8423,157.0000 431.8423,223.0000 464.8423,280.1577" fill="#8bd5c0" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="678.1577,157.0000 522.0000,247.1577 522.0000,313.1577 588.0000,313.1577 645.1577,280.1577 678.1577,223.0000" fill="#ffd590" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="522.0000,247.1577 464.8423,280.1577 522.0000,313.1577" fill="#ed7958" stroke="#183048" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="693.676" y="157.842" font-size="14">0</text>
+<text x="656.518" y="93.482" font-size="14">1</text>
+<text x="592.158" y="56.324" font-size="14">2</text>
+<text x="517.842" y="56.324" font-size="14">3</text>
+<text x="453.482" y="93.482" font-size="14">4</text>
+<text x="416.324" y="157.842" font-size="14">5</text>
+<text x="416.324" y="232.158" font-size="14">6</text>
+<text x="453.482" y="296.518" font-size="14">7</text>
+<text x="517.842" y="333.676" font-size="14">8</text>
+<text x="592.158" y="333.676" font-size="14">9</text>
+<text x="656.518" y="296.518" font-size="14">10</text>
+<text x="693.676" y="232.158" font-size="14">11</text>
+</g></svg>
