@@ -5,7 +5,9 @@ The goal is a dissection into nine closed polygonal Jordan disks with disjoint i
 
 **Result.** The minimum is **10** across the direct PP, PT, TT1 and TT2 overlays of the stipulated precursor parts, including all strip arrangements and all real phases. In the PT construction no two cells even have the same induced motion, allowing either face of every precursor part. This leaves the unrestricted nine-piece problem open. The proof does not cover recutting cells or reassembling their unions with new motions.
 
-**Extension.** The [diagonal search](diagonals/README.md) allows any one straight cut of the pentagon and any convex subdivision of the dodecagon into at most four parts along its original diagonals. Its minimum is still 10. A [second search](ROSETTE.md) gives separate lower bounds for PT using nonconvex patches of squares and triangles.
+**Extended result.** The [crossing bound](CROSSINGS.md) and [finite search](diagonals/README.md) give the same minimum of 10 for a pentagon cut once along any straight segment or divided into three convex parts on its diagonals, and a dodecagon divided into **any number** of convex parts on its diagonals. Interior endpoints are allowed. The proof counts how often a strip boundary must cross tiles and rules out coincident seams by a field argument.
+
+[Five-part dodecagon precursors](diagonals/FIVE.md) with at most one junction admit a stronger PT bound. A [separate test](ROSETTE.md) treats nonconvex patches of squares and triangles.
 
 Gavin Theobald [shows a ten-piece example and asks for nine](https://www.gavin-theobald.uk/HTML/Pentagon.html#Dodecagon). His [PT construction](https://www.gavin-theobald.uk/HTML/PT-Dissections.html) motivates this calculation. The diagrams below are generated from the coordinates here.
 

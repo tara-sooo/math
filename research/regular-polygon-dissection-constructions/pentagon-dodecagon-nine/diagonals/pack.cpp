@@ -5,6 +5,7 @@
 #include <cassert>
 #include <iostream>
 #include <set>
+#include <string>
 #include <tuple>
 #include <vector>
 
@@ -108,7 +109,7 @@ struct Tile {
     }
 };
 
-Tile orig[4];
+Tile orig[5];
 int total;
 K period;
 // Input coordinates have scale 12. One rotation multiplies the scale by 4.
@@ -137,8 +138,8 @@ Tile build(int id,int j,int sense,int ray) {
 // A partial packing often asks for the same oriented part many times.
 int serial=0;
 Tile orient(int id,int j,int sense,int ray) {
-    static int valid[4][16][2][24];
-    static Tile memo[4][16][2][24];
+    static int valid[5][16][2][24];
+    static Tile memo[5][16][2][24];
     auto &u=memo[id][j][sense==1][ray];
     auto &tag=valid[id][j][sense==1][ray];
     if (tag!=serial) {
@@ -226,12 +227,38 @@ bool gap(int depth,Pt& z,int& ray,int& width) {
 #ifdef PAIRED
 #include "paired.h"
 #else
+// Optional second pass. Store the row, including the beginning of each
+// independently translatable block. Coordinates have scale 48.
+bool list_rows=false, recorded=false;
+bool restart[5];
+int row_index;
+void component(K q) {cout<<' '<<q.a<<' '<<q.b<<' '<<q.c<<' '<<q.d;}
+void record_row() {
+    recorded=true;
+    cout<<row_index;
+    component(period);
+    for(int i=0;i<total;i++) {
+        auto &u=placed[i][2];
+        cout<<' '<<restart[i]<<' '<<u.id<<' '<<u.n;
+        for(int k=0;k<u.n;k++) {
+            component(u.v[k].x);
+            component(u.v[k].y);
+        }
+    }
+    cout<<'\n';
+}
+
 bool complete(int depth,int used) {
     nodes++;
-    if(depth==total) return true;
+    if(depth==total) {
+        if(!list_rows) return true;
+        record_row();
+        return false;
+    }
     Pt z;
     int ray,width;
-    if(!gap(depth,z,ray,width)) {
+    restart[depth]=!gap(depth,z,ray,width);
+    if(restart[depth]) {
         // This check makes no assumption about the shape of a gap-free prefix.
         // If its area fills the bounding substrip, the rest can slide freely.
         layers++;
@@ -286,7 +313,14 @@ bool possible(int m) {
 }
 
 #endif
-int main() {
+int main(int argc,char **argv) {
+#ifndef PAIRED
+    if(argc==2 && string(argv[1])=="--rows") list_rows=true;
+    else assert(argc==1);
+#else
+    (void)argv;
+    assert(argc==1);
+#endif
     init();
     int n;
     cin>>n;
@@ -294,7 +328,7 @@ int main() {
     for(auto &v:vertices) cin>>v.x.a>>v.x.b>>v.y.a>>v.y.b;
     int index,m,checked=0,found=0;
     while(cin>>index>>total>>m) {
-        assert(total>=2 && total<=4);
+        assert(total>=2 && total<=(multiplicity==1?5:4));
         K sum;
         for(int i=0;i<total;i++) {
             auto &u=orig[i];
@@ -321,10 +355,12 @@ int main() {
 #ifdef PAIRED
         if(paired(index,m)) found++;
 #else
+        row_index=index;
+        recorded=false;
         if(possible(m)) {
             found++;
             cout<<index<<' '<<period.a<<' '<<period.b<<' '<<period.c<<' '<<period.d<<endl;
-        }
+        } else if(recorded) found++;
 #endif
     }
     assert(cin.eof());

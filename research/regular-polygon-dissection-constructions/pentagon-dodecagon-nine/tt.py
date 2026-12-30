@@ -5,7 +5,7 @@ from count import ROOT5,S,T,box,measured,axes,projection
 from turns import enumerate_rows,normalize
 
 
-def rows(pent):
+def rows(pent,pent_cut=None):
     # Center each strip at a half-turn pole. Remove only identical tilings
     # at that pole, using doubled abscissas to avoid division in the ring.
     def xy(q):
@@ -18,7 +18,8 @@ def rows(pent):
             return (q.a+q.b*ROOT5)*T/4
         return measured(q)
 
-    for p,rr,stacked in enumerate_rows(pent):
+    source=enumerate_rows(pent) if pent_cut is None else enumerate_rows(pent,pent_cut)
+    for p,rr,stacked in source:
         unique = set()
         for ts,(h,w) in rr:
             key = []

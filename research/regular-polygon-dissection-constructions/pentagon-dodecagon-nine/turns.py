@@ -44,9 +44,9 @@ def opposite(a,axis,turn):
                 tuple((d+turn//2)%turn for d in a.directions))
 
 
-def enumerate_rows(pentagon):
+def enumerate_rows(pentagon,pent_cut=P_CUT):
     if pentagon:
-        zero,area,cut,directions,divisor = O,R(40,8),P_CUT,P_DIR,2
+        zero,area,cut,directions,divisor = O,R(40,8),pent_cut,P_DIR,2
     else:
         zero,area,cut,directions,divisor = Z,AREA*2,CUT,DIR,1
     turn = len(directions)
@@ -58,6 +58,13 @@ def enumerate_rows(pentagon):
     else:
         periods = {p for p in periods if not (Q(24)-p*5).positive()
                    and not (p-Q(12,4)).positive()}
+
+    def neighbors(t,p):
+        # The short edge of an extra pentagon cut permits trials at
+        # period s/phi, smaller than the original lower bound.
+        if pentagon and len(cut)==3:
+            return tuple(t.moved(p*j) for j in range(-3,4))
+        return copies(t,p)
 
     @lru_cache(None)
     def options(i,d,n):
@@ -75,7 +82,11 @@ def enumerate_rows(pentagon):
             return
         gap = find_gap(ts,p,placed,area,directions)
         if gap is None:
-            if pentagon:
+            if pentagon and len(cut)==3:
+                # An unresolved slide can only be relevant at these periods.
+                assert p in (R(4),R(2,2))
+                stacked.add(tuple(sorted((t.label,tuple(sorted(t.points))) for t in ts)))
+            elif pentagon:
                 # The two copies of one type have already been used.
                 # One touches the lower rim but neither touches the upper.
                 assert len(ts)==2 and ts[0].label==ts[1].label
@@ -97,11 +108,11 @@ def enumerate_rows(pentagon):
                 b = put(opt.moved(*z),placed)
                 if b is None:
                     continue
-                attached = placed+copies(b,p)
+                attached = placed+neighbors(b,p)
                 if axis is not None:
                     r = put(opposite(b,axis,turn),attached)
                     if r is not None:
-                        search(ts+(b,r),attached+copies(r,p),axis)
+                        search(ts+(b,r),attached+neighbors(r,p),axis)
                 elif f is None:
                     search(ts+(b,),attached,None)
                 else:
@@ -115,7 +126,7 @@ def enumerate_rows(pentagon):
                             r = put(opposite(t,ab,turn),pp)
                             if r is None:
                                 break
-                            tmp,pp = tmp+(r,),pp+copies(r,p)
+                            tmp,pp = tmp+(r,),pp+neighbors(r,p)
                         else:
                             search(tmp,pp,ab)
 
@@ -125,7 +136,7 @@ def enumerate_rows(pentagon):
             for opt in options(i,0,turn//2):
                 t = put(opt,())
                 if t is not None:
-                    search((t,),copies(t,p),None)
+                    search((t,),neighbors(t,p),None)
         if found or stacked:
             yield p,list(found.values()),len(stacked)
 
