@@ -291,12 +291,14 @@ def budget(sh,minimum=2):
     return 0
 
 
-def emit(minimum=2):
+def emit(minimum=2,limit=4):
     print(len(points))
     for x,y in points:
         print(*x,*y)
     total,survive=Counter(),Counter()
     for i,sh in enumerate(all_shapes()):
+        if len(sh)>limit:
+            break
         total[len(sh)]+=1
         m=budget(sh,minimum)
         if m:
@@ -309,4 +311,4 @@ def emit(minimum=2):
 
 
 if __name__=='__main__':
-    emit(1 if '--paired' in sys.argv else 2)
+    emit(1 if '--paired' in sys.argv else 2,3 if '--three' in sys.argv else 4)

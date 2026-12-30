@@ -181,7 +181,12 @@ int occupied(Pt z,const Tile& u) {
     return 0;
 }
 
-Tile placed[8][5];
+#ifdef SHORT_PERIODS
+constexpr int radius=3, cutoff=7;
+#else
+constexpr int radius=2, cutoff=12;
+#endif
+Tile placed[8][2*radius+1];
 long long seeds=0, nodes=0, layers=0;
 
 bool put(Tile &t,int depth) {
@@ -190,23 +195,23 @@ bool put(Tile &t,int depth) {
     while(x<Z) x=x+period;
     while(!(x<period)) x=x-period;
     t.move(x-t.left,Z);
-    assert(t.right<period*3);
+    assert(t.right<period*(radius+1));
     Tile b=t;
     b.move(period,Z);
     if(overlap(t,b)) return false;
     for(int i=0;i<depth;i++)
         for(auto &u:placed[i])
             if(overlap(t,u)) return false;
-    for(int j=0;j<5;j++) {
+    for(int j=0;j<2*radius+1;j++) {
         placed[depth][j]=t;
-        placed[depth][j].move(period*(j-2),Z);
+        placed[depth][j].move(period*(j-radius),Z);
     }
     return true;
 }
 
 bool gap(int depth,Pt& z,int& ray,int& width) {
     for(int i=0;i<depth;i++) {
-        auto &t=placed[i][2];
+        auto &t=placed[i][radius];
         for(int j=0;j<t.n;j++) {
             z=t.v[j];
             int m=0;
@@ -238,7 +243,7 @@ void record_row() {
     cout<<row_index;
     component(period);
     for(int i=0;i<total;i++) {
-        auto &u=placed[i][2];
+        auto &u=placed[i][radius];
         cout<<' '<<restart[i]<<' '<<u.id<<' '<<u.n;
         for(int k=0;k<u.n;k++) {
             component(u.v[k].x);
@@ -264,7 +269,7 @@ bool complete(int depth,int used) {
         layers++;
         K high,twice;
         for(int i=0;i<depth;i++) {
-            auto &u=placed[i][2];
+            auto &u=placed[i][radius];
             high=max(high,u.top);
             twice=twice+u.twice_area();
         }
@@ -285,7 +290,7 @@ bool complete(int depth,int used) {
 
 set<tuple<int,int,K>> starts;
 void rim(int count,int maxcount,int next,int first,int edge,K p,K high,int angle_sum) {
-    if(count && angle_sum<=12*count && !(p*5<K{12*48}))
+    if(count && angle_sum<=12*count && !(p*5<K{cutoff*48}))
         starts.emplace(first,edge,p);
     if(count==maxcount) return;
     for(int i=next;i<total;i++) {

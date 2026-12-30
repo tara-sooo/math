@@ -21,7 +21,7 @@ void record(int depth,Pt pole,bool full) {
     print_k(pole.x);
     print_k(pole.y);
     for(int i=0;i<depth;i++) {
-        auto &t=placed[i][2];
+        auto &t=placed[i][radius];
         cout<<' '<<t.id<<' '<<t.n;
         for(int j=0;j<t.n;j++) {
             print_k(t.v[j].x);
@@ -50,7 +50,7 @@ void search(int depth,Pt pole,bool free_layer=false) {
         }
         K high,twice;
         for(int i=0;i<depth;i++) {
-            auto &u=placed[i][2];
+            auto &u=placed[i][radius];
             high=max(high,u.top);
             twice=twice+u.twice_area();
         }
@@ -62,7 +62,7 @@ void search(int depth,Pt pole,bool free_layer=false) {
         }
         for(int id=0;id<total;id++) {
             bool seen=false;
-            for(int l=0;l<depth;l++) if(placed[l][2].id==id) seen=true;
+            for(int l=0;l<depth;l++) if(placed[l][radius].id==id) seen=true;
             if(seen) continue;
             for(int j=0;j<orig[id].n;j++) for(int sense:{1,-1}) {
                 auto t=orient(id,j,sense,0);
@@ -73,7 +73,7 @@ void search(int depth,Pt pole,bool free_layer=false) {
         return;
     }
     int prev[4]={-1,-1,-1,-1};
-    for(int i=0;i<depth;i++) prev[placed[i][2].id]=i;
+    for(int i=0;i<depth;i++) prev[placed[i][radius].id]=i;
     for(int i=0;i<total;i++) {
         int seen=prev[i];
         if(seen>=0 && fixed) continue;
@@ -88,7 +88,7 @@ void search(int depth,Pt pole,bool free_layer=false) {
                 } else if(seen<0) {
                     search(depth+1,pole,free_layer);
                 } else {
-                    auto &old=placed[seen][2];
+                    auto &old=placed[seen][radius];
                     // The two tile copies are inverse about their common center.
                     // The lowest plus the highest y must be the strip width.
                     if(!((old.bot+t.top)*period==area)) continue;
@@ -101,7 +101,7 @@ void search(int depth,Pt pole,bool free_layer=false) {
                         if(!ok) continue;
                         int n=depth+1;
                         for(int a=0;a<depth;a++) if(a!=seen) {
-                            auto u=partner(placed[a][2],center);
+                            auto u=partner(placed[a][radius],center);
                             if(!put(u,n++)) {ok=false;break;}
                         }
                         if(ok) search(n,center,free_layer);
@@ -117,7 +117,7 @@ K height[4];
 // Enumerate the rim in order. A positive deficit at any joint must be
 // obtainable as a sum of angles, even if unlimited repetitions are allowed.
 void rims(int count,int limit,int first,int edge,int start,int last,K p,K high) {
-    if(count && start+last<=12 && small[12-start-last] && !(p*5<K{12*48})) {
+    if(count && start+last<=12 && small[12-start-last] && !(p*5<K{cutoff*48})) {
         bool ok=true;
         for(int i=0;i<total;i++)
             if(visits[i]==2 && !(height[i]*p==area)) ok=false;
