@@ -12,25 +12,28 @@ class Q(NamedTuple):
     a: int
     b: int = 0
 
+    def radicand(self):
+        return 3
+
     def __add__(self, r):
-        return Q(self.a+r.a, self.b+r.b)
+        return type(self)(self.a+r.a, self.b+r.b)
 
     def __sub__(self, r):
-        return Q(self.a-r.a, self.b-r.b)
+        return type(self)(self.a-r.a, self.b-r.b)
 
     def __neg__(self):
-        return Q(-self.a, -self.b)
+        return type(self)(-self.a, -self.b)
 
     def __mul__(self, r):
         if isinstance(r, int):
-            return Q(self.a*r, self.b*r)
-        return Q(self.a*r.a + 3*self.b*r.b, self.a*r.b + self.b*r.a)
+            return type(self)(self.a*r, self.b*r)
+        return type(self)(self.a*r.a + self.radicand()*self.b*r.b, self.a*r.b + self.b*r.a)
 
     def positive(self):
         a, b = self
         if a >= 0:
-            return b > 0 or a*a > 3*b*b
-        return b > 0 and 3*b*b > a*a
+            return b > 0 or a*a > self.radicand()*b*b
+        return b > 0 and self.radicand()*b*b > a*a
 
 
 Z, E, L, H = Q(0), Q(1), Q(1, 1), Q(2, 1)
@@ -55,26 +58,29 @@ class Tile(NamedTuple):
         return Tile(self.label, tuple((a+x,b+y) for a,b in self.points), self.directions)
 
 
-def orientations(i, first):
+def orientations(i, first, cut=CUT, directions_in=DIR, divisor=1):
     """All possible starting corners and chiralities with a prescribed ray."""
-    data = CUT[i]
+    data = cut[i]
     for sense in [1,-1]:
         for j,(base,_) in enumerate(data):
-            x = y = Z
+            x = y = type(data[0][1])(0)
             points, directions = [], []
             for n in range(len(data)):
                 d, length = data[(j+sense*n) % len(data)]
-                d = (first+sense*(d-base)) % 12
+                d = (first+sense*(d-base)) % len(directions_in)
                 points.append((x,y))
                 directions.append(d)
-                dx, dy = DIR[d]
-                x, y = x+length*dx, y+length*dy
+                dx,dy = directions_in[d]
+                def exact(q):
+                    assert q.a%divisor == q.b%divisor == 0
+                    return type(q)(q.a//divisor,q.b//divisor)
+                x,y = x+exact(length*dx), y+exact(length*dy)
             assert x == y == Z
             yield Tile(i, tuple(points), tuple(directions))
 
 
-def angle(tile, i):
-    return (tile.directions[i-1]+6-tile.directions[i]) % 12
+def angle(tile, i, turn=12):
+    return (tile.directions[i-1]+turn//2-tile.directions[i]) % turn
 
 
 @lru_cache(None)
@@ -82,88 +88,92 @@ def options(i, direction, gap):
     return tuple(dict.fromkeys(t for t in orientations(i, direction) if angle(t, 0) <= gap))
 
 
-def cross(d, p, q):
-    dx, dy = DIR[d]
+def cross(d, p, q, directions=DIR):
+    dx, dy = directions[d]
     return dx*(q[1]-p[1]) - dy*(q[0]-p[0])
 
 
-def separates(s, t):
+def separates(s, t, directions):
     for p,d in zip(s.points, s.directions):
-        if not any(cross(d,p,q).positive() for q in t.points):
+        if not any(cross(d,p,q,directions).positive() for q in t.points):
             return True
     return False
 
 
-def overlaps(s, t):
-    return not (separates(s,t) or separates(t,s))
+def overlaps(s, t, directions):
+    return not (separates(s,t,directions) or separates(t,s,directions))
 
 
 def copies(tile, p):
     return tuple(tile.moved(p*j) for j in [-2,-1,0,1,2])
 
 
-def eligible(tile, p, placed):
-    if any((-y).positive() or (p*y-AREA).positive() for x,y in tile.points):
+def eligible(tile, p, placed, area=AREA, directions=DIR):
+    if any((-y).positive() or (p*y-area).positive() for x,y in tile.points):
         return None
     # Keep each leftmost x in [0,p). Tile diameter < 2 periods.
     left = tile.points[0][0]
     for x,y in tile.points:
         if (left-x).positive():
             left = x
-    dx = Z
+    dx = type(p)(0)
     while (-left-dx).positive():
         dx += p
     while not (p-left-dx).positive():
         dx -= p
     tile = tile.moved(dx)
-    if overlaps(tile, tile.moved(p)) or any(overlaps(tile,t) for t in placed):
+    if overlaps(tile,tile.moved(p),directions) or any(overlaps(tile,t,directions) for t in placed):
         return None
     return tile
 
 
-def sectors(d, n):
-    return sum(1 << ((d+j) % 12) for j in range(n))
+def sectors(d, n, turn):
+    return sum(1 << ((d+j) % turn) for j in range(n))
 
 
-def occupied(z, tile):
+def occupied(z, tile, directions):
+    turn = len(directions)
     for i,pt in enumerate(tile.points):
         if pt == z:
-            return sectors(tile.directions[i], angle(tile,i))
+            return sectors(tile.directions[i], angle(tile,i,turn),turn)
     for i,a in enumerate(tile.points):
         b = tile.points[(i+1) % len(tile.points)]
         d = tile.directions[i]
-        if cross(d,a,z) == Z:
+        if cross(d,a,z,directions) == Z:
             if ((z[0]-a[0])*(b[0]-z[0]) + (z[1]-a[1])*(b[1]-z[1])).positive():
-                return sectors(d, 6)
+                return sectors(d,turn//2,turn)
     return 0
 
 
-def find_gap(tiles, p, placed):
+def find_gap(tiles, p, placed, area=AREA, directions=DIR):
+    turn = len(directions)
+    half = turn//2
     for tile in tiles:
         for z in tile.points:
             mask = 0
             if z[1] == Z:
-                mask |= sectors(6, 6)
-            if p*z[1] == AREA:
-                mask |= sectors(0, 6)
+                mask |= sectors(half,half,turn)
+            if p*z[1] == area:
+                mask |= sectors(0,half,turn)
             for other in placed:
-                mask |= occupied(z, other)
-            for d in range(12):
-                if mask & (1 << d) or not (mask & (1 << ((d-1) % 12))):
+                mask |= occupied(z,other,directions)
+            for d in range(turn):
+                if mask & (1 << d) or not (mask & (1 << ((d-1) % turn))):
                     continue
-                for n in range(1, 6):
-                    if mask & (1 << ((d+n) % 12)):
+                for n in range(1,half):
+                    if mask & (1 << ((d+n) % turn)):
                         return z,d,n
-    # A free sliding component could escape a vertex enumeration.
-    # Abort in that case. This never fires for the specified input.
-    raise ArithmeticError("Unresolved partial packing without a sharp gap")
+    return None
 
 
 def complete(p, tiles, placed, unused):
     if not unused:
         yield tiles
         return
-    (x,y),d,n = find_gap(tiles,p,placed)
+    gap = find_gap(tiles,p,placed)
+    if gap is None:
+        raise ArithmeticError("Unresolved partial packing without a sharp gap")
+    (x,y),d,n = gap
     for i in sorted(unused):
         for shape in options(i,d,n):
             t = eligible(shape.moved(x,y),p,placed)

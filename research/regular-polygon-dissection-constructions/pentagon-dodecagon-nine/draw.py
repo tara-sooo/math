@@ -120,7 +120,7 @@ def render():
             labels = []
             for j,cell in enumerate(cells):
                 poly = [(z-center)*scale+complex(x,cy) for z in cell[col]]
-                path = ' '.join(f'{v.real:.5f},{v.imag:.5f}' for v in poly)
+                path = ' '.join(f'{v.real:.5f},{v.imag:.5f}' for v in poly+[poly[0]])
                 out.append(f'<polygon fill="{palette[j]}" stroke="{ink}" '
                            f'stroke-width="1.5" stroke-linejoin="round" points="{path}"/>')
                 a = sum(poly)/len(poly)

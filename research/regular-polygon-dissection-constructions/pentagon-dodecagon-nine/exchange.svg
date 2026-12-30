@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 650" width="1130" height="650">
+<title>Transfer of triangle E in the row 6 construction</title>
+<rect width="1130" height="650" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#183048">
+<text x="40" y="47" font-size="25" font-weight="700">Row 6   /   Transferring triangle E</text>
+<text x="1080" y="47" font-size="20" text-anchor="end">10 pieces</text>
+<polygon points="473.1403,417.3783 428.2542,555.5233 401.6143,555.5233 473.1403,417.3783" fill="#f98670" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="433.6076,279.2333 337.6974,340.6334 223.9367,345.8524 122.8076,293.4917 433.6076,279.2333" fill="#efc461" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="227.1054,350.8020 337.6974,340.6334 285.3368,441.7626 227.1054,350.8020" fill="#55c3a0" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="285.3368,441.7626 337.6974,340.6334 433.6076,279.2333 518.0263,279.2333 473.1403,417.3783 401.6143,555.5233 290.5558,555.5233 285.3368,441.7626" fill="#88bde6" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="223.9367,345.8524 227.1054,350.8020 337.6974,340.6334 223.9367,345.8524" fill="#eb2774" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="53.6376,296.6650 47.9737,279.2333 433.6076,279.2333 53.6376,296.6650" fill="#8a9fd8" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="53.6376,296.6650 122.8076,293.4917 223.9367,345.8524 285.3368,441.7626 290.5558,555.5233 137.7458,555.5233 53.6376,296.6650" fill="#b1d9ca" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="262.9560,147.1149 259.6661,125.4298 283.0000,108.4767 297.8283,119.2501 262.9560,147.1149" fill="#f2a862" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="283.0000,279.2333 262.9560,147.1149 297.8283,119.2501 518.0263,279.2333 283.0000,279.2333" fill="#cccaef" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="283.0000,279.2333 47.9737,279.2333 259.6661,125.4298 283.0000,279.2333" fill="#63c3cf" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<line x1="404.316" y1="550.304" x2="290.556" y2="555.523" stroke="#183048" stroke-dasharray="5 4" stroke-width="1.2"/>
+<line x1="434.336" y1="509.475" x2="479.336" y2="528.475" stroke="#183048" stroke-width="1.5"/>
+<circle cx="434.336" cy="509.475" r="2.8" fill="#183048"/>
+<circle cx="479.336" cy="528.475" r="13.8" fill="white"/>
+<text x="479.336" y="534.475" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">A</text>
+<circle cx="279.512" cy="314.803" r="13.8" fill="white"/>
+<text x="279.512" y="320.803" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">B</text>
+<circle cx="283.380" cy="377.733" r="13.8" fill="white"/>
+<text x="283.380" y="383.733" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">C</text>
+<circle cx="391.426" cy="409.898" r="13.8" fill="white"/>
+<text x="391.426" y="415.898" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">D</text>
+<line x1="262.913" y1="345.763" x2="278.913" y2="315.763" stroke="#183048" stroke-width="1.5"/>
+<circle cx="262.913" cy="345.763" r="2.8" fill="#183048"/>
+<circle cx="278.913" cy="315.763" r="13.8" fill="#eb2774"/>
+<text x="278.913" y="321.763" text-anchor="middle" font-weight="700" font-size="16" fill="white">E</text>
+<line x1="178.406" y1="285.044" x2="113.406" y2="241.044" stroke="#183048" stroke-width="1.5"/>
+<circle cx="178.406" cy="285.044" r="2.8" fill="#183048"/>
+<circle cx="113.406" cy="241.044" r="13.8" fill="white"/>
+<text x="113.406" y="247.044" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">F</text>
+<circle cx="185.670" cy="414.803" r="13.8" fill="white"/>
+<text x="185.670" y="420.803" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">G</text>
+<line x1="275.863" y1="125.068" x2="325.863" y2="107.068" stroke="#183048" stroke-width="1.5"/>
+<circle cx="275.863" cy="125.068" r="2.8" fill="#183048"/>
+<circle cx="325.863" cy="107.068" r="13.8" fill="white"/>
+<text x="325.863" y="113.068" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">H</text>
+<circle cx="340.453" cy="206.208" r="13.8" fill="white"/>
+<text x="340.453" y="212.208" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">I</text>
+<circle cx="196.880" cy="227.965" r="13.8" fill="white"/>
+<text x="196.880" y="233.965" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">J</text>
+<polygon points="868.7801,259.3079 817.6102,123.3651 790.9983,124.5859 868.7801,259.3079" fill="#f98670" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="689.4365,487.5635 788.0598,544.5037 901.9402,544.5037 1000.5635,487.5635 689.4365,487.5635" fill="#efc461" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="946.5618,394.0298 1057.5037,388.9402 1000.5635,487.5635 946.5618,394.0298" fill="#55c3a0" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="1057.5037,275.0598 1000.5635,176.4365 901.9402,119.4963 817.6102,123.3651 868.7801,259.3079 946.5618,394.0298 1057.5037,388.9402 1057.5037,275.0598" fill="#88bde6" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="788.0598,119.4963 790.9983,124.5859 901.9402,119.4963 788.0598,119.4963" fill="#eb2774" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="978.2447,448.9061 965.3690,461.9507 788.0598,119.4963 978.2447,448.9061" fill="#8a9fd8" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="667.1177,448.9061 632.4963,388.9402 632.4963,275.0598 689.4365,176.4365 788.0598,119.4963 858.3197,255.1961 667.1177,448.9061" fill="#b1d9ca" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="1000.5635,487.5635 978.6302,487.5635 965.3690,461.9507 978.2447,448.9061 1000.5635,487.5635" fill="#f2a862" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="823.0668,487.5635 689.4365,487.5635 667.1177,448.9061 858.3197,255.1961 823.0668,487.5635" fill="#cccaef" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<polygon points="823.0668,487.5635 858.3197,255.1961 978.6302,487.5635 823.0668,487.5635" fill="#63c3cf" stroke="#183048" stroke-linejoin="round" stroke-width="1.7"/>
+<line x1="943.623" y1="388.940" x2="1057.504" y2="388.940" stroke="#183048" stroke-dasharray="5 4" stroke-width="1.2"/>
+<line x1="825.796" y1="169.086" x2="858.796" y2="161.086" stroke="#183048" stroke-width="1.5"/>
+<circle cx="825.796" cy="169.086" r="2.8" fill="#183048"/>
+<circle cx="858.796" cy="161.086" r="13.8" fill="white"/>
+<text x="858.796" y="167.086" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">A</text>
+<circle cx="845.000" cy="516.034" r="13.8" fill="white"/>
+<text x="845.000" y="522.034" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">B</text>
+<circle cx="1001.543" cy="423.511" r="13.8" fill="white"/>
+<text x="1001.543" y="429.511" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">C</text>
+<circle cx="950.066" cy="248.091" r="13.8" fill="white"/>
+<text x="950.066" y="254.091" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">D</text>
+<line x1="826.999" y1="121.193" x2="810.999" y2="86.193" stroke="#183048" stroke-width="1.5"/>
+<circle cx="826.999" cy="121.193" r="2.8" fill="#183048"/>
+<circle cx="810.999" cy="86.193" r="13.8" fill="#eb2774"/>
+<text x="810.999" y="92.193" text-anchor="middle" font-weight="700" font-size="16" fill="white">E</text>
+<line x1="910.558" y1="343.451" x2="863.558" y2="340.451" stroke="#183048" stroke-width="1.5"/>
+<circle cx="910.558" cy="343.451" r="2.8" fill="#183048"/>
+<circle cx="863.558" cy="340.451" r="13.8" fill="white"/>
+<text x="863.558" y="346.451" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">F</text>
+<circle cx="711.321" cy="277.339" r="13.8" fill="white"/>
+<text x="711.321" y="283.339" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">G</text>
+<line x1="980.702" y1="471.496" x2="1002.702" y2="526.496" stroke="#183048" stroke-width="1.5"/>
+<circle cx="980.702" cy="471.496" r="2.8" fill="#183048"/>
+<circle cx="1002.702" cy="526.496" r="13.8" fill="white"/>
+<text x="1002.702" y="532.496" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">H</text>
+<circle cx="759.485" cy="419.807" r="13.8" fill="white"/>
+<text x="759.485" y="425.807" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">I</text>
+<circle cx="886.672" cy="410.108" r="13.8" fill="white"/>
+<text x="886.672" y="416.108" text-anchor="middle" font-weight="700" font-size="16" fill="#183048">J</text>
+<text x="565" y="618" font-size="18" text-anchor="middle">Dashed lines mark removed seams.  Piece D gains the same area on both sides.</text>
+</g></svg>
