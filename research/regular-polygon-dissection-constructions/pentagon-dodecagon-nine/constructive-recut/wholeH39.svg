@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc"><title id="title">Five Jordan polygons covering the whole omitted H in both assemblies</title><desc id="desc">The same five colored simple polygons are shown in the pentagon and dodecagon. Four fixed gray pieces are preserved. Unfilled yellow areas remain.</desc><defs><pattern id="vac" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="7" height="7" fill="#fff8dc"/><path d="M0 0V7" stroke="#e5c98c" stroke-width="1.3"/></pattern></defs><rect width="1200" height="640" fill="#fbfcf7"/><g font-family="DejaVu Sans,sans-serif" fill="#172c33">
+<text x="38" y="51" font-size="33" font-weight="700">Five Jordan pieces cover all of H</text>
+<text x="40" y="83" font-size="17">Pentagon ↔ dodecagon · phase 39/50 · 84.653% of the movable region covered · partial construction only</text>
+<path d="M40 103H1160" stroke="#b6c2bc"/>
+<text x="302" y="133" text-anchor="middle" font-size="16" font-weight="700">SOURCE · REGULAR PENTAGON</text>
+<polygon points="461.0717,250.5724 423.5200,135.0000 401.2330,135.0000" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="402.9257,317.7190 322.6871,266.3516 227.5146,261.9854 142.9098,305.7904" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="322.6871,266.3516 278.8821,181.7467 227.5146,261.9854" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="400.7041,366.1447 498.6234,366.1447 461.0717,250.5724 454.2932,237.4803 402.9257,317.7190" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="402.9257,317.7190 454.2932,237.4803 401.2330,135.0000 281.0267,135.0000 278.8821,181.7467 322.6871,266.3516" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="105.3766,366.1447 400.7041,366.1447 402.9257,317.7190 125.2501,304.9802" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="227.5146,261.9854 278.8821,181.7467 281.0267,135.0000 180.4800,135.0000 125.2501,304.9802 142.9098,305.7904" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="310.5893,422.7605 249.9704,471.1983 302.0000,509.0000 321.5212,494.8170" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="310.5893,422.7605 302.0000,366.1447 105.3766,366.1447 249.9704,471.1983" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="302.0000,366.1447 321.5212,494.8170 498.6234,366.1447" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="249.9704,471.1983 302.0000,509.0000 321.5212,494.8170 311.1765,426.6311 324.7605,420.4439 335.5646,366.1447 297.8265,366.1447 298.8820,360.8400 295.5931,358.9979 284.6081,312.2910 402.9256,317.7190 322.6871,266.3516 227.5147,261.9855 142.9100,305.7904 142.9098,305.7904 178.5866,374.6964 187.8388,366.1447 241.9941,366.1447 225.8150,331.0440 225.8150,331.0440 217.2340,312.4274 223.6018,309.4922 284.6080,312.2910 310.5893,422.7606" fill="#237b8d" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>B: verified Jordan polygon</title></polygon>
+<polygon points="322.6870,266.3515 278.8821,181.7469 227.5148,261.9853 305.0274,265.5413 305.0275,265.5414 305.0275,265.5414" fill="#edab4e" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>C: verified Jordan polygon</title></polygon>
+<polygon points="402.9257,317.7191 284.6082,312.2911 295.5931,358.9978 298.8821,360.8399 297.8266,366.1446 400.7041,366.1446" fill="#8173b1" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>F: verified Jordan polygon</title></polygon>
+<polygon points="107.2624,364.7746 105.3767,366.1447 105.3767,366.1447 249.9703,471.1982 310.5892,422.7605 284.6079,312.2911 278.8425,312.0266 249.1584,325.5470 247.9935,329.1322 242.5848,329.1322 249.9493,366.1448 187.8389,366.1448 178.5866,374.6965 178.5865,374.6965 170.7214,359.5059 121.0102,377.4815" fill="#ba5a70" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>I: verified Jordan polygon</title></polygon>
+<polygon points="324.4582,492.6830 341.0423,480.6340 341.0423,480.6340 341.0424,480.6340 444.8540,405.2104 414.4520,379.5915 311.1766,426.6311 320.3369,487.0105" fill="#52a283" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>J: verified Jordan polygon</title></polygon>
+<polygon points="310.5893,422.7605 249.9704,471.1983 302.0000,509.0000 321.5212,494.8170" fill="none" stroke="#69431b" stroke-width="1.7" stroke-dasharray="5 3" />
+<circle cx="310.589" cy="422.761" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="249.970" cy="471.198" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="302.000" cy="509.000" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="321.521" cy="494.817" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<text x="898" y="133" text-anchor="middle" font-size="16" font-weight="700">TARGET · REGULAR DODECAGON</text>
+<polygon points="855.6471,495.5703 936.7333,396.7605 924.0939,377.0171" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="1034.8935,185.1065 948.1065,135.0000 847.8935,135.0000 761.1065,185.1065" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="1085.0000,271.8935 1034.8935,185.1065 984.7870,271.8935" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="992.2655,483.5048 936.7333,396.7605 855.6471,495.5703 847.8935,509.0000 948.1065,509.0000" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="1085.0000,271.8935 984.7870,271.8935 924.0939,377.0171 992.2655,483.5048 1034.8935,458.8935 1085.0000,372.1065" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="946.5634,207.6454 803.7345,483.5048 847.8935,509.0000 994.0845,255.7898" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="711.0000,372.1065 761.1065,458.8935 803.7345,483.5048 852.3617,389.5862 720.2975,255.7898 711.0000,271.8935" fill="#cdd4d4" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="958.2331,185.1065 946.5634,207.6454 994.0845,255.7898 1034.8935,185.1065" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="720.2975,255.7898 852.3617,389.5862 821.3396,185.1065 761.1065,185.1065" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="852.3617,389.5862 958.2331,185.1065 821.3396,185.1065" fill="url(#vac)" stroke="#767f80" stroke-opacity=".37" stroke-width=".7" />
+<polygon points="853.0656,299.9301 885.6906,185.1065 949.9279,185.1065 956.4774,188.4976 946.5634,207.6454 946.5634,207.6454 927.8712,243.7475 984.7749,246.3581 994.0845,255.7898 1034.8935,185.1065 1034.8933,185.1065 948.1065,135.0001 847.8935,135.0001 761.1067,185.1065 885.6905,185.1065 871.8966,233.6542 868.3520,235.4313 869.2053,241.0562 829.5519,239.2370 838.2869,296.8127 852.2620,303.9687 838.1055,375.1165 857.9337,390.9603 914.4261,353.7482" fill="#237b8d" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>B: verified Jordan polygon</title></polygon>
+<polygon points="984.7871,271.8934 1084.9999,271.8934 1034.8935,185.1067 994.0846,255.7898 994.0845,255.7899 994.0845,255.7899" fill="#edab4e" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>C: verified Jordan polygon</title></polygon>
+<polygon points="847.8935,508.9999 910.1854,401.1071 861.2450,388.7792 857.9336,390.9604 853.4891,387.4090 803.7346,483.5047" fill="#8173b1" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>F: verified Jordan polygon</title></polygon>
+<polygon points="838.1053,375.1166 848.9561,320.5830 831.9176,314.8003 831.9176,314.8002 839.3512,303.8291 829.5518,239.2369 869.2052,241.0561 868.3518,235.4313 871.8965,233.6542 881.2738,200.6509 880.0891,194.6968 761.1065,185.1067 720.2976,255.7898 852.3617,389.5861 852.3618,389.5861 853.4890,387.4089" fill="#ba5a70" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>I: verified Jordan polygon</title></polygon>
+<polygon points="949.9279,185.1066 885.6907,185.1066 853.0657,299.9301 884.5049,327.5048 946.5633,207.6454 946.5633,207.6454 946.5633,207.6453 956.4772,188.4976" fill="#52a283" stroke="#203d44" stroke-width=".68" stroke-linejoin="round"><title>J: verified Jordan polygon</title></polygon>
+<polygon points="958.2331,185.1065 946.5634,207.6454 994.0845,255.7898 1034.8935,185.1065" fill="none" stroke="#69431b" stroke-width="1.7" stroke-dasharray="5 3" />
+<circle cx="958.233" cy="185.106" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="946.563" cy="207.645" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="994.084" cy="255.790" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<circle cx="1034.894" cy="185.106" r="3.1" fill="#fffbf5" stroke="#69431b" stroke-width="1.3"/>
+<path d="M40 528H1160" stroke="#b6c2bc"/>
+<rect x="46" y="549" width="21" height="16" rx="3" fill="#237b8d"/><text x="74" y="563" font-size="15" font-weight="700">B</text>
+<rect x="111" y="549" width="21" height="16" rx="3" fill="#edab4e"/><text x="139" y="563" font-size="15" font-weight="700">C</text>
+<rect x="176" y="549" width="21" height="16" rx="3" fill="#8173b1"/><text x="204" y="563" font-size="15" font-weight="700">F</text>
+<rect x="241" y="549" width="21" height="16" rx="3" fill="#ba5a70"/><text x="269" y="563" font-size="15" font-weight="700">I</text>
+<rect x="306" y="549" width="21" height="16" rx="3" fill="#52a283"/><text x="334" y="563" font-size="15" font-weight="700">J</text>
+<rect x="415" y="549" width="24" height="16" fill="#cdd4d4"/><text x="449" y="562" font-size="14">4 fixed pieces</text><rect x="601" y="549" width="24" height="16" fill="url(#vac)" stroke="#d6bd7d"/><text x="635" y="562" font-size="14">unfilled</text><path d="M756 557h32" stroke="#69431b" stroke-width="1.7" stroke-dasharray="5 3"/><text x="799" y="562" font-size="14">old H boundary and corners</text>
+<text x="45" y="604" font-size="14" fill="#4d6064">All five bodies are simple disks on both sides. The entire old H is covered on both sides. Yellow gaps elsewhere prevent a full dissection.</text></g></svg>
