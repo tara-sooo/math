@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 620"><title>True standard-H patch transport at phase 39/50: verified partial exchange</title><rect width="1240" height="620" fill="#f9faf6"/><g font-family="DejaVu Sans,sans-serif" fill="#183643">
+<text x="45" y="49" font-size="29" font-weight="700">One H patch returns point for point</text><text x="46" y="84" font-size="16">row 7 / phase 39/50 / selector 014 · twelve transports · verified partial exchange, not a nine-piece dissection</text>
+<path d="M45 104H1195" stroke="#8b9c9a"/>
+<polygon points="465.569,255.145 428.844,142.117 407.048,142.117" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="408.704,320.813 330.232,270.577 237.155,266.307 154.413,309.147" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="330.232,270.577 287.391,187.835 237.155,266.307" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="406.531,368.173 502.294,368.173 465.569,255.145 458.940,242.341 408.704,320.813" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="408.704,320.813 458.940,242.341 407.048,142.117 289.488,142.117 287.391,187.835 330.232,270.577" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="117.706,368.173 406.531,368.173 408.704,320.813 137.142,308.355" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="237.155,266.307 287.391,187.835 289.488,142.117 191.156,142.117 137.142,308.355 154.413,309.147" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="318.400,423.542 259.116,470.913 310.000,507.883 329.091,494.012" fill="#f7dba5" stroke="#597379" stroke-width="1.4"/>
+<polygon points="318.400,423.542 310.000,368.173 117.706,368.173 259.116,470.913" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="310.000,368.173 329.091,494.012 502.294,368.173" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="280.864,486.714 290.841,493.963 291.597,492.030 280.440,483.925" fill="#d94539" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="272.819,346.169 284.850,352.908 286.289,351.412 275.529,345.385" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="352.986,441.128 357.247,428.013 355.499,426.894 351.688,438.622" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="189.526,392.374 203.220,393.994 203.977,392.062 191.730,390.613" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="394.879,418.476 403.936,410.106 402.188,408.987 392.061,418.347" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="244.263,385.918 230.568,384.298 229.812,386.231 242.059,387.680" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="437.321,391.267 428.264,399.638 430.012,400.757 440.139,391.397" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="254.885,465.358 244.908,458.109 244.152,460.041 255.309,468.147" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="247.970,329.949 235.938,323.211 234.500,324.706 245.259,330.733" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="341.927,468.664 337.666,481.779 339.413,482.898 343.224,471.169" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="384.864,319.720 393.920,311.349 392.172,310.230 382.045,319.590" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="209.045,358.290 218.101,349.919 216.353,348.801 206.226,358.161" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<text x="310" y="532" text-anchor="middle" font-size="16">PENTAGON SOURCE</text>
+<polygon points="880.622,486.380 956.013,394.510 944.261,376.153" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="1047.279,197.721 966.587,151.133 873.413,151.133 792.721,197.721" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="1093.867,278.413 1047.279,197.721 1000.692,278.413" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="1007.645,475.162 956.013,394.510 880.622,486.380 873.413,498.867 966.587,498.867" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="1093.867,278.413 1000.692,278.413 944.261,376.153 1007.645,475.162 1047.279,452.279 1093.867,371.587" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="965.153,218.677 832.355,475.162 873.413,498.867 1009.336,263.440" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="746.133,371.587 792.721,452.279 832.355,475.162 877.567,387.840 754.778,263.440 746.133,278.413" fill="#d4dbe0" stroke="#597379" stroke-width="1.4"/>
+<polygon points="976.003,197.721 965.153,218.677 1009.336,263.440 1047.279,197.721" fill="#f7dba5" stroke="#597379" stroke-width="1.4"/>
+<polygon points="754.778,263.440 877.567,387.840 848.724,197.721 792.721,197.721" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="877.567,387.840 976.003,197.721 848.724,197.721" fill="#dcebe3" stroke="#597379" stroke-width="1.4"/>
+<polygon points="913.374,366.539 901.858,374.125 902.525,376.090 912.823,369.306" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="924.629,228.370 913.605,233.897 914.973,235.457 927.301,229.277" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="844.277,318.019 841.008,306.128 839.211,307.166 842.867,320.462" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="910.639,271.327 902.904,282.744 904.272,284.304 911.190,274.094" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="839.628,267.819 842.898,279.710 844.695,278.673 841.039,265.376" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="891.205,322.904 898.940,311.488 897.572,309.927 890.654,320.137" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="758.084,266.789 767.771,276.604 769.568,275.566 760.905,266.789" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="939.203,351.930 950.719,344.344 950.052,342.379 939.753,349.163" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="955.539,215.120 966.563,209.593 965.195,208.033 952.867,214.213" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="819.407,197.721 809.720,187.906 807.923,188.944 816.586,197.721" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="931.932,304.332 935.202,316.223 936.999,315.186 933.343,301.889" fill="#535b94" stroke="#23323b" stroke-width="0.8"/>
+<polygon points="993.274,244.308 983.586,234.494 981.789,235.531 990.452,244.308" fill="#d94539" stroke="#23323b" stroke-width="0.8"/>
+<text x="920" y="532" text-anchor="middle" font-size="16">DODECAGON TARGET</text>
+<path d="M45 550H1195" stroke="#8b9c9a"/>
+<text x="46" y="578" font-size="15">Red: the corresponding start/finish patch. Indigo: all intermediate transfers, drawn at their exact relative positions.</text>
+<text x="46" y="601" font-size="15">The red quadrilateral is 0.8604105% of the old H. This is a strictly verified partial matching, not completion.</text>
+</g></svg>

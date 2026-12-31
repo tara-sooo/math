@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480"><defs><pattern id="gap" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="7" height="7" fill="#f8d4d6"/><path d="M0 0V7" stroke="#b5284a" stroke-width="3"/></pattern></defs><rect width="900" height="480" fill="#fbfaf6"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#233546"><text x="28" y="36" font-size="23" font-weight="700">Nine whole pieces, with an uncovered gap</text><text x="28" y="66" font-size="15">After three updates in layout 7201, every color is a single Jordan polygon on each side.</text></g>
+<polygon fill="url(#gap)" stroke="none" points="60.0963,296.7780 215.0000,409.3222 369.9037,296.7780 310.7358,114.6778 119.2642,114.6778"/>
+<polygon fill="#d88e75" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="340.3197,205.7279 323.6403,154.3940 318.4213,163.4335"/>
+<polygon fill="#6c9fb6" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="285.8356,241.8712 222.6220,201.4030 147.6434,197.9632 80.9901,232.4736"/>
+<polygon fill="#dcb266" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="188.1116,134.7497 147.6434,197.9632 222.6220,201.4030 294.5933,204.7048 309.1999,205.3749 317.4481,192.4909 303.3724,189.4990 318.4213,163.4335 323.6403,154.3940 310.7358,114.6778 293.1776,114.6778 226.8783,114.6778"/>
+<polygon fill="#6a9290" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="283.3167,296.7780 369.9037,296.7780 340.3197,205.7279 326.3038,178.6577 285.8356,241.8712"/>
+<polygon fill="#87b694" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="60.0963,296.7780 283.3167,296.7780 285.8356,241.8712 80.9901,232.4736"/>
+<polygon fill="#c88a9f" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="147.6434,197.9632 188.1116,134.7497 189.0325,114.6778 119.2642,114.6778 80.9901,232.4736"/>
+<polygon fill="#decaa0" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="218.9366,322.7257 160.2994,369.5799 215.0000,409.3222 230.3792,398.1486"/>
+<polygon fill="#9290bc" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="218.9366,322.7257 215.0000,296.7780 60.0963,296.7780 160.2994,369.5799"/>
+<polygon fill="#8eacc7" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="215.0000,296.7780 230.3792,398.1486 369.9037,296.7780"/>
+<polygon fill="none" stroke="#1c3140" stroke-width="1.8" points="60.0963,296.7780 215.0000,409.3222 369.9037,296.7780 310.7358,114.6778 119.2642,114.6778"/>
+<polygon fill="url(#gap)" stroke="none" points="632.4712,402.0592 707.5288,402.0592 772.5305,364.5305 810.0592,299.5288 810.0592,224.4712 772.5305,159.4695 707.5288,121.9408 632.4712,121.9408 567.4695,159.4695 529.9408,224.4712 529.9408,299.5288 567.4695,364.5305"/>
+<polygon fill="#d88e75" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="647.7130,375.6598 681.9536,333.9349 671.5266,334.4133"/>
+<polygon fill="#6c9fb6" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="772.5305,159.4695 707.5288,121.9408 632.4712,121.9408 567.4695,159.4695"/>
+<polygon fill="#dcb266" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="810.0592,224.4712 772.5305,159.4695 735.0017,224.4712 698.9782,286.8658 691.6672,299.5288 699.3162,312.7772 708.4449,301.6532 724.6726,327.0017 730.3003,335.7926 771.5028,342.5939 779.5758,327.0017 810.0592,268.1260"/>
+<polygon fill="#6a9290" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="755.1295,374.5770 708.4449,301.6532 647.7130,375.6598 632.4712,402.0592 707.5288,402.0592"/>
+<polygon fill="#87b694" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="687.5042,176.3507 584.8705,374.5770 632.4712,402.0592 735.0017,224.4712"/>
+<polygon fill="#c88a9f" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="529.9408,299.5288 567.4695,364.5305 584.8705,374.5770 616.9490,312.6207 529.9408,224.4712"/>
+<polygon fill="#decaa0" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="696.2446,159.4695 687.5042,176.3507 735.0017,224.4712 772.5305,159.4695"/>
+<polygon fill="#9290bc" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="529.9408,224.4712 616.9490,312.6207 593.7141,159.4695 567.4695,159.4695"/>
+<polygon fill="#8eacc7" stroke="#354e59" stroke-width="1.2" stroke-linejoin="round" points="616.9490,312.6207 696.2446,159.4695 593.7141,159.4695"/>
+<polygon fill="none" stroke="#1c3140" stroke-width="1.8" points="632.4712,402.0592 707.5288,402.0592 772.5305,364.5305 810.0592,299.5288 810.0592,224.4712 772.5305,159.4695 707.5288,121.9408 632.4712,121.9408 567.4695,159.4695 529.9408,224.4712 529.9408,299.5288 567.4695,364.5305"/>
+<rect x="35" y="437" width="23" height="19" fill="url(#gap)"/><text x="69" y="452" font-family="DejaVu Sans,sans-serif" font-size="15" fill="#243444">Still uncovered in each parent: area 0.111010530755 (parent area 3). Not a dissection.</text></svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 654" width="1270" height="654">
+<title>Exact cyclic exchange of a regular hexagonal patch in the pentagon–dodecagon problem; not a complete nine-piece dissection.</title>
+<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff3d4"/><path d="M-2 2L2 -2M0 10L10 0M8 12L12 8" stroke="#eadab2" stroke-width="1.1"/></pattern></defs>
+<rect width="1270" height="654" fill="#fafaf6"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#162c35">
+<text x="52" y="53" font-size="31" font-weight="700">A regular hexagon returns to the same part of H</text>
+<text x="53" y="86" font-size="17">Pentagon to dodecagon · layout 7201 / 013 · verified partial exchange, not a nine-piece dissection</text>
+<path d="M52 109H1217" stroke="#879a9b" stroke-width="1.3"/>
+<polygon points="491.162,265.981 453.825,151.069 431.666,151.069" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="422.399,311.596 342.620,260.522 247.991,256.181 163.870,299.736" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#cedfee"/>
+<polygon points="342.620,260.522 299.065,176.401 247.991,256.181" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#7b68aa"/>
+<polygon points="419.220,380.892 528.499,380.892 491.162,265.981 473.473,231.816 422.399,311.596" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="422.399,311.596 473.473,231.816 431.666,151.069 300.227,151.069 299.065,176.401 342.620,260.522" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="137.501,380.892 419.220,380.892 422.399,311.596 163.870,299.736" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#c1d5cb"/>
+<polygon points="247.991,256.181 299.065,176.401 300.227,151.069 212.175,151.069 163.870,299.736" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="337.968,413.640 263.964,472.773 333.000,522.931 352.410,508.829" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="url(#hatch)"/>
+<polygon points="337.968,413.640 333.000,380.892 137.501,380.892 263.964,472.773" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#b8cebc"/>
+<polygon points="333.000,380.892 352.410,508.829 528.499,380.892" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#eea454"/>
+<text x="294.22" y="282.01" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">B</text>
+<text x="296.56" y="231.03" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#fff">C</text>
+<text x="285.75" y="343.28" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">F</text>
+<text x="321.84" y="479.54" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">H</text>
+<text x="268.11" y="412.05" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">I</text>
+<text x="404.64" y="423.54" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">J</text>
+<polygon points="326.386,470.714 337.146,474.925 346.172,467.712 344.439,456.289 333.679,452.079 324.653,459.291" fill="#ec7f22" stroke="#192a39" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="335.41" y="463.50" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="600" fill="white">J</text>
+<polygon points="302.508,286.063 296.278,295.794 301.590,306.054 313.132,306.583 319.361,296.853 314.049,286.593" fill="#663392" stroke="#192a39" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="307.82" y="296.32" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="600" fill="white">C</text>
+<polygon points="337.968,413.640 263.964,472.773 333.000,522.931 352.410,508.829" fill="none" stroke="#a57618" stroke-width="2.0" stroke-dasharray="4 3"/>
+<text x="333.00" y="543.00" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="600" fill="#203b44">PENTAGON · source</text>
+<polygon points="902.872,480.446 979.520,387.045 967.573,368.382" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="1060.401,207.599 978.364,160.236 883.636,160.236 801.599,207.599" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#cedfee"/>
+<polygon points="1107.764,289.636 1060.401,207.599 1013.037,289.636" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#7b68aa"/>
+<polygon points="1038.439,479.080 979.520,387.045 902.872,480.446 883.636,513.764 978.364,513.764" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="1107.764,289.636 1013.037,289.636 967.573,368.382 1038.439,479.080 1060.401,466.401 1107.764,384.364" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="953.091,228.905 823.561,479.080 883.636,513.764 1013.037,289.636" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#c1d5cb"/>
+<polygon points="754.236,384.364 801.599,466.401 823.561,479.080 864.046,400.887 754.236,289.636" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#dee0dc"/>
+<polygon points="964.122,207.599 953.091,228.905 1013.037,289.636 1060.401,207.599" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="url(#hatch)"/>
+<polygon points="754.236,289.636 864.046,400.887 834.722,207.599 801.599,207.599" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#b8cebc"/>
+<polygon points="864.046,400.887 964.122,207.599 834.722,207.599" stroke="#526268" stroke-width="1.35" stroke-linejoin="round" fill="#eea454"/>
+<text x="931.00" y="183.92" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">B</text>
+<text x="1060.40" y="262.29" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#fff">C</text>
+<text x="918.33" y="377.85" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">F</text>
+<text x="997.66" y="233.43" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">H</text>
+<text x="813.65" y="276.43" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">I</text>
+<text x="887.63" y="272.03" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="600" fill="#1b444c">J</text>
+<polygon points="910.982,187.588 905.205,197.594 910.982,207.599 922.535,207.599 928.312,197.594 922.535,187.588" fill="#ec7f22" stroke="#192a39" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="916.76" y="197.59" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="600" fill="white">J</text>
+<polygon points="1023.040,217.605 1017.263,207.599 1005.709,207.599 999.933,217.605 1005.709,227.611 1017.263,227.611" fill="#663392" stroke="#192a39" stroke-width="1.8" stroke-linejoin="round"/>
+<text x="1011.49" y="217.61" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="600" fill="white">C</text>
+<polygon points="964.122,207.599 953.091,228.905 1013.037,289.636 1060.401,207.599" fill="none" stroke="#a57618" stroke-width="2.0" stroke-dasharray="4 3"/>
+<text x="931.00" y="543.00" text-anchor="middle" dominant-baseline="middle" font-size="18" font-weight="600" fill="#203b44">DODECAGON · target</text>
+<path d="M52 573H1217" stroke="#a1aeac"/>
+<text x="53" y="606" font-size="16">H start → J motion → old B → C motion → H finish. The return is −60°. The sixfold overlap is a regular hexagon.</text>
+<text x="53" y="633" font-size="16">H matched: 7.0452392%. B, F, I and J remain disks; C has two disjoint components. The unfilled H is hatched.</text>
+</g></svg>
