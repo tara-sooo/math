@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 360" height="360" width="690"><rect width="100%" height="100%" fill="#fdfcf8"/>
+<g font-family="sans-serif" fill="#202a36" text-anchor="middle"><text x="170" y="29" font-size="18">Regular dodecagon</text><text x="515" y="29" font-size="18">Regular pentagon</text>
+<polygon points="232.500,290.253 252.517,270.236 288.757,158.701 286.951,151.960 159.954,59.692 156.646,60.578 156.646,303.422 170.000,307.000" fill="#88c999" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>1</title></polygon>
+<polygon points="156.646,303.422 156.646,60.578 107.500,73.747 61.747,119.500 45.000,182.000 54.893,218.921 98.962,230.730 144.716,276.483 151.569,302.061" fill="#9bbbe5" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>2</title></polygon>
+<polygon points="288.757,158.701 252.517,270.236 267.414,255.339 277.815,216.521 288.655,205.682 295.000,182.000" fill="#dbbe84" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>3</title></polygon>
+<polygon points="159.954,59.692 286.951,151.960 278.253,119.500 232.500,73.747 170.000,57.000" fill="#bd9bd4" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>4</title></polygon>
+<polygon points="278.253,244.500 288.655,205.682 277.815,216.521 267.414,255.339" fill="#fff4ef" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>L1</title></polygon>
+<polygon points="151.569,302.061 144.716,276.483 98.962,230.730 54.893,218.921 61.747,244.500 107.500,290.253" fill="#ffe0d5" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>L2</title></polygon>
+<text x="213.00" y="200.23" fill="#233445" font-size="13" dominant-baseline="central">1</text>
+<text x="108.63" y="196.38" fill="#233445" font-size="13" dominant-baseline="central">2</text>
+<text x="278.36" y="214.75" fill="#233445" font-size="13" dominant-baseline="central">3</text>
+<text x="225.53" y="92.38" fill="#233445" font-size="13" dominant-baseline="central">4</text>
+<polygon points="590.854,280.180 610.871,260.163 647.111,148.628 645.305,141.887 518.308,49.618 515.000,50.505 515.000,293.349 528.354,296.927" fill="#88c999" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>1</title></polygon>
+<polygon points="509.923,56.446 503.069,82.024 457.316,127.778 413.247,139.586 403.354,176.507 420.101,239.007 465.854,284.761 515.000,297.929 515.000,55.086" fill="#9bbbe5" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>2</title></polygon>
+<polygon points="437.285,273.528 430.940,249.847 420.101,239.007 409.699,200.189 394.802,185.292 431.042,296.827" fill="#dbbe84" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>3</title></polygon>
+<polygon points="394.816,144.524 457.316,127.778 503.069,82.024 511.767,49.564 384.770,141.833" fill="#bd9bd4" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>4</title></polygon>
+<polygon points="432.469,301.219 597.531,301.219 610.871,260.163 590.854,280.180 528.354,296.927 515.000,293.349 515.000,297.929 465.854,284.761 430.940,249.847 437.285,273.528 431.042,296.827" fill="#fff4ef" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>G1</title></polygon>
+<polygon points="394.802,185.292 409.699,200.189 403.354,176.507 413.247,139.586 394.816,144.524 384.770,141.833 381.462,144.236" fill="#ffe0d5" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>G2</title></polygon>
+<polygon points="511.767,49.564 509.923,56.446 515.000,55.086 515.000,50.505 518.308,49.618 515.000,47.215" fill="#ffc6b3" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>G3</title></polygon>
+<polygon points="645.305,141.887 647.111,148.628 648.538,144.236" fill="#ffad94" stroke="#263749" stroke-width="1.4" stroke-linejoin="round"><title>G4</title></polygon>
+<text x="571.35" y="190.16" fill="#233445" font-size="13" dominant-baseline="central">1</text>
+<text x="466.98" y="162.12" fill="#233445" font-size="13" dominant-baseline="central">2</text>
+<text x="420.64" y="240.78" fill="#233445" font-size="13" dominant-baseline="central">3</text>
+<text x="450.35" y="109.14" fill="#233445" font-size="13" dominant-baseline="central">4</text>
+<text x="345" y="342" font-size="13">Same labels: verified congruent pieces. Warm shading: material still to dissect.</text></g></svg>
