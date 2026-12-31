@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 642"><rect width="1060" height="642" fill="#fffdf8"/><g font-family="system-ui, sans-serif" fill="#233143"><text x="42" y="53" font-size="29" font-weight="700">One new shared piece at the H/J hinge</text><text x="44" y="83" font-size="16">156° rotation • five moving pieces packed only partially • not a nine-piece dissection</text>
+<path d="M 122.07 146.89 L 409.93 146.89 L 498.89 420.67 L 266.00 589.87 L 33.11 420.67 Z" fill="#f9faf9" stroke="#263645" stroke-width="2.7" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 383.54 146.89 L 409.93 146.89 L 454.41 283.78 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 81.82 357.40 L 182.03 305.51 L 294.76 310.68 L 389.79 371.53 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 182.03 305.51 L 242.87 210.47 L 294.76 310.68 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 389.79 371.53 L 450.64 276.49 L 454.41 283.78 L 498.89 420.67 L 387.54 420.67 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 294.76 310.68 L 242.87 210.47 L 245.79 146.89 L 383.54 146.89 L 450.64 276.49 L 389.79 371.53 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 54.08 356.12 L 389.79 371.53 L 387.54 420.67 L 33.11 420.67 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 81.82 357.40 L 54.08 356.12 L 122.07 146.89 L 245.79 146.89 L 242.87 210.47 L 182.03 305.51 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 289.12 573.08 L 266.00 589.87 L 211.09 549.98 L 277.56 496.87 Z" fill="#f7e6c2" stroke="#ceac71" stroke-width="0.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 211.09 549.98 L 33.11 420.67 L 266.00 420.67 L 277.56 496.87 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 498.89 420.67 L 289.12 573.08 L 266.00 420.67 Z" fill="#f7e6c2" stroke="#ceac71" stroke-width="0.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 223.49 558.99 L 225.66 538.35 L 241.87 525.39 L 290.80 544.55 L 298.11 420.67 L 372.52 420.67 L 412.63 483.34 L 289.12 573.08 L 260.45 585.84 Z" fill="#168471" stroke="#0b5249" stroke-width="1.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 289.12 573.08 L 266.00 589.87 L 211.09 549.98 L 277.56 496.87 Z" fill="none" stroke="#9d632b" stroke-width="1.05" stroke-dasharray="4 3" stroke-linejoin="round"/>
+<path d="M 498.89 420.67 L 289.12 573.08 L 266.00 420.67 Z" fill="none" stroke="#9d632b" stroke-width="1.05" stroke-dasharray="4 3" stroke-linejoin="round"/>
+<path d="M 122.07 146.89 L 409.93 146.89 L 498.89 420.67 L 266.00 589.87 L 33.11 420.67 Z" fill="none" stroke="#34474d" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<circle cx="289.12" cy="573.08" r="4.5" fill="#b82243" stroke="white" stroke-width="1.7"/>
+<text x="266" y="605" text-anchor="middle" font-size="19">Pentagon</text>
+<path d="M 643.85 499.15 L 587.43 401.42 L 587.43 288.58 L 643.85 190.85 L 741.58 134.43 L 854.42 134.43 L 952.15 190.85 L 1008.57 288.58 L 1008.57 401.42 L 952.15 499.15 L 854.42 555.57 L 741.58 555.57 Z" fill="#f9faf9" stroke="#263645" stroke-width="2.7" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 822.76 414.96 L 836.99 437.19 L 745.68 548.46 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 643.85 190.85 L 741.58 134.43 L 854.42 134.43 L 952.15 190.85 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 895.73 288.58 L 952.15 190.85 L 1008.57 288.58 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 854.42 555.57 L 741.58 555.57 L 745.68 548.46 L 836.99 437.19 L 897.03 530.97 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 1008.57 401.42 L 952.15 499.15 L 897.03 530.97 L 822.76 414.96 L 895.73 288.58 L 1008.57 288.58 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 909.61 264.53 L 741.58 555.57 L 698.97 530.97 L 861.93 216.23 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 587.43 288.58 L 601.31 264.53 L 755.86 421.11 L 698.97 530.97 L 643.85 499.15 L 587.43 401.42 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 952.15 190.85 L 909.61 264.53 L 861.93 216.23 L 875.07 190.85 Z" fill="#f7e6c2" stroke="#ceac71" stroke-width="0.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 643.85 190.85 L 720.93 190.85 L 755.86 421.11 L 601.31 264.53 Z" fill="#e3e8e8" stroke="#b1bfc0" stroke-width="1" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 720.93 190.85 L 875.07 190.85 L 755.86 421.11 Z" fill="#f7e6c2" stroke="#ceac71" stroke-width="0.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 918.93 248.39 L 898.85 253.63 L 861.93 216.23 L 804.88 326.43 L 736.90 296.16 L 725.74 222.59 L 875.07 190.85 L 906.46 190.85 L 929.31 230.42 Z" fill="#168471" stroke="#0b5249" stroke-width="1.8" stroke-dasharray="" stroke-linejoin="round"/>
+<path d="M 952.15 190.85 L 909.61 264.53 L 861.93 216.23 L 875.07 190.85 Z" fill="none" stroke="#9d632b" stroke-width="1.05" stroke-dasharray="4 3" stroke-linejoin="round"/>
+<path d="M 720.93 190.85 L 875.07 190.85 L 755.86 421.11 Z" fill="none" stroke="#9d632b" stroke-width="1.05" stroke-dasharray="4 3" stroke-linejoin="round"/>
+<path d="M 643.85 499.15 L 587.43 401.42 L 587.43 288.58 L 643.85 190.85 L 741.58 134.43 L 854.42 134.43 L 952.15 190.85 L 1008.57 288.58 L 1008.57 401.42 L 952.15 499.15 L 854.42 555.57 L 741.58 555.57 Z" fill="none" stroke="#34474d" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<circle cx="875.07" cy="190.85" r="4.5" fill="#b82243" stroke="white" stroke-width="1.7"/>
+<text x="798" y="605" text-anchor="middle" font-size="19">Dodecagon</text>
+</g><g font-family="system-ui,sans-serif" font-size="12" fill="#647174"><text x="530" y="626" text-anchor="middle">Green: the same Jordan polygon (area 0.29586704). Ochre: material still unassigned within old H and J.</text></g></svg>
