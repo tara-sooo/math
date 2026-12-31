@@ -1,0 +1,24 @@
+# A110312 の厳密一般公式を目指す研究
+
+2026年12月31日開始。専用ブランチ `research/a110312-exact-formula`。分岐元は [main の固定時点](https://github.com/tara-sooo/math/commit/1fff4c3f131b37638b8ab8e79d263e11f73c9175)。
+
+## 最終目標
+
+各整数 $n\ge3$ について、正 $n$ 角形と等面積の正方形の最小分割数 $a(n)$ を決める厳密な一般公式を与え、全域で最小性を証明する。ピースは非退化な単純閉多角形領域で、各ピースに独立の鏡映を許す。両配置とも厳密な閉被覆で、内部は対ごとに交わらない。切断線の折れ数には上限を設けない。
+
+[OEIS A110312](https://oeis.org/A110312) の表には予想値が含まれる。各辺数での達成例とそれ未満の全候補の排除を区別する。一般の下界、漸近式、個別の最小値、手法を制限した最小値は途中の成果として扱う。
+
+## 出発点と研究順
+
+1. [当初の構成案](SEED.md) を精査し、奇数辺を含む $a(n)=n/4+O(\log n)$ を証明する。
+2. $a(n)-n/4$ が有界かを調べる。異なる大きさのピースを同じ切断線でまとめる構成と、余分なピースを強制する下界の両面を調べる。
+3. $a(6),a(8),a(12)$ の各一枚差を詰める。特に $a(4j)=j+2$ の達成条件を無限族で検討する。
+4. 最小値を左右する構造を特定し、厳密一般公式と一致する構成・下界を得る。
+
+## 参照する既存研究
+
+- [一般下界、Round 03 §7](https://github.com/tara-sooo/math/blob/cc67fc2ec9411ba628c603bdaa72fcf87f6041da/research/regular-polygon-dissection-bounds/ROUND-03.md) — $4j$ 辺で $k=j+2$ のとき外周追加分点数 $W\le8$。
+- [統合研究、Round 01](https://github.com/tara-sooo/math/blob/40b63e60e783561baaaf989e479ccf9580f3d761/research/regular-polygon-dissection-method-integration/ROUND-01.md) — Jordan 版の下界と等号条件。
+- [CORE-J3 の Lean 検証記録](https://github.com/tara-sooo/math/blob/4f2a75a094827ea4fc7dca669f79f55d7a34d55f/research/regular-polygon-jordan-lean/README.md) — 異なる正多角形間の一様下界4。
+- [構成研究、Round 01](https://github.com/tara-sooo/math/blob/2f7c7e546cf7ef506cc49b1693ab7b5e91772cb3/research/regular-polygon-dissection-constructions/ROUND-01.md) — (4,6), (4,8), (4,12) の既存上界と限定探索。
+- [正30角形・正60角形の図と座標](https://github.com/tara-sooo/math/tree/f848f08c254da1c46e5df7cd4f109a59f1c1cb98/research/regular-polygon-record-hunt/candidate-30-60) — 外周のレンズと櫛状の切断の着想。57枚候補の合同性は本研究で仮定しない。
