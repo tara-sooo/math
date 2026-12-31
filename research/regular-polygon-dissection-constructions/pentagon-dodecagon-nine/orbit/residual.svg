@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="815" viewBox="0 0 1340 815">
+<title>正五角形と正十二角形の9ピース探索　元の10枚と切り直す領域</title>
+<rect width="1340" height="815" fill="#f9faf8"/>
+<g font-family="Noto Sans CJK JP, sans-serif" fill="#142d40">
+<text x="54.0" y="50.0" font-size="32" text-anchor="start" font-weight="700" fill="#142d40">正五角形と正十二角形の9ピース探索</text>
+<text x="54.0" y="91.0" font-size="21" text-anchor="start" font-weight="500" fill="#142d40">元の10枚のうち4枚を固定し、残る6枚分の領域を5枚で埋める問題です。</text>
+<text x="1286.0" y="50.0" font-size="21" text-anchor="end" font-weight="600" fill="#375869">配置 7101</text>
+<text x="1286.0" y="91.0" font-size="19" text-anchor="end" font-weight="500" fill="#375869">位相  3/4</text>
+<path d="M54 118H1286" stroke="#bfcbd0" stroke-width="1.5"/>
+<polygon points="106.4273,461.6862 350.0000,638.6521 593.5727,461.6862 500.5362,175.3493 199.4638,175.3493" fill="#c9eee2" stroke="none" stroke-linejoin="round" stroke-width="0" />
+<polygon points="479.4722,410.2876 380.0743,346.6548 262.1768,341.2461 157.3702,395.5107" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="380.0743,346.6548 325.8097,241.8482 262.1768,341.2461" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="106.4273,461.6862 477.1142,461.6862 479.4722,410.2876 128.3614,394.1799" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="362.0912,541.3844 292.5757,596.9309 350.0000,638.6521 374.1824,621.0826" fill="#ffbf78" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="362.0912,541.3844 350.0000,461.6862 106.4273,461.6862 292.5757,596.9309" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="350.0000,461.6862 374.1824,621.0826 593.5727,461.6862" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="547.0545,318.5178 500.5362,175.3493 472.9276,175.3493" fill="#5885a2" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="477.1142,461.6862 593.5727,461.6862 547.0545,318.5178 543.1050,310.8898 479.4722,410.2876" fill="#395c79" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="479.4722,410.2876 543.1050,310.8898 472.9276,175.3493 328.8604,175.3493 325.8097,241.8482 380.0743,346.6548" fill="#315269" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="262.1768,341.2461 325.8097,241.8482 328.8604,175.3493 199.4638,175.3493 128.3614,394.1799 157.3702,395.5107" fill="#426f89" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="479.4722,410.2876 380.0743,346.6548 325.8097,241.8482 262.1768,341.2461 157.3702,395.5107 128.3614,394.1799 106.4273,461.6862 350.0000,638.6521 593.5727,461.6862 477.1142,461.6862" fill="none" stroke="#167b68" stroke-linejoin="round" stroke-width="3.2" />
+<polygon points="106.4273,461.6862 350.0000,638.6521 593.5727,461.6862 500.5362,175.3493 199.4638,175.3493" fill="none" stroke="#152d40" stroke-linejoin="round" stroke-width="2.35" />
+<path d="M506.84 223.07 L561 180" fill="none" stroke="#122f42" stroke-width="1.6"/><circle cx="506.8394185705306" cy="223.0721277751551" r="3.2" fill="#f9faf8" stroke="#122f42"/>
+<text x="576.0" y="187.0" font-size="22" text-anchor="middle" font-weight="700" fill="#142d40">A</text>
+<text x="319.8" y="380.4" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">B</text>
+<text x="322.7" y="316.9" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">C</text>
+<text x="528.1" y="399.6" font-size="22" text-anchor="middle" font-weight="700" fill="white">D</text>
+<text x="421.7" y="283.7" font-size="22" text-anchor="middle" font-weight="700" fill="white">E</text>
+<text x="297.8" y="439.0" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">F</text>
+<text x="233.7" y="294.2" font-size="22" text-anchor="middle" font-weight="700" fill="white">G</text>
+<text x="344.7" y="606.5" font-size="22" text-anchor="middle" font-weight="700" fill="#763500">H</text>
+<text x="277.8" y="522.4" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">I</text>
+<text x="439.3" y="521.8" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">J</text>
+<polygon points="927.9893,627.2311 1046.0107,627.2311 1148.2203,568.2203 1207.2311,466.0107 1207.2311,347.9893 1148.2203,245.7797 1046.0107,186.7689 927.9893,186.7689 825.7797,245.7797 766.7689,347.9893 766.7689,466.0107 825.7797,568.2203" fill="#c9eee2" stroke="none" stroke-linejoin="round" stroke-width="0" />
+<polygon points="1148.2203,245.7797 1046.0107,186.7689 927.9893,186.7689 825.7797,245.7797" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="1207.2311,347.9893 1148.2203,245.7797 1089.2096,347.9893" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="1053.8667,272.3238 883.4300,601.5048 927.9893,627.2311 1103.7293,322.8405" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="1067.6102,245.7797 1053.8667,272.3238 1103.7293,322.8405 1148.2203,245.7797" fill="#ffbf78" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="781.2886,322.8405 942.9247,486.5967 906.3898,245.7797 825.7797,245.7797" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="942.9247,486.5967 1067.6102,245.7797 906.3898,245.7797" fill="none" stroke="#477c79" stroke-linejoin="round" stroke-width="1.45" stroke-dasharray="6 5"/>
+<polygon points="932.2842,619.7921 1027.7799,503.4232 1012.8943,480.1712" fill="#5885a2" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="1090.5700,601.5048 1027.7799,503.4232 932.2842,619.7921 927.9893,627.2311 1046.0107,627.2311" fill="#395c79" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="1207.2311,347.9893 1089.2096,347.9893 1012.8943,480.1712 1090.5700,601.5048 1148.2203,568.2203 1207.2311,466.0107" fill="#315269" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="766.7689,466.0107 825.7797,568.2203 883.4300,601.5048 942.9247,486.5967 781.2886,322.8405 766.7689,347.9893" fill="#426f89" stroke="#17354c" stroke-linejoin="round" stroke-width="1.7" />
+<polygon points="1148.2203,245.7797 1046.0107,186.7689 927.9893,186.7689 825.7797,245.7797 781.2886,322.8405 942.9247,486.5967 883.4300,601.5048 927.9893,627.2311 1089.2096,347.9893 1207.2311,347.9893" fill="none" stroke="#167b68" stroke-linejoin="round" stroke-width="3.2" />
+<polygon points="927.9893,627.2311 1046.0107,627.2311 1148.2203,568.2203 1207.2311,466.0107 1207.2311,347.9893 1148.2203,245.7797 1046.0107,186.7689 927.9893,186.7689 825.7797,245.7797 766.7689,347.9893 766.7689,466.0107 825.7797,568.2203" fill="none" stroke="#152d40" stroke-linejoin="round" stroke-width="2.35" />
+<path d="M990.99 534.46 L828 642" fill="none" stroke="#122f42" stroke-width="1.6"/><circle cx="990.9861219905375" cy="534.4621785219612" r="3.2" fill="#f9faf8" stroke="#122f42"/>
+<text x="814.0" y="649.0" font-size="22" text-anchor="middle" font-weight="700" fill="#142d40">A</text>
+<text x="987.0" y="223.3" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">B</text>
+<text x="1148.2" y="320.9" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">C</text>
+<text x="1004.9" y="602.8" font-size="22" text-anchor="middle" font-weight="700" fill="white">D</text>
+<text x="1125.9" y="475.6" font-size="22" text-anchor="middle" font-weight="700" fill="white">E</text>
+<text x="992.3" y="463.0" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">F</text>
+<text x="827.8" y="472.5" font-size="22" text-anchor="middle" font-weight="700" fill="white">G</text>
+<text x="1093.4" y="278.7" font-size="22" text-anchor="middle" font-weight="700" fill="#763500">H</text>
+<text x="864.1" y="332.2" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">I</text>
+<text x="972.3" y="333.1" font-size="22" text-anchor="middle" font-weight="700" fill="#134c43">J</text>
+<path d="M54 674H1286" stroke="#bfcbd0" stroke-width="1.5"/>
+<rect x="54" y="705" width="24" height="24" fill="#395c79" rx="3"/>
+<text x="90.0" y="725.0" font-size="20" text-anchor="start" font-weight="500" fill="#142d40">固定する4枚</text>
+<rect x="324" y="705" width="24" height="24" fill="#c9eee2" rx="3"/>
+<text x="360.0" y="725.0" font-size="20" text-anchor="start" font-weight="500" fill="#142d40">切り直す領域</text>
+<rect x="603" y="705" width="24" height="24" fill="#ffbf78" rx="3"/>
+<text x="639.0" y="725.0" font-size="20" text-anchor="start" font-weight="500" fill="#142d40">Hも切り直しに含め、元の移動は使わない</text>
+<text x="54.0" y="778.0" font-size="19" text-anchor="start" font-weight="500" fill="#41616e">破線は元の切れ目、緑の実線は切り直す領域の外周です。9枚解は未確認です。</text>
+</g></svg>

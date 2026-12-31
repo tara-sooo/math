@@ -9,6 +9,14 @@ The goal is a dissection into nine closed polygonal Jordan disks with disjoint i
 
 [Five-part dodecagon precursors](diagonals/FIVE.md) with at most one junction admit a stronger PT bound. A [separate test](ROSETTE.md) treats nonconvex patches of squares and triangles.
 
+## Recutting and reassembling the materials
+
+The [six-to-five search](orbit/README.md) leaves [11 motion tuples](orbit/pending.json) unresolved out of 180320 in 28 specific layouts. All keep A, D, E, G fixed and remove the old motion of H. The [diagram](orbit/residual.svg) shows the region to recut. For five to four using retained motions, all 143472 tuples in those layouts are excluded.
+
+The [three-to-two calculation](recut/README.md) allows arbitrary new motions, with seven cells fixed in both assemblies. All 3360 choices in the same 28 layouts are excluded. Separately, [free reassembly](puzzle/README.md) of all ten intact cells rules out a common rigid pair at every phase attaining ten in this short-period family. A [numerical search](puzzle/SCREEN.md) also tests higher cell counts and 410 additional splits.
+
+## Source and examples
+
 Gavin Theobald [shows a ten-piece example and asks for nine](https://www.gavin-theobald.uk/HTML/Pentagon.html#Dodecagon). His [PT construction](https://www.gavin-theobald.uk/HTML/PT-Dissections.html) motivates this calculation. The diagrams below are generated from the coordinates here.
 
 ![Ten-piece diagrams at a rational phase and an isolated contact](pt.svg)
