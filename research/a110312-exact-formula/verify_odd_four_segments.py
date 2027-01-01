@@ -68,7 +68,14 @@ def choices(i, j, lines):
 
 def feasible(rows):
     """Fourier-Motzkin elimination, keeping track of open bounds."""
-    rows = set(rows)
+    clean = set()
+    for r, d, s in rows:
+        if all(x == ZERO for x in r):
+            if sign(d) < int(s):
+                return False
+        else:
+            clean.add((r, d, s))
+    rows = clean
     while rows:
         width = len(next(iter(rows))[0])
         counts = []
@@ -104,6 +111,13 @@ def feasible(rows):
 def main():
     # Include both signs on each side. Only adjacent pairs are tested.
     base = tuple(constraints())
+    # Positive controls and the distinction between equality and strict bounds.
+    assert feasible(base)
+    assert feasible(base+(((ZERO,)*8, ZERO, False),))
+    assert not feasible(base+(((ZERO,)*8, ZERO, True),))
+    example = [(ROOT, ONE), (ONE, ROOT)]*2
+    for i in range(4):
+        assert any(feasible(base+(c,)) for c in choices(i, (i+1) % 4, example))
     total = 0
     for slopes in product((-1, 1), repeat=4):
         lines = [(ONE, (0, s)) if i % 2 else (ROOT, (s, 0))

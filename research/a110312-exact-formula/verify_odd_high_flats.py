@@ -289,6 +289,8 @@ EXPECTED = (
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O")
     print("corners flats annulus | orders color rims length parity roots diameter")
     assert len(W7 + W5) == len(EXPECTED)
     for profile, target in zip(W7 + W5, EXPECTED):
