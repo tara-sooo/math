@@ -1,4 +1,4 @@
-"""Check zero displacement in ROUND-06, section 4. Python 3.10+."""
+"""Check the twelve W=0 patterns, ROUND-06 and ROUND-10. Python 3.10+."""
 
 from itertools import product
 from verify_square import pairings
@@ -21,10 +21,10 @@ def linear(i, j, reverse, vec):
     return x, y
 
 
-def admissible(pairs):
+def admissible(pairs, group=WORD):
     es = edges(WORD)
     for base in product((-1, 0, 1), repeat=2):
-        signs = {"A": base}
+        signs = {min(group): base}
         valid = True
         for _ in WORD:
             for i, j, rev in pairs:
@@ -34,20 +34,23 @@ def admissible(pairs):
                             image = linear(k, l, rev, signs[x])
                             if signs.setdefault(y, image) != image:
                                 valid = False
-        assert len(signs) == 4
+        assert set(signs) == set(group)
         # The matrices are signed permutations, so coordinate signs are
         # propagated exactly. Only the inward weak inequalities are used.
-        if valid and all(s * (1 - 2*c) >= 0 for u in WORD
+        if valid and all(s * (1 - 2*c) >= 0 for u in group
                          for s, c in zip(signs[u], CORNERS[u])):
             yield base
 
 
 if __name__ == "__main__":
-    checked = 0
+    from collections import Counter
+
+    checked = Counter()
     for pairs in pairings(tuple(range(4))):
-        if len(components(WORD, pairs)) != 1:
-            continue
-        assert list(admissible(pairs)) == [(0, 0)]
-        checked += 1
-    assert checked == 5
-    print(checked, "one-circuit patterns, 9 sign pairs each; only zero remains")
+        groups = components(WORD, pairs)
+        for group in groups:
+            assert list(admissible(pairs, group)) == [(0, 0)]
+        checked[tuple(sorted(map(len, groups)))] += 1
+    assert checked == {(4,): 5, (1, 3): 4, (2, 2): 1, (1, 1, 2): 2}
+    print("patterns by circuit sizes:", dict(sorted(checked.items())))
+    print("only zero displacement on every circuit")
