@@ -1,4 +1,4 @@
-"""Finite checks for R78–82. Use Python 3.10+ without -O.
+"""Finite checks for R78–83. Use Python 3.10+ without -O.
 
 We check arithmetic, degree bounds and reduced length cases. We do not
 construct a dissection or verify the underlying geometric/topological lemmas.
@@ -209,6 +209,55 @@ def count_cases():
     print("R82 profiles", tested, "remaining", remaining)
 
 
+def last_profiles():
+    # R83. The diameter bound for the two owners of a reflected return.
+    D = Q(6, 5)
+    assert (D - 1)**2 + D**2 - 1 == Q(12, 25) < 1
+    # A nonzero support inside {l,l+1} invariant under q -> 1-q.
+    assert [l for l in range(-8, 9)
+            if {l, l+1} == {1-l, -l}] == [0]
+    # Four X steps with two different heights including the exterior one.
+    walks = 0
+    for steps in product((-1, 1), repeat=4):
+        if sum(steps):
+            continue
+        t = 0
+        levels = []
+        for step in steps:
+            levels.append(2*t + step)
+            t += step
+        if len(set(levels)) < 2:
+            continue
+        walks += 1
+        assert set(Counter(levels).values()) == {2}
+        assert 2 * (levels.count(levels[0]) - 1) < 4
+    assert walks == 4
+    # Adjacent pairs, 6,6,2,2. Name the two wide owners' occurrences
+    # 0,1 and 2,3 at one level. The narrow owner contributes 4,5.
+    # All H pairings must preserve direction, as do both S pairings.
+    def matchings(labels):
+        if not labels:
+            yield []
+            return
+        first = labels[0]
+        for j, second in enumerate(labels[1:], 1):
+            if first // 2 != second // 2:
+                for tail in matchings(labels[1:j] + labels[j+1:]):
+                    yield [(first, second)] + tail
+    checked = 0
+    for h in matchings(list(range(6))):
+        for s in matchings(list(range(4))):
+            same = {4}
+            for _ in range(6):
+                for i, j in h+s:
+                    if i in same or j in same:
+                        same.update((i,j))
+            assert 5 in same
+            checked += 1
+    assert checked == 16
+    print("R83 walks", walks, "paired direction constraints", checked)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions are required")
@@ -217,3 +266,4 @@ if __name__ == "__main__":
     angles()
     short_returns()
     count_cases()
+    last_profiles()
