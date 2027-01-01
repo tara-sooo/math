@@ -6,8 +6,9 @@ The schedule and family checks use integers, not this substitution.
 from collections import Counter
 from fractions import Fraction as Q
 from itertools import product
+from math import lcm
 
-from verify_lens_stack import add, area2, check_tiling, move, rectangle, trace
+from verify_lens_stack import add, area2, check_tiling, edges, move, rectangle, trace
 
 
 def vectors(k, m):
@@ -24,6 +25,93 @@ def vectors(k, m):
         assert x > 0 and y > 0 and x*x+y*y == d*d
         v[j], v[-j] = (x, y), (x, -y)
     return U, v
+
+
+def clip(poly, a, b, c):
+    """Intersect a convex polygon with a*x+b*y<=c."""
+    out = []
+    for p, q in edges(poly):
+        s = a*p[0]+b*p[1]-c
+        t = a*q[0]+b*q[1]-c
+        if s <= 0:
+            out.append(p)
+        if s*t < 0:
+            out.append(tuple(x+Q(s, s-t)*(y-x) for x, y in zip(p, q)))
+    if len(out) < 3 or area2(out) == 0:
+        return []
+    return out
+
+
+def rectangular_pieces(U, S, H, w):
+    """R87 section 1, inverse rotation and two independent foldings."""
+    assert S*S+H*H == U*U and 4*H < U and 3*U <= 4*w < 4*U
+    P = [(0, 0), (w, 0), (w+S, H), (S, H)]
+    src, dst = [], []
+    for j in range(3):
+        strip = clip(clip(P, -1, 0, -j*w), 1, 0, (j+1)*w)
+        for i in range(2):
+            part = (clip(strip, S, H, U*U) if not i else
+                    clip(strip, -S, -H, -U*U))
+            if not part:
+                continue
+            dst.append(move(part, (-j*w, 0)))
+            # The second coordinate is shifted up by w*H/U.
+            src.append([(Q(S*x+H*y, U)-i*U, Q(-H*x+S*y+w*H, U))
+                        for x, y in part])
+            for (p, q), (r, s) in zip(edges(src[-1]), edges(dst[-1])):
+                assert sum((x-y)**2 for x, y in zip(p, q)) == sum(
+                    (x-y)**2 for x, y in zip(r, s))
+            assert area2(src[-1]) == area2(dst[-1]) > 0
+    assert 1 <= len(src) == len(dst) <= 4
+    return src, dst
+
+
+def exact_union(box, polys):
+    # Rescale the whole dissection by one denominator, then use the
+    # integer line and winding-number test from verify_lens_stack.
+    scale = lcm(*(t.denominator for P in polys+[box] for p in P for t in p))
+
+    def integer(P):
+        return [(x.numerator*(scale//x.denominator),
+                 y.numerator*(scale//y.denominator)) for x, y in P]
+
+    check_tiling(integer(box), list(map(integer, polys)))
+
+
+def check_all_pieces(U, B, W, F, D, lo, hi, left, f, mains):
+    # Slightly widen the frame so sqrt(U**2-B**2) is rational, without
+    # changing any main polygon. This tests the width-scaled version
+    # of the lemma. Unit width is tested separately in check_tilt.
+    k = (2*U+B-1)//B
+    S = Q(B*(k*k-1), 2*k)
+    width = Q(B*(k*k+1), 2*k)
+    assert U <= width < U+2*B
+    w = width-W
+    right = [(0, 0), (w, 0), (w, F)] + f[::-1]
+    ins, outs = rectangular_pieces(width, S, B, w)
+    src = [lo, hi, move(left, (W, 0)), move(right, (W, 0))]
+    dst = [lo, move(hi, (D, B)), move(left, (0, B)), move(right, (W, B))]
+    src.extend(move(P, (0, F)) for P in ins)
+    dst.extend(move(P, (W, 0)) for P in outs)
+    assert len(src) == len(dst) <= 8
+    exact_union(rectangle(0, 0, width, F+w*B/width), src)
+    exact_union(rectangle(0, 0, width, F+B),
+                dst+[move(P, (0, B)) for P in mains])
+
+
+def test_folds():
+    kinds = set()
+    count = 0
+    for k in (9, 12, 17, 30, 50):
+        U, S, H = k*k+1, k*k-1, 2*k
+        for w in ((3*U+3)//4, S-1, S, S+1):
+            kinds.add((S > w)-(S < w))
+            ins, outs = rectangular_pieces(U, S, H, w)
+            exact_union(rectangle(0, 0, U, Q(w*H, U)), ins)
+            exact_union(rectangle(0, 0, w, H), outs)
+            count += 1
+    assert kinds == {-1, 0, 1}
+    return count
 
 
 def check_tilt(k, p, rs, copies):
@@ -91,6 +179,7 @@ def check_tilt(k, p, rs, copies):
              rectangle(W, 0, U-W, B)]
     check_tiling(rectangle(0, 0, U, J), [move(P, (0, B)) for P in mains]+extra)
     assert U*F+(U-W)*B == U*J-W*B and 4*B < U
+    check_all_pieces(U, B, W, F, D, lo, hi, left, f, mains)
     return tuple(used)
 
 
@@ -262,7 +351,8 @@ def try_paths():
 def main():
     if not __debug__:
         raise SystemExit("Enable assertions")
-    print("R89 exact tilted tilings with all four sign transitions", try_arcs())
+    print("R87 rectangle folds", test_folds())
+    print("R89 exact tilted tilings, including all auxiliary pieces", try_arcs())
     print("R90 schedules and largest depth", *try_schedules())
     print("R91 exponents and common pairs through a=100", *try_families())
     print("R91 heavy paths", try_paths())
