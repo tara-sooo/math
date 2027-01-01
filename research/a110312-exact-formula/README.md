@@ -190,6 +190,8 @@ $a_J$ は閉 Jordan 円板を許す場合、$a$ は鏡映込みの多角形の�
 
 [第61報　固定相の単純格子鎖25辺と有限位相比](ROUND-61.md) で、直径制約と非交差を使う厳密代数DFSを完了し任意固定相の鎖の最大可能辺数を25以下とした。357,494変位。同相の非整数角間への適用でT≤25k+26(4−v)（芯に現れるowner数v）、d≥2ならT≤25k。二非整数角を持つ片がある枝では位相比は28223類→7004、[局所補足](ROUND-61-LOCAL.md)でさらに2822類へ縮約（四次twistを含む3類）。全位相一般排除ではない。
 
+[第62報　短芯10・12・14の角指数有限化](ROUND-62.md) で、R49のlift一致を整数線形系にし、全3/13/56芯語に対し20/166/692必要枝のみ、全てrank2のprimitive±解と証明。相対ownerの辺shift絶対値は2/3/5以下、頂点位相指数は3/4/6以下。実在を主張せず、低芯の有限角・実幾何探索を具体化する。
+
 [初期記録](https://github.com/tara-sooo/math/tree/1c389fa289538cc395b144fa61d05b50a4c035c5/research/a110312-exact-formula)の再現方法は [SEED.md](SEED.md) を参照。第1報では初期案の帯の作り方を変更した。
 
 ### 検証用コード
@@ -269,6 +271,8 @@ $a_J$ は閉 Jordan 円板を許す場合、$a$ は鏡映込みの多角形の�
 `python3 verify_octagon_core_six_eight.py` で第60報の188/32/20および20件の唯一Lリム条件を再生する。
 
 第61報は [第61報の再現節](ROUND-61.md) のC++17/Python標準ライブラリの整数DFS・ノルム比、および `python3 verify_octagon_grid_local.py grid_phase_survivors.json` を用いる。
+
+`node verify_short_core_angular.js`（Node標準ライブラリ）で第62報の短芯整数角表を再生する。
 
 ## 出発点と研究順
 
