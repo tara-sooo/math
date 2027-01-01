@@ -109,10 +109,74 @@ def try_arcs():
     return count
 
 
+def split_parents(parents, x):
+    out = Counter()
+    pieces = 0
+    for size, copies in parents.items():
+        q, r = divmod(size, x)
+        assert q >= 2
+        out[x] += copies*(q-1)
+        out[x+r] += copies
+        pieces += copies*(q-1)
+    return out, pieces
+
+
+def schedule(n):
+    pi = Q(22, 7)
+    m = n//2
+    b0 = 2**26+2+m%2
+    L = (m+b0)//2
+    assert 3*L <= n and L >= 2*b0
+    v, rem = divmod(L, b0)
+    parents = Counter({v: b0-rem})
+    if rem:
+        parents[v+1] += rem
+    assert sum((2*s-1)*t for s, t in parents.items()) == m
+    pieces = j = 0
+    height = Q(0)
+    while True:
+        b, v, N = sum(parents.values()), min(parents), max(parents)
+        assert v >= 2 and N < 2*v and 3*b*N <= 2*n
+        q = b//(2**16*(j+1)**2)
+        assert q >= 1024 and b > 2**(5*2**j)
+        x = (v+q-1)//q
+        children, t = split_parents(parents, x)
+        assert min(children) == x and max(children) < 2*x
+        assert 0 < t < 2*b*q and sum(children.values()) == b+t
+        assert sum(s*c for s, c in children.items()) == L
+        assert 4*(2*N-1) < n
+        assert 4*(4*N*pi/n) < 1  # applies to W and R
+        volume_height = t*16*pi*pi*N*N/(n*n)
+        assert 5*volume_height < 80*pi*pi*q/b
+        height += 5*volume_height
+        pieces += t
+        if x == 1:
+            assert children == {1: L}
+            break
+        assert 3*(b+t) >= b*q and b+t >= 4*b
+        assert (b+t)*2**19*(j+1)**2 >= b*b
+        parents = children
+        j += 1
+    assert 4*height < 1 and pieces == L-b0 == (m-b0)//2
+    return j+1
+
+
+def try_schedules():
+    cases = [2**k+r for k in range(31, 256, 3) for r in range(-4, 4)]
+    cases += [2**k+r for k in (512, 1024, 4096, 8192) for r in (0, 5)]
+    for parity in (0, 1):
+        b = 2**26+2+parity
+        for v in (2, 1023, 1024, 1025, 2048, 2049):
+            cases.extend(2*(2*(b*v+r)-b)+eps
+                         for r in (0, 1, b-1) for eps in (0, 1))
+    return len(cases), max(map(schedule, cases))
+
+
 def main():
     if not __debug__:
         raise SystemExit("Enable assertions")
     print("R89 exact tilted tilings with all four sign transitions", try_arcs())
+    print("R90 schedules and largest depth", *try_schedules())
 
 
 if __name__ == "__main__":
