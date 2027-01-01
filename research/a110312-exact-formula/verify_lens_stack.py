@@ -1,4 +1,4 @@
-"""Finite checks for ROUND-84 through ROUND-86. Python 3.10+, no -O.
+"""Finite checks for ROUND-84 through ROUND-88. Python 3.10+, no -O.
 
 The one-stack tests use exact rational rotations parametrized by tan(u/2)=1/k.
 They test the polygon construction without rounding, not an identification
@@ -116,7 +116,7 @@ def check_stack(k, p, rs, copies):
         path += (left if j else []) + r
     D, H = trace((0, 0), path)[-1]
     F, J = H+3*c, 2*H+12*c
-    A = U//4
+    A = d
     assert A+D+W < U and 0 < F < U
     main = []
     for j in range(copies):
@@ -162,6 +162,21 @@ def check_stack(k, p, rs, copies):
     assert F+sum(h for w, h in sizes) == J
     assert sum((U+w)*h for w, h in sizes) == U*J-V
     check_tiling(rectangle(0, 0, U, F), main+extra)
+    # R87. Prepare the same five source rectangles in a single band.
+    slots = [(0, 0), (U-d, 2*c), (0, F-c), (U-W, 0), (U-d, 0)]
+    leftover = [(U-W-D-d, F-c, D+d, c), (U-W, 3*c, W, H)]
+    stock_tiles = [rectangle(x, y, w, h)
+                   for (x, y), (w, h) in zip(slots, sizes)]
+    stock_tiles += [rectangle(*box) for box in leftover]
+    check_tiling(rectangle(0, 0, U, F), stock_tiles)
+    assert sum(w*h for _, _, w, h in leftover) == V
+    assert F+sum(h for _, _, _, h in leftover) == 2*H+4*c
+    for _, _, w, h in leftover:
+        assert max(4*w, 4*h) <= U and 4*h < U
+        # Width of the complementary rectangle is U-w. If s > (U-w)/U,
+        # the t=1 cut lies between x=(U-w)/U and x=2*(U-w)/U.
+        if U*U-h*h > (U-w)**2:
+            assert U**4 < 4*(U-w)**2*(U*U-h*h)
     return H, c
 
 
@@ -205,6 +220,7 @@ def levels(n):
                 count += copies*take
                 num += 1
                 assert 2*z <= Q(4*size, q)
+                assert 2*b*size <= n and max(2*pi*q/b+2*pi/n, 4*pi/q) < Q(1, 4)
                 assert 4*pi*q/b + 8*pi/q < Q(3, 4)
                 upper = 32*pi*pi*q/(b*b) + 384*pi*pi/(b*q*q)
                 assert upper < Q(6, b)
@@ -230,6 +246,48 @@ def levels(n):
     return depth, chain_count
 
 
+def test_family(a):
+    Q0 = 2**20
+    roots = 64*Q0+2
+    N = Q0**(2**a-1)
+    n = 2*roots*(2*N-1)+1
+    assert n % 8 == 5 and 2*roots*N < n < 4*roots*N
+    assert 1152*n > 2**(20*2**a)
+    assert 1152*288*n*n < 2**77*N*N
+    assert 4*20 > 77
+    b, size, pieces = roots, N, 0
+    for j in range(a):
+        q = Q0**(2**j)
+        assert 64 <= q <= b//64 and not size % q
+        assert b * size == roots*N
+        pieces += b*(q-1)
+        size //= q
+        b *= q
+    assert size == 1 and pieces == roots*(N-1)
+    assert pieces + roots//2 == 2*((n-5)//8)+1
+
+
+def test_heavy_paths():
+    # Exercise every possible succession of larger children at small N.
+    # Group nodes having the same smaller child together (no repeated Y).
+    def visit(size, path):
+        if size > 1:
+            return sum(visit(size-x, path+(x,))
+                       for x in range(1, size//2+1))
+        N = 1+sum(path)
+        n = 16*N+1
+        xs = sorted(set(path), reverse=True)
+        assert xs[-1] == 1
+        for M in range(2, N+1):
+            assert 288*n*sum(x for x in xs if 2*x <= M) >= M*M
+        s = sum(xs)
+        for x in xs[:-1]:
+            assert 1152*n*(s-x) >= s*s
+            s -= x
+        return 1
+    return sum(visit(N, ()) for N in range(2, 17))
+
+
 def main():
     if not __debug__:
         raise SystemExit("Enable assertions")
@@ -243,13 +301,17 @@ def main():
             H, c = check_stack(2048, p, rs, copies)
             kinds[(H > c)-(H < c)] += 1
     assert set(kinds) == {-1, 0, 1}
-    print("R85 exact rational tilings (H<c, H=c, H>c)",
+    print("R85/87 exact rational tilings (H<c, H=c, H>c)",
           *(kinds[k] for k in (-1, 0, 1)))
     cases = [2**k+r for k in range(28, 180, 3) for r in range(-4, 4)]
     cases += [8*2**k+5 for k in (32, 64, 128, 512, 1024, 4096)]
     results = [levels(n) for n in cases]
-    print("R86 integer schedules", len(results), "largest depth and groups",
+    print("R86/87 integer schedules", len(results), "largest depth and groups",
           max(d for d, g in results), max(g for d, g in results))
+
+    for a in range(1, 10):
+        test_family(a)
+    print("R88 family parameters 1..9, heavy paths", test_heavy_paths())
 
 
 if __name__ == "__main__":
