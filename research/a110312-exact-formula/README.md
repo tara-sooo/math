@@ -296,3 +296,5 @@ $a_J$ は閉 Jordan 円板を許す場合、$a$ は鏡映込みの多角形の�
 - [CORE-J3 の Lean 検証記録](https://github.com/tara-sooo/math/blob/4f2a75a094827ea4fc7dca669f79f55d7a34d55f/research/regular-polygon-jordan-lean/README.md) — 異なる正多角形間の一様下界4。
 - [構成研究、Round 01](https://github.com/tara-sooo/math/blob/2f7c7e546cf7ef506cc49b1693ab7b5e91772cb3/research/regular-polygon-dissection-constructions/ROUND-01.md) — (4,6), (4,8), (4,12) の既存上界と限定探索。
 - [正30角形・正60角形の図と座標](https://github.com/tara-sooo/math/tree/f848f08c254da1c46e5df7cd4f109a59f1c1cb98/research/regular-polygon-record-hunt/candidate-30-60) — 外周のレンズと櫛状の切断の着想。57枚候補の合同性は本研究で仮定しない。
+
+- [第65報](ROUND-65.md)：W=2の簡約芯を三枚だけが担う形を任意のk,Tで完全排除（純格子第四片のL辺数は外周帰還から奇数、閉合と隣接対の還元から偶数）。実在W=2なら必ず全四枚が芯に現れ、第64報と合わせ全240ラベルにk≥12、T≤25k。全W=2排除は未達。
