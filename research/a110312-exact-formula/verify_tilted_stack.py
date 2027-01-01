@@ -172,11 +172,100 @@ def try_schedules():
     return len(cases), max(map(schedule, cases))
 
 
+def E(j):
+    return 18*(3**j-1)+j
+
+
+def depth(K):
+    j = 0
+    while K > E(j):
+        j += 1
+    return j
+
+
+def family(K):
+    # Track the actual powers of two and counts for manageable examples.
+    start = 2**26+2
+    N = 2**K
+    n = 2*start*(2*N-1)+1
+    assert n % 8 == 5 and n < N*2**29
+    assert 64*256*n**3 < N**3*2**101
+    pieces = 0
+    groups = depth(K)
+    for j in range(groups):
+        b = start*2**E(j)
+        S = 2**(K-E(j))
+        q = 2**min(36*3**j+1, K-E(j))
+        c, t = (b, q-1) if q >= 32 else (1, b*(q-1))
+        assert S % q == 0 and q >= 2 and 2*b*S <= n
+        assert 2**(15+2*j)*q <= b*b
+        assert 4*c*2*(S//q)*44 < 7*n
+        assert 3*2*S*44 < 7*n
+        if q < 32:
+            assert j+1 == groups and q <= 16
+        pieces += t*c
+    assert S == q and pieces == start*(N-1)
+    return groups
+
+
+def try_families():
+    cases = set(range(1, 150))
+    for k in range(1, 8):
+        cases.update(E(k)+d for d in range(-2, 7))
+        if k >= 2:
+            cases.update(c*3**k for c in (12, 14, 16))
+    for K in cases:
+        g = family(K)
+        if g >= 2 and 12*3**g <= K <= 16*3**g:
+            assert K > 101*3**(g-2)
+    common = []
+    for a in range(1, 101):
+        K = 20*(2**a-1)
+        k = depth(K)
+        if k >= 2 and 12*3**k <= K <= 16*3**k:
+            assert K > 101*3**(k-2) and k < a
+            common.append((a, k))
+    assert common[:5] == [(3, 2), (6, 4), (9, 6), (12, 8), (17, 11)]
+    for k in range(2, 201):
+        assert E(k-1) < 12*3**k <= 16*3**k <= E(k)
+    return len(cases), len(common)
+
+
+def try_paths():
+    # Group all visits at a given X. For testing the lower bound we
+    # tighten n to the smallest integer permitted by the sum constraint
+    # and n >= N. The test is independent of a particular polygon.
+    from math import isqrt
+
+    def visit(size, path):
+        if size > 1:
+            return sum(visit(size-x, path+((x, size-x),))
+                       for x in range(1, size//2+1))
+        N = sum(x for x, y in path)+1
+        cost = Counter()
+        for x, y in path:
+            cost[x] += y*y
+        n = max(N, 1+isqrt(max(cost.values())-1))
+        xs = sorted(cost, reverse=True)
+        assert xs[-1] == 1
+        for M in range(2, N+1):
+            assert 256*n*n*sum(x for x in xs if 2*x <= M) >= M**3
+        s = sum(xs)
+        for x in xs[:-1]:
+            assert 2048*n*n*(s-x) >= s**3
+            s -= x
+        return 1
+
+    return sum(visit(N, ()) for N in range(2, 17))
+
+
 def main():
     if not __debug__:
         raise SystemExit("Enable assertions")
     print("R89 exact tilted tilings with all four sign transitions", try_arcs())
     print("R90 schedules and largest depth", *try_schedules())
+    print("R91 exponents and common pairs through a=100", *try_families())
+    print("R91 heavy paths", try_paths())
 
 
 if __name__ == "__main__":
