@@ -1,0 +1,13 @@
+# 第135報補足　任意単一格子の仕上げ障害
+
+[第133報補足](ROUND-133-SINGLE-LATTICE.md)の続き。定義と記号は同報。
+
+## 5. Strengthening: arbitrary lattice of the same covolume
+
+Even a preliminary dissection of the square stock into a different rectangle or parallelogram cannot solve this by producing a *single* fundamental residual of any lattice of covolume `b²`. No restriction on that lattice's shape, arithmetic, or orientation is needed.
+
+More precisely let `Λ` be any rank-two plane lattice of covolume `b²`, `Λ_Q` its rational span, `U=Qd+Qb⊂R`, and suppose the same indicator identity of §1 holds on its torus. In each horizontal leaf (an equivalence class of horizontal plane lines modulo lattice translates), take the integral of the signed horizontal boundary length, counting multiplicity. This is rigorously just the finite sum of the signed lengths of all full edges in that class: cut in a generic cell as in §2 so it respects the indicator identity. Distinct leaves need not be separated by open neighborhoods; finitely many segments in distinct such leaves never share an interval. If the square's two horizontal sides belonged to different leaves, the leaf containing the bottom side would force `L∈Zd+Zb`, impossible by the negative conjugate. Hence a real vector `v_y∈Λ` has vertical component exactly `L`; likewise a `v_x∈Λ` has horizontal component exactly `L`.
+
+The horizontal endpoint ring argument now gives `L∈V_h` or `iL∈V_h`, for `V_h=Λ_Q+U`; its vertical counterpart gives `L∈V_v` or `iL∈V_v`, for `V_v=Λ_Q+iU`. If `L∈V_h`, then `a=L−u∈Λ_Q` is real for some `u∈U`. Both `a,v_y` are in the rational lattice plane, and `aL=det(a,v_y)∈b²Q=Q`. If `u≠0` this would give `L=(L²−aL)/u` in a totally real cyclotomic field, impossible. If `u=0` it gives rational `L²`, again impossible: `2sin(2π/n)` is an algebraic integer (a sum of two roots of unity) strictly between 0 and 1 for all `n≥20`. By the same reasoning using `v_x`, `iL∉V_v`. It follows that `iL∈V_h` and `L∈V_v`: there are vectors `(−u,L),(L,−u')∈Λ_Q` with `u,u'∈U`. The determinant of these two vectors, up to sign, is `L²−uu'∈b²Q=Q`. But `uu'` is in the rational span of `1,y,y²`, with `y=√2 sin(π/n)` as above. This is precisely the impossible low-degree identity of §3 (including the special case `n=20`). Thus the claimed single-fundamental-domain indicator identity cannot hold even for an arbitrary covolume-`2` lattice. A coboundary perturbation using an additional genuinely independent donor move is outside this result.
+
+独立監査：leaf方向有向長で射影Lの格子ベクトルを得る点、detと円分負共役、四次式による任意covolume2格子への拡張を確認。
