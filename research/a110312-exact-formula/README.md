@@ -483,3 +483,5 @@ $n=4j+3\ge11$ の全てについて、鏡映込みで下界の $j+3$ 枚に達�
 - [第139報](ROUND-139.md): $n\equiv3$ 基準W3の真斜周期円筒において、全HH帰還の角指数零と純rimのCORE-ABから、実重複しない選択周期区間に **符号付き二乗流量 $\operatorname{sgn}(r_0)Mh^2$ とowner鎖流量 $Mh\,\operatorname{ch}(v)$** を導出。残実区間の正確逆補償が必須で、奇数hは有限個の大角jumpのみでは不能。補償型/非周期面型は未排除、全T上限・数値下界は未達。
 
 - [第140報](ROUND-140.md): **任意 $4\mid n\ge8$、基準 no-cross、$\beta=1$ の全反転/任意位相・全Tについて$W=0$だけが残る**。Sの平点2/4の三旗/四旗Tと全符号14正長ラベル（[再現](eight_nocross_signed.py)）。唯一混合環帯、$n\ne12$なら両capの実可視鏡映必須、回転自由rank1。補足[三環帯の代数位相](ROUND-140-THREE-ANNULI-PHASE.md) は8h+4≥20の全保存W0残型、$\rho=t=1$、$i,x\in M=M(\zeta_n)$、代数非単位根u。$\beta\ge2$鏡映型、cross、一般最小は未決。
+
+- [第141報](ROUND-141.md): W3反証列の有界genus・標識付きorigamiから**全傾きを同時に扱う厚い真円筒の本数が$O(n+k)$**。非周期面型があるか、全実素材が$O(1)$の例外以外は有限円筒群（全外周/各材料境界は有限長周期の長冪＋有界separator）。実owner flow $\sum_j M_j h_j\,\operatorname{ch}(v_j)=O(1)$。[巨視掃引の必要条件](ROUND-141-MACROSCOPIC.md) では円筒のみの場合の $0<\liminf T|\tau|\le\limsup T|\tau|<\infty$ を面積変形で証明、局所微小針だけのescapeは不可。巨視掃引/面型の排除と数値下界は未達。
