@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+<title id="title">相似な直角三角形三枚による長方形の組み替え</title>
+<desc id="desc">左は幅 tq、高さ tp の長方形。対角線で二分し、片方を斜辺への垂線で二分。右は幅 t、高さ tpq の長方形。同じ数字の片は合同。</desc>
+<style>text{font:italic 24px Georgia,serif;text-anchor:middle;dominant-baseline:central;}text:not(.number){fill:#193844}text.number{font:600 20px sans-serif;}polygon{stroke:#fff;stroke-width:2;stroke-linejoin:round}.dim{stroke:#64818a;stroke-width:1.25;fill:none}text.label{font:italic 36px Georgia,serif}</style>
+<rect width="1200" height="380" rx="10" fill="#f6f8f7"/>
+<text class="label" x="259.61837" y="48">U</text><text class="label" x="865" y="48">V</text>
+<polygon fill="#1a556b" points="30,295 489.23674,97.25872 30,97.25872"/>
+<text class="number" x="183.07891" y="163.17248" fill="#fff">1</text>
+<polygon fill="#69bfab" points="30,295 489.23674,295 417.40915,128.18673"/>
+<text class="number" x="312.2153" y="239.39558" fill="#102d39">2</text>
+<polygon fill="#f2b64d" points="417.40915,128.18673 489.23674,295 489.23674,97.25872"/>
+<text class="number" x="465.29421" y="173.48182" fill="#102d39">3</text>
+<path d="M 30 312 v 10 M 30 317 H 489.23674 M 489.23674 312 v 10 M 501.73674 295 h 10 M 506.73674 295 V 97.25872 M 501.73674 97.25872 h 10" class="dim"/>
+<text x="259.61837" y="349">tq</text><text transform="translate(531.23674 196.12936) rotate(-90)">tp</text>
+<path d="M 553 197 H 595 m -10 -10 l 10 10 -10 10" stroke-width="3" stroke="#507487" stroke-linejoin="round" fill="none"/>
+<polygon fill="#1a556b" points="615,295 1115,295 1036.79677,113.37988"/>
+<text class="number" x="922.26559" y="234.45996" fill="#fff">1</text>
+<polygon fill="#69bfab" points="615,295 1036.79677,113.37988 615,113.37988"/>
+<text class="number" x="755.59892" y="173.91992" fill="#102d39">2</text>
+<polygon fill="#f2b64d" points="1036.79677,113.37988 1115,295 1115,113.37988"/>
+<text class="number" x="1088.93226" y="173.91992" fill="#102d39">3</text>
+<path d="M 615 312 v 10 M 615 317 H 1115 M 1115 312 v 10 M 1127.5 295 h 10 M 1132.5 295 V 113.37988 M 1127.5 113.37988 h 10" class="dim"/>
+<text x="865" y="349">t</text><text transform="translate(1157 204.18994) rotate(-90)">tpq</text>
+</svg>
